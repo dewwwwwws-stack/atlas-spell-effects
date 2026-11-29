@@ -4824,6 +4824,7 @@ function cellsAcross(size) {
   const s = typeof size === "number" && size > 0 ? size : 1;
   return Math.max(0.5, 2 * s - 1);
 }
+var INIT = "init:";
 var onAlts = (e) => !!e.target?.closest?.(".sfx-alts");
 var STORE_KEYS = ["objects", "selectedIds", "grid", "isDMScreenOpen", "isPlayerView", "measureTool", "measurePopover", "lightPopover", "activeTool", "selectionMode", "mapPath", "currentCollectionId", "initiative"];
 function storeMatters(now, before) {
@@ -5566,6 +5567,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
   onunload() {
     window.clearTimeout(this.condTimer);
     this.placing?.stop();
+    this.manualPick?.();
     if (this.loop) window.cancelAnimationFrame(this.loop);
     for (const undo of this.rulerUndo) undo();
     this.rulerUndo = [];
@@ -5641,6 +5643,21 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       l.removed = (name) => (this.settings.noButton ?? []).includes("ability:" + this.abilityKey(name));
       l.context = (link, how) => this.buttonMenu(link, how);
       this.registerDomEvent(d, "contextmenu", (ev) => this.abilityMenu(ev, l), { capture: true });
+      this.registerDomEvent(d, "contextmenu", (ev) => this.rollMenu(ev), { capture: true });
+      this.registerDomEvent(d, "mousedown", (ev) => {
+        if (ev.button === 1 && this.rollAt(ev.target)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      }, { capture: true });
+      this.registerDomEvent(d, "auxclick", (ev) => {
+        if (ev.button !== 1) return;
+        const r = this.rollAt(ev.target);
+        if (!r) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.applyRollBy(r, { heal: false, half: false, pick: true });
+      }, { capture: true });
       l.start();
       this.linkers.set(d, l);
     }
@@ -6228,18 +6245,20 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       });
     });
     const a = p.area;
-    if (a.target && !a.self && tab && (a.target !== "bolt" || here)) {
-      const list = this.targetsFor(tab, p, here?.id);
+    if (a.target && !a.self && tab) {
+      const all2 = this.targetsFor(tab, p, here?.id).filter((k) => a.target !== "bolt" || here || k.tokenless);
+      const max = 12;
+      const onMap = all2.filter((k) => !k.tokenless), off = all2.filter((k) => k.tokenless);
+      const list = [...onMap.slice(0, max), ...off];
       if (list.length) {
         menu.addSeparator();
-        const max = 12;
-        for (const k of list.slice(0, max)) {
-          menu.addItem((i) => i.setTitle(k.ft === null ? k.name : `${k.name}   \xB7   ${k.ft} ${unitLabel()}`).setIcon("crosshair").onClick(() => {
+        for (const k of list) {
+          menu.addItem((i) => i.setTitle(k.tokenless ? `${k.name}   \xB7   in initiative, no token` : k.ft === null ? k.name : `${k.name}   \xB7   ${k.ft} ${unitLabel()}`).setIcon(k.tokenless ? "swords" : "crosshair").onClick(() => {
             this.leaveDmScreen(how.statblock);
             this.castOnTarget(tab, p, k.id, here?.id);
           }));
         }
-        if (list.length > max) menu.addItem((i) => i.setTitle(`${list.length - max} more: click them on the map`).setDisabled(true));
+        if (onMap.length > max) menu.addItem((i) => i.setTitle(`${onMap.length - max} more: click them on the map`).setDisabled(true));
         menu.addSeparator();
       } else if (here && p.range) {
         menu.addItem((i) => i.setTitle(`No one within ${p.range} ${unitLabel()}`).setIcon("crosshair").setDisabled(true));
@@ -7129,8 +7148,24 @@ ${text}`);
     return { x: tok.x, y: tok.y, r: cellsAcross(tok.size) * cell / 2, rot: (Number(tok.rotation) || 0) * Math.PI / 180 };
   }
   tokenName(t, id) {
+    const e = this.entryOf(t, id);
+    if (e) return e.name || "a combatant";
     const tok = t.store.getState()?.objects?.tokens?.[id];
     return String(tok?.name || tok?.label || "a token");
+  }
+  /**
+   * A combatant of Atlas's initiative tracker without a token on the map (a player at the table, an enemy added by
+   * name), by the id Combat+ gives it as a target: `init:` and its entry's id.
+   */
+  entryOf(t, id) {
+    if (!id.startsWith(INIT)) return null;
+    const want = id.slice(INIT.length);
+    return (t.store.getState()?.initiative?.entries ?? []).find((e) => e?.id === want) ?? null;
+  }
+  /** The combatants in Atlas's initiative tracker with no token on this map, as targets. */
+  tokenlessCombatants(t) {
+    const toks = t.store.getState()?.objects?.tokens ?? {};
+    return (t.store.getState()?.initiative?.entries ?? []).filter((e) => e && e.id && (!e.tokenId || !toks[e.tokenId])).map((e) => ({ id: INIT + e.id, name: e.name || "a combatant" }));
   }
   /** Snapping to the grid: the setting, turned round while Alt is held. */
   snapOn(ev) {
@@ -7897,13 +7932,20 @@ ${text}`);
   giveCondition(map, token, name, b) {
     const t = this.atlasTabs().find((x) => this.mapOf(x) === map);
     const st = t?.store.getState?.();
-    if (!t || !st || typeof st.setTokensCondition !== "function") return;
+    if (!t || !st) return;
     const [id] = idsOf([name], this.conditionDefs(t));
     if (!id) {
       new import_obsidian4.Notice(`Combat+: no \u201C${name}\u201D condition in this collection.`);
       return;
     }
-    st.setTokensCondition([token], id, true);
+    const en = this.entryOf(t, token);
+    if (en) {
+      if (typeof st.updateInitiativeEntry !== "function") return;
+      st.updateInitiativeEntry(en.id, { conditions: [.../* @__PURE__ */ new Set([...en.conditions ?? [], id])] });
+    } else {
+      if (typeof st.setTokensCondition !== "function") return;
+      st.setTokensCondition([token], id, true);
+    }
     if (b) {
       b.textContent = `${name} given`;
       b.toggleAttribute("disabled", true);
@@ -8474,6 +8516,7 @@ ${text}`);
   }
   /** Whether a card has nothing left to do: no damage, healing or temp HP to apply, no player's save or Legendary Resistance to answer. */
   cardDone(c) {
+    if (c.manual && !c.roll?.rows.length) return false;
     return !!c.roll && !c.roll.rows.some((r) => !r.applied && (r.damage > 0 || !!r.temp) || !!r.own || !!r.onSave && !r.applied);
   }
   /** Whether a card has damage, healing or temp HP still to apply. */
@@ -8550,7 +8593,7 @@ ${text}`);
   /** A creature's statblock numbers (AC, saves, resistances, its spell DC): from its note's properties and statblock. */
   async statsOfToken(t, id) {
     if (!id) return null;
-    const tok = t.store.getState()?.objects?.tokens?.[id];
+    const tok = this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id];
     for (const key of ["statblockPath", "notePath"]) {
       const path = tok?.[key];
       if (typeof path !== "string" || !path) continue;
@@ -8590,17 +8633,7 @@ ${text}`);
     if (caster) await this.chooseBonuses(t, by, caster, spec);
     const c0 = by ? this.tokenOf(t, by) : null;
     const map = this.mapOf(t);
-    const targets = await Promise.all(ids.map(async (k) => {
-      const tk = this.tokenOf(t, k);
-      const feet = c0 && tk ? this.feetApart(t, c0, tk) : void 0;
-      const stats = await this.statsOfToken(t, k);
-      if (stats?.legendary) stats.legendary = Math.max(0, stats.legendary - (this.settings.legendary[`${map}|${k}`] ?? 0));
-      const hp = t.store.getState()?.objects?.tokens?.[k]?.resources ?? {};
-      const hk = this.hpOf(t, hp);
-      const hurt = !!hk && hp[hk.key].max > 0 && (hk.fills ? hp[hk.key].current > 0 : hp[hk.key].current < hp[hk.key].max);
-      const own = this.settings.rollWho === "npcs" && this.isPC(t, k);
-      return { id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), ...feet !== void 0 ? { feet: Math.round(feet * 10) / 10 } : {}, ...hurt ? { hurt } : {}, ...own ? { own } : {} };
-    }));
+    const targets = await Promise.all(ids.map((k) => this.rollTarget(t, k, c0, map)));
     const level = this.levelOf(t, by);
     const roll = rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...by ? { casterConds: this.condNames(t, by) } : {} });
     const c = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...by ? { by } : {}, level, edge, ...slot ? { slot } : {}, ...spec.kind === "attack" && caster?.extras?.length ? { extras: caster.extras } : {} };
@@ -8612,6 +8645,37 @@ ${text}`);
     this.wake();
     if (this.settings.rollPost) void this.postRoll(c);
     return roll;
+  }
+  /** A creature as a roll's target: its statblock, conditions, how far from the caster, whether it's hurt, whether its player rolls. */
+  async rollTarget(t, k, c0, map) {
+    const tk = this.tokenOf(t, k);
+    const feet = c0 && tk ? this.feetApart(t, c0, tk) : void 0;
+    const stats = await this.statsOfToken(t, k);
+    if (stats?.legendary) stats.legendary = Math.max(0, stats.legendary - (this.settings.legendary[`${map}|${k}`] ?? 0));
+    const hp = t.store.getState()?.objects?.tokens?.[k]?.resources ?? {};
+    const hk = this.hpOf(t, hp);
+    const hurt = !!hk && hp[hk.key].max > 0 && (hk.fills ? hp[hk.key].current > 0 : hp[hk.key].current < hp[hk.key].max);
+    const own = this.settings.rollWho === "npcs" && this.isPC(t, k);
+    return { id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), ...feet !== void 0 ? { feet: Math.round(feet * 10) / 10 } : {}, ...hurt ? { hurt } : {}, ...own ? { own } : {} };
+  }
+  /**
+   * One more creature on a spell's card, rolled for as the rest were (a player at the table caught in a Fireball,
+   * in the initiative tracker with no token): its row added, the others left as they were rolled.
+   */
+  async addToCard(cardId, k) {
+    const c = this.settings.caught.find((x) => x.id === cardId);
+    if (!c?.roll || !c.spec || c.roll.rows.some((r) => r.id === k)) return;
+    const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
+    if (!t) return;
+    const caster = await this.statsOfToken(t, c.by);
+    const target = await this.rollTarget(t, k, c.by ? this.tokenOf(t, c.by) : null, c.map);
+    const more = rollAgainst(c.spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? "normal", slot: c.slot ?? null, ...c.by ? { casterConds: this.condNames(t, c.by) } : {} });
+    const row = more.rows[0];
+    if (!row) return;
+    c.roll.rows.push(row);
+    c.tokens.push({ id: k, name: target.name });
+    this.saveSoon();
+    this.wake();
   }
   /** A card's rolls as one line each, posted to Atlas's table log (as the GM), when a table is running. */
   async postRoll(c) {
@@ -8626,7 +8690,7 @@ ${text}`);
   }
   /** A token's conditions as names (and ids), for rolls: Paralyzed, Prone… */
   condNames(t, id) {
-    const ids = t.store.getState()?.objects?.tokens?.[id]?.conditions ?? [];
+    const ids = (this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id])?.conditions ?? [];
     const defs = this.conditionDefs(t);
     return ids.map((x) => String(x)).map((x) => defs.find((d) => d.id === x)?.name ?? x);
   }
@@ -8656,6 +8720,174 @@ ${text}`);
     const key = (res[named] ? named : void 0) ?? Object.keys(res).find((k) => /^(?:temp|thp|temp[-_ ]?hp|temporary[-_ ]?(?:hit[-_ ]?points|hp))(?:-\d+)?$/i.test(k)) ?? named;
     return { key, value: res[key]?.current ?? 0, max: res[key]?.max ?? 0 };
   }
+  // ── a roll from Atlas's dice (a player's), applied by hand ──
+  /**
+   * The roll an element of Atlas's dice belongs to: a roll's card (its toast, the players' rolls too), an entry of its
+   * dice log, or a roll in the table's log (Atlas Online): its total, who rolled it, what for, and its dice.
+   */
+  rollAt(target) {
+    const el = target?.closest?.(".atlas-dice-toast, .dice-log-entry, .atlas-online-log__row--roll");
+    if (!el) return null;
+    const txt = (sel) => (el.querySelector(sel)?.textContent ?? "").replace(/\s+/g, " ").trim();
+    const pick = (...sels) => sels.map(txt).find(Boolean) ?? "";
+    const totalText = pick(".atlas-dice-toast__total", ".dice-log-entry__total", ".atlas-online-log__roll-total");
+    const m = /-?\d+/.exec(totalText);
+    if (!m) return null;
+    return {
+      total: Number(m[0]),
+      who: pick(".atlas-dice-toast__name", ".dice-log-entry__token-name", ".atlas-online-log__roll-who"),
+      what: pick(".atlas-dice-toast__ability", ".dice-log-entry__ability-name", ".atlas-online-log__roll-ability", ".atlas-online-log__roll-flavor"),
+      formula: pick(".atlas-dice-toast__formula", ".dice-log-entry__formula", ".atlas-online-log__roll-formula")
+    };
+  }
+  /** A roll right-clicked: its total as damage (whole or half) or healing, to creatures clicked on the map or those selected. */
+  rollMenu(ev) {
+    const r = this.rollAt(ev.target);
+    if (!r) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const t = this.atlasTab();
+    const sel = t ? (t.store.getState()?.selectedIds ?? []).filter((id) => !!t.store.getState()?.objects?.tokens?.[id]) : [];
+    const half = Math.floor(r.total / 2);
+    const menu = new import_obsidian4.Menu();
+    menu.addItem((i) => i.setTitle(`${[r.who, r.what].filter(Boolean).join(": ") || "Roll"}   \xB7   ${r.total}`).setIcon("dices").setDisabled(true));
+    menu.addSeparator();
+    menu.addItem((i) => i.setTitle(`Damage ${r.total}: click creatures on the map (middle-click the roll)`).setIcon("swords").onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: true })));
+    menu.addItem((i) => i.setTitle(`Half damage ${half} (saved): click creatures`).setIcon("shield-half").onClick(() => this.applyRollBy(r, { heal: false, half: true, pick: true })));
+    menu.addItem((i) => i.setTitle(`Healing ${r.total}: click creatures`).setIcon("heart-pulse").onClick(() => this.applyRollBy(r, { heal: true, half: false, pick: true })));
+    if (sel.length) {
+      menu.addSeparator();
+      menu.addItem((i) => i.setTitle(`Damage ${r.total} to the ${sel.length === 1 ? "one" : sel.length} selected`).setIcon("swords").onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: false, ids: sel })));
+      menu.addItem((i) => i.setTitle(`Half damage ${half} to the ${sel.length === 1 ? "one" : sel.length} selected`).setIcon("shield-half").onClick(() => this.applyRollBy(r, { heal: false, half: true, pick: false, ids: sel })));
+      menu.addItem((i) => i.setTitle(`Healing ${r.total} to the ${sel.length === 1 ? "one" : sel.length} selected`).setIcon("heart-pulse").onClick(() => this.applyRollBy(r, { heal: true, half: false, pick: false, ids: sel })));
+    }
+    const off = t ? this.tokenlessCombatants(t) : [];
+    if (off.length) {
+      menu.addSeparator();
+      for (const k of off.slice(0, 10)) menu.addItem((i) => i.setTitle(`Damage ${r.total} to ${k.name}   \xB7   no token`).setIcon("swords").onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: false, ids: [k.id] })));
+      if (off.length > 10) menu.addItem((i) => i.setTitle(`${off.length - 10} more: Add from initiative\u2026 on its card`).setDisabled(true));
+    }
+    menu.showAtPosition({ x: ev.clientX, y: ev.clientY }, ev.target.ownerDocument);
+  }
+  /**
+   * A roll's card for applying it by hand: a row for each creature, its damage whole or halved (a row's Half button,
+   * or Shift as it's clicked), changed as you like, applied with the card's Apply as any roll is (temporary hit points
+   * first; hit points that fill). `pick`: creatures clicked on the map after, one by one.
+   */
+  applyRollBy(r, how) {
+    const t = this.atlasTab();
+    if (!t) {
+      new import_obsidian4.Notice("Combat+: open an Atlas map first.");
+      return;
+    }
+    const id = uid(), map = this.mapOf(t);
+    const name = [r.who, r.what].filter(Boolean).join(": ") || "A roll";
+    const c = { id, map, name, tokens: [], manual: { total: r.total, ...how.heal ? { heal: true } : {} }, roll: { header: `${how.heal ? "heals" : "deals"} ${r.total}`, damageText: r.formula ? `${r.formula} = ${r.total}` : "", rows: [] } };
+    this.settings.caught.push(c);
+    for (const k of how.ids ?? []) this.addToManual(id, k, how.half);
+    this.saveSoon();
+    this.wake();
+    if (how.pick) this.pickForManual(t, id, how.half);
+  }
+  /** A creature put on a hand-applied roll's card (or, already on it, taken off). */
+  addToManual(cardId, token, half = false) {
+    const c = this.settings.caught.find((x) => x.id === cardId);
+    if (!c?.roll || !c.manual) return;
+    const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
+    if (!t) return;
+    const at = c.roll.rows.findIndex((x) => x.id === token);
+    if (at >= 0) {
+      if (!c.roll.rows[at].applied) {
+        c.roll.rows.splice(at, 1);
+        c.tokens = c.tokens.filter((k) => k.id !== token);
+      }
+    } else {
+      const whole = c.manual.total, dmg = half ? Math.floor(whole / 2) : whole;
+      c.roll.rows.push({ id: token, name: this.tokenName(t, token), outcome: c.manual.heal ? "heal" : "damage", rolled: whole, damage: dmg, whole, ...half ? { half: true } : {} });
+      c.tokens.push({ id: token, name: this.tokenName(t, token) });
+    }
+    this.saveSoon();
+    this.wake();
+  }
+  /** A hand-applied roll's row: its damage halved (a save), or whole again. */
+  halveRow(cardId, token) {
+    const c = this.settings.caught.find((x) => x.id === cardId);
+    const r = c?.roll?.rows.find((x) => x.id === token);
+    if (!r || r.applied || r.whole === void 0) return;
+    r.half = !r.half;
+    if (!r.half) delete r.half;
+    r.damage = r.half ? Math.floor(r.whole / 2) : r.whole;
+    this.saveSoon();
+    this.wake();
+  }
+  /** Creatures clicked on the map, one after another, onto a hand-applied roll's card: Shift for half; Enter, Esc or a right-click when done. */
+  /** Creatures being clicked onto a hand-applied roll's card: how to stop. */
+  manualPick = null;
+  pickForManual(tab, cardId, half) {
+    this.placing?.stop();
+    const c = this.settings.caught.find((x) => x.id === cardId);
+    if (!c?.manual) return;
+    const doc = tab.canvas.ownerDocument;
+    const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: "sfx-hint" });
+    const say = (pre = "") => {
+      const n = c.roll?.rows.length ?? 0;
+      hint.textContent = `${pre}${c.name} (${c.manual.heal ? "heals" : half ? `half: ${Math.floor(c.manual.total / 2)}` : c.manual.total}): click creatures to put them on its card (again: take off)${c.manual.heal ? "" : "  \xB7  Shift+click: half"}  \xB7  ${n ? `${n} so far  \xB7  ` : ""}Enter or right-click when done, then Apply on the card`;
+    };
+    say();
+    const opts = { capture: true };
+    const inside = (e) => {
+      const r = tab.canvas.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    };
+    const stop = () => {
+      doc.removeEventListener("pointerdown", down, opts);
+      doc.removeEventListener("keydown", key, opts);
+      doc.removeEventListener("contextmenu", ctx, opts);
+      window.setTimeout(() => doc.removeEventListener("click", eat, opts), 0);
+      hint.remove();
+      if (this.manualPick === stop) this.manualPick = null;
+    };
+    const eat = (e) => {
+      if (inside(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const down = (e) => {
+      if (!inside(e) || e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      const r = tab.canvas.getBoundingClientRect();
+      const w = call(tab.viewport, "toWorld", e.clientX - r.left, e.clientY - r.top);
+      const tok = w ? this.tokenAt(tab, { x: w.x, y: w.y }) : null;
+      if (!tok) {
+        say("That is not a token. ");
+        return;
+      }
+      this.addToManual(cardId, tok.id, half || e.shiftKey);
+      say();
+    };
+    const ctx = (e) => {
+      if (!inside(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stop();
+    };
+    const key = (e) => {
+      if (e.key === "Escape" || e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        stop();
+      }
+    };
+    this.manualPick?.();
+    this.manualPick = stop;
+    doc.addEventListener("pointerdown", down, opts);
+    doc.addEventListener("keydown", key, opts);
+    doc.addEventListener("click", eat, opts);
+    doc.addEventListener("contextmenu", ctx, opts);
+  }
   /** A card's damage taken off its creatures' hit points in Atlas (one undo step); each row once. */
   applyRoll(id) {
     const c = this.settings.caught.find((x) => x.id === id);
@@ -8666,8 +8898,14 @@ ${text}`);
     const toks = st?.objects?.tokens ?? {};
     const changes = [];
     let missing = 0;
+    const tell = [];
     for (const r of c.roll.rows) {
       if (r.applied || !(r.damage > 0 || (r.temp ?? 0) > 0)) continue;
+      if (this.entryOf(t, r.id)) {
+        tell.push(`${r.name}: ${r.outcome === "heal" ? `heals ${r.damage}` : r.damage > 0 ? `${r.damage} damage` : ""}${r.temp ? `${r.damage > 0 ? ", " : ""}${r.temp} temp HP` : ""}`);
+        r.applied = true;
+        continue;
+      }
       const tok = toks[r.id];
       const res = { ...tok?.resources ?? {} };
       const hpr = this.hpOf(t, res);
@@ -8696,6 +8934,7 @@ ${text}`);
     }
     if (changes.length && typeof st?.updateTokens === "function") st.updateTokens(changes);
     if (missing) new import_obsidian4.Notice(`Combat+: ${missing} creature${missing === 1 ? " has" : "s have"} no hit points in Atlas; take their damage off by hand.`);
+    if (tell.length) new import_obsidian4.Notice(`Combat+: no token, so tell them: ${tell.join(" \xB7 ")}`, 12e3);
     this.saveSoon();
     this.wake();
   }
@@ -8793,6 +9032,11 @@ ${text}`);
               this.caughtActs.set(b, () => this.ownSave(c.id, r2.id, saved));
             }
           }
+          if (c.manual && !c.manual.heal && r2.whole !== void 0 && !r2.applied) {
+            const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-half" + (r2.half ? " is-on" : ""), text: r2.half ? "Half (saved): whole again" : "Saved: half" });
+            b.dataset.act = "1";
+            this.caughtActs.set(b, () => this.halveRow(c.id, r2.id));
+          }
           if (r2.onSave && !r2.applied) {
             const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-lr", text: "Use Legendary Resistance" });
             b.dataset.act = "1";
@@ -8801,7 +9045,7 @@ ${text}`);
           if (c.spec?.conds?.length && ["failed", "hit", "crit", "unknown"].includes(r2.outcome)) {
             for (const name of c.spec.conds) {
               const [cid] = t3 ? idsOf([name], this.conditionDefs(t3)) : [];
-              const on = !!cid && !!t3 && (t3.store.getState?.()?.objects?.tokens?.[r2.id]?.conditions ?? []).includes(cid);
+              const on = !!cid && !!t3 && (((t3 && this.entryOf(t3, r2.id)) ?? t3.store.getState?.()?.objects?.tokens?.[r2.id])?.conditions ?? []).includes(cid);
               const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-cond", text: on ? `${name} given` : `Give ${name}` });
               b.dataset.act = "1";
               if (on) b.toggleAttribute("disabled", true);
@@ -8829,7 +9073,32 @@ ${text}`);
           return b;
         };
         const left = c.roll.rows.some((r2) => !r2.applied && (r2.damage > 0 || (r2.temp ?? 0) > 0));
-        if (c.spec?.damage.length !== 0 || c.spec?.weapon || c.roll.rows.some((r2) => r2.temp || r2.damage > 0)) act(left ? c.spec?.kind === "heal" ? "Apply healing" : c.roll.rows.some((r2) => r2.damage > 0) ? "Apply damage" : "Give temp HP" : "Applied", () => this.applyRoll(c.id), "mod-cta").toggleAttribute("disabled", !left);
+        if (c.manual || c.spec && !c.roll.rows.some((r2) => r2.applied)) {
+          if (c.manual && !c.roll.rows.length) card.createDiv({ cls: "sfx-roll-effect", text: "Click creatures on the map to put them here (Shift+click: half)." });
+          if (c.manual) act("Add: click creatures", () => {
+            const t42 = this.atlasTabs().find((x2) => this.mapOf(x2) === c.map);
+            if (t42) this.pickForManual(t42, c.id, false);
+          });
+          const t4 = this.atlasTabs().find((x2) => this.mapOf(x2) === c.map);
+          const fight = t4 ? (t4.store.getState()?.initiative?.entries ?? []).filter((e) => e?.id) : [];
+          if (t4 && fight.length) {
+            const sel = acts.createEl("select", { cls: "sfx-roll-slot sfx-roll-add", attr: { "aria-label": "Add a combatant" } });
+            sel.createEl("option", { value: "", text: "Add from initiative\u2026" });
+            const toks = t4.store.getState()?.objects?.tokens ?? {};
+            for (const e of fight) {
+              const k = e.tokenId && toks[e.tokenId] ? e.tokenId : INIT + e.id;
+              if (c.roll.rows.some((x2) => x2.id === k)) continue;
+              sel.createEl("option", { value: k, text: k.startsWith(INIT) ? `${e.name} (no token)` : e.name });
+            }
+            if (sel.options.length < 2) sel.remove();
+            sel.addEventListener("change", () => {
+              if (!sel.value) return;
+              if (c.manual) this.addToManual(c.id, sel.value);
+              else void this.addToCard(c.id, sel.value);
+            });
+          }
+        }
+        if (c.spec?.damage.length !== 0 || c.spec?.weapon || c.roll.rows.some((r2) => r2.temp || r2.damage > 0)) act(left ? c.spec?.kind === "heal" || c.manual?.heal ? "Apply healing" : c.roll.rows.some((r2) => r2.damage > 0) ? "Apply damage" : "Give temp HP" : "Applied", () => this.applyRoll(c.id), "mod-cta").toggleAttribute("disabled", !left);
         const again = (edge, slot = c.slot) => () => {
           const t2 = this.atlasTabs().find((x2) => this.mapOf(x2) === c.map);
           if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, slot);
@@ -9999,6 +10268,8 @@ ${text}`);
    * statblock note).
    */
   isPC(t, id) {
+    const en = this.entryOf(t, id);
+    if (en) return !!en.partyMemberId || en.isNPC === false;
     const tok = t.store.getState()?.objects?.tokens?.[id];
     if (!tok) return false;
     if (tok.playerCharacter === true) return true;
@@ -10059,10 +10330,19 @@ ${text}`);
       if (ft * ppf > reach + 0.5 * ppf) continue;
       out.push({ id, name: this.tokenName(t, id), ft: c ? Math.round(ft / square()) * square() : null });
     }
-    return out.sort((x, y) => (x.ft ?? 0) - (y.ft ?? 0) || x.name.localeCompare(y.name));
+    out.sort((x, y) => (x.ft ?? 0) - (y.ft ?? 0) || x.name.localeCompare(y.name));
+    for (const k of this.tokenlessCombatants(t)) out.push({ id: k.id, name: k.name, ft: null, tokenless: true });
+    return out;
   }
   /** A targeted spell cast straight on a creature (picked from the Cast menu), from its caster. */
   castOnTarget(t, pending, target, caster) {
+    if (this.entryOf(t, target)) {
+      this.last = pending;
+      const first2 = pending.sequence?.length ? this.stepOf(pending, 0, {}) : pending;
+      if (!first2.roll || !this.rollsFor(t, caster)) new import_obsidian4.Notice(`Combat+: ${first2.name} on ${this.tokenName(t, target)} (no token on the map).`);
+      this.afterTarget(t, first2, target, null, caster);
+      return;
+    }
     const k = this.tokenOf(t, target);
     if (!k) return;
     const c = caster ? this.tokenOf(t, caster) : null;

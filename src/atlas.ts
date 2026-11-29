@@ -5,6 +5,11 @@ import type { WorkspaceLeaf, View } from 'obsidian';
 import type { Point } from './geometry';
 
 /** A light's look in Atlas (its editor sets more than these; they are kept as they are). */
+/** A combatant of Atlas's initiative tracker: one with a token on the map, or a player at the table / an enemy added by name (no token). */
+export interface InitiativeEntryLike {
+  id: string; name: string; tokenId?: string; partyMemberId?: string; isNPC?: boolean; statblockPath?: string; conditions?: string[];
+}
+
 export interface AtlasEmission {
   bright?: number; dim?: number; color?: string; intensity?: number; animation?: string; angle?: number;
   sourceRadius?: number; darkness?: boolean; kind?: string;
@@ -64,7 +69,9 @@ export interface AtlasState {
   /** Adds or takes off a condition on these tokens (one store write). */
   setTokensCondition?: (tokenIds: string[], conditionId: string, active: boolean) => void;
   /** Atlas's initiative tracker: whether a fight is on, and its round. */
-  initiative?: { isActive?: boolean; round?: number };
+  initiative?: { isActive?: boolean; round?: number; entries?: InitiativeEntryLike[] };
+  /** Changes a combatant of the initiative tracker (a tokenless one's conditions). */
+  updateInitiativeEntry?: (id: string, updates: Record<string, unknown>) => void;
   currentCollectionId?: string;
   isPlayerView?: boolean;
   /** Atlas's DM screen (its statblocks), drawn over the map. */

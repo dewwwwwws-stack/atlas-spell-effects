@@ -501,6 +501,8 @@ export interface RollRow {
   own?: { saved: { rolled: number; damage: number; why?: string }; failed: { rolled: number; damage: number; why?: string } };
   /** Temporary hit points it gives this creature. */
   temp?: number;
+  /** A roll applied by hand (a player's, from the dice log): halved for a save, and its whole amount. */
+  half?: boolean; whole?: number;
 }
 
 /** Damage of a type on a creature: immune none, resistant half (rounded down), vulnerable double. */

@@ -453,3 +453,11 @@ The add-on's code: MIT (see `LICENSE`). JB2A's animations are not part of it. Th
 
 ## Building
 `npm install`, then `npm run build` (makes `main.js`). `npm run check` type-checks, and `npm run lint` runs Obsidian's own code rules. Pushing a tag such as `1.0.1` makes a GitHub release with `main.js`, `manifest.json` and `styles.css` (see `.github/workflows/release.yml`). Set the same version in `manifest.json` and `versions.json` first.
+
+### Applying a player's roll
+
+Right-click a roll in Atlas's dice (its card, the dice log, or the table's log on Atlas Online) to apply its total: **Damage**, **Half damage** or **Healing**, then click creatures on the map (Shift+click: half), or to the tokens you have selected, or to a combatant in the initiative tracker with no token on the map. A **middle-click** on a roll goes straight to clicking creatures. It makes a card: change any creature's damage, **Saved: half**, add more (**Add: click creatures**, **Add from initiative…**), then **Apply**.
+
+### Combatants with no token
+
+Players at the table and enemies added by name in Atlas's initiative tracker, with no token on the map, are in a spell's list of targets too. Their rolls go on a card. Atlas keeps no hit points for them, so applying it tells you what to tell them.

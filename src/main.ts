@@ -14,7 +14,7 @@ import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES 
 import { paletteOf } from './elements';
 import { rollSpecOf, statsOf, rollAgainst, addExtra, type RollSpec, type CastRoll, type Edge, type Stats } from './rolls';
 import { IN_SPELL_ID, IN_SPELL, ROUND_SECS, idsOf, upFor, timeOf, secondsOf, spellConditions, type ConditionDef } from './conditions';
-import { call, field, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement } from './atlas';
+import { call, field, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike } from './atlas';
 import { FolderSuggest, BaseSuggest } from './suggest';
 import { SpellNames, StatblockLinker, abilityLinksOf, type SpellLink } from './statblocks';
 import { areaOf, abilityEntry, targetOf, fallbackArea, describe, rangeOf, teleportOf, walkOf, thenOf, toGame, type Walk, setRules, unitLabel, square, squares, fromFeet, type GameUnitType, type Area, type Shape, type SpellEntry, type WallBlocks } from './areas';
@@ -107,6 +107,8 @@ interface Caught {
   roll?: CastRoll; spec?: RollSpec; by?: string; level?: number | null; edge?: Edge; slot?: number;
   /** The attacker's extra damage on a hit (Sneak Attack), offered as buttons; and those already added. */
   extras?: { name: string; dice: string; type?: string }[]; added?: string[];
+  /** A roll from Atlas's dice (a player's), its total applied by hand to creatures picked: damage, or healing. */
+  manual?: { total: number; heal?: boolean };
 }
 /** A card's row in words: its roll and what came of it ("17+5 = 22 vs AC 15: hit, 14"). */
 function rowText(r: import('./rolls').RollRow, withDamage = true): string {
@@ -124,6 +126,9 @@ export function cellsAcross(size: unknown): number {
   const s = typeof size === 'number' && size > 0 ? size : 1;
   return Math.max(0.5, 2 * s - 1);
 }
+
+/** A target that's a combatant of the initiative tracker with no token: `init:` and its entry's id. */
+const INIT = 'init:';
 
 /** A press on a Multiattack's attack buttons (not on the map under them). */
 const onAlts = (e: Event): boolean => !!(e.target as Element | null)?.closest?.('.sfx-alts');
@@ -697,6 +702,7 @@ export default class AtlasSpellEffects extends Plugin {
   onunload(): void {
     window.clearTimeout(this.condTimer);
     this.placing?.stop();
+    this.manualPick?.();
     if (this.loop) window.cancelAnimationFrame(this.loop);
     // Atlas's movement ruler as it was
     for (const undo of this.rulerUndo) undo();
@@ -768,6 +774,14 @@ export default class AtlasSpellEffects extends Plugin {
       l.context = (link, how) => this.buttonMenu(link, how);
       // an ability's name right-clicked: give it a button by hand, or change or take away the one given
       this.registerDomEvent(d, 'contextmenu', (ev: MouseEvent) => this.abilityMenu(ev, l), { capture: true });
+      // a roll in Atlas's dice (its card, its log, the table's log) right-clicked: its total to creatures; a middle click: straight to picking them
+      this.registerDomEvent(d, 'contextmenu', (ev: MouseEvent) => this.rollMenu(ev), { capture: true });
+      this.registerDomEvent(d, 'mousedown', (ev: MouseEvent) => { if (ev.button === 1 && this.rollAt(ev.target)) { ev.preventDefault(); ev.stopPropagation(); } }, { capture: true });
+      this.registerDomEvent(d, 'auxclick', (ev: MouseEvent) => {
+        if (ev.button !== 1) return; const r = this.rollAt(ev.target); if (!r) return;
+        ev.preventDefault(); ev.stopPropagation();
+        this.applyRollBy(r, { heal: false, half: false, pick: true });
+      }, { capture: true });
       l.start(); this.linkers.set(d, l);
     }
     for (const [d, l] of this.linkers) if (!docs.has(d) || !d.defaultView) { l.stop(); this.linkers.delete(d); }
@@ -1240,15 +1254,19 @@ export default class AtlasSpellEffects extends Plugin {
     });
     // a creature to cast it on, straight from the list (in range of the caster, nearest first)
     const a = p.area;
-    if (a.target && !a.self && tab && (a.target !== 'bolt' || here)) {
-      const list = this.targetsFor(tab, p, here?.id);
+    if (a.target && !a.self && tab) {
+      // (a bolt from a caster not on the map: only those not on it either, where nothing's drawn)
+      const all = this.targetsFor(tab, p, here?.id).filter((k) => a.target !== 'bolt' || here || k.tokenless);
+      // those on the map, nearest first, up to 12; then every one in the initiative tracker with no token (never cut off)
+      const max = 12;
+      const onMap = all.filter((k) => !k.tokenless), off = all.filter((k) => k.tokenless);
+      const list = [...onMap.slice(0, max), ...off];
       if (list.length) {
         menu.addSeparator();
-        const max = 12;
-        for (const k of list.slice(0, max)) {
-          menu.addItem((i) => i.setTitle(k.ft === null ? k.name : `${k.name}   ·   ${k.ft} ${unitLabel()}`).setIcon('crosshair').onClick(() => { this.leaveDmScreen(how.statblock); this.castOnTarget(tab, p, k.id, here?.id); }));
+        for (const k of list) {
+          menu.addItem((i) => i.setTitle(k.tokenless ? `${k.name}   ·   in initiative, no token` : k.ft === null ? k.name : `${k.name}   ·   ${k.ft} ${unitLabel()}`).setIcon(k.tokenless ? 'swords' : 'crosshair').onClick(() => { this.leaveDmScreen(how.statblock); this.castOnTarget(tab, p, k.id, here?.id); }));
         }
-        if (list.length > max) menu.addItem((i) => i.setTitle(`${list.length - max} more: click them on the map`).setDisabled(true));
+        if (onMap.length > max) menu.addItem((i) => i.setTitle(`${onMap.length - max} more: click them on the map`).setDisabled(true));
         menu.addSeparator();
       } else if (here && p.range) {
         menu.addItem((i) => i.setTitle(`No one within ${p.range} ${unitLabel()}`).setIcon('crosshair').setDisabled(true));
@@ -2016,7 +2034,25 @@ export default class AtlasSpellEffects extends Plugin {
     return { x: tok.x, y: tok.y, r: (cellsAcross(tok.size) * cell) / 2, rot: ((Number(tok.rotation) || 0) * Math.PI) / 180 };
   }
 
-  tokenName(t: Tab, id: string): string { const tok = t.store.getState()?.objects?.tokens?.[id]; return String(tok?.name || tok?.label || 'a token'); }
+  tokenName(t: Tab, id: string): string {
+    const e = this.entryOf(t, id); if (e) return e.name || 'a combatant';
+    const tok = t.store.getState()?.objects?.tokens?.[id]; return String(tok?.name || tok?.label || 'a token');
+  }
+
+  /**
+   * A combatant of Atlas's initiative tracker without a token on the map (a player at the table, an enemy added by
+   * name), by the id Combat+ gives it as a target: `init:` and its entry's id.
+   */
+  entryOf(t: Tab, id: string): InitiativeEntryLike | null {
+    if (!id.startsWith(INIT)) return null;
+    const want = id.slice(INIT.length);
+    return (t.store.getState()?.initiative?.entries ?? []).find((e) => e?.id === want) ?? null;
+  }
+  /** The combatants in Atlas's initiative tracker with no token on this map, as targets. */
+  tokenlessCombatants(t: Tab): { id: string; name: string }[] {
+    const toks = t.store.getState()?.objects?.tokens ?? {};
+    return (t.store.getState()?.initiative?.entries ?? []).filter((e) => e && e.id && (!e.tokenId || !toks[e.tokenId])).map((e) => ({ id: INIT + e.id, name: e.name || 'a combatant' }));
+  }
 
   /** Snapping to the grid: the setting, turned round while Alt is held. */
   snapOn(ev?: { altKey?: boolean } | null): boolean { return this.settings.snap !== !!ev?.altKey; }
@@ -2615,9 +2651,12 @@ export default class AtlasSpellEffects extends Plugin {
   /** A condition put on a creature from a hit card (once; not tracked: you take it off). */
   giveCondition(map: string, token: string, name: string, b?: HTMLElement): void {
     const t = this.atlasTabs().find((x) => this.mapOf(x) === map); const st = t?.store.getState?.();
-    if (!t || !st || typeof st.setTokensCondition !== 'function') return;
+    if (!t || !st) return;
     const [id] = idsOf([name], this.conditionDefs(t)); if (!id) { new Notice(`Combat+: no “${name}” condition in this collection.`); return; }
-    st.setTokensCondition([token], id, true);
+    // (one in the initiative tracker with no token keeps its conditions there)
+    const en = this.entryOf(t, token);
+    if (en) { if (typeof st.updateInitiativeEntry !== 'function') return; st.updateInitiativeEntry(en.id, { conditions: [...new Set([...(en.conditions ?? []), id])] }); }
+    else { if (typeof st.setTokensCondition !== 'function') return; st.setTokensCondition([token], id, true); }
     if (b) { b.textContent = `${name} given`; b.toggleAttribute('disabled', true); }
   }
   conditionNames(t: Tab | null = this.atlasTab()): string[] { return this.conditionDefs(t).filter((c) => c.id !== IN_SPELL_ID).map((c) => c.name); }
@@ -3096,6 +3135,8 @@ export default class AtlasSpellEffects extends Plugin {
   }
   /** Whether a card has nothing left to do: no damage, healing or temp HP to apply, no player's save or Legendary Resistance to answer. */
   private cardDone(c: Caught): boolean {
+    // (a roll to apply by hand with no one on it yet: waiting for them)
+    if (c.manual && !c.roll?.rows.length) return false;
     return !!c.roll && !c.roll.rows.some((r) => (!r.applied && (r.damage > 0 || !!r.temp)) || !!r.own || (!!r.onSave && !r.applied));
   }
   /** Whether a card has damage, healing or temp HP still to apply. */
@@ -3153,7 +3194,7 @@ export default class AtlasSpellEffects extends Plugin {
   /** A creature's statblock numbers (AC, saves, resistances, its spell DC): from its note's properties and statblock. */
   async statsOfToken(t: Tab, id: string | undefined): Promise<Stats | null> {
     if (!id) return null;
-    const tok = t.store.getState()?.objects?.tokens?.[id] as Record<string, unknown> | undefined;
+    const tok = (this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id]) as Record<string, unknown> | undefined;
     for (const key of ['statblockPath', 'notePath'] as const) {
       const path = tok?.[key]; if (typeof path !== 'string' || !path) continue;
       const f = this.app.vault.getAbstractFileByPath(path); if (!(f instanceof TFile)) continue;
@@ -3183,7 +3224,20 @@ export default class AtlasSpellEffects extends Plugin {
     if (caster) await this.chooseBonuses(t, by!, caster, spec);
     const c0 = by ? this.tokenOf(t, by) : null;
     const map = this.mapOf(t);
-    const targets = await Promise.all(ids.map(async (k) => {
+    const targets = await Promise.all(ids.map((k) => this.rollTarget(t, k, c0, map)));
+    const level = this.levelOf(t, by);
+    const roll = rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...(by ? { casterConds: this.condNames(t, by) } : {}) });
+    const c: Caught = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...(by ? { by } : {}), level, edge, ...(slot ? { slot } : {}), ...(spec.kind === 'attack' && caster?.extras?.length ? { extras: caster.extras } : {}) };
+    const at = this.settings.caught.findIndex((x) => x.id === id);
+    if (at >= 0) this.settings.caught[at] = c; else this.settings.caught.push(c);
+    if (this.dmReturn && this.mapOf(this.dmReturn.tab) === map) this.dmReturn.cards.add(id);
+    this.saveSoon(); this.wake();
+    if (this.settings.rollPost) void this.postRoll(c);
+    return roll;
+  }
+
+  /** A creature as a roll's target: its statblock, conditions, how far from the caster, whether it's hurt, whether its player rolls. */
+  private async rollTarget(t: Tab, k: string, c0: TokenAt | null, map: string): Promise<import('./rolls').Target> {
       const tk = this.tokenOf(t, k);
       // as the rules count it: next to the caster is 5 ft (a square), one square between them 10 ft
       const feet = c0 && tk ? this.feetApart(t, c0, tk) : undefined;
@@ -3195,16 +3249,21 @@ export default class AtlasSpellEffects extends Plugin {
       const hurt = !!hk && hp[hk.key].max > 0 && (hk.fills ? hp[hk.key].current > 0 : hp[hk.key].current < hp[hk.key].max);
       const own = this.settings.rollWho === 'npcs' && this.isPC(t, k);
       return { id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), ...(feet !== undefined ? { feet: Math.round(feet * 10) / 10 } : {}), ...(hurt ? { hurt } : {}), ...(own ? { own } : {}) };
-    }));
-    const level = this.levelOf(t, by);
-    const roll = rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...(by ? { casterConds: this.condNames(t, by) } : {}) });
-    const c: Caught = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...(by ? { by } : {}), level, edge, ...(slot ? { slot } : {}), ...(spec.kind === 'attack' && caster?.extras?.length ? { extras: caster.extras } : {}) };
-    const at = this.settings.caught.findIndex((x) => x.id === id);
-    if (at >= 0) this.settings.caught[at] = c; else this.settings.caught.push(c);
-    if (this.dmReturn && this.mapOf(this.dmReturn.tab) === map) this.dmReturn.cards.add(id);
+  }
+
+  /**
+   * One more creature on a spell's card, rolled for as the rest were (a player at the table caught in a Fireball,
+   * in the initiative tracker with no token): its row added, the others left as they were rolled.
+   */
+  async addToCard(cardId: string, k: string): Promise<void> {
+    const c = this.settings.caught.find((x) => x.id === cardId); if (!c?.roll || !c.spec || c.roll.rows.some((r) => r.id === k)) return;
+    const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (!t) return;
+    const caster = await this.statsOfToken(t, c.by);
+    const target = await this.rollTarget(t, k, c.by ? this.tokenOf(t, c.by) : null, c.map);
+    const more = rollAgainst(c.spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? 'normal', slot: c.slot ?? null, ...(c.by ? { casterConds: this.condNames(t, c.by) } : {}) });
+    const row = more.rows[0]; if (!row) return;
+    c.roll.rows.push(row); c.tokens.push({ id: k, name: target.name });
     this.saveSoon(); this.wake();
-    if (this.settings.rollPost) void this.postRoll(c);
-    return roll;
   }
 
   /** A card's rolls as one line each, posted to Atlas's table log (as the GM), when a table is running. */
@@ -3218,7 +3277,7 @@ export default class AtlasSpellEffects extends Plugin {
 
   /** A token's conditions as names (and ids), for rolls: Paralyzed, Prone… */
   condNames(t: Tab, id: string): string[] {
-    const ids = ((t.store.getState()?.objects?.tokens?.[id] as { conditions?: unknown } | undefined)?.conditions ?? []) as unknown[];
+    const ids = (((this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id]) as { conditions?: unknown } | undefined)?.conditions ?? []) as unknown[];
     const defs = this.conditionDefs(t);
     return ids.map((x) => String(x)).map((x) => defs.find((d) => d.id === x)?.name ?? x);
   }
@@ -3246,6 +3305,125 @@ export default class AtlasSpellEffects extends Plugin {
     return { key, value: res[key]?.current ?? 0, max: res[key]?.max ?? 0 };
   }
 
+  // ── a roll from Atlas's dice (a player's), applied by hand ──
+
+  /**
+   * The roll an element of Atlas's dice belongs to: a roll's card (its toast, the players' rolls too), an entry of its
+   * dice log, or a roll in the table's log (Atlas Online): its total, who rolled it, what for, and its dice.
+   */
+  rollAt(target: EventTarget | null): { total: number; who: string; what: string; formula: string } | null {
+    const el = (target as Element | null)?.closest?.('.atlas-dice-toast, .dice-log-entry, .atlas-online-log__row--roll');
+    if (!el) return null;
+    const txt = (sel: string) => (el.querySelector(sel)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const pick = (...sels: string[]) => sels.map(txt).find(Boolean) ?? '';
+    const totalText = pick('.atlas-dice-toast__total', '.dice-log-entry__total', '.atlas-online-log__roll-total');
+    const m = /-?\d+/.exec(totalText); if (!m) return null;          // still rolling ("…")
+    return {
+      total: Number(m[0]),
+      who: pick('.atlas-dice-toast__name', '.dice-log-entry__token-name', '.atlas-online-log__roll-who'),
+      what: pick('.atlas-dice-toast__ability', '.dice-log-entry__ability-name', '.atlas-online-log__roll-ability', '.atlas-online-log__roll-flavor'),
+      formula: pick('.atlas-dice-toast__formula', '.dice-log-entry__formula', '.atlas-online-log__roll-formula'),
+    };
+  }
+
+  /** A roll right-clicked: its total as damage (whole or half) or healing, to creatures clicked on the map or those selected. */
+  rollMenu(ev: MouseEvent): void {
+    const r = this.rollAt(ev.target); if (!r) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const t = this.atlasTab();
+    const sel = t ? ((t.store.getState()?.selectedIds ?? []) as string[]).filter((id) => !!t.store.getState()?.objects?.tokens?.[id]) : [];
+    const half = Math.floor(r.total / 2);
+    const menu = new Menu();
+    menu.addItem((i) => i.setTitle(`${[r.who, r.what].filter(Boolean).join(': ') || 'Roll'}   ·   ${r.total}`).setIcon('dices').setDisabled(true));
+    menu.addSeparator();
+    menu.addItem((i) => i.setTitle(`Damage ${r.total}: click creatures on the map (middle-click the roll)`).setIcon('swords').onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: true })));
+    menu.addItem((i) => i.setTitle(`Half damage ${half} (saved): click creatures`).setIcon('shield-half').onClick(() => this.applyRollBy(r, { heal: false, half: true, pick: true })));
+    menu.addItem((i) => i.setTitle(`Healing ${r.total}: click creatures`).setIcon('heart-pulse').onClick(() => this.applyRollBy(r, { heal: true, half: false, pick: true })));
+    if (sel.length) {
+      menu.addSeparator();
+      menu.addItem((i) => i.setTitle(`Damage ${r.total} to the ${sel.length === 1 ? 'one' : sel.length} selected`).setIcon('swords').onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: false, ids: sel })));
+      menu.addItem((i) => i.setTitle(`Half damage ${half} to the ${sel.length === 1 ? 'one' : sel.length} selected`).setIcon('shield-half').onClick(() => this.applyRollBy(r, { heal: false, half: true, pick: false, ids: sel })));
+      menu.addItem((i) => i.setTitle(`Healing ${r.total} to the ${sel.length === 1 ? 'one' : sel.length} selected`).setIcon('heart-pulse').onClick(() => this.applyRollBy(r, { heal: true, half: false, pick: false, ids: sel })));
+    }
+    // those in the initiative tracker with no token on the map (an enemy added by name, a player at the table): straight onto its card
+    const off = t ? this.tokenlessCombatants(t) : [];
+    if (off.length) {
+      menu.addSeparator();
+      for (const k of off.slice(0, 10)) menu.addItem((i) => i.setTitle(`Damage ${r.total} to ${k.name}   ·   no token`).setIcon('swords').onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: false, ids: [k.id] })));
+      if (off.length > 10) menu.addItem((i) => i.setTitle(`${off.length - 10} more: Add from initiative… on its card`).setDisabled(true));
+    }
+    menu.showAtPosition({ x: ev.clientX, y: ev.clientY }, (ev.target as Element).ownerDocument);
+  }
+
+  /**
+   * A roll's card for applying it by hand: a row for each creature, its damage whole or halved (a row's Half button,
+   * or Shift as it's clicked), changed as you like, applied with the card's Apply as any roll is (temporary hit points
+   * first; hit points that fill). `pick`: creatures clicked on the map after, one by one.
+   */
+  applyRollBy(r: { total: number; who: string; what: string; formula: string }, how: { heal: boolean; half: boolean; pick: boolean; ids?: string[] }): void {
+    const t = this.atlasTab(); if (!t) { new Notice('Combat+: open an Atlas map first.'); return; }
+    const id = uid(), map = this.mapOf(t);
+    const name = [r.who, r.what].filter(Boolean).join(': ') || 'A roll';
+    const c: Caught = { id, map, name, tokens: [], manual: { total: r.total, ...(how.heal ? { heal: true } : {}) }, roll: { header: `${how.heal ? 'heals' : 'deals'} ${r.total}`, damageText: r.formula ? `${r.formula} = ${r.total}` : '', rows: [] } };
+    this.settings.caught.push(c);
+    for (const k of how.ids ?? []) this.addToManual(id, k, how.half);
+    this.saveSoon(); this.wake();
+    if (how.pick) this.pickForManual(t, id, how.half);
+  }
+
+  /** A creature put on a hand-applied roll's card (or, already on it, taken off). */
+  addToManual(cardId: string, token: string, half = false): void {
+    const c = this.settings.caught.find((x) => x.id === cardId); if (!c?.roll || !c.manual) return;
+    const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (!t) return;
+    const at = c.roll.rows.findIndex((x) => x.id === token);
+    if (at >= 0) { if (!c.roll.rows[at].applied) { c.roll.rows.splice(at, 1); c.tokens = c.tokens.filter((k) => k.id !== token); } }
+    else {
+      const whole = c.manual.total, dmg = half ? Math.floor(whole / 2) : whole;
+      c.roll.rows.push({ id: token, name: this.tokenName(t, token), outcome: c.manual.heal ? 'heal' : 'damage', rolled: whole, damage: dmg, whole, ...(half ? { half: true } : {}) });
+      c.tokens.push({ id: token, name: this.tokenName(t, token) });
+    }
+    this.saveSoon(); this.wake();
+  }
+
+  /** A hand-applied roll's row: its damage halved (a save), or whole again. */
+  halveRow(cardId: string, token: string): void {
+    const c = this.settings.caught.find((x) => x.id === cardId); const r = c?.roll?.rows.find((x) => x.id === token);
+    if (!r || r.applied || r.whole === undefined) return;
+    r.half = !r.half; if (!r.half) delete r.half;
+    r.damage = r.half ? Math.floor(r.whole / 2) : r.whole;
+    this.saveSoon(); this.wake();
+  }
+
+  /** Creatures clicked on the map, one after another, onto a hand-applied roll's card: Shift for half; Enter, Esc or a right-click when done. */
+  /** Creatures being clicked onto a hand-applied roll's card: how to stop. */
+  private manualPick: (() => void) | null = null;
+  pickForManual(tab: Tab, cardId: string, half: boolean): void {
+    this.placing?.stop();
+    const c = this.settings.caught.find((x) => x.id === cardId); if (!c?.manual) return;
+    const doc = tab.canvas.ownerDocument;
+    const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: 'sfx-hint' });
+    const say = (pre = '') => { const n = c.roll?.rows.length ?? 0; hint.textContent = `${pre}${c.name} (${c.manual!.heal ? 'heals' : half ? `half: ${Math.floor(c.manual!.total / 2)}` : c.manual!.total}): click creatures to put them on its card (again: take off)${c.manual!.heal ? '' : '  ·  Shift+click: half'}  ·  ${n ? `${n} so far  ·  ` : ''}Enter or right-click when done, then Apply on the card`; };
+    say();
+    const opts = { capture: true } as AddEventListenerOptions;
+    const inside = (e: MouseEvent) => { const r = tab.canvas.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+    const stop = () => { doc.removeEventListener('pointerdown', down, opts); doc.removeEventListener('keydown', key, opts); doc.removeEventListener('contextmenu', ctx, opts); window.setTimeout(() => doc.removeEventListener('click', eat, opts), 0); hint.remove(); if (this.manualPick === stop) this.manualPick = null; };
+    const eat = (e: Event) => { if (inside(e as MouseEvent)) { e.preventDefault(); e.stopPropagation(); } };
+    const down = (e: PointerEvent) => {
+      if (!inside(e) || e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      const r = tab.canvas.getBoundingClientRect();
+      const w = call<Point>(tab.viewport, 'toWorld', e.clientX - r.left, e.clientY - r.top);
+      const tok = w ? this.tokenAt(tab, { x: w.x, y: w.y }) : null;
+      if (!tok) { say('That is not a token. '); return; }
+      this.addToManual(cardId, tok.id, half || e.shiftKey);
+      say();
+    };
+    const ctx = (e: MouseEvent) => { if (!inside(e)) return; e.preventDefault(); e.stopPropagation(); stop(); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); stop(); } };
+    this.manualPick?.(); this.manualPick = stop;
+    doc.addEventListener('pointerdown', down, opts); doc.addEventListener('keydown', key, opts); doc.addEventListener('click', eat, opts); doc.addEventListener('contextmenu', ctx, opts);
+  }
+
   /** A card's damage taken off its creatures' hit points in Atlas (one undo step); each row once. */
   applyRoll(id: string): void {
     const c = this.settings.caught.find((x) => x.id === id); if (!c?.roll) return;
@@ -3253,8 +3431,11 @@ export default class AtlasSpellEffects extends Plugin {
     const st = t.store.getState(); const toks = st?.objects?.tokens ?? {};
     const changes: { id: string; changes: Record<string, unknown> }[] = [];
     let missing = 0;
+    const tell: string[] = [];
     for (const r of c.roll.rows) {
       if (r.applied || !(r.damage > 0 || (r.temp ?? 0) > 0)) continue;
+      // one in the initiative tracker with no token: no hit points in Atlas to change; said, for you to tell them
+      if (this.entryOf(t, r.id)) { tell.push(`${r.name}: ${r.outcome === 'heal' ? `heals ${r.damage}` : r.damage > 0 ? `${r.damage} damage` : ''}${r.temp ? `${r.damage > 0 ? ', ' : ''}${r.temp} temp HP` : ''}`); r.applied = true; continue; }
       const tok = toks[r.id] as { resources?: Record<string, { current: number; max: number }> } | undefined;
       const res = { ...(tok?.resources ?? {}) };
       const hpr = this.hpOf(t, res); const key = hpr?.key;
@@ -3275,6 +3456,7 @@ export default class AtlasSpellEffects extends Plugin {
     }
     if (changes.length && typeof st?.updateTokens === 'function') st.updateTokens(changes);
     if (missing) new Notice(`Combat+: ${missing} creature${missing === 1 ? ' has' : 's have'} no hit points in Atlas; take their damage off by hand.`);
+    if (tell.length) new Notice(`Combat+: no token, so tell them: ${tell.join(' · ')}`, 12000);
     this.saveSoon(); this.wake();
   }
 
@@ -3354,6 +3536,11 @@ export default class AtlasSpellEffects extends Plugin {
               this.caughtActs.set(b, () => this.ownSave(c.id, r.id, saved));
             }
           }
+          // a roll applied by hand: halved for a save, or whole
+          if (c.manual && !c.manual.heal && r.whole !== undefined && !r.applied) {
+            const b = left.createEl('button', { cls: 'sfx-roll-btn sfx-roll-half' + (r.half ? ' is-on' : ''), text: r.half ? 'Half (saved): whole again' : 'Saved: half' }); b.dataset.act = '1';
+            this.caughtActs.set(b, () => this.halveRow(c.id, r.id));
+          }
           if (r.onSave && !r.applied) {
             const b = left.createEl('button', { cls: 'sfx-roll-btn sfx-roll-lr', text: 'Use Legendary Resistance' }); b.dataset.act = '1';
             this.caughtActs.set(b, () => this.useLegendary(c.id, r.id));
@@ -3362,7 +3549,7 @@ export default class AtlasSpellEffects extends Plugin {
           if (c.spec?.conds?.length && ['failed', 'hit', 'crit', 'unknown'].includes(r.outcome)) {
             for (const name of c.spec.conds) {
               const [cid] = t3 ? idsOf([name], this.conditionDefs(t3)) : [];
-              const on = !!cid && !!t3 && ((t3.store.getState?.()?.objects?.tokens?.[r.id]?.conditions ?? [])).includes(cid);
+              const on = !!cid && !!t3 && (((t3 && this.entryOf(t3, r.id)) ?? t3.store.getState?.()?.objects?.tokens?.[r.id])?.conditions ?? []).includes(cid);
               const b = left.createEl('button', { cls: 'sfx-roll-btn sfx-roll-cond', text: on ? `${name} given` : `Give ${name}` }); b.dataset.act = '1';
               if (on) b.toggleAttribute('disabled', true);
               this.caughtActs.set(b, () => this.giveCondition(c.map, r.id, name, b));
@@ -3376,8 +3563,28 @@ export default class AtlasSpellEffects extends Plugin {
         const acts = card.createDiv({ cls: 'sfx-roll-acts' });
         const act = (text: string, fn: () => void, cls = '') => { const b = acts.createEl('button', { cls: 'sfx-roll-btn ' + cls, text }); b.dataset.act = '1'; this.caughtActs.set(b, fn); return b; };
         const left = c.roll.rows.some((r) => !r.applied && (r.damage > 0 || (r.temp ?? 0) > 0));
+        // a roll applied by hand: more creatures, clicked on the map or from the initiative tracker (those with no token too)
+        // (a spell's card: one more rolled for, from the initiative tracker: a player at the table caught in it, with no token)
+        if (c.manual || (c.spec && !c.roll.rows.some((r) => r.applied))) {
+          if (c.manual && !c.roll.rows.length) card.createDiv({ cls: 'sfx-roll-effect', text: 'Click creatures on the map to put them here (Shift+click: half).' });
+          if (c.manual) act('Add: click creatures', () => { const t4 = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t4) this.pickForManual(t4, c.id, false); });
+          const t4 = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
+          const fight = t4 ? (t4.store.getState()?.initiative?.entries ?? []).filter((e) => e?.id) : [];
+          if (t4 && fight.length) {
+            const sel = acts.createEl('select', { cls: 'sfx-roll-slot sfx-roll-add', attr: { 'aria-label': 'Add a combatant' } });
+            sel.createEl('option', { value: '', text: 'Add from initiative…' });
+            const toks = t4.store.getState()?.objects?.tokens ?? {};
+            for (const e of fight) {
+              const k = e.tokenId && toks[e.tokenId] ? e.tokenId : INIT + e.id;
+              if (c.roll.rows.some((x) => x.id === k)) continue;
+              sel.createEl('option', { value: k, text: k.startsWith(INIT) ? `${e.name} (no token)` : e.name });
+            }
+            if (sel.options.length < 2) sel.remove();
+            sel.addEventListener('change', () => { if (!sel.value) return; if (c.manual) this.addToManual(c.id, sel.value); else void this.addToCard(c.id, sel.value); });
+          }
+        }
         // (nothing to apply where it deals no damage and gives no hit points: a grapple, a charm)
-        if (c.spec?.damage.length !== 0 || c.spec?.weapon || c.roll.rows.some((r) => r.temp || r.damage > 0)) act(left ? (c.spec?.kind === 'heal' ? 'Apply healing' : c.roll.rows.some((r) => r.damage > 0) ? 'Apply damage' : 'Give temp HP') : 'Applied', () => this.applyRoll(c.id), 'mod-cta').toggleAttribute('disabled', !left);
+        if (c.spec?.damage.length !== 0 || c.spec?.weapon || c.roll.rows.some((r) => r.temp || r.damage > 0)) act(left ? (c.spec?.kind === 'heal' || c.manual?.heal ? 'Apply healing' : c.roll.rows.some((r) => r.damage > 0) ? 'Apply damage' : 'Give temp HP') : 'Applied', () => this.applyRoll(c.id), 'mod-cta').toggleAttribute('disabled', !left);
         const again = (edge: Edge, slot = c.slot) => () => { const t2 = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, slot); };
         // a higher slot (a spell that does more with one): rolled again at it
         if (c.spec?.level && (c.spec.upcast || c.spec.tempUp) && !c.roll.rows.some((r) => r.applied)) {
@@ -4246,6 +4453,7 @@ export default class AtlasSpellEffects extends Plugin {
    * statblock note).
    */
   isPC(t: Tab, id: string): boolean {
+    const en = this.entryOf(t, id); if (en) return !!en.partyMemberId || en.isNPC === false;
     const tok = t.store.getState()?.objects?.tokens?.[id] as { playerCharacter?: boolean; assetId?: string; imagePath?: string; statblockPath?: string } | undefined;
     if (!tok) return false;
     if (tok.playerCharacter === true) return true;
@@ -4290,12 +4498,12 @@ export default class AtlasSpellEffects extends Plugin {
   }
 
   /** The creatures a targeted spell could go on: in its range of the caster, nearest first (no caster: everyone). */
-  targetsFor(t: Tab, pending: Pending, caster?: string): { id: string; name: string; ft: number | null }[] {
+  targetsFor(t: Tab, pending: Pending, caster?: string): { id: string; name: string; ft: number | null; tokenless?: boolean }[] {
     const toks = t.store.getState()?.objects?.tokens ?? {};
     const c = caster ? this.tokenOf(t, caster) : null;
     const ppf = pxPerFoot(this.scaleOf(t));
     const reach = c && pending.range && pending.range > 0 ? pending.range * ppf : Infinity;
-    const out: { id: string; name: string; ft: number | null }[] = [];
+    const out: { id: string; name: string; ft: number | null; tokenless?: boolean }[] = [];
     for (const id of Object.keys(toks)) {
       if (id === caster) continue;
       const k = this.tokenOf(t, id); if (!k) continue;
@@ -4304,11 +4512,23 @@ export default class AtlasSpellEffects extends Plugin {
       if (ft * ppf > reach + 0.5 * ppf) continue;
       out.push({ id, name: this.tokenName(t, id), ft: c ? Math.round(ft / square()) * square() : null });
     }
-    return out.sort((x, y) => (x.ft ?? 0) - (y.ft ?? 0) || x.name.localeCompare(y.name));
+    out.sort((x, y) => (x.ft ?? 0) - (y.ft ?? 0) || x.name.localeCompare(y.name));
+    // and those in the initiative tracker with no token on the map (players at the table): where they are isn't known,
+    // so after the rest, whatever the range
+    for (const k of this.tokenlessCombatants(t)) out.push({ id: k.id, name: k.name, ft: null, tokenless: true });
+    return out;
   }
 
   /** A targeted spell cast straight on a creature (picked from the Cast menu), from its caster. */
   castOnTarget(t: Tab, pending: Pending, target: string, caster?: string): void {
+    // one in the initiative tracker with no token: nothing to show on the map; its rolls on a card
+    if (this.entryOf(t, target)) {
+      this.last = pending;
+      const first = pending.sequence?.length ? this.stepOf(pending, 0, {}) : pending;
+      if (!first.roll || !this.rollsFor(t, caster)) new Notice(`Combat+: ${first.name} on ${this.tokenName(t, target)} (no token on the map).`);
+      this.afterTarget(t, first, target, null, caster);
+      return;
+    }
     const k = this.tokenOf(t, target); if (!k) return;
     const c = caster ? this.tokenOf(t, caster) : null;
     this.last = pending;

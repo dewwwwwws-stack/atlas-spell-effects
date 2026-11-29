@@ -296,6 +296,9 @@ canvas.sfx-cursor-move{cursor:move}
 .sfx-roll-input{width:4.2em;text-align:right}
 .sfx-roll-acts{display:flex;gap:6px;padding-top:6px;flex-wrap:wrap}
 .sfx-roll-btn{font-size:var(--font-ui-smaller,12px);padding:2px 8px;height:auto}
+.sfx-roll-half{margin-top:2px;align-self:flex-start}
+.sfx-roll-half.is-on{background:var(--interactive-accent);color:var(--text-on-accent)}
+.sfx-roll-add{max-width:150px}
 
 /* settings: the chosen Bases under the row's text, full width */
 .sfx-bases-row { flex-wrap: wrap; }
