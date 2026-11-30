@@ -14,7 +14,7 @@ import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES 
 import { paletteOf } from './elements';
 import { rollSpecOf, statsOf, rollAgainst, addExtra, type RollSpec, type CastRoll, type Edge, type Stats } from './rolls';
 import { IN_SPELL_ID, IN_SPELL, ROUND_SECS, idsOf, upFor, timeOf, secondsOf, spellConditions, type ConditionDef } from './conditions';
-import { call, field, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike } from './atlas';
+import { call, field, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike, opsOf } from './atlas';
 import { FolderSuggest, BaseSuggest } from './suggest';
 import { SpellNames, StatblockLinker, abilityLinksOf, type SpellLink } from './statblocks';
 import { areaOf, abilityEntry, targetOf, fallbackArea, describe, rangeOf, teleportOf, walkOf, thenOf, toGame, type Walk, setRules, unitLabel, square, squares, fromFeet, type GameUnitType, type Area, type Shape, type SpellEntry, type WallBlocks } from './areas';
@@ -108,7 +108,7 @@ interface Caught {
   /** The attacker's extra damage on a hit (Sneak Attack), offered as buttons; and those already added. */
   extras?: { name: string; dice: string; type?: string }[]; added?: string[];
   /** A roll from Atlas's dice (a player's), its total applied by hand to creatures picked: damage, or healing. */
-  manual?: { total: number; heal?: boolean };
+  manual?: { total: number; heal?: boolean; temp?: boolean };
 }
 /** A card's row in words: its roll and what came of it ("17+5 = 22 vs AC 15: hit, 14"). */
 function rowText(r: import('./rolls').RollRow, withDamage = true): string {
@@ -2455,7 +2455,9 @@ export default class AtlasSpellEffects extends Plugin {
   /** Whether a map tab's Atlas keeps areas (0.15 on) and the add-on is to use them. */
   areasOn(t: Tab): boolean {
     const st = t.store.getState?.();
-    return (this.settings.atlasAreas || this.settings.online) && !!st && typeof st.addMeasure === 'function' && typeof st.deleteMeasure === 'function' && typeof st.updateMeasure === 'function' && !st.isPlayerView;
+    // (Atlas 0.21 on: changed and removed as any object, `patchObject` and `removeObjects`)
+    const ops = st ? opsOf(st) : null;
+    return (this.settings.atlasAreas || this.settings.online) && !!st && typeof st.addMeasure === 'function' && !!ops?.deleteMeasure && !!ops.updateMeasure && !st.isPlayerView;
   }
 
   /** Atlas's light for an effect's area: as the add-on would put it up, in Atlas's words; null for none. */
@@ -2481,10 +2483,11 @@ export default class AtlasSpellEffects extends Plugin {
       if (!this.areasOn(t)) {
         // switched off: the areas the add-on made go (the spells stay, drawn by the add-on alone)
         const st0 = t.store.getState?.(); const map0 = this.mapOf(t);
-        if (!st0 || st0.isPlayerView || typeof st0.deleteMeasure !== 'function') continue;
+        const del0 = st0 ? opsOf(st0).deleteMeasure : undefined;
+        if (!st0 || st0.isPlayerView || !del0) continue;
         for (const [id, rec] of Object.entries(this.settings.areas)) {
           if (rec.map !== map0) continue;
-          if (rec.mine && st0.objects?.measures?.[id]) this.untracked(t, () => st0.deleteMeasure!(id));
+          if (rec.mine && st0.objects?.measures?.[id]) this.untracked(t, () => del0(id));
           delete this.settings.areas[id]; changed = true;
         }
         for (const e of this.effects) if (e.map === map0 && e.measure) { delete e.measure; this.areaSeen.delete(e.id); this.areaLight.delete(e.id); changed = true; }
@@ -2547,14 +2550,14 @@ export default class AtlasSpellEffects extends Plugin {
         if (!seen || look !== seen.look) changes['effect'] = look || undefined;
         if (!seen || (seen.opts !== undefined && optsKey !== seen.opts)) Object.assign(changes, opts);
         if (Object.keys(changes).length) {
-          this.untracked(t, () => st.updateMeasure!(e.measure!, changes));
+          this.untracked(t, () => opsOf(st).updateMeasure!(e.measure!, changes));
           this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey, look, opts: seen?.opts !== undefined || !seen ? optsKey : undefined });
         }
       }
       // the areas of spells that have ended (or were undone): gone with them
       for (const [id, rec] of Object.entries(this.settings.areas)) {
         if (rec.map !== map || live.has(id)) continue;
-        if (rec.mine && measures[id]) this.untracked(t, () => st.deleteMeasure!(id));
+        if (rec.mine && measures[id]) this.untracked(t, () => opsOf(st).deleteMeasure!(id));
         delete this.settings.areas[id]; changed = true;
       }
     }
@@ -3339,11 +3342,13 @@ export default class AtlasSpellEffects extends Plugin {
     menu.addItem((i) => i.setTitle(`Damage ${r.total}: click creatures on the map (middle-click the roll)`).setIcon('swords').onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: true })));
     menu.addItem((i) => i.setTitle(`Half damage ${half} (saved): click creatures`).setIcon('shield-half').onClick(() => this.applyRollBy(r, { heal: false, half: true, pick: true })));
     menu.addItem((i) => i.setTitle(`Healing ${r.total}: click creatures`).setIcon('heart-pulse').onClick(() => this.applyRollBy(r, { heal: true, half: false, pick: true })));
+    menu.addItem((i) => i.setTitle(`Temp HP ${r.total}: click creatures`).setIcon('shield-plus').onClick(() => this.applyRollBy(r, { heal: false, temp: true, half: false, pick: true })));
     if (sel.length) {
       menu.addSeparator();
       menu.addItem((i) => i.setTitle(`Damage ${r.total} to the ${sel.length === 1 ? 'one' : sel.length} selected`).setIcon('swords').onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: false, ids: sel })));
       menu.addItem((i) => i.setTitle(`Half damage ${half} to the ${sel.length === 1 ? 'one' : sel.length} selected`).setIcon('shield-half').onClick(() => this.applyRollBy(r, { heal: false, half: true, pick: false, ids: sel })));
       menu.addItem((i) => i.setTitle(`Healing ${r.total} to the ${sel.length === 1 ? 'one' : sel.length} selected`).setIcon('heart-pulse').onClick(() => this.applyRollBy(r, { heal: true, half: false, pick: false, ids: sel })));
+      menu.addItem((i) => i.setTitle(`Temp HP ${r.total} to the ${sel.length === 1 ? 'one' : sel.length} selected`).setIcon('shield-plus').onClick(() => this.applyRollBy(r, { heal: false, temp: true, half: false, pick: false, ids: sel })));
     }
     // those in the initiative tracker with no token on the map (an enemy added by name, a player at the table): straight onto its card
     const off = t ? this.tokenlessCombatants(t) : [];
@@ -3360,11 +3365,11 @@ export default class AtlasSpellEffects extends Plugin {
    * or Shift as it's clicked), changed as you like, applied with the card's Apply as any roll is (temporary hit points
    * first; hit points that fill). `pick`: creatures clicked on the map after, one by one.
    */
-  applyRollBy(r: { total: number; who: string; what: string; formula: string }, how: { heal: boolean; half: boolean; pick: boolean; ids?: string[] }): void {
+  applyRollBy(r: { total: number; who: string; what: string; formula: string }, how: { heal: boolean; temp?: boolean; half: boolean; pick: boolean; ids?: string[] }): void {
     const t = this.atlasTab(); if (!t) { new Notice('Combat+: open an Atlas map first.'); return; }
     const id = uid(), map = this.mapOf(t);
     const name = [r.who, r.what].filter(Boolean).join(': ') || 'A roll';
-    const c: Caught = { id, map, name, tokens: [], manual: { total: r.total, ...(how.heal ? { heal: true } : {}) }, roll: { header: `${how.heal ? 'heals' : 'deals'} ${r.total}`, damageText: r.formula ? `${r.formula} = ${r.total}` : '', rows: [] } };
+    const c: Caught = { id, map, name, tokens: [], manual: { total: r.total, ...(how.heal ? { heal: true } : {}), ...(how.temp ? { temp: true } : {}) }, roll: { header: how.temp ? `gives ${r.total} temporary hit points` : `${how.heal ? 'heals' : 'deals'} ${r.total}`, damageText: r.formula ? `${r.formula} = ${r.total}` : '', rows: [] } };
     this.settings.caught.push(c);
     for (const k of how.ids ?? []) this.addToManual(id, k, how.half);
     this.saveSoon(); this.wake();
@@ -3379,7 +3384,9 @@ export default class AtlasSpellEffects extends Plugin {
     if (at >= 0) { if (!c.roll.rows[at].applied) { c.roll.rows.splice(at, 1); c.tokens = c.tokens.filter((k) => k.id !== token); } }
     else {
       const whole = c.manual.total, dmg = half ? Math.floor(whole / 2) : whole;
-      c.roll.rows.push({ id: token, name: this.tokenName(t, token), outcome: c.manual.heal ? 'heal' : 'damage', rolled: whole, damage: dmg, whole, ...(half ? { half: true } : {}) });
+      // (temporary hit points: as a spell gives them, the higher of those it has and these)
+      if (c.manual.temp) c.roll.rows.push({ id: token, name: this.tokenName(t, token), outcome: 'heal', rolled: whole, damage: 0, temp: whole });
+      else c.roll.rows.push({ id: token, name: this.tokenName(t, token), outcome: c.manual.heal ? 'heal' : 'damage', rolled: whole, damage: dmg, whole, ...(half ? { half: true } : {}) });
       c.tokens.push({ id: token, name: this.tokenName(t, token) });
     }
     this.saveSoon(); this.wake();
@@ -3402,7 +3409,7 @@ export default class AtlasSpellEffects extends Plugin {
     const c = this.settings.caught.find((x) => x.id === cardId); if (!c?.manual) return;
     const doc = tab.canvas.ownerDocument;
     const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: 'sfx-hint' });
-    const say = (pre = '') => { const n = c.roll?.rows.length ?? 0; hint.textContent = `${pre}${c.name} (${c.manual!.heal ? 'heals' : half ? `half: ${Math.floor(c.manual!.total / 2)}` : c.manual!.total}): click creatures to put them on its card (again: take off)${c.manual!.heal ? '' : '  ·  Shift+click: half'}  ·  ${n ? `${n} so far  ·  ` : ''}Enter or right-click when done, then Apply on the card`; };
+    const say = (pre = '') => { const n = c.roll?.rows.length ?? 0; hint.textContent = `${pre}${c.name} (${c.manual!.temp ? `temp HP ${c.manual!.total}` : c.manual!.heal ? 'heals' : half ? `half: ${Math.floor(c.manual!.total / 2)}` : c.manual!.total}): click creatures to put them on its card (again: take off)${c.manual!.heal || c.manual!.temp ? '' : '  ·  Shift+click: half'}  ·  ${n ? `${n} so far  ·  ` : ''}Enter or right-click when done, then Apply on the card`; };
     say();
     const opts = { capture: true } as AddEventListenerOptions;
     const inside = (e: MouseEvent) => { const r = tab.canvas.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
@@ -3537,7 +3544,7 @@ export default class AtlasSpellEffects extends Plugin {
             }
           }
           // a roll applied by hand: halved for a save, or whole
-          if (c.manual && !c.manual.heal && r.whole !== undefined && !r.applied) {
+          if (c.manual && !c.manual.heal && !c.manual.temp && r.whole !== undefined && !r.applied) {
             const b = left.createEl('button', { cls: 'sfx-roll-btn sfx-roll-half' + (r.half ? ' is-on' : ''), text: r.half ? 'Half (saved): whole again' : 'Saved: half' }); b.dataset.act = '1';
             this.caughtActs.set(b, () => this.halveRow(c.id, r.id));
           }
@@ -3566,7 +3573,7 @@ export default class AtlasSpellEffects extends Plugin {
         // a roll applied by hand: more creatures, clicked on the map or from the initiative tracker (those with no token too)
         // (a spell's card: one more rolled for, from the initiative tracker: a player at the table caught in it, with no token)
         if (c.manual || (c.spec && !c.roll.rows.some((r) => r.applied))) {
-          if (c.manual && !c.roll.rows.length) card.createDiv({ cls: 'sfx-roll-effect', text: 'Click creatures on the map to put them here (Shift+click: half).' });
+          if (c.manual && !c.roll.rows.length) card.createDiv({ cls: 'sfx-roll-effect', text: `Click creatures on the map to put them here${c.manual.heal || c.manual.temp ? '' : ' (Shift+click: half)'}.` });
           if (c.manual) act('Add: click creatures', () => { const t4 = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t4) this.pickForManual(t4, c.id, false); });
           const t4 = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
           const fight = t4 ? (t4.store.getState()?.initiative?.entries ?? []).filter((e) => e?.id) : [];
@@ -3673,7 +3680,7 @@ export default class AtlasSpellEffects extends Plugin {
    * on: there the marker is pressed as ever.
    */
   private dodgeLights(t: Tab, p: Point): void {
-    const st = t.store.getState?.(); if (!st || typeof st.updateLight !== 'function' || st.activeTool === 'wall') return;
+    const st = t.store.getState?.(); const upd = st ? opsOf(st).updateLight : undefined; if (!st || !upd || st.activeTool === 'wall') return;
     const tok = this.tokenAt(t, p); if (!tok) return;
     const map = this.mapOf(t), lights = st.objects?.lights ?? {};
     const at = this.tokenOf(t, tok.id); if (!at) return;
@@ -3686,12 +3693,13 @@ export default class AtlasSpellEffects extends Plugin {
       }
     }
     if (!back.length) return;
-    this.untracked(t, () => { for (const b of back) st.updateLight(b.id, { x: b.x + 1e7, y: b.y + 1e7 }); });
+    this.untracked(t, () => { for (const b of back) upd(b.id, { x: b.x + 1e7, y: b.y + 1e7 }); });
     const restore = () => {
       const now = t.store.getState?.(); if (!now) return;
       const have = back.filter((b) => { const l = now.objects?.lights?.[b.id]; return !!l && l.x > 5e6; });
       // (where its token is by now: a press that already moved it)
-      if (have.length) this.untracked(t, () => { for (const b of have) now.updateLight(b.id, { x: b.x, y: b.y }); });
+      const upd2 = opsOf(now).updateLight;
+      if (have.length && upd2) this.untracked(t, () => { for (const b of have) upd2(b.id, { x: b.x, y: b.y }); });
       this.wake();
     };
     window.setTimeout(restore, 0);
@@ -3701,7 +3709,7 @@ export default class AtlasSpellEffects extends Plugin {
   syncLights(now = Date.now()): void {
     let saved = false;
     for (const t of this.atlasTabs()) {
-      const st = t.store.getState?.(); if (!st || typeof st.addLight !== 'function') continue;
+      const st = t.store.getState?.(); const ops = st ? opsOf(st) : null; if (!st || !ops?.addLight || !ops.deleteLight || !ops.updateLight) continue;
       const map = this.mapOf(t);
       const lights = st.objects?.lights ?? {};
       if (!this.mapSeen.has(map)) this.mapSeen.set(map, now);
@@ -3710,8 +3718,8 @@ export default class AtlasSpellEffects extends Plugin {
       const orphans = this.settings.orphanLights.filter((o) => o.map === map);
       if (orphans.length) {
         for (const o of orphans) {
-          if (o.wall) { if (st.objects?.walls?.[o.id]) this.untracked(t, () => st.deleteWall(o.id)); }
-          else if (lights[o.id]) this.untracked(t, () => st.deleteLight(o.id));
+          if (o.wall) { if (st.objects?.walls?.[o.id] && ops.deleteWalls) this.untracked(t, () => ops.deleteWalls!([o.id])); }
+          else if (lights[o.id]) this.untracked(t, () => ops.deleteLight!(o.id));
         }
         this.settings.orphanLights = this.settings.orphanLights.filter((o) => o.map !== map); saved = true;
       }
@@ -3723,7 +3731,7 @@ export default class AtlasSpellEffects extends Plugin {
         // (its Atlas area gives it, where Atlas keeps areas: none of the add-on's own)
         const wants = !!e.light && e.lasting && !(this.areaLight.has(e.id) && this.areasOn(t));
         if (!wants) {
-          if (ids.length) { const have = ids.filter((id) => lights[id]); if (have.length) this.untracked(t, () => { for (const id of have) st.deleteLight(id); }); delete e.lightIds; this.lightKeys.delete(e.id); saved = true; }
+          if (ids.length) { const have = ids.filter((id) => lights[id]); if (have.length) this.untracked(t, () => { for (const id of have) ops.deleteLight!(id); }); delete e.lightIds; this.lightKeys.delete(e.id); saved = true; }
           continue;
         }
         const tok = e.token ? this.tokenOf(t, e.token) : null;
@@ -3771,10 +3779,10 @@ export default class AtlasSpellEffects extends Plugin {
           if (this.dragging?.id === e.id && ids.length) { this.wake(); continue; }
           const made: string[] = [];
           this.untracked(t, () => {
-            for (const id of have) st.deleteLight(id);
+            for (const id of have) ops.deleteLight!(id);
             for (const input of inputs) {
               const { rotation, area, ...rest } = input;
-              const id = st.addLight({ ...rest, ...(rotation !== undefined ? { rotation } : {}), ...(area ? { area } : {}) });
+              const id = ops.addLight!({ ...rest, ...(rotation !== undefined ? { rotation } : {}), ...(area ? { area } : {}) });
               if (id) made.push(id);
             }
           });
@@ -3792,7 +3800,8 @@ export default class AtlasSpellEffects extends Plugin {
    */
   private updateLights(t: Tab, changes: { id: string; change: Record<string, unknown> }[]): void {
     const st = t.store.getState();
-    if (changes.length < 2 || typeof t.store.setState !== 'function') { for (const c of changes) st.updateLight(c.id, c.change); return; }
+    const upd = opsOf(st).updateLight;
+    if (changes.length < 2 || typeof t.store.setState !== 'function') { if (upd) for (const c of changes) upd(c.id, c.change); return; }
     t.store.setState?.((d: AtlasState) => {
       for (const { id, change } of changes) {
         const l = d?.objects?.lights?.[id]; if (!l) continue;
@@ -3842,7 +3851,7 @@ export default class AtlasSpellEffects extends Plugin {
   syncWalls(now = Date.now()): void {
     let saved = false;
     for (const t of this.atlasTabs()) {
-      const st = t.store.getState?.(); if (!st || typeof st.addWall !== 'function') continue;
+      const st = t.store.getState?.(); const wops = st ? opsOf(st) : null; if (!st || !wops?.addWall || !wops.deleteWalls) continue;
       const map = this.mapOf(t);
       const walls = st.objects?.walls ?? {};
       const seen = this.mapSeen.get(map) ?? now;
@@ -3853,7 +3862,7 @@ export default class AtlasSpellEffects extends Plugin {
         const wants = dark ? true : e.shape === 'wall' && e.lasting && !!e.blocks && e.blocks !== 'none';
         const have = (e.wallIds ?? []).filter((id) => walls[id]);
         if (!wants) {
-          if (e.wallIds) { if (have.length) this.untracked(t, () => st.deleteWalls(have)); delete e.wallIds; this.wallKeys.delete(e.id); saved = true; }
+          if (e.wallIds) { if (have.length) this.untracked(t, () => wops.deleteWalls!(have)); delete e.wallIds; this.wallKeys.delete(e.id); saved = true; }
           continue;
         }
         if (this.dragging?.id === e.id) continue;                   // while it is dragged: once it lands
@@ -3870,7 +3879,7 @@ export default class AtlasSpellEffects extends Plugin {
           if (!mv || mv.key !== key) { this.lightMoving.set('w' + e.id, { key, since: now }); this.wake(); continue; }
           if (now - mv.since < 180) { this.wake(); continue; }
           this.lightMoving.delete('w' + e.id);
-          this.untracked(t, () => st.deleteWalls(have));
+          this.untracked(t, () => wops.deleteWalls!(have));
         } else if (e.wallIds?.length && this.wallKeys.has(e.id)) {
           continue;                                                  // removed in Atlas (deleted or undone): left so
         } else if (e.wallIds?.length && now - seen < 2500) { this.wake(); continue; }
@@ -3880,7 +3889,7 @@ export default class AtlasSpellEffects extends Plugin {
           for (let i = 0; i < n; i++) {
             const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
             if (Math.hypot(p2.x - p1.x, p2.y - p1.y) < 0.5) continue;
-            const id = st.addWall({ type: 'solid', p1: { x: p1.x, y: p1.y }, p2: { x: p2.x, y: p2.y }, ...(blocks === 'sight' || blocks === 'movement' ? { blocks } : {}), chainId: 'sfx-' + e.id });
+            const id = wops.addWall!({ type: 'solid', p1: { x: p1.x, y: p1.y }, p2: { x: p2.x, y: p2.y }, ...(blocks === 'sight' || blocks === 'movement' ? { blocks } : {}), chainId: 'sfx-' + e.id });
             if (id) ids.push(id);
           }
         });
@@ -3951,7 +3960,7 @@ export default class AtlasSpellEffects extends Plugin {
           const had = this.terrainKeys.has(e.id), id = e.terrainId;
           this.terrainKeys.set(e.id, key);
           // (first seen since a reload: only moved if it isn't where it should be)
-          if (had || JSON.stringify(feats[id]?.polygon ?? null) !== key) this.untracked(t, () => st.updateMapFeature?.(id, { polygon: pts }));
+          if (had || JSON.stringify(feats[id]?.polygon ?? null) !== key) this.untracked(t, () => opsOf(st).updateMapFeature?.(id, { polygon: pts }));
         }
       }
       // their spell over (or no longer difficult terrain): taken away
@@ -3961,7 +3970,7 @@ export default class AtlasSpellEffects extends Plugin {
         const e = this.effects.find((x) => x.id === m.effect);
         const still = !!e && (m.kind === 'terrain' ? !!e.terrain && e.terrainId === m.id : e.summoned === m.id);
         if (still) { keep.push(m); continue; }
-        this.untracked(t, () => { if (m.kind === 'terrain') { if (feats[m.id]) st.deleteMapFeature?.(m.id); } else if (toks[m.id]) st.deleteToken?.(m.id); });
+        this.untracked(t, () => { const o = opsOf(st); if (m.kind === 'terrain') { if (feats[m.id]) o.deleteMapFeature?.(m.id); } else if (toks[m.id]) o.deleteToken?.(m.id); });
         if (e && m.kind === 'terrain' && e.terrainId === m.id) delete e.terrainId;
         this.terrainKeys.delete(m.effect);
         changed = true;
@@ -3998,13 +4007,14 @@ export default class AtlasSpellEffects extends Plugin {
    */
   async summonAt(t: Tab, pending: Pending, at: Point): Promise<void> {
     const st = t.store.getState();
-    if (typeof st?.addToken !== 'function') { new Notice('Combat+: this Atlas can’t be given tokens by an add-on; it’s placed as an area instead.'); return; }
+    const addTok = st ? opsOf(st).addToken : undefined;
+    if (!addTok) { new Notice('Combat+: this Atlas can’t be given tokens by an add-on; it’s placed as an area instead.'); return; }
     const img = await this.summonImage(pending.name, pending.colour);
     if (!img) { new Notice('Combat+: couldn’t make the token’s picture.'); return; }
     const a = pending.area;
     const cells = Math.max(1, Math.min(4, Math.round((2 * (a.target ? 0 : a.size)) / square()) || 1));
     const spot = this.gridSpot(t, at, (cells * this.scaleOf(t).cell) / 2);
-    const id = st.addToken({ kind: 'character', name: pending.name, x: spot.x, y: spot.y, imagePath: img, size: cells, showNameplate: true });
+    const id = addTok({ kind: 'character', name: pending.name, x: spot.x, y: spot.y, imagePath: img, size: cells, showNameplate: true });
     if (!id) return;
     const plain: Pending = { ...pending }; delete plain.more;
     const fx: Effect = { id: uid(), map: this.mapOf(t), name: pending.name, shape: 'emanation', size: 0, at: { x: spot.x, y: spot.y }, token: id, on: true, lasting: true, summoned: id,
@@ -4020,14 +4030,16 @@ export default class AtlasSpellEffects extends Plugin {
     const st = t?.store.getState?.();
     if (e.wallIds?.length) {
       const have = e.wallIds.filter((id) => st?.objects?.walls?.[id]);
-      if (t && st && have.length) this.untracked(t, () => st.deleteWalls(have));
+      const dw = st ? opsOf(st).deleteWalls : undefined;
+      if (t && st && dw && have.length) this.untracked(t, () => dw(have));
       else if (!t) for (const id of e.wallIds) this.settings.orphanLights.push({ map: e.map, id, wall: true });
       this.wallKeys.delete(e.id);
     }
     const ids = e.lightIds ?? (e.lightId ? [e.lightId] : []);
     if (!ids.length) return;
     const have = ids.filter((id) => st?.objects?.lights?.[id]);
-    if (t && st && have.length) this.untracked(t, () => { for (const id of have) st.deleteLight(id); });
+    const dl = st ? opsOf(st).deleteLight : undefined;
+    if (t && st && dl && have.length) this.untracked(t, () => { for (const id of have) dl(id); });
     else if (!t) for (const id of ids) this.settings.orphanLights.push({ map: e.map, id });
     this.lightKeys.delete(e.id);
   }

@@ -456,7 +456,7 @@ The add-on's code: MIT (see `LICENSE`). JB2A's animations are not part of it. Th
 
 ### Applying a player's roll
 
-Right-click a roll in Atlas's dice (its card, the dice log, or the table's log on Atlas Online) to apply its total: **Damage**, **Half damage** or **Healing**, then click creatures on the map (Shift+click: half), or to the tokens you have selected, or to a combatant in the initiative tracker with no token on the map. A **middle-click** on a roll goes straight to clicking creatures. It makes a card: change any creature's damage, **Saved: half**, add more (**Add: click creatures**, **Add from initiative…**), then **Apply**.
+Right-click a roll in Atlas's dice (its card, the dice log, or the table's log on Atlas Online) to apply its total: **Damage**, **Half damage**, **Healing** or **Temp HP**, then click creatures on the map (Shift+click: half), or to the tokens you have selected, or to a combatant in the initiative tracker with no token on the map. A **middle-click** on a roll goes straight to clicking creatures. It makes a card: change any creature's damage, **Saved: half**, add more (**Add: click creatures**, **Add from initiative…**), then **Apply**.
 
 ### Combatants with no token
 

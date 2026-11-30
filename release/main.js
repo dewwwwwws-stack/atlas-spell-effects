@@ -2120,6 +2120,38 @@ function call(target, method, ...args) {
 function field(target, name) {
   return target && (typeof target === "object" || typeof target === "function") ? target[name] : void 0;
 }
+function opsOf(st) {
+  const fn = (k) => {
+    const f = st[k];
+    return typeof f === "function" ? f : void 0;
+  };
+  const add = fn("addObject"), patch = fn("patchObject"), remove = fn("removeObjects");
+  const old = (k) => fn(k);
+  const removeOne = remove ? (id) => {
+    remove([id]);
+  } : void 0;
+  return {
+    addLight: old("addLight") ?? (add ? (light) => add("lights", light) : void 0),
+    updateLight: old("updateLight") ?? (patch ? (id, ch) => {
+      patch("lights", id, ch);
+    } : void 0),
+    deleteLight: old("deleteLight") ?? removeOne,
+    addWall: old("addWall") ?? (add ? (wall) => add("walls", wall) : void 0),
+    deleteWalls: old("deleteWalls") ?? (remove ? (ids) => {
+      remove(ids);
+    } : void 0),
+    updateMeasure: old("updateMeasure") ?? (patch ? (id, ch) => {
+      patch("measures", id, ch);
+    } : void 0),
+    deleteMeasure: old("deleteMeasure") ?? removeOne,
+    updateMapFeature: old("updateMapFeature") ?? (patch ? (id, ch) => {
+      patch("mapFeatures", id, ch);
+    } : void 0),
+    deleteMapFeature: old("deleteMapFeature") ?? removeOne,
+    addToken: old("addToken") ?? (fn("addTokens") ? (data) => fn("addTokens")([data])?.[0] : void 0),
+    deleteToken: old("deleteToken") ?? removeOne
+  };
+}
 
 // src/pixi.ts
 var kits = /* @__PURE__ */ new WeakMap();
@@ -7698,7 +7730,8 @@ ${text}`);
   /** Whether a map tab's Atlas keeps areas (0.15 on) and the add-on is to use them. */
   areasOn(t) {
     const st = t.store.getState?.();
-    return (this.settings.atlasAreas || this.settings.online) && !!st && typeof st.addMeasure === "function" && typeof st.deleteMeasure === "function" && typeof st.updateMeasure === "function" && !st.isPlayerView;
+    const ops = st ? opsOf(st) : null;
+    return (this.settings.atlasAreas || this.settings.online) && !!st && typeof st.addMeasure === "function" && !!ops?.deleteMeasure && !!ops.updateMeasure && !st.isPlayerView;
   }
   /** Atlas's light for an effect's area: as the add-on would put it up, in Atlas's words; null for none. */
   areaLightOf(t, e, a) {
@@ -7725,10 +7758,11 @@ ${text}`);
       if (!this.areasOn(t)) {
         const st0 = t.store.getState?.();
         const map0 = this.mapOf(t);
-        if (!st0 || st0.isPlayerView || typeof st0.deleteMeasure !== "function") continue;
+        const del0 = st0 ? opsOf(st0).deleteMeasure : void 0;
+        if (!st0 || st0.isPlayerView || !del0) continue;
         for (const [id, rec] of Object.entries(this.settings.areas)) {
           if (rec.map !== map0) continue;
-          if (rec.mine && st0.objects?.measures?.[id]) this.untracked(t, () => st0.deleteMeasure(id));
+          if (rec.mine && st0.objects?.measures?.[id]) this.untracked(t, () => del0(id));
           delete this.settings.areas[id];
           changed = true;
         }
@@ -7813,13 +7847,13 @@ ${text}`);
         if (!seen || look !== seen.look) changes["effect"] = look || void 0;
         if (!seen || seen.opts !== void 0 && optsKey !== seen.opts) Object.assign(changes, opts);
         if (Object.keys(changes).length) {
-          this.untracked(t, () => st.updateMeasure(e.measure, changes));
+          this.untracked(t, () => opsOf(st).updateMeasure(e.measure, changes));
           this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey2, look, opts: seen?.opts !== void 0 || !seen ? optsKey : void 0 });
         }
       }
       for (const [id, rec] of Object.entries(this.settings.areas)) {
         if (rec.map !== map || live.has(id)) continue;
-        if (rec.mine && measures[id]) this.untracked(t, () => st.deleteMeasure(id));
+        if (rec.mine && measures[id]) this.untracked(t, () => opsOf(st).deleteMeasure(id));
         delete this.settings.areas[id];
         changed = true;
       }
@@ -8755,11 +8789,13 @@ ${text}`);
     menu.addItem((i) => i.setTitle(`Damage ${r.total}: click creatures on the map (middle-click the roll)`).setIcon("swords").onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: true })));
     menu.addItem((i) => i.setTitle(`Half damage ${half} (saved): click creatures`).setIcon("shield-half").onClick(() => this.applyRollBy(r, { heal: false, half: true, pick: true })));
     menu.addItem((i) => i.setTitle(`Healing ${r.total}: click creatures`).setIcon("heart-pulse").onClick(() => this.applyRollBy(r, { heal: true, half: false, pick: true })));
+    menu.addItem((i) => i.setTitle(`Temp HP ${r.total}: click creatures`).setIcon("shield-plus").onClick(() => this.applyRollBy(r, { heal: false, temp: true, half: false, pick: true })));
     if (sel.length) {
       menu.addSeparator();
       menu.addItem((i) => i.setTitle(`Damage ${r.total} to the ${sel.length === 1 ? "one" : sel.length} selected`).setIcon("swords").onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: false, ids: sel })));
       menu.addItem((i) => i.setTitle(`Half damage ${half} to the ${sel.length === 1 ? "one" : sel.length} selected`).setIcon("shield-half").onClick(() => this.applyRollBy(r, { heal: false, half: true, pick: false, ids: sel })));
       menu.addItem((i) => i.setTitle(`Healing ${r.total} to the ${sel.length === 1 ? "one" : sel.length} selected`).setIcon("heart-pulse").onClick(() => this.applyRollBy(r, { heal: true, half: false, pick: false, ids: sel })));
+      menu.addItem((i) => i.setTitle(`Temp HP ${r.total} to the ${sel.length === 1 ? "one" : sel.length} selected`).setIcon("shield-plus").onClick(() => this.applyRollBy(r, { heal: false, temp: true, half: false, pick: false, ids: sel })));
     }
     const off = t ? this.tokenlessCombatants(t) : [];
     if (off.length) {
@@ -8782,7 +8818,7 @@ ${text}`);
     }
     const id = uid(), map = this.mapOf(t);
     const name = [r.who, r.what].filter(Boolean).join(": ") || "A roll";
-    const c = { id, map, name, tokens: [], manual: { total: r.total, ...how.heal ? { heal: true } : {} }, roll: { header: `${how.heal ? "heals" : "deals"} ${r.total}`, damageText: r.formula ? `${r.formula} = ${r.total}` : "", rows: [] } };
+    const c = { id, map, name, tokens: [], manual: { total: r.total, ...how.heal ? { heal: true } : {}, ...how.temp ? { temp: true } : {} }, roll: { header: how.temp ? `gives ${r.total} temporary hit points` : `${how.heal ? "heals" : "deals"} ${r.total}`, damageText: r.formula ? `${r.formula} = ${r.total}` : "", rows: [] } };
     this.settings.caught.push(c);
     for (const k of how.ids ?? []) this.addToManual(id, k, how.half);
     this.saveSoon();
@@ -8803,7 +8839,8 @@ ${text}`);
       }
     } else {
       const whole = c.manual.total, dmg = half ? Math.floor(whole / 2) : whole;
-      c.roll.rows.push({ id: token, name: this.tokenName(t, token), outcome: c.manual.heal ? "heal" : "damage", rolled: whole, damage: dmg, whole, ...half ? { half: true } : {} });
+      if (c.manual.temp) c.roll.rows.push({ id: token, name: this.tokenName(t, token), outcome: "heal", rolled: whole, damage: 0, temp: whole });
+      else c.roll.rows.push({ id: token, name: this.tokenName(t, token), outcome: c.manual.heal ? "heal" : "damage", rolled: whole, damage: dmg, whole, ...half ? { half: true } : {} });
       c.tokens.push({ id: token, name: this.tokenName(t, token) });
     }
     this.saveSoon();
@@ -8831,7 +8868,7 @@ ${text}`);
     const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: "sfx-hint" });
     const say = (pre = "") => {
       const n = c.roll?.rows.length ?? 0;
-      hint.textContent = `${pre}${c.name} (${c.manual.heal ? "heals" : half ? `half: ${Math.floor(c.manual.total / 2)}` : c.manual.total}): click creatures to put them on its card (again: take off)${c.manual.heal ? "" : "  \xB7  Shift+click: half"}  \xB7  ${n ? `${n} so far  \xB7  ` : ""}Enter or right-click when done, then Apply on the card`;
+      hint.textContent = `${pre}${c.name} (${c.manual.temp ? `temp HP ${c.manual.total}` : c.manual.heal ? "heals" : half ? `half: ${Math.floor(c.manual.total / 2)}` : c.manual.total}): click creatures to put them on its card (again: take off)${c.manual.heal || c.manual.temp ? "" : "  \xB7  Shift+click: half"}  \xB7  ${n ? `${n} so far  \xB7  ` : ""}Enter or right-click when done, then Apply on the card`;
     };
     say();
     const opts = { capture: true };
@@ -9032,7 +9069,7 @@ ${text}`);
               this.caughtActs.set(b, () => this.ownSave(c.id, r2.id, saved));
             }
           }
-          if (c.manual && !c.manual.heal && r2.whole !== void 0 && !r2.applied) {
+          if (c.manual && !c.manual.heal && !c.manual.temp && r2.whole !== void 0 && !r2.applied) {
             const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-half" + (r2.half ? " is-on" : ""), text: r2.half ? "Half (saved): whole again" : "Saved: half" });
             b.dataset.act = "1";
             this.caughtActs.set(b, () => this.halveRow(c.id, r2.id));
@@ -9074,7 +9111,7 @@ ${text}`);
         };
         const left = c.roll.rows.some((r2) => !r2.applied && (r2.damage > 0 || (r2.temp ?? 0) > 0));
         if (c.manual || c.spec && !c.roll.rows.some((r2) => r2.applied)) {
-          if (c.manual && !c.roll.rows.length) card.createDiv({ cls: "sfx-roll-effect", text: "Click creatures on the map to put them here (Shift+click: half)." });
+          if (c.manual && !c.roll.rows.length) card.createDiv({ cls: "sfx-roll-effect", text: `Click creatures on the map to put them here${c.manual.heal || c.manual.temp ? "" : " (Shift+click: half)"}.` });
           if (c.manual) act("Add: click creatures", () => {
             const t42 = this.atlasTabs().find((x2) => this.mapOf(x2) === c.map);
             if (t42) this.pickForManual(t42, c.id, false);
@@ -9221,7 +9258,8 @@ ${text}`);
    */
   dodgeLights(t, p) {
     const st = t.store.getState?.();
-    if (!st || typeof st.updateLight !== "function" || st.activeTool === "wall") return;
+    const upd = st ? opsOf(st).updateLight : void 0;
+    if (!st || !upd || st.activeTool === "wall") return;
     const tok = this.tokenAt(t, p);
     if (!tok) return;
     const map = this.mapOf(t), lights = st.objects?.lights ?? {};
@@ -9237,7 +9275,7 @@ ${text}`);
     }
     if (!back.length) return;
     this.untracked(t, () => {
-      for (const b of back) st.updateLight(b.id, { x: b.x + 1e7, y: b.y + 1e7 });
+      for (const b of back) upd(b.id, { x: b.x + 1e7, y: b.y + 1e7 });
     });
     const restore = () => {
       const now = t.store.getState?.();
@@ -9246,8 +9284,9 @@ ${text}`);
         const l = now.objects?.lights?.[b.id];
         return !!l && l.x > 5e6;
       });
-      if (have.length) this.untracked(t, () => {
-        for (const b of have) now.updateLight(b.id, { x: b.x, y: b.y });
+      const upd2 = opsOf(now).updateLight;
+      if (have.length && upd2) this.untracked(t, () => {
+        for (const b of have) upd2(b.id, { x: b.x, y: b.y });
       });
       this.wake();
     };
@@ -9258,7 +9297,8 @@ ${text}`);
     let saved = false;
     for (const t of this.atlasTabs()) {
       const st = t.store.getState?.();
-      if (!st || typeof st.addLight !== "function") continue;
+      const ops = st ? opsOf(st) : null;
+      if (!st || !ops?.addLight || !ops.deleteLight || !ops.updateLight) continue;
       const map = this.mapOf(t);
       const lights = st.objects?.lights ?? {};
       if (!this.mapSeen.has(map)) this.mapSeen.set(map, now);
@@ -9267,8 +9307,8 @@ ${text}`);
       if (orphans.length) {
         for (const o of orphans) {
           if (o.wall) {
-            if (st.objects?.walls?.[o.id]) this.untracked(t, () => st.deleteWall(o.id));
-          } else if (lights[o.id]) this.untracked(t, () => st.deleteLight(o.id));
+            if (st.objects?.walls?.[o.id] && ops.deleteWalls) this.untracked(t, () => ops.deleteWalls([o.id]));
+          } else if (lights[o.id]) this.untracked(t, () => ops.deleteLight(o.id));
         }
         this.settings.orphanLights = this.settings.orphanLights.filter((o) => o.map !== map);
         saved = true;
@@ -9285,7 +9325,7 @@ ${text}`);
           if (ids.length) {
             const have2 = ids.filter((id) => lights[id]);
             if (have2.length) this.untracked(t, () => {
-              for (const id of have2) st.deleteLight(id);
+              for (const id of have2) ops.deleteLight(id);
             });
             delete e.lightIds;
             this.lightKeys.delete(e.id);
@@ -9352,10 +9392,10 @@ ${text}`);
           }
           const made = [];
           this.untracked(t, () => {
-            for (const id of have) st.deleteLight(id);
+            for (const id of have) ops.deleteLight(id);
             for (const input of inputs) {
               const { rotation, area, ...rest } = input;
-              const id = st.addLight({ ...rest, ...rotation !== void 0 ? { rotation } : {}, ...area ? { area } : {} });
+              const id = ops.addLight({ ...rest, ...rotation !== void 0 ? { rotation } : {}, ...area ? { area } : {} });
               if (id) made.push(id);
             }
           });
@@ -9376,8 +9416,9 @@ ${text}`);
    */
   updateLights(t, changes) {
     const st = t.store.getState();
+    const upd = opsOf(st).updateLight;
     if (changes.length < 2 || typeof t.store.setState !== "function") {
-      for (const c of changes) st.updateLight(c.id, c.change);
+      if (upd) for (const c of changes) upd(c.id, c.change);
       return;
     }
     t.store.setState?.((d) => {
@@ -9448,7 +9489,8 @@ ${text}`);
     let saved = false;
     for (const t of this.atlasTabs()) {
       const st = t.store.getState?.();
-      if (!st || typeof st.addWall !== "function") continue;
+      const wops = st ? opsOf(st) : null;
+      if (!st || !wops?.addWall || !wops.deleteWalls) continue;
       const map = this.mapOf(t);
       const walls = st.objects?.walls ?? {};
       const seen = this.mapSeen.get(map) ?? now;
@@ -9459,7 +9501,7 @@ ${text}`);
         const have = (e.wallIds ?? []).filter((id) => walls[id]);
         if (!wants) {
           if (e.wallIds) {
-            if (have.length) this.untracked(t, () => st.deleteWalls(have));
+            if (have.length) this.untracked(t, () => wops.deleteWalls(have));
             delete e.wallIds;
             this.wallKeys.delete(e.id);
             saved = true;
@@ -9489,7 +9531,7 @@ ${text}`);
             continue;
           }
           this.lightMoving.delete("w" + e.id);
-          this.untracked(t, () => st.deleteWalls(have));
+          this.untracked(t, () => wops.deleteWalls(have));
         } else if (e.wallIds?.length && this.wallKeys.has(e.id)) {
           continue;
         } else if (e.wallIds?.length && now - seen < 2500) {
@@ -9502,7 +9544,7 @@ ${text}`);
           for (let i = 0; i < n; i++) {
             const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
             if (Math.hypot(p2.x - p1.x, p2.y - p1.y) < 0.5) continue;
-            const id = st.addWall({ type: "solid", p1: { x: p1.x, y: p1.y }, p2: { x: p2.x, y: p2.y }, ...blocks === "sight" || blocks === "movement" ? { blocks } : {}, chainId: "sfx-" + e.id });
+            const id = wops.addWall({ type: "solid", p1: { x: p1.x, y: p1.y }, p2: { x: p2.x, y: p2.y }, ...blocks === "sight" || blocks === "movement" ? { blocks } : {}, chainId: "sfx-" + e.id });
             if (id) ids.push(id);
           }
         });
@@ -9575,7 +9617,7 @@ ${text}`);
         } else if (this.terrainKeys.get(e.id) !== key) {
           const had = this.terrainKeys.has(e.id), id = e.terrainId;
           this.terrainKeys.set(e.id, key);
-          if (had || JSON.stringify(feats[id]?.polygon ?? null) !== key) this.untracked(t, () => st.updateMapFeature?.(id, { polygon: pts }));
+          if (had || JSON.stringify(feats[id]?.polygon ?? null) !== key) this.untracked(t, () => opsOf(st).updateMapFeature?.(id, { polygon: pts }));
         }
       }
       const keep = [];
@@ -9591,9 +9633,10 @@ ${text}`);
           continue;
         }
         this.untracked(t, () => {
+          const o = opsOf(st);
           if (m.kind === "terrain") {
-            if (feats[m.id]) st.deleteMapFeature?.(m.id);
-          } else if (toks[m.id]) st.deleteToken?.(m.id);
+            if (feats[m.id]) o.deleteMapFeature?.(m.id);
+          } else if (toks[m.id]) o.deleteToken?.(m.id);
         });
         if (e && m.kind === "terrain" && e.terrainId === m.id) delete e.terrainId;
         this.terrainKeys.delete(m.effect);
@@ -9643,7 +9686,8 @@ ${text}`);
    */
   async summonAt(t, pending, at) {
     const st = t.store.getState();
-    if (typeof st?.addToken !== "function") {
+    const addTok = st ? opsOf(st).addToken : void 0;
+    if (!addTok) {
       new import_obsidian4.Notice("Combat+: this Atlas can\u2019t be given tokens by an add-on; it\u2019s placed as an area instead.");
       return;
     }
@@ -9655,7 +9699,7 @@ ${text}`);
     const a = pending.area;
     const cells = Math.max(1, Math.min(4, Math.round(2 * (a.target ? 0 : a.size) / square()) || 1));
     const spot = this.gridSpot(t, at, cells * this.scaleOf(t).cell / 2);
-    const id = st.addToken({ kind: "character", name: pending.name, x: spot.x, y: spot.y, imagePath: img, size: cells, showNameplate: true });
+    const id = addTok({ kind: "character", name: pending.name, x: spot.x, y: spot.y, imagePath: img, size: cells, showNameplate: true });
     if (!id) return;
     const plain = { ...pending };
     delete plain.more;
@@ -9688,15 +9732,17 @@ ${text}`);
     const st = t?.store.getState?.();
     if (e.wallIds?.length) {
       const have2 = e.wallIds.filter((id) => st?.objects?.walls?.[id]);
-      if (t && st && have2.length) this.untracked(t, () => st.deleteWalls(have2));
+      const dw = st ? opsOf(st).deleteWalls : void 0;
+      if (t && st && dw && have2.length) this.untracked(t, () => dw(have2));
       else if (!t) for (const id of e.wallIds) this.settings.orphanLights.push({ map: e.map, id, wall: true });
       this.wallKeys.delete(e.id);
     }
     const ids = e.lightIds ?? (e.lightId ? [e.lightId] : []);
     if (!ids.length) return;
     const have = ids.filter((id) => st?.objects?.lights?.[id]);
-    if (t && st && have.length) this.untracked(t, () => {
-      for (const id of have) st.deleteLight(id);
+    const dl = st ? opsOf(st).deleteLight : void 0;
+    if (t && st && dl && have.length) this.untracked(t, () => {
+      for (const id of have) dl(id);
     });
     else if (!t) for (const id of ids) this.settings.orphanLights.push({ map: e.map, id });
     this.lightKeys.delete(e.id);

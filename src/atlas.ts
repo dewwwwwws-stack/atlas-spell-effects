@@ -38,12 +38,19 @@ export interface AtlasState {
   activeTool?: string;
   selectionMode?: string;
   lightPopover?: string | null;
-  addLight: (light: AtlasLightInput) => string | undefined;
-  updateLight: (id: string, changes: Partial<AtlasLightInput> & Record<string, unknown>) => void;
-  deleteLight: (id: string) => void;
-  addWall: (wall: AtlasWallInput) => string | undefined;
-  deleteWall: (id: string) => void;
-  deleteWalls: (ids: string[]) => void;
+  /** (before Atlas 0.21: one write for each kind of object; 0.21 on: `addObject`, `patchObject`, `removeObjects`, reached through `opsOf`) */
+  addLight?: (light: AtlasLightInput) => string | undefined;
+  updateLight?: (id: string, changes: Partial<AtlasLightInput> & Record<string, unknown>) => void;
+  deleteLight?: (id: string) => void;
+  addWall?: (wall: AtlasWallInput) => string | undefined;
+  deleteWall?: (id: string) => void;
+  deleteWalls?: (ids: string[]) => void;
+  /** Atlas 0.21 on: an object of a kind added (walls, lights, light zones, sounds…), changed, and objects of any kind removed. */
+  addObject?: (kind: string, data: Record<string, unknown>) => string;
+  patchObject?: (kind: string, id: string, changes: Record<string, unknown>) => void;
+  removeObjects?: (ids: readonly string[]) => void;
+  /** Atlas 0.21 on: tokens added (their ids). */
+  addTokens?: (data: Record<string, unknown>[]) => string[];
   openLightPopover?: (id: string) => void;
   /** Atlas's own areas (kept measurements, Atlas 0.15 on): keeps one and gives its id (null: none kept). */
   addMeasure?: (data: Record<string, unknown>) => string | null;
@@ -166,4 +173,46 @@ export function call<T = unknown>(target: unknown, method: string, ...args: unkn
 /** A field of something unknown, if it is an object. */
 export function field(target: unknown, name: string): unknown {
   return target && (typeof target === 'object' || typeof target === 'function') ? (target as Record<string, unknown>)[name] : undefined;
+}
+
+/**
+ * Atlas's writes the add-on makes, whichever Atlas it is: one for each kind of object before 0.21 (`addLight`,
+ * `deleteWall`, `updateMeasure`…), the same through `addObject`, `patchObject` and `removeObjects` from 0.21 on, where
+ * those went. Each is missing (undefined) where neither is there.
+ */
+export interface AtlasOps {
+  addLight?: (light: AtlasLightInput) => string | undefined;
+  updateLight?: (id: string, changes: Record<string, unknown>) => void;
+  deleteLight?: (id: string) => void;
+  addWall?: (wall: AtlasWallInput) => string | undefined;
+  deleteWalls?: (ids: string[]) => void;
+  updateMeasure?: (id: string, changes: Record<string, unknown>) => void;
+  deleteMeasure?: (id: string) => void;
+  updateMapFeature?: (id: string, changes: Record<string, unknown>) => void;
+  deleteMapFeature?: (id: string) => void;
+  addToken?: (data: Record<string, unknown>) => string | undefined;
+  deleteToken?: (id: string) => void;
+}
+
+export function opsOf(st: AtlasState): AtlasOps {
+  const fn = (k: string): ((...a: unknown[]) => unknown) | undefined => {
+    const f = (st as unknown as Record<string, unknown>)[k];
+    return typeof f === 'function' ? (f as (...a: unknown[]) => unknown) : undefined;
+  };
+  const add = fn('addObject'), patch = fn('patchObject'), remove = fn('removeObjects');
+  const old = <T>(k: string): T | undefined => fn(k) as T | undefined;
+  const removeOne = remove ? (id: string) => { remove([id]); } : undefined;
+  return {
+    addLight: old('addLight') ?? (add ? (light) => add('lights', light) as string : undefined),
+    updateLight: old('updateLight') ?? (patch ? (id, ch) => { patch('lights', id, ch); } : undefined),
+    deleteLight: old('deleteLight') ?? removeOne,
+    addWall: old('addWall') ?? (add ? (wall) => add('walls', wall) as string : undefined),
+    deleteWalls: old('deleteWalls') ?? (remove ? (ids) => { remove(ids); } : undefined),
+    updateMeasure: old('updateMeasure') ?? (patch ? (id, ch) => { patch('measures', id, ch); } : undefined),
+    deleteMeasure: old('deleteMeasure') ?? removeOne,
+    updateMapFeature: old('updateMapFeature') ?? (patch ? (id, ch) => { patch('mapFeatures', id, ch); } : undefined),
+    deleteMapFeature: old('deleteMapFeature') ?? removeOne,
+    addToken: old('addToken') ?? (fn('addTokens') ? (data) => (fn('addTokens')!([data]) as string[] | undefined)?.[0] : undefined),
+    deleteToken: old('deleteToken') ?? removeOne,
+  };
 }
