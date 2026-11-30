@@ -378,9 +378,16 @@ export class PixiPainter {
   /** Atlas only draws its canvas when something on it changes: a new video frame is a change it can't see. */
   private nudge(): void {
     if (!this.root) return;
+    // Atlas draws its map only when it sees something change (its RenderScheduler, 0.10 on), and a video's next frame
+    // put into its texture is nothing it sees: asked for, as Atlas asks of whoever does that. Where that can't be
+    // reached, the layer moves by a hair, which it does see.
+    const scheduler = (this.renderer as { pixiAppManager?: { renderScheduler?: unknown } } | null)?.pixiAppManager?.renderScheduler;
+    if (scheduler && typeof (scheduler as { requestRender?: unknown }).requestRender === 'function') { call(scheduler, 'requestRender'); this.asked = true; }
     this.tick = (this.tick + 1) % 2;
     this.root.x = this.tick * 0.001;
   }
+  /** Whether Atlas's renders are asked for directly (its scheduler found). */
+  asked = false;
 
   /** Whether an effect is drawn here (the others are for the overlay: the one being placed). */
   static wants(e: Effect): boolean { return e.id !== 'preview' && e.id !== AIM; }

@@ -7,7 +7,7 @@ import { BaseReader, basesReady } from './bases';
 import { jb2aFiles, fetchJb2a, fetchAll } from './jb2a';
 import { measureArt, hasReach, type Trim } from './trim';
 import { kitOf, PixiPainter, forgetBlobs, type AimLook } from './pixi';
-import { areaOf as atlasAreaOf, areaKey, effectFromArea, lookOf, areaCarries, atlasLightOf, toolShapeOf, AREA_LOOKS, LOOK_NAMES, LOOK_COLOURS, type AreaShape, type AreaLook } from './measures';
+import { areaOf as atlasAreaOf, wallMore, areaKey, effectFromArea, lookOf, areaCarries, atlasLightOf, toolShapeOf, AREA_LOOKS, LOOK_NAMES, LOOK_COLOURS, type AreaShape, type AreaLook } from './measures';
 import { moreOf, countAt, hasMore, terrainCost, type More } from './more';
 import { fiveEFile } from './fives';
 import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES } from './attacks';
@@ -90,7 +90,7 @@ interface Settings {
   online: boolean;
   /** Plain attacks animated (a sword's swing, an arrow), from the attacker to the target; and the defaults when no weapon's named. */
   attackAnims: boolean; attackMelee: string; attackRanged: string;
-  areas: Record<string, { map: string; effect: string; mine: boolean }>; // those areas (by their Atlas id), to take away with their spells
+  areas: Record<string, { map: string; effect: string; mine: boolean; piece?: number }>; // those areas (by their Atlas id), to take away with their spells
   roundSecs: Record<string, number>; // a round's length in seconds you set, for each game system (Atlas's preset id); 0: rounds only; none: the system's own
   marks: Mark[];                   // the conditions the add-on put on creatures (and takes off again)
   /** What spells have put in Atlas beside areas and lights (difficult terrain, summoned tokens): taken away when their spell ends. */
@@ -2442,7 +2442,7 @@ export default class AtlasSpellEffects extends Plugin {
 
   // ── Atlas's own areas: each spell one of them too (Atlas 0.15 on) ──
   /** What was last written to, or seen of, each effect's Atlas area: its shape (to tell who changed it), its light, its look. */
-  private areaSeen = new Map<string, { shape: string; light: string; look: string; opts?: string }>();
+  private areaSeen = new Map<string, { shape: string; light: string; look: string; opts?: string; at?: Point }>();
   /** Effects whose light their Atlas area gives (so the add-on puts up none of its own). */
   private areaLight = new Set<string>();
 
@@ -2525,7 +2525,7 @@ export default class AtlasSpellEffects extends Plugin {
           const id = made.id;
           if (typeof id === 'string' && id) {
             e.measure = id; this.settings.areas[id] = { map, effect: e.id, mine: true };
-            this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey, look, opts: optsKey });
+            this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey, look, opts: optsKey, at: want.points[0] });
             live.add(id); changed = true;
           }
           continue;
@@ -2535,11 +2535,16 @@ export default class AtlasSpellEffects extends Plugin {
         const now = areaKey(m);
         if (seen && now !== seen.shape) {
           // changed in Atlas: the spell takes its new shape, place, size and colour
-          const moved = effectFromArea(e, m as unknown as AreaShape, ppf, sc.cell);
+          // (a wall keeps its corners: moved as a whole, by as far as its area's first end moved)
+          const p0 = Array.isArray(m?.['points']) ? (m!['points'] as Point[])[0] : undefined;
+          const was = this.areaSeen.get(e.id)?.at;
+          const moved = e.shape === 'wall' ? (p0 && was && e.at ? { ...e, at: { x: e.at.x + p0.x - was.x, y: e.at.y + p0.y - was.y } } : null) : effectFromArea(e, m as unknown as AreaShape, ppf, sc.cell);
           if (moved) { Object.assign(e, moved); if (!moved.token) { delete e.token; delete e.offset; delete e.turn; } if (moved.dir === undefined) delete e.dir; }
           const tk2 = e.token ? this.tokenOf(t, e.token) : null;
           const again = atlasAreaOf(e, boxOf(e, sc, tk2), this.settings.online, e.shape === 'wall' ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : undefined);
-          this.areaSeen.set(e.id, { ...seen, shape: areaKey(again ?? m) });
+          this.areaSeen.set(e.id, { ...seen, shape: areaKey(again ?? m), at: (again ?? (m as unknown as AreaShape)).points?.[0] });
+          // (a wall's own area put where the wall now is, its length and corners as they were)
+          if (e.shape === 'wall' && again && areaKey(again) !== now) { this.untracked(t, () => opsOf(st).updateMeasure!(e.measure!, { points: again.points, width: again.width })); this.areaSeen.set(e.id, { ...seen, shape: areaKey(again), at: again.points[0] }); }
           changed = true;
           continue;
         }
@@ -2551,13 +2556,46 @@ export default class AtlasSpellEffects extends Plugin {
         if (!seen || (seen.opts !== undefined && optsKey !== seen.opts)) Object.assign(changes, opts);
         if (Object.keys(changes).length) {
           this.untracked(t, () => opsOf(st).updateMeasure!(e.measure!, changes));
-          this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey, look, opts: seen?.opts !== undefined || !seen ? optsKey : undefined });
+          this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey, look, opts: seen?.opts !== undefined || !seen ? optsKey : undefined, at: want.points[0] });
         }
+      }
+      // a wall with corners: its other stretches, a line of Atlas's each (an Atlas line is straight). Deleted in
+      // Atlas: the spell ends, as with its own area; moved there: put back along the wall.
+      for (const e of this.effects) {
+        if (e.map !== map || e.shape !== 'wall' || !e.measure || !live.has(e.measure) || ended.includes(e.id)) continue;
+        const tok = e.token ? this.tokenOf(t, e.token) : null;
+        const more = wallMore(e, { points: wallPoints(e, tok), width: wallThickness(e, sc, false) });
+        const pierce = !!e.throughWalls || this.settings.throughWalls;
+        const look = e.look && (AREA_LOOKS as readonly string[]).includes(e.look) ? e.look : '';
+        const had = Object.entries(this.settings.areas).filter(([, r]) => r.map === map && r.effect === e.id && r.piece);
+        if (had.some(([id]) => !measures[id] && this.areaSeen.has(`${e.id}#${id}`))) { ended.push(e.id); continue; }
+        more.forEach((line, i) => {
+          const light = this.areaLightOf(t, e, line);
+          const key = JSON.stringify([areaKey(line), light, look, pierce, !!e.hidden]);
+          const id = had.find(([, r]) => r.piece === i + 1)?.[0];
+          if (id && measures[id]) {
+            live.add(id);
+            const seenKey = `${e.id}#${id}`;
+            if (this.areaSeen.get(seenKey)?.shape === key && areaKey(measures[id]) === areaKey(line)) return;
+            this.untracked(t, () => opsOf(st).updateMeasure!(id, { shape: 'line', points: line.points, width: line.width, color: line.color, light: light ?? undefined, effect: look || undefined, walls: pierce ? false : undefined, hidden: e.hidden ? true : undefined }));
+            this.areaSeen.set(seenKey, { shape: key, light: '', look });
+            return;
+          }
+          if (id) delete this.settings.areas[id];
+          const made: { id: string | null } = { id: null };
+          this.untracked(t, () => { made.id = st.addMeasure!({ ...line, ...(pierce ? { walls: false } : {}), ...(e.hidden ? { hidden: true } : {}), ...(light ? { light } : {}), ...(look ? { effect: look } : {}) }); });
+          if (typeof made.id === 'string' && made.id) {
+            this.settings.areas[made.id] = { map, effect: e.id, mine: true, piece: i + 1 };
+            this.areaSeen.set(`${e.id}#${made.id}`, { shape: key, light: '', look });
+            live.add(made.id); changed = true;
+          }
+        });
       }
       // the areas of spells that have ended (or were undone): gone with them
       for (const [id, rec] of Object.entries(this.settings.areas)) {
         if (rec.map !== map || live.has(id)) continue;
         if (rec.mine && measures[id]) this.untracked(t, () => opsOf(st).deleteMeasure!(id));
+        if (rec.piece) this.areaSeen.delete(`${rec.effect}#${id}`);
         delete this.settings.areas[id]; changed = true;
       }
     }
@@ -2704,7 +2742,7 @@ export default class AtlasSpellEffects extends Plugin {
   insideOf(t: Tab, e: Effect): string[] {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
     // its Atlas area: Atlas's own count (its grid's rule, as far as walls let it), as Atlas rings them
-    const counted = e.measure && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
+    const counted = e.measure && e.shape !== 'wall' && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
     if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && id !== e.caster && !(e.shape === 'emanation' && id === e.token));
     if (e.on) { const own = e.token ? tokens[e.token] : undefined; return e.token && own && !own.offMap ? [e.token] : []; }
     const s = this.scaleOf(t);
@@ -3044,7 +3082,7 @@ export default class AtlasSpellEffects extends Plugin {
       if (!id || !pop) { if (id && tries < 10) window.setTimeout(() => this.paintPopover(tries + 1), 40); continue; }
       const m = st.objects?.measures?.[id];
       if (!m || m['shape'] === 'ruler') continue;
-      const fx = this.effects.find((e) => e.measure === id);
+      const fx = this.effects.find((e) => e.measure === id || e.id === this.settings.areas[id]?.effect);
       const key = `${id}|${fx?.id ?? ''}|${fx?.name ?? ''}`;
       const had = pop.querySelector<HTMLElement>(':scope > .sfx-pop');
       if (had?.dataset.k === key) continue;

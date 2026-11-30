@@ -46,7 +46,7 @@ export function areaOf(e: Effect, b: Box, all = false, wall?: { points: Point[];
       const r = Math.max(...ps.map((p) => Math.hypot(p.x - cx, p.y - cy)));
       if (ringish) return { shape: 'circle', points: [{ x: r1(cx), y: r1(cy) }, { x: r1(cx + r), y: r1(cy) }], color };
     }
-    // a straight wall (or the longest stretch of a bent one)
+    // a straight wall (or the longest stretch of a bent one: its other stretches are areas of their own, wallMore)
     let a = ps[0], z = ps[1], best = 0;
     for (let i = 1; i < ps.length; i++) { const l = Math.hypot(ps[i].x - ps[i - 1].x, ps[i].y - ps[i - 1].y); if (l > best) { best = l; a = ps[i - 1]; z = ps[i]; } }
     return { shape: 'line', points: [{ x: r1(a.x), y: r1(a.y) }, { x: r1(z.x), y: r1(z.y) }], width: r1(wall.width), color };
@@ -87,6 +87,27 @@ export function areaKey(a: AreaShape | Record<string, unknown> | null | undefine
   if (!a) return '';
   const pts = Array.isArray(a.points) ? (a.points as Point[]).map((p) => [Math.round(p.x), Math.round(p.y)]) : [];
   return JSON.stringify([a.shape, a.follows ? null : pts, a.follows ? null : Math.round(Number(a.width) || 0), String(a.color ?? '').toLowerCase(), a.follows ?? null, a.follows ? Number(a.aura) || 0 : null]);
+}
+
+/**
+ * A bent wall's other stretches (all but its longest, which is its own area, areaOf), each a line of Atlas's: an
+ * Atlas line is straight, so a wall drawn with corners is as many lines as it has stretches. None for a straight
+ * wall or a ring.
+ */
+export function wallMore(e: Effect, wall: { points: Point[]; width: number }): AreaShape[] {
+  const ps = wall.points;
+  if (e.shape !== 'wall' || ps.length < 3) return [];
+  const main = areaOf(e, { x: 0, y: 0, w: 0, h: 0 } as unknown as Box, true, wall);
+  if (!main || main.shape !== 'line') return [];
+  const out: AreaShape[] = []; let skipped = false;
+  for (let i = 1; i < ps.length; i++) {
+    const a = ps[i - 1], z = ps[i];
+    if (!(Math.hypot(z.x - a.x, z.y - a.y) > 0)) continue;
+    const line: AreaShape = { shape: 'line', points: [{ x: r1(a.x), y: r1(a.y) }, { x: r1(z.x), y: r1(z.y) }], width: main.width, color: main.color };
+    if (!skipped && areaKey(line) === areaKey(main)) { skipped = true; continue; }
+    out.push(line);
+  }
+  return out;
 }
 
 /**

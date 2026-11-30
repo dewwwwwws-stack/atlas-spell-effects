@@ -2560,9 +2560,16 @@ var PixiPainter = class _PixiPainter {
   /** Atlas only draws its canvas when something on it changes: a new video frame is a change it can't see. */
   nudge() {
     if (!this.root) return;
+    const scheduler = this.renderer?.pixiAppManager?.renderScheduler;
+    if (scheduler && typeof scheduler.requestRender === "function") {
+      call(scheduler, "requestRender");
+      this.asked = true;
+    }
     this.tick = (this.tick + 1) % 2;
     this.root.x = this.tick * 1e-3;
   }
+  /** Whether Atlas's renders are asked for directly (its scheduler found). */
+  asked = false;
   /** Whether an effect is drawn here (the others are for the overlay: the one being placed). */
   static wants(e) {
     return e.id !== "preview" && e.id !== AIM;
@@ -2945,6 +2952,25 @@ function areaKey(a) {
   if (!a) return "";
   const pts = Array.isArray(a.points) ? a.points.map((p) => [Math.round(p.x), Math.round(p.y)]) : [];
   return JSON.stringify([a.shape, a.follows ? null : pts, a.follows ? null : Math.round(Number(a.width) || 0), String(a.color ?? "").toLowerCase(), a.follows ?? null, a.follows ? Number(a.aura) || 0 : null]);
+}
+function wallMore(e, wall) {
+  const ps = wall.points;
+  if (e.shape !== "wall" || ps.length < 3) return [];
+  const main = areaOf2(e, { x: 0, y: 0, w: 0, h: 0 }, true, wall);
+  if (!main || main.shape !== "line") return [];
+  const out = [];
+  let skipped = false;
+  for (let i = 1; i < ps.length; i++) {
+    const a = ps[i - 1], z = ps[i];
+    if (!(Math.hypot(z.x - a.x, z.y - a.y) > 0)) continue;
+    const line = { shape: "line", points: [{ x: r1(a.x), y: r1(a.y) }, { x: r1(z.x), y: r1(z.y) }], width: main.width, color: main.color };
+    if (!skipped && areaKey(line) === areaKey(main)) {
+      skipped = true;
+      continue;
+    }
+    out.push(line);
+  }
+  return out;
 }
 function effectFromArea(e, a, ppf, cell) {
   const [o, end] = a.points;
@@ -7815,7 +7841,7 @@ ${text}`);
           if (typeof id === "string" && id) {
             e.measure = id;
             this.settings.areas[id] = { map, effect: e.id, mine: true };
-            this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey2, look, opts: optsKey });
+            this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey2, look, opts: optsKey, at: want.points[0] });
             live.add(id);
             changed = true;
           }
@@ -7825,7 +7851,9 @@ ${text}`);
         const seen = this.areaSeen.get(e.id);
         const now = areaKey(m);
         if (seen && now !== seen.shape) {
-          const moved = effectFromArea(e, m, ppf, sc.cell);
+          const p0 = Array.isArray(m?.["points"]) ? m["points"][0] : void 0;
+          const was = this.areaSeen.get(e.id)?.at;
+          const moved = e.shape === "wall" ? p0 && was && e.at ? { ...e, at: { x: e.at.x + p0.x - was.x, y: e.at.y + p0.y - was.y } } : null : effectFromArea(e, m, ppf, sc.cell);
           if (moved) {
             Object.assign(e, moved);
             if (!moved.token) {
@@ -7837,7 +7865,11 @@ ${text}`);
           }
           const tk2 = e.token ? this.tokenOf(t, e.token) : null;
           const again = areaOf2(e, boxOf(e, sc, tk2), this.settings.online, e.shape === "wall" ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : void 0);
-          this.areaSeen.set(e.id, { ...seen, shape: areaKey(again ?? m) });
+          this.areaSeen.set(e.id, { ...seen, shape: areaKey(again ?? m), at: (again ?? m).points?.[0] });
+          if (e.shape === "wall" && again && areaKey(again) !== now) {
+            this.untracked(t, () => opsOf(st).updateMeasure(e.measure, { points: again.points, width: again.width }));
+            this.areaSeen.set(e.id, { ...seen, shape: areaKey(again), at: again.points[0] });
+          }
           changed = true;
           continue;
         }
@@ -7848,12 +7880,49 @@ ${text}`);
         if (!seen || seen.opts !== void 0 && optsKey !== seen.opts) Object.assign(changes, opts);
         if (Object.keys(changes).length) {
           this.untracked(t, () => opsOf(st).updateMeasure(e.measure, changes));
-          this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey2, look, opts: seen?.opts !== void 0 || !seen ? optsKey : void 0 });
+          this.areaSeen.set(e.id, { shape: areaKey(want), light: lightKey2, look, opts: seen?.opts !== void 0 || !seen ? optsKey : void 0, at: want.points[0] });
         }
+      }
+      for (const e of this.effects) {
+        if (e.map !== map || e.shape !== "wall" || !e.measure || !live.has(e.measure) || ended.includes(e.id)) continue;
+        const tok = e.token ? this.tokenOf(t, e.token) : null;
+        const more = wallMore(e, { points: wallPoints(e, tok), width: wallThickness(e, sc, false) });
+        const pierce = !!e.throughWalls || this.settings.throughWalls;
+        const look = e.look && AREA_LOOKS.includes(e.look) ? e.look : "";
+        const had = Object.entries(this.settings.areas).filter(([, r]) => r.map === map && r.effect === e.id && r.piece);
+        if (had.some(([id]) => !measures[id] && this.areaSeen.has(`${e.id}#${id}`))) {
+          ended.push(e.id);
+          continue;
+        }
+        more.forEach((line, i) => {
+          const light = this.areaLightOf(t, e, line);
+          const key = JSON.stringify([areaKey(line), light, look, pierce, !!e.hidden]);
+          const id = had.find(([, r]) => r.piece === i + 1)?.[0];
+          if (id && measures[id]) {
+            live.add(id);
+            const seenKey = `${e.id}#${id}`;
+            if (this.areaSeen.get(seenKey)?.shape === key && areaKey(measures[id]) === areaKey(line)) return;
+            this.untracked(t, () => opsOf(st).updateMeasure(id, { shape: "line", points: line.points, width: line.width, color: line.color, light: light ?? void 0, effect: look || void 0, walls: pierce ? false : void 0, hidden: e.hidden ? true : void 0 }));
+            this.areaSeen.set(seenKey, { shape: key, light: "", look });
+            return;
+          }
+          if (id) delete this.settings.areas[id];
+          const made = { id: null };
+          this.untracked(t, () => {
+            made.id = st.addMeasure({ ...line, ...pierce ? { walls: false } : {}, ...e.hidden ? { hidden: true } : {}, ...light ? { light } : {}, ...look ? { effect: look } : {} });
+          });
+          if (typeof made.id === "string" && made.id) {
+            this.settings.areas[made.id] = { map, effect: e.id, mine: true, piece: i + 1 };
+            this.areaSeen.set(`${e.id}#${made.id}`, { shape: key, light: "", look });
+            live.add(made.id);
+            changed = true;
+          }
+        });
       }
       for (const [id, rec] of Object.entries(this.settings.areas)) {
         if (rec.map !== map || live.has(id)) continue;
         if (rec.mine && measures[id]) this.untracked(t, () => opsOf(st).deleteMeasure(id));
+        if (rec.piece) this.areaSeen.delete(`${rec.effect}#${id}`);
         delete this.settings.areas[id];
         changed = true;
       }
@@ -8032,7 +8101,7 @@ ${text}`);
   /** The tokens inside an effect on a tab's map now (any part of their space: their middle, or round it). */
   insideOf(t, e) {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
-    const counted = e.measure && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
+    const counted = e.measure && e.shape !== "wall" && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
     if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && id !== e.caster && !(e.shape === "emanation" && id === e.token));
     if (e.on) {
       const own = e.token ? tokens[e.token] : void 0;
@@ -8411,7 +8480,7 @@ ${text}`);
       }
       const m = st.objects?.measures?.[id];
       if (!m || m["shape"] === "ruler") continue;
-      const fx = this.effects.find((e) => e.measure === id);
+      const fx = this.effects.find((e) => e.measure === id || e.id === this.settings.areas[id]?.effect);
       const key = `${id}|${fx?.id ?? ""}|${fx?.name ?? ""}`;
       const had = pop.querySelector(":scope > .sfx-pop");
       if (had?.dataset.k === key) continue;
