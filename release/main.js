@@ -2107,6 +2107,9 @@ function instantMs(e) {
 }
 
 // src/atlas.ts
+function playersViewOf(renderer) {
+  return call(renderer, "playersView") ?? call(field(renderer, "layers"), "playersView") ?? null;
+}
 function call(target, method, ...args) {
   if (!target || typeof target !== "object" && typeof target !== "function") return void 0;
   const f = target[method];
@@ -7428,7 +7431,7 @@ ${text}`);
       at = this.frameNo;
       seen = null;
       for (const t of this.atlasTabs()) {
-        const pv = call(t.renderer, "playersView");
+        const pv = playersViewOf(t.renderer);
         if (pv?.view) {
           seen = { t, pv };
           break;
@@ -7559,7 +7562,7 @@ ${text}`);
       const vp = t.viewport;
       const z = t.canvas ? this.sizeOf(t.canvas) : null;
       parts.push(vp?.x, vp?.y, vp?.scale?.x, z?.w, z?.h, this.idOf(t.store?.getState?.()?.objects?.tokens));
-      const pv = call(t.renderer, "playersView");
+      const pv = playersViewOf(t.renderer);
       if (pv?.view) parts.push(pv.view.left, pv.view.top, pv.view.right, pv.view.bottom);
     }
     return JSON.stringify(parts);

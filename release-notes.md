@@ -1,5 +1,3 @@
-# Combat+ 1.13.19
+# Combat+ 1.13.20
 
-- **Fixed: animations stuck as still pictures on newer Atlas.** Since Atlas 0.20, Atlas only redraws its map when it sees something change, and a video moving on to its next frame isn't something it notices by itself. Combat+ now asks Atlas to redraw on every new frame, so spells animate again: Fireball, Fire Breath and other cones, Wall of Fire and other walls, lasting spheres like Darkness, and everything else. Older Atlas works as before.
-
-- **Fixed: a wall drawn with corners became one straight Atlas area.** With Atlas areas only (Atlas Online view), a wall you zigzag now gets an Atlas line along every stretch, with the wall's look on each. Dragging the wall's area in Atlas moves the whole wall, corners and all; deleting any of its lines ends the spell, as with any area. Creatures are counted along the wall itself, not along its one longest stretch (and a ring wall catches only the ring, not everyone inside it).
+- **Works with Atlas 0.22.** Atlas 0.22 moved the part that says what the player window is showing, so spells stopped appearing on the players' screen (the TV or player window). Combat+ now finds it in either place, so spells show for players again on Atlas 0.22, and older Atlas works as before. Everything else Combat+ uses in Atlas (areas, walls, lights, tokens, initiative, the dice log, statblocks, the drag ruler and the map's layers) was checked against Atlas 0.22 and is unchanged.

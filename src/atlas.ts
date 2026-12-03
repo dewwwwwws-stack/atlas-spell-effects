@@ -137,6 +137,14 @@ export interface AtlasView extends View {
 }
 
 /** The players' view on a map: what part of it they see (Atlas's renderer's `playersView`). */
+/**
+ * What the player window shows of a tab's map while it shows it live; null when it shows none. Atlas 0.22 moved it
+ * from its renderer to the renderer's map layers.
+ */
+export function playersViewOf(renderer: unknown): PlayersView | null {
+  return call<PlayersView>(renderer, 'playersView') ?? call<PlayersView>(field(renderer, 'layers'), 'playersView') ?? null;
+}
+
 export interface PlayersView { view?: { left: number; top: number; right: number; bottom: number }; rotation?: number }
 
 /** The map's measurement, as Atlas's drag ruler reads it. */

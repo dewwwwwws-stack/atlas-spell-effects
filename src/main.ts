@@ -14,7 +14,7 @@ import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES 
 import { paletteOf } from './elements';
 import { rollSpecOf, statsOf, rollAgainst, addExtra, type RollSpec, type CastRoll, type Edge, type Stats } from './rolls';
 import { IN_SPELL_ID, IN_SPELL, ROUND_SECS, idsOf, upFor, timeOf, secondsOf, spellConditions, type ConditionDef } from './conditions';
-import { call, field, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike, opsOf } from './atlas';
+import { call, field, playersViewOf, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike, opsOf } from './atlas';
 import { FolderSuggest, BaseSuggest } from './suggest';
 import { SpellNames, StatblockLinker, abilityLinksOf, type SpellLink } from './statblocks';
 import { areaOf, abilityEntry, targetOf, fallbackArea, describe, rangeOf, teleportOf, walkOf, thenOf, toGame, type Walk, setRules, unitLabel, square, squares, fromFeet, type GameUnitType, type Area, type Shape, type SpellEntry, type WallBlocks } from './areas';
@@ -2211,7 +2211,7 @@ export default class AtlasSpellEffects extends Plugin {
     const live = () => {
       if (at === this.frameNo) return seen;
       at = this.frameNo; seen = null;
-      for (const t of this.atlasTabs()) { const pv = call<PlayersView>(t.renderer, 'playersView'); if (pv?.view) { seen = { t, pv }; break; } }
+      for (const t of this.atlasTabs()) { const pv = playersViewOf(t.renderer); if (pv?.view) { seen = { t, pv }; break; } }
       return seen;
     };
     return {
@@ -2309,7 +2309,7 @@ export default class AtlasSpellEffects extends Plugin {
       const vp = t.viewport;
       const z = t.canvas ? this.sizeOf(t.canvas) : null;
       parts.push(vp?.x, vp?.y, vp?.scale?.x, z?.w, z?.h, this.idOf(t.store?.getState?.()?.objects?.tokens));
-      const pv = call<PlayersView>(t.renderer, 'playersView');
+      const pv = playersViewOf(t.renderer);
       if (pv?.view) parts.push(pv.view.left, pv.view.top, pv.view.right, pv.view.bottom);
     }
     return JSON.stringify(parts);
