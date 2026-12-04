@@ -4775,6 +4775,8 @@ var PixiPainter = class _PixiPainter {
       r.details.forEach((sp, i) => {
         const a = (r.alphas?.[i] ?? 0) * r.soft;
         if (Math.abs(sp.alpha - a) > 4e-3) sp.alpha = a;
+        const shown = a > 4e-3;
+        if (sp.visible !== shown) sp.visible = shown;
         if (round && m.turn) sp.rotation = m.turn * t * (i === 1 ? -0.7 : 1) + i * 2.1;
       });
       for (const o of r.motes) {
@@ -4791,6 +4793,8 @@ var PixiPainter = class _PixiPainter {
         sp.width = mm.spec.aim ? px * 3 : px;
         sp.height = px;
         sp.alpha = look.alpha * (mm.spec.add ? 0.9 : 0.75) * (mm.spec.alpha ?? 1) * r.soft;
+        const shown = sp.alpha > 4e-3;
+        if (sp.visible !== shown) sp.visible = shown;
       }
     }
     return any;
@@ -7074,9 +7078,10 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     flip("toggle-effects", "Spell effects (animations) on or off", () => this.settings.animations, (v) => {
       this.settings.animations = v;
     }, (v) => `spell effects ${v ? "on" : "off"}.`);
-    for (const [k, v, t] of [["atlas", "Atlas areas only (works with Atlas Online)", "Atlas areas only"], ["drawn", "Combat+ animations, with Atlas areas", "Combat+ animations"], ["jb2a", "JB2A animations, with Atlas areas", "JB2A animations"]])
+    for (const [k, v] of [["atlas", "Atlas Effects (works with Online)"], ["drawn", "Combat+ (Smooth)"], ["pixel", "Combat+ (Pixel)"], ["jb2a", "JB2A"]])
       this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => {
-        void this.setStyle(k).then(() => new import_obsidian4.Notice(`Combat+: ${t}.`));
+        if (k === "drawn" || k === "pixel") this.settings.drawnStyle = k === "pixel" ? "pixel" : "smooth";
+        void this.setStyle(k === "pixel" ? "drawn" : k).then(() => new import_obsidian4.Notice(`Combat+: ${v}.`));
       } });
     flip("toggle-aim-preview", "Show players the area while you aim, on or off", () => this.settings.showAim, (v) => {
       this.settings.showAim = v;
@@ -14788,23 +14793,9 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
         });
       }
     });
-    anims.push({
-      name: "Combat+ look",
-      desc: "How spells with no animation file are drawn: Smooth (soft, glowing, always moving) or Pixel (chunky pixels and little pixel sprites, flickering like an old game).",
-      render: (st) => {
-        st.addDropdown((d) => d.addOptions({ smooth: "Smooth", pixel: "Pixel" }).setValue(s.drawnStyle).onChange((v) => {
-          void (async () => {
-            s.drawnStyle = v === "pixel" ? "pixel" : "smooth";
-            await p.save();
-            p.wake();
-            this.redraw();
-          })();
-        }));
-      }
-    });
     if (s.drawnStyle === "pixel") anims.push({
       name: "Pixels to a square",
-      desc: "How chunky the Pixel look is: fewer is chunkier.",
+      desc: "How chunky Combat+ (Pixel) is: fewer is chunkier.",
       render: (st) => {
         st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).setDynamicTooltip().onChange((v) => {
           void (async () => {
@@ -14984,16 +14975,17 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
     } });
     main.push({
       name: "Animation style",
-      desc: "Atlas areas only: just Atlas\u2019s own areas (Fire, Frost\u2026 looks), lights and conditions, so you see what online players see. Combat+ animations: Combat+\u2019s own drawn animations on top of Atlas\u2019s areas (no downloads). JB2A animations: JB2A\u2019s animated spells and attacks (fetched the first time each is used), on top of Atlas\u2019s areas.",
+      desc: "Atlas Effects: just Atlas\u2019s own areas (Fire, Frost\u2026 looks), lights and conditions, so you see what online players see. Combat+ (Smooth): Combat+\u2019s own soft, glowing animations on top of Atlas\u2019s areas (no downloads). Combat+ (Pixel): the same, in chunky pixels and little pixel sprites, like an old game. JB2A: JB2A\u2019s animated spells and attacks (fetched the first time each is used), on top of Atlas\u2019s areas.",
       render: (st) => {
         st.addDropdown((d) => {
-          d.addOption("atlas", "Atlas areas only (works with Atlas Online)").addOption("drawn", "Combat+ animations, with Atlas areas").addOption("jb2a", "JB2A animations, with Atlas areas");
+          d.addOption("atlas", "Atlas Effects (works with Online)").addOption("drawn", "Combat+ (Smooth)").addOption("pixel", "Combat+ (Pixel)").addOption("jb2a", "JB2A");
           const now = p.styleNow();
           if (now === "custom") d.addOption("custom", "Custom (set below)");
-          d.setValue(now).onChange((v) => {
+          d.setValue(now === "drawn" && s.drawnStyle === "pixel" ? "pixel" : now).onChange((v) => {
             if (v === "custom") return;
             void (async () => {
-              await p.setStyle(v);
+              if (v === "pixel" || v === "drawn") s.drawnStyle = v === "pixel" ? "pixel" : "smooth";
+              await p.setStyle(v === "pixel" ? "drawn" : v);
               this.redraw();
             })();
           });

@@ -299,8 +299,8 @@ export default class AtlasSpellEffects extends Plugin {
     flip('toggle-online', 'Atlas Online view on or off', () => this.settings.online, (v) => { this.settings.online = v; }, (v) => v ? 'Atlas Online view: only what online players see.' : 'Atlas Online view off: animations and drawn effects shown.');
     flip('toggle-pixel-look', 'Combat+ look: Pixel or Smooth', () => this.settings.drawnStyle === 'pixel', (v) => { this.settings.drawnStyle = v ? 'pixel' : 'smooth'; }, (v) => `${v ? 'Pixel' : 'Smooth'} look.`);
     flip('toggle-effects', 'Spell effects (animations) on or off', () => this.settings.animations, (v) => { this.settings.animations = v; }, (v) => `spell effects ${v ? 'on' : 'off'}.`);
-    for (const [k, v, t] of [['atlas', 'Atlas areas only (works with Atlas Online)', 'Atlas areas only'], ['drawn', 'Combat+ animations, with Atlas areas', 'Combat+ animations'], ['jb2a', 'JB2A animations, with Atlas areas', 'JB2A animations']] as const)
-      this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => { void this.setStyle(k).then(() => new Notice(`Combat+: ${t}.`)); } });
+    for (const [k, v] of [['atlas', 'Atlas Effects (works with Online)'], ['drawn', 'Combat+ (Smooth)'], ['pixel', 'Combat+ (Pixel)'], ['jb2a', 'JB2A']] as const)
+      this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => { if (k === 'drawn' || k === 'pixel') this.settings.drawnStyle = k === 'pixel' ? 'pixel' : 'smooth'; void this.setStyle(k === 'pixel' ? 'drawn' : k).then(() => new Notice(`Combat+: ${v}.`)); } });
     flip('toggle-aim-preview', 'Show players the area while you aim, on or off', () => this.settings.showAim, (v) => { this.settings.showAim = v; }, (v) => `players ${v ? 'see' : 'don’t see'} the area while you aim.`);
     flip('toggle-walls', 'Areas go through walls, on or off', () => this.settings.throughWalls, (v) => { this.settings.throughWalls = v; }, (v) => `areas ${v ? 'go through' : 'stop at'} walls.`);
     flip('toggle-auto-close', 'Close cards once applied, on or off', () => this.settings.autoClose, (v) => { this.settings.autoClose = v; }, (v) => `cards ${v ? 'close themselves once applied' : 'stay until closed'}.`);
@@ -6132,14 +6132,9 @@ class EffectSettings extends PluginSettingTab {
     });
 
     // ── animations ──
-    anims.push({
-      name: 'Combat+ look',
-      desc: 'How spells with no animation file are drawn: Smooth (soft, glowing, always moving) or Pixel (chunky pixels and little pixel sprites, flickering like an old game).',
-      render: (st) => { st.addDropdown((d) => d.addOptions({ smooth: 'Smooth', pixel: 'Pixel' }).setValue(s.drawnStyle).onChange((v) => { void (async () => { s.drawnStyle = v === 'pixel' ? 'pixel' : 'smooth'; await p.save(); p.wake(); this.redraw(); })(); })); },
-    });
     if (s.drawnStyle === 'pixel') anims.push({
       name: 'Pixels to a square',
-      desc: 'How chunky the Pixel look is: fewer is chunkier.',
+      desc: 'How chunky Combat+ (Pixel) is: fewer is chunkier.',
       render: (st) => { st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).setDynamicTooltip().onChange((v) => { void (async () => { s.pixelsPerSquare = v; await p.save(); p.wake(); })(); })); },
     });
     const remote = p.files.filter((f) => f.remote).length;
@@ -6203,11 +6198,15 @@ class EffectSettings extends PluginSettingTab {
     main.push({ name: 'Hotkeys', desc: 'Every Combat+ command can have a key: apply the latest damage, reroll, close cards, mark a player’s save, end effects, cast again, switch rolling or effects on and off, and more.', render: (st) => { st.addButton((b) => b.setButtonText('Set hotkeys').onClick(() => p.openHotkeys())); } });
     main.push({
       name: 'Animation style',
-      desc: 'Atlas areas only: just Atlas’s own areas (Fire, Frost… looks), lights and conditions, so you see what online players see. Combat+ animations: Combat+’s own drawn animations on top of Atlas’s areas (no downloads). JB2A animations: JB2A’s animated spells and attacks (fetched the first time each is used), on top of Atlas’s areas.',
+      desc: 'Atlas Effects: just Atlas’s own areas (Fire, Frost… looks), lights and conditions, so you see what online players see. Combat+ (Smooth): Combat+’s own soft, glowing animations on top of Atlas’s areas (no downloads). Combat+ (Pixel): the same, in chunky pixels and little pixel sprites, like an old game. JB2A: JB2A’s animated spells and attacks (fetched the first time each is used), on top of Atlas’s areas.',
       render: (st) => { st.addDropdown((d) => {
-        d.addOption('atlas', 'Atlas areas only (works with Atlas Online)').addOption('drawn', 'Combat+ animations, with Atlas areas').addOption('jb2a', 'JB2A animations, with Atlas areas');
+        d.addOption('atlas', 'Atlas Effects (works with Online)').addOption('drawn', 'Combat+ (Smooth)').addOption('pixel', 'Combat+ (Pixel)').addOption('jb2a', 'JB2A');
         const now = p.styleNow(); if (now === 'custom') d.addOption('custom', 'Custom (set below)');
-        d.setValue(now).onChange((v) => { if (v === 'custom') return; void (async () => { await p.setStyle(v as 'atlas' | 'drawn' | 'jb2a'); this.redraw(); })(); });
+        // (Combat+'s two looks: one style, drawn smooth or in pixels)
+        d.setValue(now === 'drawn' && s.drawnStyle === 'pixel' ? 'pixel' : now).onChange((v) => { if (v === 'custom') return; void (async () => {
+          if (v === 'pixel' || v === 'drawn') s.drawnStyle = v === 'pixel' ? 'pixel' : 'smooth';
+          await p.setStyle(v === 'pixel' ? 'drawn' : v as 'atlas' | 'drawn' | 'jb2a'); this.redraw();
+        })(); });
       }); },
     });
     main.push(toggle('Atlas Online view', 'Show only what online players see: Atlas’s own areas (with their Fire, Frost… looks), lights, conditions, terrain and summoned tokens. Animations and the add-on’s drawn shapes are hidden here and on the player window, since they never reach Atlas Online. Spells are made as Atlas areas while it’s on. You still see where you aim.', () => s.online, (v) => { s.online = v; }));

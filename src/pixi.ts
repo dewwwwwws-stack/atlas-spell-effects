@@ -736,6 +736,8 @@ export class PixiPainter {
       r.details.forEach((sp, i) => {
         const a = (r.alphas?.[i] ?? 0) * r.soft;
         if (Math.abs(sp.alpha - a) > 0.004) sp.alpha = a;
+        // (a picture faded out isn't drawn at all: each is a whole area's worth of blending)
+        const shown = a > 0.004; if (sp.visible !== shown) sp.visible = shown;
         if (round && m.turn) sp.rotation = m.turn * t * (i === 1 ? -0.7 : 1) + i * 2.1;
       });
       // its motes: on their way, and new ones where old ones end
@@ -748,6 +750,7 @@ export class PixiPainter {
         const px = mm.size * look.scale;
         sp.width = mm.spec.aim ? px * 3 : px; sp.height = px;
         sp.alpha = look.alpha * (mm.spec.add ? 0.9 : 0.75) * (mm.spec.alpha ?? 1) * r.soft;
+        const shown = sp.alpha > 0.004; if (sp.visible !== shown) sp.visible = shown;
       }
     }
     return any;
