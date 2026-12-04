@@ -327,3 +327,7 @@ canvas.sfx-cursor-move{cursor:move}
 .sfx-alts .sfx-alt{all:unset;cursor:pointer;color:#fff;font:500 12px/1 var(--font-interface,system-ui);padding:5px 10px;border-radius:999px;white-space:nowrap}
 .sfx-alts .sfx-alt:hover{background:rgba(255,255,255,.15)}
 .sfx-alts .sfx-alt.is-on{background:var(--interactive-accent,#7f6df2)}
+/* the cast window's Drawn tile: the look as the map draws it, over the plain shape (which keeps the size) */
+.sfx-thumb{position:relative}
+.sfx-thumb canvas.sfx-look-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.sfx-thumb .sfx-under-thumb{visibility:hidden}

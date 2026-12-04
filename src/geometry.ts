@@ -97,6 +97,10 @@ export interface Effect {
   motion?: string;
   /** A cone that ends in an arc (as Atlas draws cones unless the game's rules make them flat). */
   coneRound?: boolean;
+  /** Its area only picked who it touched: on going off, it's put on each creature it affected (Slow, Fear). */
+  sticks?: boolean;
+  /** Its animation on each creature it stays on (a JB2A one for creatures, when its own is JB2A's); none: drawn. */
+  stickFile?: string;
 }
 
 /** The usual cone (5e's): as wide at its end as it is long. */

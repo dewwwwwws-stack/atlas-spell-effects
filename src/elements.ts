@@ -8,6 +8,7 @@
 //   ("magic damage", "3d6 damage"), so the words round it say: "a cone of fire", "breathes lightning", "a cloud of
 //   chlorine gas", "incendiary".
 
+import { spellStyle, STYLE_COLOURS } from './looks';
 export type Element = 'fire' | 'cold' | 'lightning' | 'acid' | 'poison' | 'radiant' | 'necrotic' | 'thunder' | 'psychic' | 'force';
 
 /** A kind of damage as a system names it ("electricity damage"): which element it is. */
@@ -87,6 +88,9 @@ const ABILITY_PALETTES: readonly [RegExp, { colour: string; colour2: string; mot
 ];
 
 export function paletteOf(name: string, text: string | undefined, school?: string): { colour: string; colour2: string; motion: string } | null {
+  // an SRD spell: its own look's colours (Web's threads aren't fire, whatever burns it)
+  const srd = spellStyle(name);
+  if (srd) return STYLE_COLOURS[srd];
   if (/\bregains?\b[^.]*\bhit points\b/i.test(String(text ?? ''))) return { colour: '#5fd35f', colour2: '#e2ffd8', motion: 'breathe' };   // healing
   const e = elementsOf(name, text)[0];
   if (e) return PALETTE[e];

@@ -45,7 +45,7 @@ const ALIASES: Record<string, string> = {
   'wall of ice': 'Generic/Ice/IceSpikesWallLoop', 'wall of thorns': 'Generic/Nature/GroupVineNatureLoop', 'grasping vine': 'Generic/Nature/GroupVineNature',
   'plant growth': 'Generic/Nature/PlantGrowthRing', 'spike growth': 'Generic/Traps/Spike_Trap/', 'healing spirit': 'Generic/Healing/HealingAbility_02_Regular_GreenOrange_Loop',
   'fire storm': 'Generic/Fire/Eruption', 'flame strike': 'Generic/Lava/Spout001/LavaSpoutComplete', 'eruption': 'Generic/Fire/Eruption', 'immolation': 'Generic/Fire/Flame/Flames04',
-  'create bonfire': 'Generic/Fire/Campfire', 'continual flame': 'Generic/Fire/Brazier', 'control flames': 'Generic/Fire/Flame/Flames_01', 'produce flame': 'Generic/Fire/Flame/Flames_01',
+  'create bonfire': 'Generic/Fire/Campfire', 'flame blade': 'Generic/Fire/Flame/Flames_01', 'silence': 'Generic/Marker/MarkerBubbleLoop', 'continual flame': 'Generic/Fire/Brazier', 'control flames': 'Generic/Fire/Flame/Flames_01', 'produce flame': 'Generic/Fire/Flame/Flames_01',
   'fire shield': 'Generic/Fire/ShieldFireBelow', 'investiture of flame': 'Generic/Fire/ShieldFireBelow', 'investiture of ice': 'Generic/Ice/ShieldIceBelow', 'investiture of stone': 'Generic/Fire/ShieldMoltenEarthBelow',
   'investiture of wind': '7th_Level/Whirlwind', 'whirlwind': '7th_Level/Whirlwind', 'control winds': 'Generic/Wind/WindLines', 'warding wind': 'Generic/Wind/WindLines', 'gust': 'Generic/Wind/WindLines',
   'tidal wave': 'Generic/Liquid/WaterSplashConeLoop', 'tsunami': 'Generic/Liquid/WaterSplashLoop', 'wall of water': 'Generic/Liquid/WaterSplashLoop', 'control water': 'Generic/Liquid/WaterSplashLoop',
@@ -86,6 +86,37 @@ const BY_ELEMENT: Record<string, Partial<Record<'cone' | 'line' | 'burst' | 'aur
   earth: { burst: 'Generic/Impact/GroundCrackImpact_02', aura: 'Generic/Fire/GroundCrackLoop_01', square: 'Generic/Impact/GroundCrackImpact_01', bolt: 'Generic/RangedSpell/02/', on: 'Generic/Impact/GroundCrackImpact_01' },
   weapon: { burst: 'Generic/Template/Circle/Projectile/', cone: 'Generic/Template/Cone/Projectile/5e/', line: 'Generic/Template/Line/Projectile/', bolt: 'Generic/Weapon_Attacks/Ranged/', on: 'Generic/Weapon_Attacks/Melee/GenericSlash01' },
 };
+type AreaKind = 'cone' | 'line' | 'burst' | 'aura' | 'square' | 'bolt' | 'on';
+/**
+ * Areas that do no damage, by what they do (their name and text, never a spell list's own names): each to the pack's
+ * nearest animation, rather than its school's plain circle.
+ */
+const AREA_DOES: readonly [(n: string, t: string, head: string, school: string, kind: AreaKind) => boolean, string | Partial<Record<AreaKind, string>>][] = [
+  // a trap that grabs or binds: chains
+  [(n, t) => /\bsnare\b|\btrap\b/.test(n) || /\bmagical trap\b/i.test(t), 'Generic/Marker/MarkerChainStandard'],
+  // a hush, or magic snuffed out (a sphere of silence, an antimagic zone): a dome
+  [(_n, t) => /\bno sound\b|\bantimagic\b|\bmagic\b[^.]{0,40}\bsuppressed\b|\bspells? can'?t be cast\b/i.test(t), 'Generic/Marker/MarkerBubbleLoop'],
+  // a warning when something comes in: a radar's sweep
+  [(n, t) => /\balarm\b/.test(n) || /\balert(?:s|ed)? you\b/i.test(t), 'TMFX/Radar/Circle/Radar'],
+  // music, a song or a tune: notes
+  [(n) => /\b(?:song|tune|melody|music|chord|ballad|serenade|symphony|aria|hymn|lullaby)\b/.test(n), { square: 'Generic/Template/Square/TemplateMusicNoteSquare', burst: 'Generic/Template/Circle/TemplateMusicNoteCircle', aura: 'Generic/Template/Circle/TemplateMusicNoteCircle' }],
+  // a charm over an area: hearts; fear: its dark circle
+  [(_n, t, _h, sc) => sc === 'enchantment' && /\bcharmed\b/i.test(t), { square: 'Generic/Template/Square/TemplateHeartSquare', burst: 'Generic/Template/Circle/TemplateHeartCircle', aura: 'Generic/Template/Circle/TemplateHeartCircle' }],
+  [(_n, t) => /\b(?:is|be|becomes?) frightened\b|\bfrightened condition\b/i.test(t), { square: 'Generic/Template/Square/TemplateFearSquare', burst: 'Generic/Template/Circle/TemplateFearCircle', aura: 'Generic/Template/Circle/TemplateFearCircle', cone: 'Generic/Template/Cone/001/TemplateCone5e001' }],
+  // a light: a glowing orb
+  [(n, t) => !/\bdark/.test(n) && /\bsheds? bright light\b|\bbright light in an?\b/i.test(t), 'Generic/Marker/MarkerLightOrb'],
+  // the ground itself moved or shaped: cracking ground
+  [(n, _t, _h, _sc, kind) => kind !== 'line' && /\b(?:earth|stone|ground|rock)\b/.test(n), 'Generic/Impact/GroundCrackImpact_01'],
+  // plants that grow: plant growth
+  [(n, t) => /\b(?:plants?|vines?|trees?|grove|undergrowth|brambles?|thorns?)\b/.test(n) || /\b(?:plants?|vines?|undergrowth|brambles?|thorns?|roots)\b[^.]{0,40}\b(?:grow|sprout|spring|burst|twist|writhe|fill)/i.test(t), { square: 'Generic/Nature/PlantGrowthSquare', line: 'Generic/Nature/GroupVineNatureLoop', burst: 'Generic/Nature/PlantGrowthRound', aura: 'Generic/Nature/PlantGrowthRing' }],
+  // a wall of stone or rock: rocks falling into place
+  [(_n, _t, head, _sc, kind) => kind === 'line' && /\b(?:stone|rock|earth)\b/i.test(head), 'Generic/Traps/Falling_Rocks/FallingRocks01Top'],
+  // an illusion over an area: a shimmering refraction
+  [(_n, _t, _h, sc, kind) => sc === 'illusion' && kind !== 'cone' && kind !== 'line', 'Generic/Template/Circle/Aura/Aura004/Aura004_Outward'],
+  // a ward or a blessing over an area (abjuration, or an aura that shields): a soft blue aura
+  [(_n, t, _h, sc, kind) => (sc === 'abjuration' && kind !== 'cone' && kind !== 'line') || (kind === 'aura' && /\bresistance to\b|\badvantage on (?:saving throws|[a-z]+ saving throws)\b|\bcan'?t be (?:charmed|frightened|possessed)\b/i.test(t)), 'Generic/Template/Circle/Aura/Aura003/Aura003Part01_Outward'],
+];
+
 const SCHOOL_COLOUR: Record<string, string> = { abjuration: 'Blue', conjuration: 'Yellow', divination: 'Blue', enchantment: 'Pink', evocation: 'Red', illusion: 'Purple', necromancy: 'Green', transmutation: 'Yellow' };
 const BUFF_COLOUR: Record<string, string> = { abjuration: 'BlueTeal', conjuration: 'OrangeYellow', divination: 'Blue', enchantment: 'PinkYellow', evocation: 'OrangeYellow', illusion: 'BluePurple', necromancy: 'GreenPurple', transmutation: 'GreenYellow' };
 
@@ -125,14 +156,15 @@ export function fiveEFile(name: string, text: string | undefined, school: string
   const fiery = /\bfire|flame|burn/i.test(n);
   const own = (p: string) => packFile(p, files, lasting, bolt, fiery);
   const alias = ALIASES[n]; if (alias) { const f = own(alias); if (f) return f; }
-  // creatures' abilities, by what they're called (light, a stench, ink, fear, a roar or a song, a shaking ground)
-  for (const [re, p] of ABILITY_LOOKS) if (re.test(n)) { const f = own(p); if (f) return f; }
   // its own folder, by name ("Cone Of Cold": 5th_Level/Cone_Of_Cold)
   const folder = n.replace(/[^a-z0-9 ]/g, '').split(' ').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('_');
   for (const lv of ['Cantrip', '1st_Level', '2nd_Level', '3rd_Level', '4th_Level', '5th_Level', '6th_Level', '7th_Level', '8th_Level', '9th_Level']) {
     const f = own(`${lv}/${folder}/`) ?? own(`${lv}/${folder.replace(/_Of_|_The_/g, (m) => m.toLowerCase())}/`);
     if (f) return f;
   }
+  // creatures' abilities, by what they're called (light, a stench, ink, fear, a roar or a song, a shaking ground)
+  // (after a spell's own folder: Gust of Wind its own, not a wing's gust)
+  for (const [re, p] of ABILITY_LOOKS) if (re.test(n)) { const f = own(p); if (f) return f; }
   const sc = String(school ?? '').trim().toLowerCase();
   const kind: 'cone' | 'line' | 'burst' | 'aura' | 'square' | 'bolt' | 'on' =
     !area ? 'on' : area.target === 'bolt' ? 'bolt' : area.target || area.self ? 'on' : area.shape === 'cone' ? 'cone' : area.shape === 'line' || area.shape === 'wall' ? 'line'
@@ -141,7 +173,7 @@ export function fiveEFile(name: string, text: string | undefined, school: string
   // (dice, or a set amount: an aura's "takes 10 fire damage")
   const hurts = /\d+d\d+[^.]{0,60}?\b[a-z]+ damage\b/i.test(t) || /\b\d+(?:\s*\([^)]*\))?\s+[a-z]+ damage\b/i.test(t);
   bolt = kind === 'bolt';
-  if (!hurts && /(?<!can['’]?t |cannot )\bregains? (?:a number of |\d+(?:d\d+)?(?:\s*\+\s*\d+)? )?hit points\b|\brestores? [^.]*hit points\b/i.test(t)) {
+  if (!hurts && /(?<!can['’]?t |cannot )\bregains? (?:a number of |\d+(?:d\d+)?(?:\s*\+\s*\d+)? )?hit points?\b|\brestores? [^.]*hit points\b/i.test(t)) {
     const f = own(kind === 'aura' || kind === 'burst' || kind === 'square' ? 'Generic/Healing/HealingAbility_02_Regular_GreenOrange' : 'Generic/Healing/HealingAbility_01_Green'); if (f) return f;
   }
   if (!hurts && /\bteleport/i.test(t) && !/\bcan'?t teleport|\bprevent\w* .*teleport/i.test(t)) { const f = own('2nd_Level/Misty_Step/') ?? own('Generic/Energy/Teleport/'); if (f) return f; }
@@ -163,6 +195,11 @@ export function fiveEFile(name: string, text: string | undefined, school: string
     const harm = /\bsaving throw\b|\bdisadvantage\b|\bcurse/i.test(t) && !/\badvantage on\b(?![^.]*\bagainst you\b)/i.test(t.slice(0, 300));
     const f = harm ? own('Generic/Conditions/Curse01/') : own(`Generic/On_Token/Buff/Ontoken_Buff001_001_${BUFF_COLOUR[sc] ?? 'Blue'}`) ?? own('Generic/Conditions/Boon01/');
     if (f) return f;
+  }
+  // an area that does no harm: what it does, before its school's plain sign (by its text, so any spell list's spells)
+  if (!hurts && kind !== 'on' && kind !== 'bolt') {
+    const head = `${n} ${t.slice(0, 400)}`;
+    for (const [does, p] of AREA_DOES) if (does(n, t, head, sc, kind)) { const f = own(typeof p === 'string' ? p : p[kind] ?? p.burst ?? ''); if (f) return f; }
   }
   if (kind === 'cone') { const f = own('Generic/Template/Cone/001/TemplateCone5e001'); if (f) return f; }
   if (kind === 'line') { const f = own('TMFX/OutPulse/Line/'); if (f) return f; }

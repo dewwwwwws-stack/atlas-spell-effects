@@ -124,6 +124,1685 @@ var import_obsidian2 = require("obsidian");
 // src/jb2a-list.json
 var jb2a_list_default = { sha: "e930132102cbfa22a0ba964a3df73feb3412727a", dirs: { "Library/1st_Level/Arms_Of_Hadar": ["ArmsOfHadar_01_Dark_Purple_500x500.webm|t"], "Library/1st_Level/Bardic_Inspiration": ["BardicInspiration_01_Regular_GreenOrange_400x400.webm|t"], "Library/1st_Level/Bless": ["Bless_01_Regular_Yellow_Intro_200x200.webm", "Bless_01_Regular_Yellow_Intro_400x400.webm", "Bless_01_Regular_Yellow_Loop_200x200.webm", "Bless_01_Regular_Yellow_Loop_400x400.webm"], "Library/1st_Level/Burning_Hands": ["BurningHands_01_Regular_Orange_600x600.webm|t"], "Library/1st_Level/Cure_Wounds": ["CureWounds_01_Blue_200x200.webm|t", "CureWounds_01_Blue_400x400.webm|t"], "Library/1st_Level/Detect_Magic": ["DetectMagicCircle_01_Regular_Blue_1200x1200.webm|t", "DetectMagicCone_01_Regular_Blue_05ft_300x300.webm|t", "DetectMagicCone_01_Regular_Blue_15ft_500x500.webm|t", "DetectMagicCone_01_Regular_Blue_30ft_800x800.webm|t"], "Library/1st_Level/Entangle": ["Entangle02_02_Regular_Green_500x500.webm|t", "EntangleLoop02_02_Regular_Green_500x500.webm|t", "Entangle_01_Brown_400x400.webm|t", "Entangle_01_Green_400x400.webm|t", "Entangle_01_Yellow_400x400.webm|t"], "Library/1st_Level/Entangle/Opacities": ["Entangle_01_Brown_75OPA_400x400.webm", "Entangle_01_Green_75OPA_400x400.webm", "Entangle_01_Yellow_75OPA_400x400.webm"], "Library/1st_Level/Fog_Cloud": ["FogCloud_01_White_800x800.webm|t"], "Library/1st_Level/Fog_Cloud/Nametag": ["FogCloud_01_White_Nametag_800x800.webm"], "Library/1st_Level/Fog_Cloud/Nametag/Opacities": ["FogCloud_01_White_Nametag_75OPA_800x800.webm"], "Library/1st_Level/Fog_Cloud/Opacities": ["FogCloud_01_White_75OPA_800x800.webm"], "Library/1st_Level/Grease": ["Grease_Dark_Brown_600x600.webm|t"], "Library/1st_Level/Guiding_Bolt": ["GuidingBolt_01_Regular_BlueYellow_05ft_600x400.webm", "GuidingBolt_01_Regular_BlueYellow_15ft_1000x400.webm", "GuidingBolt_01_Regular_BlueYellow_30ft_1600x400.webm", "GuidingBolt_01_Regular_BlueYellow_60ft_2800x400.webm", "GuidingBolt_01_Regular_BlueYellow_90ft_4000x400.webm"], "Library/1st_Level/Hunters_Mark": ["HuntersMark_01_Regular_Green_Loop_200x200.webm|t", "HuntersMark_01_Regular_Green_Pulse_200x200.webm|t"], "Library/1st_Level/Magic_Missile": ["MagicMissile_01_Regular_Purple_05ft_01_600x400.webm", "MagicMissile_01_Regular_Purple_05ft_02_600x400.webm", "MagicMissile_01_Regular_Purple_05ft_03_600x400.webm", "MagicMissile_01_Regular_Purple_05ft_04_600x400.webm", "MagicMissile_01_Regular_Purple_15ft_01_1000x400.webm", "MagicMissile_01_Regular_Purple_15ft_02_1000x400.webm", "MagicMissile_01_Regular_Purple_15ft_03_1000x400.webm", "MagicMissile_01_Regular_Purple_15ft_04_1000x400.webm", "MagicMissile_01_Regular_Purple_30ft_01_1600x400.webm", "MagicMissile_01_Regular_Purple_30ft_02_1600x400.webm", "MagicMissile_01_Regular_Purple_30ft_03_1600x400.webm", "MagicMissile_01_Regular_Purple_30ft_04_1600x400.webm", "MagicMissile_01_Regular_Purple_30ft_05_1600x400.webm", "MagicMissile_01_Regular_Purple_30ft_06_1600x400.webm", "MagicMissile_01_Regular_Purple_30ft_07_1600x400.webm", "MagicMissile_01_Regular_Purple_30ft_08_1600x400.webm", "MagicMissile_01_Regular_Purple_30ft_09_1600x400.webm", "MagicMissile_01_Regular_Purple_60ft_01_2800x400.webm", "MagicMissile_01_Regular_Purple_60ft_02_2800x400.webm", "MagicMissile_01_Regular_Purple_60ft_03_2800x400.webm", "MagicMissile_01_Regular_Purple_60ft_04_2800x400.webm", "MagicMissile_01_Regular_Purple_60ft_05_2800x400.webm", "MagicMissile_01_Regular_Purple_60ft_06_2800x400.webm", "MagicMissile_01_Regular_Purple_60ft_07_2800x400.webm", "MagicMissile_01_Regular_Purple_60ft_08_2800x400.webm", "MagicMissile_01_Regular_Purple_60ft_09_2800x400.webm", "MagicMissile_01_Regular_Purple_90ft_01_4000x400.webm", "MagicMissile_01_Regular_Purple_90ft_02_4000x400.webm", "MagicMissile_01_Regular_Purple_90ft_03_4000x400.webm", "MagicMissile_01_Regular_Purple_90ft_04_4000x400.webm"], "Library/1st_Level/Shield": ["Shield_01_Regular_Blue_Complete_400x400.webm", "Shield_01_Regular_Blue_Intro_400x400.webm", "Shield_01_Regular_Blue_Loop_400x400.webm", "Shield_01_Regular_Blue_OutroExplode_400x400.webm", "Shield_01_Regular_Blue_OutroFade_400x400.webm"], "Library/1st_Level/Sleep": ["Cloud01_01_Regular_Pink_400x400.webm|t", "Cloud01_02_Regular_Pink_400x400.webm|t", "SleepMarker01_01_Regular_Pink_400x400.webm|t", "SleepSymbol01_01_Dark_Pink_400x400.webm|t", "SleepSymbol01_01_Regular_Pink_400x400.webm|t"], "Library/1st_Level/Sneak_Attack": ["Sneak_Attack_Dark_Green_300x300.webm|t"], "Library/1st_Level/Thunderwave": ["Thunderwave_01_Bright_Blue_BLeft_600x600.webm|t", "Thunderwave_01_Bright_Blue_BMid_600x600.webm|t", "Thunderwave_01_Bright_Blue_Center_600x600.webm|t"], "Library/1st_Level/Witch_Bolt": ["WitchBolt_01_Regular_Blue_05ft_600x400.webm", "WitchBolt_01_Regular_Blue_15ft_1000x400.webm", "WitchBolt_01_Regular_Blue_30ft_1600x400.webm", "WitchBolt_01_Regular_Blue_60ft_2800x400.webm", "WitchBolt_01_Regular_Blue_90ft_4000x400.webm"], "Library/2nd_Level/Cloud_Of_Daggers": ["CloudOfDaggers_01_Light_Blue_400x400.webm|t", "CloudOfDaggers_01_Light_Green_400x400.webm|t", "CloudOfDaggers_01_Light_Orange_400x400.webm|t", "CloudOfDaggers_01_Light_Purple_400x400.webm|t", "CloudOfDaggers_01_Light_Red_400x400.webm|t", "CloudOfDaggers_01_Light_Yellow_400x400.webm|t"], "Library/2nd_Level/Darkness": ["Darkness_01_Black_600x600.webm|t", "Darkness_01_Green_600x600.webm|t"], "Library/2nd_Level/Darkness/Nametag": ["Darkness_01_Black_Nametag_600x600.webm", "Darkness_01_Green_Nametag_600x600.webm"], "Library/2nd_Level/Darkness/Nametag/Opacities": ["Darkness_01_Black_Nametag_75OPA_600x600.webm", "Darkness_01_Green_Nametag_75OPA_600x600.webm"], "Library/2nd_Level/Darkness/Opacities": ["Darkness_01_Black_75OPA_600x600.webm", "Darkness_01_Green_75OPA_600x600.webm"], "Library/2nd_Level/Divine_Smite": ["DivineSmiteReversed_01_Regular_BlueYellow_Caster_400x400.webm", "DivineSmite_01_Regular_BlueYellow_Caster_400x400.webm|t", "DivineSmite_01_Regular_BlueYellow_Target_400x400.webm|t"], "Library/2nd_Level/Flaming_Sphere": ["FlamingSphere_01_Blue_200x200.webm|t", "FlamingSphere_01_Green_200x200.webm|t", "FlamingSphere_01_Orange_200x200.webm|t", "FlamingSphere_01_Pink_200x200.webm|t", "FlamingSphere_01_Purple_200x200.webm|t", "FlamingSphere_01_Red_200x200.webm|t", "FlamingSphere_02_Orange_200x200.webm|t", "FlamingSphere_02_Orange_400x400.webm|t"], "Library/2nd_Level/Flaming_Sphere/Multicoloured": ["FlamingSphere_01_GreenToBlue_200x200.webm", "FlamingSphere_01_Rainbow_200x200.webm|t"], "Library/2nd_Level/Flaming_Sphere/Multicoloured/Opacities": ["FlamingSphere_01_GreenToBlue_75OPA_200x200.webm", "FlamingSphere_01_Rainbow_75OPA_200x200.webm"], "Library/2nd_Level/Flaming_Sphere/Opacities": ["FlamingSphere_01_Blue_75OPA_200x200.webm", "FlamingSphere_01_Green_75OPA_200x200.webm", "FlamingSphere_01_Orange_75OPA_200x200.webm", "FlamingSphere_01_Pink_75OPA_200x200.webm", "FlamingSphere_01_Purple_75OPA_200x200.webm", "FlamingSphere_01_Red_75OPA_200x200.webm"], "Library/2nd_Level/Gust_Of_Wind": ["GustOfWind_01_White_1200x200.webm|t", "GustOfWind_01_White_VeryFast_1200x200.webm"], "Library/2nd_Level/Gust_Of_Wind/Nametag": ["GustOfWind_01_White_Nametag_1200x200.webm"], "Library/2nd_Level/Misty_Step": ["MistyStep_01_Regular_Blue_400x400.webm|t", "MistyStep_02_Regular_Blue_400x400.webm|t"], "Library/2nd_Level/Moonbeam": ["MoonbeamComplete_01_Regular_Blue_400x400.webm", "MoonbeamIntro_01_Regular_Blue_400x400.webm|t", "MoonbeamNoPulse_01_Regular_Blue_400x400.webm|t", "MoonbeamOutro_01_Regular_Blue_400x400.webm|t", "Moonbeam_01_Regular_Blue_400x400.webm|t"], "Library/2nd_Level/Scorching_Ray": ["ScorchingRay_01_Regular_Orange_05ft_600x400.webm", "ScorchingRay_01_Regular_Orange_15ft_1000x400.webm", "ScorchingRay_01_Regular_Orange_30ft_1600x400.webm", "ScorchingRay_01_Regular_Orange_60ft_2800x400.webm", "ScorchingRay_01_Regular_Orange_90ft_4000x400.webm"], "Library/2nd_Level/Shatter": ["Shatter_01_Blue_400x400.webm|t"], "Library/2nd_Level/Spiritual_Weapon/Nametag": ["SpiritualWeapon_Mace01_01_Flaming_Yellow_Nametag_200x200.webm", "SpiritualWeapon_Mace01_01_Spectral_Blue_Nametag_200x200.webm", "SpiritualWeapon_Maul01_01_Flaming_Yellow_Nametag_200x200.webm", "SpiritualWeapon_Maul01_01_Spectral_Blue_Nametag_200x200.webm"], "Library/2nd_Level/Spiritual_Weapon": ["SpiritualWeapon_Club01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Dagger02_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Falchion01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Glaive01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_GreatAxe01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_GreatClub01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_GreatSword01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Halberd01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Hammer01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Hammer02_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_HandAxe01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Javelin01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Katana01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Laserspear01_01_Regular_Blue_600x600.webm|t", "SpiritualWeapon_Lasersword1H01_01_Regular_Blue_400x400.webm|t", "SpiritualWeapon_Lasersword2H01_01_Regular_Blue_600x600.webm|t", "SpiritualWeapon_LongSword01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Mace01_01_Flaming_Yellow_200x200.webm|t", "SpiritualWeapon_Mace01_01_Spectral_Blue_200x200.webm|t", "SpiritualWeapon_Mace01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Maul01_01_Flaming_Yellow_200x200.webm|t", "SpiritualWeapon_Maul01_01_Spectral_Blue_200x200.webm|t", "SpiritualWeapon_Maul01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Quarterstaff01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Rapier01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Scimitar01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Scythe01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Shortsword01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Spear01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Trident01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Warhammer01_02_Spectral_Green_400x400.webm|t", "SpiritualWeapon_Wrench01_02_Spectral_Green_400x400.webm|t"], "Library/2nd_Level/Web/Nametag/Opacities": ["Web_01_White_01_Nametag_75OPA_400x400.webm", "Web_01_White_02_Nametag_75OPA_400x400.webm"], "Library/2nd_Level/Web/Nametag": ["Web_01_White_01_Nametag_400x400.webm", "Web_01_White_02_Nametag_400x400.webm"], "Library/2nd_Level/Web/Opacities": ["Web_01_White_01_75OPA_400x400.webm", "Web_01_White_02_75OPA_400x400.webm"], "Library/2nd_Level/Web": ["Web_01_White_01_400x400.webm", "Web_01_White_02_400x400.webm"], "Library/3rd_Level/Call_Lightning/Banners": ["CallLightning_01_Blue_Banner_1000x100.webm"], "Library/3rd_Level/Call_Lightning": ["CallLightning_01_BlueOrange_1000x1000.webm|t", "CallLightning_01_Blue_1000x1000.webm|t", "CallLightning_01_Green_1000x1000.webm|t", "CallLightning_01_PinkYellow_1000x1000.webm|t", "CallLightning_01_Purple_1000x1000.webm|t", "CallLightning_01_Red_1000x1000.webm|t", "CallLightning_01_Yellow_1000x1000.webm|t"], "Library/3rd_Level/Call_Lightning/High_Res/Banners": ["CallLightning_01_Blue_Banner_1920x100.webm"], "Library/3rd_Level/Call_Lightning/High_Res": ["CallLightning_01_BlueOrange_2400x2400.webm", "CallLightning_01_Blue_2400x2400.webm", "CallLightning_01_Purple_2400x2400.webm", "CallLightning_01_Red_2400x2400.webm", "CallLightning_01_Yellow_2400x2400.webm"], "Library/3rd_Level/Call_Lightning/High_Res/Opacities": ["CallLightning_01_Blue_75OPA_2400x2400.webm", "CallLightning_01_Green_75OPA_2400x2400.webm", "CallLightning_01_Purple_75OPA_2400x2400.webm", "CallLightning_01_Red_75OPA_2400x2400.webm", "CallLightning_01_Yellow_75OPA_2400x2400.webm"], "Library/3rd_Level/Call_Lightning/Opacities": ["CallLightning_01_BlueOrange_75OPA_1000x1000.webm", "CallLightning_01_Blue_75OPA_1000x1000.webm", "CallLightning_01_Green_75OPA_1000x1000.webm", "CallLightning_01_PinkYellow_75OPA_1000x1000.webm", "CallLightning_01_Purple_75OPA_1000x1000.webm", "CallLightning_01_Red_75OPA_1000x1000.webm", "CallLightning_01_Yellow_75OPA_1000x1000.webm"], "Library/3rd_Level/Fireball": ["FireballBeam_01_Orange_05ft_600x400.webm", "FireballBeam_01_Orange_15ft_1000x400.webm", "FireballBeam_01_Orange_30ft_1600x400.webm", "FireballBeam_01_Orange_60ft_2800x400.webm", "FireballBeam_01_Orange_90ft_4000x400.webm", "FireballExplosion_01_Orange_800x800.webm|t", "FireballLoopNoDebris_01_Orange_800x800.webm|t", "FireballLoop_01_Orange_800x800.webm|t"], "Library/3rd_Level/Lightning_Bolt": ["LightningBolt_01_Regular_Blue_4000x200.webm|t", "LightningBolt_01_Regular_Blue_4000x400.webm|t"], "Library/3rd_Level/Sleet_Storm/Opacities": ["SleetStorm_01_Blue_100OPA_800x800.webm|t"], "Library/3rd_Level/Sleet_Storm": ["SleetStorm_01_Blue_800x800.webm|t", "SleetStorm_02_Blue_800x800.webm|t"], "Library/3rd_Level/Spirit_Guardians": ["SpiritGuardians_01_Light_BlueYellow_600x600.webm|t"], "Library/3rd_Level/Wind_Wall": ["WindWall_01_100x100.webm|t", "WindWall_01_200x100.webm|t", "WindWall_01_300x100.webm|t", "WindWall_01_500x100.webm|t", "WindWall_01_75OPA_100x100.webm", "WindWall_01_75OPA_200x100.webm", "WindWall_01_75OPA_300x100.webm", "WindWall_01_75OPA_500x100.webm"], "Library/4th_Level/Black_Tentacles": ["BlackTentacles_01_Dark_Purple_600x600.webm|t"], "Library/4th_Level/Wall_Of_Fire/Opacities": ["WallOfFire_01_Blue_75OPA_100x100.webm", "WallOfFire_01_Blue_75OPA_200x100.webm", "WallOfFire_01_Blue_75OPA_300x100.webm", "WallOfFire_01_Blue_75OPA_500x100.webm", "WallOfFire_01_Blue_Ring_75OPA_400x400.webm", "WallOfFire_01_Yellow_75OPA_100x100.webm", "WallOfFire_01_Yellow_75OPA_200x100.webm", "WallOfFire_01_Yellow_75OPA_300x100.webm", "WallOfFire_01_Yellow_75OPA_500x100.webm", "WallOfFire_01_Yellow_Ring_75OPA_400x400.webm"], "Library/4th_Level/Wall_Of_Fire": ["WallOfFire_01_Blue_100x100.webm|t", "WallOfFire_01_Blue_200x100.webm|t", "WallOfFire_01_Blue_300x100.webm|t", "WallOfFire_01_Blue_500x100.webm|t", "WallOfFire_01_Blue_Ring_400x400.webm|t", "WallOfFire_01_Yellow_100x100.webm|t", "WallOfFire_01_Yellow_200x100.webm|t", "WallOfFire_01_Yellow_300x100.webm|t", "WallOfFire_01_Yellow_500x100.webm|t", "WallOfFire_01_Yellow_Ring_400x400.webm|t"], "Library/5th_Level/Antilife_Shell": ["AntilifeShell_01_Blue_Circle_400x400.webm", "AntilifeShell_01_Blue_NoCircle_400x400.webm"], "Library/5th_Level/Antilife_Shell/NameTag": ["AntilifeShell_01_Blue_Circle_Nametag_400x400.webm", "AntilifeShell_01_Blue_NoCircle_Nametag_400x400.webm"], "Library/5th_Level/Arcane_Hand": ["ArcaneHand_Human_01_Idle_Blue_400x400.webm|t", "ArcaneHand_Human_01_Idle_Green_400x400.webm|t", "ArcaneHand_Human_01_Idle_Purple_400x400.webm|t", "ArcaneHand_Human_01_Idle_Red_400x400.webm|t"], "Library/5th_Level/Arcane_Hand/NameTag": ["ArcaneHand_Human_01_Idle_Blue_Nametag_400x400.webm", "ArcaneHand_Human_01_Idle_Green_Nametag_400x400.webm", "ArcaneHand_Human_01_Idle_Purple_Nametag_400x400.webm", "ArcaneHand_Human_01_Idle_Red_Nametag_400x400.webm"], "Library/5th_Level/Cone_Of_Cold": ["ConeOfCold_01_Regular_Blue_600x600.webm|t"], "Library/5th_Level/Wall_Of_Force": ["WallOfForce_01_Grey_H_200x200.webm|t", "WallOfForce_01_Grey_Sphere_400x400.webm|t", "WallOfForce_01_Grey_V_200x25.webm|t"], "Library/6th_Level/Chain_Lightning": ["ChainLightning_01_Regular_Blue_05ft_Primary_600x400.webm", "ChainLightning_01_Regular_Blue_05ft_Secondary_600x400.webm", "ChainLightning_01_Regular_Blue_15ft_Primary_1000x400.webm", "ChainLightning_01_Regular_Blue_15ft_Secondary_1000x400.webm", "ChainLightning_01_Regular_Blue_30ft_Primary_1600x400.webm", "ChainLightning_01_Regular_Blue_30ft_Secondary_1600x400.webm", "ChainLightning_01_Regular_Blue_60ft_Primary_2800x400.webm", "ChainLightning_01_Regular_Blue_60ft_Secondary_2800x400.webm", "ChainLightning_01_Regular_Blue_90ft_Primary_4000x400.webm", "ChainLightning_01_Regular_Blue_90ft_Secondary_4000x400.webm"], "Library/6th_Level/Disintegrate": ["Disintegrate_01_Regular_Green01_05ft_600x400.webm", "Disintegrate_01_Regular_Green01_15ft_1000x400.webm", "Disintegrate_01_Regular_Green01_30ft_1600x400.webm", "Disintegrate_01_Regular_Green01_45ft_2200x400.webm", "Disintegrate_01_Regular_Green01_60ft_2800x400.webm", "Disintegrate_01_Regular_Green01_90ft_4000x400.webm"], "Library/7th_Level/Whirlwind": ["Whirlwind_01_BlueGrey_01_400x400.webm|t"], "Library/Cantrip/Dancing_Lights": ["DancingLights_01_BlueTeal_200x200.webm|t", "DancingLights_01_BlueYellow_200x200.webm|t", "DancingLights_01_Green_200x200.webm|t", "DancingLights_01_Pink_200x200.webm|t", "DancingLights_01_PurpleGreen_200x200.webm|t", "DancingLights_01_Red_200x200.webm|t", "DancingLights_01_Yellow_200x200.webm|t"], "Library/Cantrip/Dancing_Lights/NameTag": ["DancingLights_01_BlueTeal_Nametag_200x200.webm", "DancingLights_01_BlueYellow_Nametag_200x200.webm", "DancingLights_01_Green_Nametag_200x200.webm", "DancingLights_01_Pink_Nametag_200x200.webm", "DancingLights_01_PurpleGreen_Nametag_200x200.webm", "DancingLights_01_Red_Nametag_200x200.webm", "DancingLights_01_Yellow_Nametag_200x200.webm"], "Library/Cantrip/Eldritch_Blast": ["EldritchBlast_01_Regular_Purple_05ft_600x400.webm", "EldritchBlast_01_Regular_Purple_15ft_1000x400.webm", "EldritchBlast_01_Regular_Purple_30ft_1600x400.webm", "EldritchBlast_01_Regular_Purple_60ft_2800x400.webm", "EldritchBlast_01_Regular_Purple_90ft_4000x400.webm"], "Library/Cantrip/Fire_Bolt": ["FireBolt_01_Regular_Orange_05ft_600x400.webm", "FireBolt_01_Regular_Orange_15ft_1000x400.webm", "FireBolt_01_Regular_Orange_30ft_1600x400.webm", "FireBolt_01_Regular_Orange_60ft_2800x400.webm", "FireBolt_01_Regular_Orange_90ft_4000x400.webm"], "Library/Cantrip/Ray_Of_Frost": ["RayOfFrost_01_Regular_Blue_05ft_600x400.webm", "RayOfFrost_01_Regular_Blue_15ft_1000x400.webm", "RayOfFrost_01_Regular_Blue_30ft_1600x400.webm", "RayOfFrost_01_Regular_Blue_45ft_2200x400.webm", "RayOfFrost_01_Regular_Blue_60ft_2800x400.webm", "RayOfFrost_01_Regular_Blue_90ft_4000x400.webm"], "Library/Cantrip/Sacred_Flame": ["SacredFlameSource_01_Regular_Yellow_400x400.webm|t", "SacredFlameTarget_01_Regular_Yellow_400x400.webm|t"], "Library/Cantrip/Toll_The_Dead": ["TollTheDeadBell_01_Regular_Green_400x400.webm|t", "TollTheDeadShockwave_01_Regular_Green_400x400.webm|t", "TollTheDeadSkullSmoke_01_Regular_Green_400x400.webm|t", "TollTheDead_01_Regular_Green_400x400.webm|t"], "Library/Generic/Butterflies": ["ButterfliesComplete01_01_Regular_BluePurple_600x600.webm|t", "ButterfliesInward01_01_Regular_BluePurple_600x600.webm|t", "ButterfliesInwardBurst01_01_Regular_BluePurple_600x600.webm|t", "ButterfliesLoop01_01_Regular_BluePurple_600x600.webm|t", "ButterfliesOutward01_01_Regular_BluePurple_600x600.webm|t", "ButterfliesOutwardBurst01_01_Regular_BluePurple_400x400.webm|t", "Butterflies_01_Regular_Orange_Few_400x400.webm", "Butterflies_01_Regular_Orange_Many_400x400.webm", "Butterflies_01_Regular_Orange_Single_400x400.webm"], "Library/Generic/Cast": ["CastEarth01_01_Regular_BrownGreen_600x600.webm|t", "CastFire01_01_Regular_Orange_600x600.webm|t", "CastShapeCircle01_01_Regular_Blue_600x600.webm|t", "CastShapeCircleSingle01_01_Regular_Blue_600x600.webm|t", "CastShapeSquare01_01_Regular_Blue_600x600.webm|t", "CastShapeSquareSingle01_01_Regular_Blue_600x600.webm|t", "CastSideFire01_01_Regular_Orange_800x600.webm|t", "CastSound01_01_Regular_PinkTeal_600x600.webm|t", "CastWater02_01_Regular_Blue_400x400.webm|t", "GenericCast01_01_Regular_Yellow_400x400.webm|t", "GenericCast02_01_Regular_Blue_400x400.webm|t", "GenericCast03_01_Blue_600x600.webm|t"], "Library/Generic/Celestial_Bodies": ["AsteroidDiskIron01_01_Regular_Red_600x600.webm|t", "AsteroidDiskIron02_01_Regular_Red_600x600.webm|t", "AsteroidDiskIron03_01_Regular_Red_600x600.webm|t", "AsteroidDiskIron04_01_Regular_Red_600x600.webm|t", "AsteroidLargeDiskIron01_01_Regular_Red_800x800.webm|t", "AsteroidLineIron01_01_Regular_Red_05x15_600x200.webm|t", "AsteroidLineIron01_01_Regular_Red_05x25_1000x200.webm|t", "AsteroidRingIron01_01_Regular_Red_800x800.webm|t", "AsteroidSingleIron01_01_Regular_Red_400x400.webm|t", "AsteroidSingleIron02_01_Regular_Red_400x400.webm|t", "AsteroidSingleIron03_01_Regular_Red_400x400.webm|t", "AsteroidSingleIron04_01_Regular_Red_400x400.webm|t", "PlanetAtmo_01_Regular_BlueOrange_800x800.webm|t", "PlanetAtmo_05_Regular_Red_800x800.webm|t", "PlanetAtmo_06_Regular_Yellow_800x800.webm|t", "PlanetGasGiant_01_Regular_Blue_800x800.webm|t", "PlanetNoAtmo_03_Regular_Grey_800x800.webm|t"], "Library/Generic/Celestial_Bodies/Black_Hole/001/Blue": ["Tile_Disk_BlackHole_OutwardComplete_001_001_Blue_8x8_800x800.webm", "Tile_Disk_BlackHole_OutwardLoop_001_001_Blue_8x8_800x800.webm"], "Library/Generic/Conditions/Boon01": ["ConditionBoon01_001_Green_600x600.webm|t", "ConditionBoon01_002_Green_600x600.webm|t", "ConditionBoon01_003_Green_600x600.webm|t", "ConditionBoon01_004_Green_600x600.webm|t", "ConditionBoon01_005_Green_600x600.webm|t", "ConditionBoon01_006_Green_600x600.webm|t", "ConditionBoon01_007_Green_600x600.webm|t", "ConditionBoon01_008_Green_600x600.webm|t", "ConditionBoon01_009_Green_600x600.webm|t", "ConditionBoon01_010_Green_600x600.webm|t", "ConditionBoon01_011_Green_600x600.webm|t", "ConditionBoon01_012_Green_600x600.webm|t", "ConditionBoon01_013_Green_600x600.webm|t", "ConditionBoon01_014_Green_600x600.webm|t", "ConditionBoon01_015_Green_600x600.webm|t", "ConditionBoon01_016_Green_600x600.webm|t", "ConditionBoon01_017_Green_600x600.webm|t", "ConditionBoon01_018_Green_600x600.webm|t", "ConditionBoon01_019_Green_600x600.webm|t", "ConditionBoon01_020_Green_600x600.webm|t", "ConditionBoon01_021_Green_600x600.webm|t", "ConditionBoon01_022_Green_600x600.webm|t", "ConditionBoon01_023_Green_600x600.webm|t", "ConditionBoon01_024_Green_600x600.webm|t"], "Library/Generic/Conditions/Boon02": ["ConditionBoon02_001_Refraction_600x600.webm|t", "ConditionBoon02_002_Refraction_600x600.webm|t", "ConditionBoon02_003_Refraction_600x600.webm|t", "ConditionBoon02_004_Refraction_600x600.webm|t", "ConditionBoon02_005_Refraction_600x600.webm|t"], "Library/Generic/Conditions/Curse01": ["ConditionCurse01_001_Red_600x600.webm|t", "ConditionCurse01_002_Red_600x600.webm|t", "ConditionCurse01_003_Red_600x600.webm|t", "ConditionCurse01_004_Red_600x600.webm|t", "ConditionCurse01_005_Red_600x600.webm|t", "ConditionCurse01_006_Red_600x600.webm|t", "ConditionCurse01_007_Red_600x600.webm|t", "ConditionCurse01_008_Red_600x600.webm|t", "ConditionCurse01_009_Red_600x600.webm|t", "ConditionCurse01_010_Red_600x600.webm|t", "ConditionCurse01_011_Red_600x600.webm|t", "ConditionCurse01_012_Red_600x600.webm|t", "ConditionCurse01_013_Red_600x600.webm|t", "ConditionCurse01_014_Red_600x600.webm|t", "ConditionCurse01_015_Red_600x600.webm|t", "ConditionCurse01_016_Red_600x600.webm|t", "ConditionCurse01_017_Red_600x600.webm|t", "ConditionCurse01_018_Red_600x600.webm|t", "ConditionCurse01_019_Red_600x600.webm|t", "ConditionCurse01_020_Red_600x600.webm|t", "ConditionCurse01_021_Red_600x600.webm|t", "ConditionCurse01_022_Red_600x600.webm|t", "ConditionCurse01_023_Red_600x600.webm|t", "ConditionCurse01_024_Red_600x600.webm|t"], "Library/Generic/Conditions/Dizzy_Stars": ["DizzyStars_01_BlueOrange_200x200.webm|t", "DizzyStars_01_BlueOrange_400x400.webm|t"], "Library/Generic/Creature": ["BatsComplete01_01_Regular_Red_600x600.webm|t", "BatsLoop01_01_Regular_Red_600x600.webm|t", "Bite_01_Regular_Red_200x200.webm|t", "Bite_01_Regular_Red_400x400.webm|t", "Claws_01_Regular_Red_200x200.webm|t", "Claws_01_Regular_Red_400x400.webm|t", "FairiesComplete01_01_Regular_BluePurple_600x600.webm|t", "FairiesInward01_01_Regular_BluePurple_600x600.webm|t", "FairiesInwardBurst01_01_Regular_BluePurple_600x600.webm|t", "FairiesLoop01_01_Regular_BluePurple_600x600.webm|t", "FairiesOutward01_01_Regular_BluePurple_600x600.webm|t", "FairiesOutwardBurst01_01_Regular_BluePurple_400x400.webm|t"], "Library/Generic/Creature/Claw": ["CreatureAttackClaw_001_001_Red_800x600.webm|t", "CreatureAttackClaw_001_002_Red_800x600.webm|t", "CreatureAttackClaw_001_003_Red_800x600.webm|t", "CreatureAttackClaw_001_004_Red_800x600.webm|t", "CreatureAttackClaw_002_001_Red_800x600.webm|t", "CreatureAttackClaw_002_002_Red_800x600.webm|t", "CreatureAttackClaw_002_003_Red_800x600.webm|t", "CreatureAttackClaw_002_004_Red_800x600.webm|t"], "Library/Generic/Creature/Fist": ["CreatureAttackFist_001_001_Red_800x600.webm|t", "CreatureAttackFist_001_002_Red_800x600.webm|t", "CreatureAttackFist_001_003_Red_800x600.webm|t", "CreatureAttackFist_001_004_Red_800x600.webm|t", "CreatureAttackFist_002_001_Blue_800x600.webm|t", "CreatureAttackFist_002_002_Blue_800x600.webm|t", "CreatureAttackFist_002_003_Blue_800x600.webm|t", "CreatureAttackFist_002_004_Blue_800x600.webm|t"], "Library/Generic/Creature/Pincer": ["CreatureAttackPincer_001_001_Red_800x600.webm|t", "CreatureAttackPincer_001_002_Red_800x600.webm|t", "CreatureAttackPincer_001_003_Red_800x600.webm|t", "CreatureAttackPincer_001_004_Red_800x600.webm|t", "CreatureAttackPincer_002_001_Blue_800x600.webm|t", "CreatureAttackPincer_002_002_Blue_800x600.webm|t", "CreatureAttackPincer_002_003_Blue_800x600.webm|t", "CreatureAttackPincer_002_004_Blue_800x600.webm|t"], "Library/Generic/Energy": ["EnergyAttack_01_01_Regular_Blue_1000x1000.webm|t", "EnergyAttack_01_02_Regular_Blue_1000x1000.webm|t", "EnergyBeam_01_Regular_Blue_15ft_1000x400.webm", "EnergyBeam_01_Regular_Blue_30ft_1600x400.webm", "EnergyBeam_01_Regular_Blue_60ft_2800x400.webm", "EnergyBeam_01_Regular_Blue_90ft_4000x400.webm", "EnergyBeam_02_Regular_BluePink_05ft_600x400.webm", "EnergyBeam_02_Regular_BluePink_15ft_1000x400.webm", "EnergyBeam_02_Regular_BluePink_30ft_1600x400.webm", "EnergyBeam_02_Regular_BluePink_60ft_2800x400.webm", "EnergyBeam_02_Regular_BluePink_90ft_4000x400.webm", "EnergyBeam_03_Regular_BluePink_05ft_600x400.webm", "EnergyBeam_03_Regular_BluePink_15ft_1000x400.webm", "EnergyBeam_03_Regular_BluePink_30ft_1600x400.webm", "EnergyBeam_03_Regular_BluePink_60ft_2800x400.webm", "EnergyBeam_03_Regular_BluePink_90ft_4000x400.webm", "EnergyConduitCircle_01_Regular_BluePurple_05ft_600x400.webm", "EnergyConduitCircle_01_Regular_BluePurple_15ft_1000x400.webm", "EnergyConduitCircle_01_Regular_BluePurple_30ft_1600x400.webm", "EnergyConduitCircle_01_Regular_BluePurple_60ft_2800x400.webm", "EnergyConduitCircle_01_Regular_BluePurple_90ft_4000x400.webm", "EnergyFieldBot_02_Regular_Blue_400x400.webm|t", "EnergyFieldTop_02_Regular_Blue_400x400.webm|t", "EnergyField_01_Regular_Blue_600x600.webm|t", "EnergyStrandIN01_01_Regular_Green_600x600.webm|t", "EnergyStrandIN01_02_Regular_Green_600x600.webm|t", "EnergyStrandIN01_03_Regular_Green_600x600.webm|t", "EnergyStrand_01_Regular_Purple_05ft_600x400.webm", "EnergyStrand_01_Regular_Purple_15ft_1000x400.webm", "EnergyStrand_01_Regular_Purple_30ft_1600x400.webm", "EnergyStrand_01_Regular_Purple_60ft_2800x400.webm", "EnergyStrand_01_Regular_Purple_90ft_4000x400.webm", "EnergyStrand_02_Regular_Purple_05ft_600x400.webm", "EnergyStrand_02_Regular_Purple_15ft_1000x400.webm", "EnergyStrand_02_Regular_Purple_30ft_1600x400.webm", "EnergyStrand_02_Regular_Purple_60ft_2800x400.webm", "EnergyStrand_02_Regular_Purple_90ft_4000x400.webm", "EnergyStrand_03_Regular_Purple_05ft_600x400.webm", "EnergyStrand_03_Regular_Purple_15ft_1000x400.webm", "EnergyStrand_03_Regular_Purple_30ft_1600x400.webm", "EnergyStrand_03_Regular_Purple_60ft_2800x400.webm", "EnergyStrand_03_Regular_Purple_90ft_4000x400.webm", "EnergyStrand_04_Regular_Purple_05ft_600x400.webm", "EnergyStrand_04_Regular_Purple_15ft_1000x400.webm", "EnergyStrand_04_Regular_Purple_30ft_1600x400.webm", "EnergyStrand_04_Regular_Purple_60ft_2800x400.webm", "EnergyStrand_04_Regular_Purple_90ft_4000x400.webm", "EnergyStrand_Multiple01_Regular_Purple_05ft_600x400.webm", "EnergyStrand_Multiple01_Regular_Purple_15ft_1000x400.webm", "EnergyStrand_Multiple01_Regular_Purple_30ft_1600x400.webm", "EnergyStrand_Multiple01_Regular_Purple_60ft_2800x400.webm", "EnergyStrand_Multiple01_Regular_Purple_90ft_4000x400.webm", "EnergyStrand_Multiple02_Regular_BluePink_05ft_600x400.webm", "EnergyStrand_Multiple02_Regular_BluePink_15ft_1000x400.webm", "EnergyStrand_Multiple02_Regular_BluePink_30ft_1600x400.webm", "EnergyStrand_Multiple02_Regular_BluePink_60ft_2800x400.webm", "EnergyStrand_Multiple02_Regular_BluePink_90ft_4000x400.webm", "EnergyWall01_01_Regular_Orange_05x05ft_Complete_400x400.webm|t", "EnergyWall01_01_Regular_Orange_05x05ft_Loop_400x400.webm", "EnergyWall01_01_Regular_Orange_10x05ft_Complete_800x400.webm|t", "EnergyWall01_01_Regular_Orange_10x05ft_Loop_800x400.webm", "EnergyWall01_01_Regular_Orange_15x05ft_Complete_1000x400.webm|t", "EnergyWall01_01_Regular_Orange_15x05ft_Loop_1000x400.webm", "EnergyWall01_01_Regular_Orange_25x05ft_Complete_1400x400.webm|t", "EnergyWall01_01_Regular_Orange_25x05ft_Loop_1400x400.webm", "EnergyWall01_01_Regular_Orange_Circle_Complete_500x500.webm|t", "EnergyWall01_01_Regular_Orange_Circle_Complete_900x900.webm|t", "EnergyWall01_01_Regular_Orange_Circle_Loop_500x500.webm", "EnergyWall01_01_Regular_Orange_Circle_Loop_900x900.webm", "IcosahedronRoll_01_Regular_Blue_600x600.webm|t", "IcosahedronRuneAbove_01_Regular_BlueYellow_600x600.webm|t", "IcosahedronRuneBelow_01_Regular_BlueYellow_600x600.webm|t", "IcosahedronStarAbove_01_Regular_BlueYellow_600x600.webm|t", "IcosahedronStarBelow_01_Regular_BlueYellow_600x600.webm|t", "Icosahedron_01_Regular_Blue_600x600.webm|t", "ShieldEldritchWebAbove01_01_Dark_Purple_400x400.webm|t", "ShieldEldritchWebBelow01_01_Dark_Purple_400x400.webm|t", "Shimmer01_01_Regular_Blue_400x400.webm|t", "Soundwave01_01_Regular_Blue_600x600.webm|t", "Soundwave01_02_Regular_Blue_600x600.webm|t", "SwirlingSparkles_01_Regular_Blue_400x400.webm|t"], "Library/Generic/Energy/Teleport": ["Teleport01_01_Regular_Blue_500x300.webm|t"], "Library/Generic/Explosion": ["Explosion_01_Orange_400x400.webm|t", "Explosion_02_Blue_400x400.webm|t", "Explosion_03_Regular_BlueYellow_400x400.webm|t", "Explosion_04_Regular_Blue_400x400.webm|t", "Explosion_05_Regular_Orange_400x400.webm|t", "ShrapnelBomb01_01_Regular_Black_800x800.webm|t", "SideExplosion01_01_Regular_Orange_600x600.webm|t", "SideExplosion01_02_Regular_Orange_600x600.webm|t", "SideExplosion01_03_Regular_Orange_600x600.webm|t", "SideFractureFlask01_01_800x400.webm|t", "SideFractureFlask01_02_400x400.webm|t", "TopFractureFlask01_01_400x400.webm|t"], "Library/Generic/Eyes": ["Eyes_Few01_01_Dark_Green_600x600.webm|t", "Eyes_Few01_02_Dark_Green_600x600.webm|t", "Eyes_Few01_03_Dark_Green_600x600.webm|t", "Eyes_Many01_01_Dark_Green_600x600.webm|t", "Eyes_Many01_02_Dark_Green_600x600.webm|t", "Eyes_Many01_03_Dark_Green_600x600.webm|t", "Eyes_Single01_01_Dark_Green_300x300.webm|t", "Eyes_Single01_02_Dark_Green_300x300.webm", "Eyes_Single01_03_Dark_Green_300x300.webm"], "Library/Generic/Fire/Brazier": ["Brazier_01_Wall_Black_05x05ft.webp", "Brazier_01_Wall_Black_10x05ft.webp", "Brazier_01_Wall_Black_10x10ft.webp", "Brazier_01_Wall_Orange_05x05ft_200x200.webm|t", "Brazier_01_Wall_Orange_10x05ft_400x200.webm|t", "Brazier_01_Wall_Orange_10x10ft_400x400.webm|t"], "Library/Generic/Fire/Campfire": ["Bonfire_01_Regular_Orange_400x400.webm|t", "Campfire03_01_Orange_Complete_400x1000.webm", "Campfire03_01_Orange_Loop_400x1000.webm", "Campfire03_02_Orange_Complete_400x600.webm", "Campfire03_02_Orange_Loop_400x600.webm", "Campfire_01_Regular_Orange_200x200.webm|t"], "Library/Generic/Fire": ["Eruption_01_Regular_Orange_600x600.webm|t", "FireJet_01_Orange_15ft_600x200.webm", "FireJet_01_Orange_30ft_1200x200.webm", "FireRing_01_Circle_Red_500.webm", "FireRing_01_Circle_Red_900.webm", "GroundCrackLoop_01_Regular_Orange_600x600.webm|t", "GroundCrackLoop_02_Regular_Orange_600x600.webm|t", "GroundCrackLoop_03_Regular_Orange_600x600.webm|t", "ScorchedEarth_01_Black_800x800.webm|t", "ScorchedEarth_02_Black_800x800.webm|t", "ShieldFireAbove01_01_Regular_Orange_400x400.webm|t", "ShieldFireBelow01_01_Regular_Orange_400x400.webm|t", "ShieldMoltenEarthAbove01_01_Regular_Orange_400x400.webm|t", "ShieldMoltenEarthBelow01_01_Regular_Orange_400x400.webm|t"], "Library/Generic/Fire/Flame": ["Flames03_01_Regular_Orange_05x05ft_300x300.webm|t", "Flames03_01_Regular_Orange_10x05ft_400x300.webm|t", "Flames03_01_Regular_Orange_10x10ft_400x400.webm|t", "Flames04_01_Regular_Orange_Complete_400x600.webm", "Flames04_01_Regular_Orange_Loop_400x600.webm", "Flames_01_Regular_Orange_200x200.webm|t", "Flames_02_Regular_Orange_400x400.webm|t"], "Library/Generic/Fireflies": ["Fireflies_01_Green_Few01_400x400.webm", "Fireflies_01_Green_Few02_400x400.webm", "Fireflies_01_Green_Many01_400x400.webm", "Fireflies_01_Green_Many02_400x400.webm"], "Library/Generic/Fireworks": ["Firework01_01_Regular_OrangeYellow_600x600.webm|t", "Firework01_02_Regular_OrangeYellow_600x600.webm|t", "Firework02_01_Regular_Yellow_600x600.webm|t", "Firework02_02_Regular_Yellow_600x600.webm|t", "Firework03_01_Regular_OrangeYellow_600x600.webm|t", "Firework03_02_Regular_OrangeYellow_600x600.webm|t"], "Library/Generic/Fog": ["AmbientFog001_001_Complete_White_1200x1200.webm|t", "AmbientFog001_001_Complete_White_500x500.webm|t", "AmbientFog001_001_Loop_White_1200x1200.webm", "AmbientFog001_001_Loop_White_500x500.webm"], "Library/Generic/FootPrint": ["ShoePrint_01_Black_200x200.webm", "ShoePrint_01_Grey_200x200.webm"], "Library/Generic/Healing": ["HealingAbility_01_Blue_200x200.webm|t", "HealingAbility_01_Blue_400x400.webm|t", "HealingAbility_01_Green_200x200.webm|t", "HealingAbility_01_Green_400x400.webm|t", "HealingAbility_01_Purple_200x200.webm|t", "HealingAbility_01_Purple_400x400.webm|t", "HealingAbility_01_Yellow_200x200.webm|t", "HealingAbility_01_Yellow_400x400.webm|t", "HealingAbility_02_Regular_GreenOrange_Burst_600x600.webm|t", "HealingAbility_02_Regular_GreenOrange_Loop_600x600.webm|t", "HealingAbility_03_Regular_BlueGreen_600x600.webm|t"], "Library/Generic/Ice": ["IceSpikesRadialBurst_01_Regular_White_1000x1000.webm|t", "IceSpikesRadialLoop_01_Regular_White_1000x1000.webm|t", "IceSpikesWallBurst_01_Regular_White_600x1000.webm|t", "IceSpikesWallLoop_01_Regular_White_600x1000.webm|t", "ShieldIceAbove01_01_Regular_Blue_400x400.webm|t", "ShieldIceBelow01_01_Regular_Blue_400x400.webm|t", "SnowflakeBurst_01_Regular_BlueWhite_Burst_600x600.webm|t", "SnowflakeBurst_01_Regular_BlueWhite_Loop_600x600.webm|t"], "Library/Generic/Impact": ["DropShadow_01_Dark_Black_400x400.webm|t", "FrostImpact_01_Regular_White_600x600.webm|t", "GroundCrackFrostImpact_01_Regular_White_600x600.webm|t", "GroundCrackImpact_01_Regular_Orange_600x600.webm|t", "GroundCrackImpact_01_StillFrame.webp", "GroundCrackImpact_02_Regular_Orange_600x600.webm|t", "GroundCrackImpact_02_StillFrame.webp", "GroundCrackImpact_03_Regular_Orange_600x600.webm|t", "GroundCrackImpact_03_StillFrame.webp", "ImpactFire01_01_Regular_Orange_600x600.webm|t", "ImpactIceShard01_01_Regular_Blue_400x400.webm|t", "ImpactWater02_01_Regular_Blue_600x600.webm|t", "Impact_01_Regular_Blue_400x400.webm|t", "Impact_02_Regular_Blue_400x400.webm|t", "Impact_03_Regular_Blue_400x400.webm|t", "Impact_04_Regular_Blue_400x400.webm|t", "Impact_05_Regular_Orange_400x400.webm|t", "Impact_06_Regular_Yellow_400x400.webm|t", "Impact_07_Regular_Orange_400x400.webm|t", "Impact_07_Regular_Yellow_400x400.webm|t", "Impact_08_Regular_Orange_400x400.webm|t", "Impact_09_Regular_Orange_400x400.webm|t", "Impact_10_Regular_Orange_400x400.webm|t", "Impact_11_Regular_Blue_400x400.webm|t", "Impact_12_Regular_Blue_400x400.webm|t", "PartSideImpactFastIceShard01_01_Regular_Blue_600x600.webm|t", "PartSideImpactShockwave01_01_Regular_Blue_600x600.webm|t", "PartSideImpactSlowSnowflake01_01_Regular_Blue_600x600.webm|t", "PartSideImpactSmoke01_01_Regular_Blue_600x600.webm|t", "PartSideImpactSmoke02_01_Regular_Blue_600x600.webm|t", "PartSideImpactSmoke03_01_Regular_Blue_600x600.webm|t", "SideImpactIceShard01_01_Regular_Blue_600x600.webm|t"], "Library/Generic/Impact/Impact013": ["Impact013_001_OrangeYellow_400x400.webm|t", "Impact013_002_OrangeYellow_400x400.webm|t", "Impact013_003_OrangeYellow_400x400.webm|t"], "Library/Generic/Impact/Impact014": ["Impact014_001_OrangeYellow_400x400.webm|t", "Impact014_002_OrangeYellow_400x400.webm|t", "Impact014_003_OrangeYellow_400x400.webm|t", "Impact014_004_OrangeYellow_400x400.webm|t"], "Library/Generic/Item": ["GlintFew01_01_Regular_Yellow_200x200.webm|t", "GlintFew01_02_Regular_Yellow_200x200.webm|t", "GlintFew01_03_Regular_Yellow_200x200.webm|t", "GlintFew01_04_Regular_Yellow_200x200.webm|t", "GlintMany01_01_Regular_Yellow_200x200.webm|t", "GlintMany01_02_Regular_Yellow_200x200.webm|t", "GlintMany01_03_Regular_Yellow_200x200.webm|t", "GlintMany01_04_Regular_Yellow_200x200.webm|t", "IounStone_01_Absorption_Purple_200x200.webm|t", "IounStone_01_Agility_Red_200x200.webm|t", "IounStone_01_Awarness_Blue_200x200.webm|t", "IounStone_01_Fortitude_Pink_200x200.webm|t", "IounStone_01_GreatAbsorption_Purple_200x200.webm|t", "IounStone_01_Insight_Blue_200x200.webm|t", "IounStone_01_Intellect_Red_200x200.webm|t", "IounStone_01_Leadership_Pink_200x200.webm|t", "IounStone_01_Mastery_Green_200x200.webm|t", "IounStone_01_Protection_Pink_200x200.webm|t", "IounStone_01_Regeneration_White_200x200.webm|t", "IounStone_01_Reserve_Purple_200x200.webm|t", "IounStone_01_Strength_Blue_200x200.webm|t", "IounStone_01_Sustenance_White_200x200.webm|t", "SphereOfAnnihilation_01_Regular_Purple_200x200.webm|t", "SphereOfAnnihilation_01_Regular_Purple_600x600.webm|t"], "Library/Generic/Lava/Spout001": ["LavaSpoutComplete001_001_OrangeYellow_600x600.webm|t", "LavaSpoutLoop001_001_OrangeYellow_600x600.webm|t"], "Library/Generic/Lightning": ["ElectricArc01_01_Regular_Blue_1600x500.webm", "ElectricArc02_01_Regular_Blue_1600x500.webm", "ElectricArc03_01_Regular_Blue_1600x500.webm", "ElectricArc04_01_Regular_Blue_1600x500.webm", "LightningBall_01_Regular_Blue_400x400.webm|t", "LightningOrb01_01_BluePurple_Loop_600x600.webm|t", "LightningStrike01_01_Regular_Blue_800x800.webm|t", "LightningStrike01_02_Regular_Blue_800x800.webm", "StaticElectricity_01_Regular_Blue_400x400.webm|t", "StaticElectricity_02_Regular_Blue_400x400.webm|t", "StaticElectricity_03_Regular_Blue_400x400.webm|t"], "Library/Generic/Liquid/Bubble": ["BubbleComplete001_001_Blue_2x2_400x400.webm|t", "BubbleComplete001_002_Blue_3x3_600x600.webm|t", "BubbleComplete002_001_Blue_3x3_600x600.webm|t", "BubbleComplete002_002_Blue_3x3_600x600.webm|t", "BubbleLoop001_001_Blue_2x2_400x400.webm", "BubbleLoop001_002_Blue_3x3_600x600.webm", "BubbleLoop002_001_Blue_3x3_600x600.webm", "BubbleLoop002_002_Blue_3x3_600x600.webm"], "Library/Generic/Liquid": ["LiquidBlob01_01_Regular_Blue_400x400.webm|t", "LiquidSplash01_Regular_Blue_400x400.webm|t", "LiquidSplash02_01_Regular_Red_500x500.webm|t", "LiquidSplashSide01_Regular_Blue_600x600.webm|t", "LiquidSplashSide02_01_Regular_Red_600x600.webm|t", "WaterSplashConeLoop_01_01_Regular_Blue_600x600.webm|t", "WaterSplashLoop_01_01_Regular_Blue_600x600.webm|t"], "Library/Generic/Magic_Signs": ["AbjurationCircleComplete_02_Dark_Blue_800x800.webm", "AbjurationCircleComplete_02_Regular_Blue_800x800.webm", "AbjurationCircleIntro_02_Dark_Blue_800x800.webm|t", "AbjurationCircleIntro_02_Regular_Blue_800x800.webm|t", "AbjurationCircleLoop_02_Dark_Blue_800x800.webm|t", "AbjurationCircleLoop_02_Regular_Blue_800x800.webm|t", "AbjurationCircleOutro_02_Dark_Blue_800x800.webm|t", "AbjurationCircleOutro_02_Regular_Blue_800x800.webm|t", "Abjuration_01_Blue_Circle_800x800.webm|t", "ConjurationCircleComplete_02_Dark_Yellow_800x800.webm", "ConjurationCircleComplete_02_Regular_Yellow_800x800.webm", "ConjurationCircleIntro_02_Dark_Yellow_800x800.webm|t", "ConjurationCircleIntro_02_Regular_Yellow_800x800.webm|t", "ConjurationCircleLoop_02_Dark_Yellow_800x800.webm|t", "ConjurationCircleLoop_02_Regular_Yellow_800x800.webm|t", "ConjurationCircleOutro_02_Dark_Yellow_800x800.webm|t", "ConjurationCircleOutro_02_Regular_Yellow_800x800.webm|t", "Conjuration_01_Yellow_Circle_800x800.webm|t", "DivinationCircleComplete_02_Dark_Blue_800x800.webm", "DivinationCircleComplete_02_Regular_Blue_800x800.webm", "DivinationCircleIntro_02_Dark_Blue_800x800.webm|t", "DivinationCircleIntro_02_Regular_Blue_800x800.webm|t", "DivinationCircleLoop_02_Dark_Blue_800x800.webm|t", "DivinationCircleLoop_02_Regular_Blue_800x800.webm|t", "DivinationCircleOutro_02_Dark_Blue_800x800.webm|t", "DivinationCircleOutro_02_Regular_Blue_800x800.webm|t", "Divination_01_Light_Blue_Circle_800x800.webm|t", "EnchantmentCircleComplete_02_Dark_Pink_800x800.webm", "EnchantmentCircleComplete_02_Regular_Pink_800x800.webm", "EnchantmentCircleIntro_02_Dark_Pink_800x800.webm|t", "EnchantmentCircleIntro_02_Regular_Pink_800x800.webm|t", "EnchantmentCircleLoop_02_Dark_Pink_800x800.webm|t", "EnchantmentCircleLoop_02_Regular_Pink_800x800.webm|t", "EnchantmentCircleOutro_02_Dark_Pink_800x800.webm|t", "EnchantmentCircleOutro_02_Regular_Pink_800x800.webm|t", "EvocationCircleComplete_02_Dark_Red_800x800.webm", "EvocationCircleComplete_02_Regular_Red_800x800.webm", "EvocationCircleIntro_02_Dark_Red_800x800.webm|t", "EvocationCircleIntro_02_Regular_Red_800x800.webm|t", "EvocationCircleLoop_02_Dark_Red_800x800.webm|t", "EvocationCircleLoop_02_Regular_Red_800x800.webm|t", "EvocationCircleOutro_02_Dark_Red_800x800.webm|t", "EvocationCircleOutro_02_Regular_Red_800x800.webm|t", "IllusionCircleComplete_02_Dark_Purple_800x800.webm", "IllusionCircleComplete_02_Regular_Purple_800x800.webm", "IllusionCircleIntro_02_Dark_Purple_800x800.webm|t", "IllusionCircleIntro_02_Regular_Purple_800x800.webm|t", "IllusionCircleLoop_02_Dark_Purple_800x800.webm|t", "IllusionCircleLoop_02_Regular_Purple_800x800.webm|t", "IllusionCircleOutro_02_Dark_Purple_800x800.webm|t", "IllusionCircleOutro_02_Regular_Purple_800x800.webm|t", "NecromancyCircleComplete_02_Dark_Green_800x800.webm", "NecromancyCircleComplete_02_Regular_Green_800x800.webm", "NecromancyCircleIntro_02_Dark_Green_800x800.webm|t", "NecromancyCircleIntro_02_Regular_Green_800x800.webm|t", "NecromancyCircleLoop_02_Dark_Green_800x800.webm|t", "NecromancyCircleLoop_02_Regular_Green_800x800.webm|t", "NecromancyCircleOutro_02_Dark_Green_800x800.webm|t", "NecromancyCircleOutro_02_Regular_Green_800x800.webm|t", "TransmutationCircleComplete_02_Dark_Yellow_800x800.webm", "TransmutationCircleComplete_02_Regular_Yellow_800x800.webm", "TransmutationCircleIntro_02_Dark_Yellow_800x800.webm|t", "TransmutationCircleIntro_02_Regular_Yellow_800x800.webm|t", "TransmutationCircleLoop_02_Dark_Yellow_800x800.webm|t", "TransmutationCircleLoop_02_Regular_Yellow_800x800.webm|t", "TransmutationCircleOutro_02_Dark_Yellow_800x800.webm|t", "TransmutationCircleOutro_02_Regular_Yellow_800x800.webm|t"], "Library/Generic/Magic_Signs/NameTag": ["Abjuration_01_Blue_Circle_Nametag_800x800.webm", "Conjuration_01_Yellow_Circle_Nametag_800x800.webm", "Divination_01_Light_Blue_Circle_Nametag_800x800.webm"], "Library/Generic/Magic_Signs/Runes": ["AbjurationRuneComplete_01_Regular_Blue_400x400.webm", "AbjurationRuneIntro_01_Regular_Blue_400x400.webm|t", "AbjurationRuneLoop_01_Regular_Blue_400x400.webm|t", "AbjurationRuneOutro_01_Regular_Blue_400x400.webm|t", "ConjurationRuneComplete_01_Regular_Yellow_400x400.webm", "ConjurationRuneIntro_01_Regular_Yellow_400x400.webm|t", "ConjurationRuneLoop_01_Regular_Yellow_400x400.webm|t", "ConjurationRuneOutro_01_Regular_Yellow_400x400.webm|t", "DivinationRuneComplete_01_Regular_Blue_400x400.webm", "DivinationRuneIntro_01_Regular_Blue_400x400.webm|t", "DivinationRuneLoop_01_Regular_Blue_400x400.webm|t", "DivinationRuneOutro_01_Regular_Blue_400x400.webm|t", "EnchantmentRuneComplete_01_Regular_Pink_400x400.webm", "EnchantmentRuneIntro_01_Regular_Pink_400x400.webm|t", "EnchantmentRuneLoop_01_Regular_Pink_400x400.webm|t", "EnchantmentRuneOutro_01_Regular_Pink_400x400.webm|t", "EvocationRuneComplete_01_Regular_Red_400x400.webm", "EvocationRuneIntro_01_Regular_Red_400x400.webm|t", "EvocationRuneLoop_01_Regular_Red_400x400.webm|t", "EvocationRuneOutro_01_Regular_Red_400x400.webm|t", "IllusionRuneComplete_01_Regular_Purple_400x400.webm", "IllusionRuneIntro_01_Regular_Purple_400x400.webm|t", "IllusionRuneLoop_01_Regular_Purple_400x400.webm|t", "IllusionRuneOutro_01_Regular_Purple_400x400.webm|t", "NecromancyRuneComplete_01_Regular_Green_400x400.webm", "NecromancyRuneIntro_01_Regular_Green_400x400.webm|t", "NecromancyRuneLoop_01_Regular_Green_400x400.webm|t", "NecromancyRuneOutro_01_Regular_Green_400x400.webm|t", "TransmutationRuneComplete_01_Regular_Yellow_400x400.webm", "TransmutationRuneIntro_01_Regular_Yellow_400x400.webm|t", "TransmutationRuneLoop_01_Regular_Yellow_400x400.webm|t", "TransmutationRuneOutro_01_Regular_Yellow_400x400.webm|t"], "Library/Generic/Marker": ["EnergyStrands02_01_Regular_BluePurple_400x400.webm|t", "EnergyStrandsOverlay_01_Regular_Blue_600x600.webm|t", "EnergyStrands_01_Regular_Blue_600x600.webm|t", "MarkerBubbleComplete_01_Regular_Blue_400x400.webm", "MarkerBubbleComplete_02_01_Regular_Blue_400x400.webm|t", "MarkerBubbleComplete_02_02_Regular_Blue_400x400.webm|t", "MarkerBubbleComplete_02_03_Regular_Blue_400x400.webm|t", "MarkerBubbleIntro_01_Regular_Blue_400x400.webm|t", "MarkerBubbleLoop_02_01_Regular_Blue_400x400.webm", "MarkerBubbleLoop_02_02_Regular_Blue_400x400.webm", "MarkerBubbleLoop_02_03_Regular_Blue_400x400.webm", "MarkerBubbleOutro_01_Regular_Blue_400x400.webm|t", "MarkerBubble_01_Regular_Blue_400x400.webm|t", "MarkerChainSpectralStandard01_02_Regular_Blue_Complete_400x400.webm|t", "MarkerChainSpectralStandard01_02_Regular_Blue_Loop_400x400.webm|t", "MarkerChainStandard01_01_Regular_Red_Loop_400x400.webm|t", "MarkerChainStandard01_02_Regular_Red_Complete_400x400.webm|t", "MarkerChainStandard01_02_Regular_Red_Loop_400x400.webm|t", "MarkerCircleOfStars_Regular_Blue_400x400.webm|t", "MarkerDrop_01_Regular_Red_400x400.webm|t", "MarkerDrop_02_Regular_Red_400x400.webm|t", "MarkerDrop_03_Regular_Red_400x400.webm|t", "MarkerFear_01_Dark_Purple_400x400.webm|t", "MarkerFear_02_Dark_Purple_400x400.webm|t", "MarkerFear_03_Dark_Purple_400x400.webm|t", "MarkerHeart_01_Regular_Pink_400x400.webm|t", "MarkerHeart_02_Regular_Pink_400x400.webm|t", "MarkerHeart_03_Regular_Pink_400x400.webm|t", "MarkerHorror_01_Regular_Purple_400x400.webm|t", "MarkerHorror_02_Regular_Purple_400x400.webm|t", "MarkerHorror_03_Regular_Purple_400x400.webm|t", "MarkerLightComplete_01_Regular_Blue_400x400.webm", "MarkerLightIntro_01_Regular_Blue_400x400.webm|t", "MarkerLightNoPulse_01_Regular_Blue_400x400.webm|t", "MarkerLightOrbComplete_01_Regular_Blue_400x400.webm|t", "MarkerLightOrbLoop_01_Regular_Blue_400x400.webm|t", "MarkerLightOutro_01_Regular_Blue_400x400.webm|t", "MarkerLight_01_Regular_Blue_400x400.webm|t", "MarkerMusicNote_01_Regular_Blue_400x400.webm|t", "MarkerMusicNote_02_Regular_Blue_400x400.webm|t", "MarkerMusicNote_03_Regular_Blue_400x400.webm|t", "MarkerMute_01_Dark_Red_400x400.webm|t", "MarkerMute_02_Dark_Red_400x400.webm|t", "MarkerMute_03_Dark_Red_400x400.webm|t", "MarkerPoison_01_Dark_Green_400x400.webm|t", "MarkerPoison_02_Dark_Green_400x400.webm|t", "MarkerPoison_03_Dark_Green_400x400.webm|t", "MarkerRunes02_01_Dark_Orange_400x400.webm|t", "MarkerRunes02_01_Regular_Orange_400x400.webm|t", "MarkerRunes02_02_Dark_Orange_400x400.webm|t", "MarkerRunes02_02_Regular_Orange_400x400.webm|t", "MarkerRunes02_03_Dark_Orange_400x400.webm|t", "MarkerRunes02_03_Regular_Orange_400x400.webm|t", "MarkerRunes03_01_Dark_Orange_400x400.webm|t", "MarkerRunes03_01_Regular_Orange_400x400.webm|t", "MarkerRunes03_02_Dark_Orange_400x400.webm|t", "MarkerRunes03_02_Regular_Orange_400x400.webm|t", "MarkerRunes03_03_Dark_Orange_400x400.webm|t", "MarkerRunes03_03_Regular_Orange_400x400.webm|t", "MarkerRunes_01_Dark_Orange_400x400.webm|t", "MarkerRunes_01_Regular_Orange_400x400.webm|t", "MarkerRunes_02_Dark_Orange_400x400.webm|t", "MarkerRunes_02_Regular_Orange_400x400.webm|t", "MarkerRunes_03_Dark_Orange_400x400.webm|t", "MarkerRunes_03_Regular_Orange_400x400.webm|t", "MarkerShieldCracked_01_Regular_Purple_400x400.webm|t", "MarkerShieldCracked_02_Regular_Purple_400x400.webm|t", "MarkerShieldCracked_03_Regular_Purple_400x400.webm|t", "MarkerShieldRampart01_01_Regular_Orange_400x400.webm|t", "MarkerShieldRampartLoop01_01_Regular_Orange_400x400.webm|t", "MarkerShield_01_Regular_Green_400x400.webm|t", "MarkerShield_02_Regular_Green_400x400.webm|t", "MarkerShield_03_Regular_Green_400x400.webm|t", "MarkerSkull_01_Dark_Orange_400x400.webm|t", "MarkerSkull_01_Regular_Purple_400x400.webm|t", "MarkerSkull_02_Dark_Orange_400x400.webm|t", "MarkerSkull_02_Regular_Purple_400x400.webm|t", "MarkerSkull_03_Dark_Orange_400x400.webm|t", "MarkerSkull_03_Regular_Purple_400x400.webm|t", "MarkerSmokeRingLoop01_Regular_BluePurple_400x400.webm|t", "MarkerSnowflake_01_Regular_Blue_400x400.webm|t", "MarkerSnowflake_02_Regular_Blue_400x400.webm|t", "MarkerSnowflake_03_Regular_Blue_400x400.webm|t", "MarkerStun_01_Regular_Purple_400x400.webm|t", "MarkerStun_02_Regular_Purple_400x400.webm|t", "MarkerStun_03_Regular_Purple_400x400.webm|t", "Marker_01_Regular_BlueYellow_400x400.webm|t", "MusicMarker_01_Regular_GreenOrange_400x400.webm|t", "OnTokenMask01_01_Regular_Orange_Complete_300x300.webm", "OnTokenMask01_01_Regular_Orange_Loop_300x300.webm", "WardRune_01_Regular_Yellow_600x600.webm|t", "WardStar_01_Regular_Yellow_600x600.webm|t"], "Library/Generic/Marker/SciFi": ["MarkerScifiComplete001_001_BluePurple_600x600.webm|t", "MarkerScifiComplete001_001_BlueTeal_600x600.webm|t", "MarkerScifiComplete001_001_Blue_600x600.webm|t", "MarkerScifiComplete001_001_GreenPurple_600x600.webm|t", "MarkerScifiComplete001_001_GreenYellow_600x600.webm|t", "MarkerScifiComplete001_001_OrangeYellow_600x600.webm|t", "MarkerScifiComplete001_001_PinkYellow_600x600.webm|t", "MarkerScifiComplete001_001_PurpleRed_600x600.webm|t", "MarkerScifiComplete001_001_White_600x600.webm|t", "MarkerScifiComplete002_001_BluePurple_600x600.webm|t", "MarkerScifiComplete002_001_BlueTeal_600x600.webm|t", "MarkerScifiComplete002_001_Blue_600x600.webm|t", "MarkerScifiComplete002_001_GreenPurple_600x600.webm|t", "MarkerScifiComplete002_001_GreenYellow_600x600.webm|t", "MarkerScifiComplete002_001_OrangeYellow_600x600.webm|t", "MarkerScifiComplete002_001_PinkYellow_600x600.webm|t", "MarkerScifiComplete002_001_PurpleRed_600x600.webm|t", "MarkerScifiComplete002_001_White_600x600.webm|t", "MarkerScifiLoop001_001_BluePurple_600x600.webm|t", "MarkerScifiLoop001_001_BlueTeal_600x600.webm|t", "MarkerScifiLoop001_001_Blue_600x600.webm|t", "MarkerScifiLoop001_001_GreenPurple_600x600.webm|t", "MarkerScifiLoop001_001_GreenYellow_600x600.webm|t", "MarkerScifiLoop001_001_OrangeYellow_600x600.webm|t", "MarkerScifiLoop001_001_PinkYellow_600x600.webm|t", "MarkerScifiLoop001_001_PurpleRed_600x600.webm|t", "MarkerScifiLoop001_001_White_600x600.webm|t", "MarkerScifiLoop002_001_BluePurple_600x600.webm|t", "MarkerScifiLoop002_001_BlueTeal_600x600.webm|t", "MarkerScifiLoop002_001_Blue_600x600.webm|t", "MarkerScifiLoop002_001_GreenPurple_600x600.webm|t", "MarkerScifiLoop002_001_GreenYellow_600x600.webm|t", "MarkerScifiLoop002_001_OrangeYellow_600x600.webm|t", "MarkerScifiLoop002_001_PinkYellow_600x600.webm|t", "MarkerScifiLoop002_001_PurpleRed_600x600.webm|t", "MarkerScifiLoop002_001_White_600x600.webm|t"], "Library/Generic/Marker/Simple": ["MarkerSimpleComplete001_001_Blue_600x600.webm|t", "MarkerSimpleComplete001_001_Green_600x600.webm|t", "MarkerSimpleComplete001_001_Purple_600x600.webm|t", "MarkerSimpleComplete001_001_Red_600x600.webm|t", "MarkerSimpleComplete001_001_Yellow_600x600.webm|t", "MarkerSimpleLoop001_001_Blue_600x600.webm", "MarkerSimpleLoop001_001_Green_600x600.webm", "MarkerSimpleLoop001_001_Purple_600x600.webm", "MarkerSimpleLoop001_001_Red_600x600.webm", "MarkerSimpleLoop001_001_Yellow_600x600.webm"], "Library/Generic/Music_Notation": ["BassClef_01_Regular_Blue_200x200.webm|t", "BeamedQuavers_01_Regular_Blue_200x200.webm|t", "Crotchet_01_Regular_Blue_200x200.webm|t", "Flat_01_Regular_Blue_200x200.webm|t", "Quaver_01_Regular_Blue_200x200.webm|t", "Sharp_01_Regular_Blue_200x200.webm|t", "TrebleClef_01_Regular_Blue_200x200.webm|t"], "Library/Generic/Muzzle_Flash": ["MuzzleFlashSingle01_01_Regular_Yellow_600x300.webm|t", "MuzzleFlashSingle01_02_Regular_Yellow_600x300.webm|t"], "Library/Generic/Nature": ["GroupVineNature01_01_Regular_Green_300x300.webm|t", "GroupVineNature02_01_Regular_Green_300x300.webm", "GroupVineNature03_01_Regular_Green_300x300.webm", "GroupVineNatureLoop01_01_Regular_Green_300x300.webm|t", "GroupVineNatureLoop02_01_Regular_Green_300x300.webm", "GroupVineNatureLoop03_01_Regular_Green_300x300.webm", "PlantGrowthRing02_01_Regular_GreenRed_500x500.webm|t", "PlantGrowthRing03_01_Regular_GreenYellow_500x500.webm|t", "PlantGrowthRingLoop03_01_Regular_GreenYellow_500x500.webm|t", "PlantGrowthRingPulse02_01_Regular_GreenRed_500x500.webm|t", "PlantGrowthRingPulse03_01_Regular_GreenYellow_500x500.webm|t", "PlantGrowthRound03_01_Regular_GreenYellow_300x300.webm", "PlantGrowthRound03_01_Regular_GreenYellow_500x500.webm", "PlantGrowthRoundLoop03_01_Regular_GreenYellow_300x300.webm", "PlantGrowthRoundLoop03_01_Regular_GreenYellow_500x500.webm", "PlantGrowthSquare03_01_Regular_GreenYellow_300x300.webm", "PlantGrowthSquare03_01_Regular_GreenYellow_500x500.webm", "PlantGrowthSquareLoop03_01_Regular_GreenYellow_300x300.webm", "PlantGrowthSquareLoop03_01_Regular_GreenYellow_500x500.webm", "SwirlingFeathersOutburst01_01_Regular_Textured_400x400.webm|t", "SwirlingFeathersOutburst02_01_Regular_Textured_400x400.webm|t", "SwirlingFeathersOutburst03_01_Regular_Textured_400x400.webm|t", "SwirlingLeaves01_01_Regular_GreenOrange_05ft_600x400.webm", "SwirlingLeaves01_01_Regular_GreenOrange_15ft_1000x400.webm", "SwirlingLeaves01_01_Regular_GreenOrange_30ft_1600x400.webm", "SwirlingLeaves01_01_Regular_GreenOrange_60ft_2800x400.webm", "SwirlingLeaves01_01_Regular_GreenOrange_90ft_4000x400.webm", "SwirlingLeavesComplete01_01_Regular_Green_400x400.webm|t", "SwirlingLeavesComplete01_02_Regular_Green_400x400.webm|t", "SwirlingLeavesComplete02_01_Regular_Green_400x400.webm|t", "SwirlingLeavesLoop01_01_Regular_Green_400x400.webm|t", "SwirlingLeavesLoop01_02_Regular_Green_400x400.webm|t", "SwirlingLeavesLoop02_01_Regular_Green_400x400.webm|t", "SwirlingLeavesOutburst_01_01_Regular_Pink_400x400.webm|t", "VineNature01_01_Regular_Green_300x300.webm|t", "VineNature01_02_Regular_Green_300x300.webm|t", "VineNature01_03_Regular_Green_300x300.webm|t", "VineNature02_01_Regular_Green_300x300.webm", "VineNature02_02_Regular_Green_300x300.webm", "VineNature02_03_Regular_Green_300x300.webm", "VineNature03_01_Regular_Green_300x300.webm", "VineNature03_02_Regular_Green_300x300.webm", "VineNature03_03_Regular_Green_300x300.webm", "VineNatureLoop01_01_Regular_Green_300x300.webm|t", "VineNatureLoop01_02_Regular_Green_300x300.webm|t", "VineNatureLoop01_03_Regular_Green_300x300.webm|t", "VineNatureLoop02_01_Regular_Green_300x300.webm", "VineNatureLoop02_02_Regular_Green_300x300.webm", "VineNatureLoop02_03_Regular_Green_300x300.webm", "VineNatureLoop03_01_Regular_Green_300x300.webm", "VineNatureLoop03_02_Regular_Green_300x300.webm", "VineNatureLoop03_03_Regular_Green_300x300.webm"], "Library/Generic/On_Token/Buff": ["Ontoken_Buff001_001_BluePurple_400x400.webm", "Ontoken_Buff001_001_BlueTeal_400x400.webm", "Ontoken_Buff001_001_Blue_400x400.webm", "Ontoken_Buff001_001_GreenPurple_400x400.webm", "Ontoken_Buff001_001_GreenYellow_400x400.webm", "Ontoken_Buff001_001_OrangeYellow_400x400.webm", "Ontoken_Buff001_001_PinkYellow_400x400.webm", "Ontoken_Buff001_001_PurpleRed_400x400.webm", "Ontoken_Buff001_001_White_400x400.webm"], "Library/Generic/On_Token/Cast/Initiate/001/Blue": ["OnToken_Cast_Initiate_InstantP01_001_001_Blue_3x3_600x600.webm", "OnToken_Cast_Initiate_InstantP02_001_001_Blue_3x3_600x600.webm", "OnToken_Cast_Initiate_Instant_001_001_Blue_3x3_600x600.webm", "OnToken_Cast_Initiate_Still_001_001_Blue_3x3_600x600.webp"], "Library/Generic/On_Token/Cast/Initiate/002/Blue": ["OnToken_Cast_Initiate_InstantPart01_002_001_Blue_5x5_1000x1000.webm", "OnToken_Cast_Initiate_InstantPart02_002_001_Blue_5x5_1000x1000.webm", "OnToken_Cast_Initiate_InstantPart03_002_001_Blue_5x5_1000x1000.webm", "OnToken_Cast_Initiate_Instant_002_001_Blue_5x5_1000x1000.webm"], "Library/Generic/On_Token/Target": ["Ontoken_Target001_001_BlueTeal_500x500.webm|t"], "Library/Generic/Particles": ["ParticleBurstCircle01_01_Regular_BluePurple_600x600.webm|t", "ParticleBurstRune01_01_Regular_BluePurple_600x600.webm|t", "ParticleBurstStar01_01_Regular_BluePurple_600x600.webm|t", "ParticlesInward01_01_Regular_GreenYellow_400x400.webm|t", "ParticlesInward01_02_Regular_GreenYellow_400x400.webm|t", "ParticlesInward01_03_Regular_GreenYellow_400x400.webm|t", "ParticlesInward01_04_Regular_GreenYellow_400x400.webm|t", "ParticlesInward01_05_Regular_GreenYellow_400x400.webm|t", "ParticlesInward02_01_Regular_GreenYellow_400x400.webm|t", "ParticlesInward02_02_Regular_GreenYellow_400x400.webm|t", "ParticlesInward02_03_Regular_GreenYellow_400x400.webm|t", "ParticlesInward02_04_Regular_GreenYellow_400x400.webm|t", "ParticlesInward02_05_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward01_01_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward01_02_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward01_03_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward01_04_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward01_05_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward02_01_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward02_02_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward02_03_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward02_04_Regular_GreenYellow_400x400.webm|t", "ParticlesOutward02_05_Regular_GreenYellow_400x400.webm|t", "ParticlesSwirl01_01_Regular_GreenYellow_400x400.webm|t", "ParticlesSwirl02_01_Regular_GreenYellow_400x400.webm|t"], "Library/Generic/Particles/Particles002": ["ParticlesComplete002_001_Few_Blue_600x600.webm|t", "ParticlesComplete002_001_Many_Blue_600x600.webm|t"], "Library/Generic/Portals": ["Portal_Bright_Yellow_H_400x400.webm|t", "Portal_Bright_Yellow_V_400x250.webm|t"], "Library/Generic/RangedSpell/01": ["RangedInstant01_01_Dark_Orange_05ft_600x400.webm", "RangedInstant01_01_Dark_Orange_15ft_1000x400.webm", "RangedInstant01_01_Dark_Orange_30ft_1600x400.webm", "RangedInstant01_01_Dark_Orange_60ft_2800x400.webm", "RangedInstant01_01_Dark_Orange_90ft_4000x400.webm", "RangedProjectile01_01_Dark_Orange_15ft_1000x400.webm", "RangedProjectile01_01_Dark_Orange_30ft_1600x400.webm", "RangedProjectile01_01_Dark_Orange_60ft_2800x400.webm", "RangedProjectile01_01_Dark_Orange_90ft_4000x400.webm"], "Library/Generic/RangedSpell/02": ["RangedInstant02_01_Regular_Yellow_05ft_600x400.webm", "RangedInstant02_01_Regular_Yellow_15ft_1000x400.webm", "RangedInstant02_01_Regular_Yellow_30ft_1600x400.webm", "RangedInstant02_01_Regular_Yellow_60ft_2800x400.webm", "RangedInstant02_01_Regular_Yellow_90ft_4000x400.webm", "RangedProjectile02_01_Regular_Yellow_15ft_1000x400.webm", "RangedProjectile02_01_Regular_Yellow_30ft_1600x400.webm", "RangedProjectile02_01_Regular_Yellow_60ft_2800x400.webm", "RangedProjectile02_01_Regular_Yellow_90ft_4000x400.webm"], "Library/Generic/RangedSpell/03": ["RangedInstant03_01_Regular_BlueGreen_05ft_600x400.webm", "RangedInstant03_01_Regular_BlueGreen_15ft_1000x400.webm", "RangedInstant03_01_Regular_BlueGreen_30ft_1600x400.webm", "RangedInstant03_01_Regular_BlueGreen_60ft_2800x400.webm", "RangedInstant03_01_Regular_BlueGreen_90ft_4000x400.webm", "RangedProjectile03_01_Regular_BlueGreen_15ft_1000x400.webm", "RangedProjectile03_01_Regular_BlueGreen_30ft_1600x400.webm", "RangedProjectile03_01_Regular_BlueGreen_60ft_2800x400.webm", "RangedProjectile03_01_Regular_BlueGreen_90ft_4000x400.webm"], "Library/Generic/RangedSpell/04": ["RangedInstant04_01_Regular_Green_05ft_600x400.webm", "RangedInstant04_01_Regular_Green_15ft_1000x400.webm", "RangedInstant04_01_Regular_Green_30ft_1600x400.webm", "RangedInstant04_01_Regular_Green_60ft_2800x400.webm", "RangedInstant04_01_Regular_Green_90ft_4000x400.webm", "RangedProjectile04_01_Regular_Green_15ft_1000x400.webm", "RangedProjectile04_01_Regular_Green_30ft_1600x400.webm", "RangedProjectile04_01_Regular_Green_60ft_2800x400.webm", "RangedProjectile04_01_Regular_Green_90ft_4000x400.webm"], "Library/Generic/RangedSpell/Beam": ["Beam001_01_Regular_Orange_05ft_600x400.webm", "Beam001_01_Regular_Orange_15ft_1000x400.webm", "Beam001_01_Regular_Orange_30ft_1600x400.webm", "Beam001_01_Regular_Orange_60ft_2800x400.webm", "Beam001_01_Regular_Orange_90ft_4000x400.webm", "Beam001_02_Regular_Orange_05ft_600x400.webm", "Beam001_02_Regular_Orange_15ft_1000x400.webm", "Beam001_02_Regular_Orange_30ft_1600x400.webm", "Beam001_02_Regular_Orange_60ft_2800x400.webm", "Beam001_02_Regular_Orange_90ft_4000x400.webm", "Beam001_03_Regular_Orange_05ft_600x400.webm", "Beam001_03_Regular_Orange_15ft_1000x400.webm", "Beam001_03_Regular_Orange_30ft_1600x400.webm", "Beam001_03_Regular_Orange_60ft_2800x400.webm", "Beam001_03_Regular_Orange_90ft_4000x400.webm", "Beam002_01_Regular_Orange_05ft_600x400.webm", "Beam002_01_Regular_Orange_15ft_1000x400.webm", "Beam002_01_Regular_Orange_30ft_1600x400.webm", "Beam002_01_Regular_Orange_60ft_2800x400.webm", "Beam002_01_Regular_Orange_90ft_4000x400.webm", "Beam002_02_Regular_Orange_05ft_600x400.webm", "Beam002_02_Regular_Orange_15ft_1000x400.webm", "Beam002_02_Regular_Orange_30ft_1600x400.webm", "Beam002_02_Regular_Orange_60ft_2800x400.webm", "Beam002_02_Regular_Orange_90ft_4000x400.webm", "Beam002_03_Regular_Orange_05ft_600x400.webm", "Beam002_03_Regular_Orange_15ft_1000x400.webm", "Beam002_03_Regular_Orange_30ft_1600x400.webm", "Beam002_03_Regular_Orange_60ft_2800x400.webm", "Beam002_03_Regular_Orange_90ft_4000x400.webm"], "Library/Generic/RangedSpell/Card": ["ProjectileCard01_01_Regular_Blue_15ft_1000x400.webm", "ProjectileCard01_01_Regular_Blue_30ft_1600x400.webm", "ProjectileCard01_01_Regular_Blue_60ft_2800x400.webm", "ProjectileCard01_01_Regular_Blue_90ft_4000x400.webm"], "Library/Generic/RangedSpell/Helix/001/Cast": ["RangedHelixCast001_01_Blue_600x600.webm"], "Library/Generic/RangedSpell/Helix/001/HelixOnly": ["RangedHelixOnly001_01_Blue_05ft_600x400.webm", "RangedHelixOnly001_01_Blue_15ft_1000x400.webm", "RangedHelixOnly001_01_Blue_30ft_1600x400.webm", "RangedHelixOnly001_01_Blue_60ft_2800x400.webm", "RangedHelixOnly001_01_Blue_90ft_4000x400.webm"], "Library/Generic/RangedSpell/Helix/001/Hit": ["RangedHelixHit001_01_Blue_600x600.webm"], "Library/Generic/RangedSpell/Helix/001": ["RangedHelix001_01_Blue_05ft_600x400.webm", "RangedHelix001_01_Blue_15ft_1000x400.webm", "RangedHelix001_01_Blue_30ft_1600x400.webm", "RangedHelix001_01_Blue_60ft_2800x400.webm", "RangedHelix001_01_Blue_90ft_4000x400.webm"], "Library/Generic/RangedSpell/Missile/001/Cast": ["RangedMissileCast001_01_Blue_600x600.webm"], "Library/Generic/RangedSpell/Missile/001/Hit": ["RangedMissileHit001_01_Blue_600x600.webm"], "Library/Generic/RangedSpell/Missile/001/MissileOnly": ["RangedMissileOnly001_01_Blue_05ft_600x400.webm", "RangedMissileOnly001_01_Blue_15ft_1000x400.webm", "RangedMissileOnly001_01_Blue_30ft_1600x400.webm", "RangedMissileOnly001_01_Blue_60ft_2800x400.webm", "RangedMissileOnly001_01_Blue_90ft_4000x400.webm", "RangedMissileOnly001_02_Blue_05ft_600x400.webm", "RangedMissileOnly001_02_Blue_15ft_1000x400.webm", "RangedMissileOnly001_02_Blue_30ft_1600x400.webm", "RangedMissileOnly001_02_Blue_60ft_2800x400.webm", "RangedMissileOnly001_02_Blue_90ft_4000x400.webm", "RangedMissileOnly001_03_Blue_05ft_600x400.webm", "RangedMissileOnly001_03_Blue_15ft_1000x400.webm", "RangedMissileOnly001_03_Blue_30ft_1600x400.webm", "RangedMissileOnly001_03_Blue_60ft_2800x400.webm", "RangedMissileOnly001_03_Blue_90ft_4000x400.webm", "RangedMissileOnly001_04_Blue_05ft_600x400.webm", "RangedMissileOnly001_04_Blue_15ft_1000x400.webm", "RangedMissileOnly001_04_Blue_30ft_1600x400.webm", "RangedMissileOnly001_04_Blue_60ft_2800x400.webm", "RangedMissileOnly001_04_Blue_90ft_4000x400.webm"], "Library/Generic/RangedSpell/Missile/001": ["RangedMissile001_01_Blue_05ft_600x400.webm", "RangedMissile001_01_Blue_15ft_1000x400.webm", "RangedMissile001_01_Blue_30ft_1600x400.webm", "RangedMissile001_01_Blue_60ft_2800x400.webm", "RangedMissile001_01_Blue_90ft_4000x400.webm", "RangedMissile001_02_Blue_05ft_600x400.webm", "RangedMissile001_02_Blue_15ft_1000x400.webm", "RangedMissile001_02_Blue_30ft_1600x400.webm", "RangedMissile001_02_Blue_60ft_2800x400.webm", "RangedMissile001_02_Blue_90ft_4000x400.webm", "RangedMissile001_03_Blue_05ft_600x400.webm", "RangedMissile001_03_Blue_15ft_1000x400.webm", "RangedMissile001_03_Blue_30ft_1600x400.webm", "RangedMissile001_03_Blue_60ft_2800x400.webm", "RangedMissile001_03_Blue_90ft_4000x400.webm", "RangedMissile001_04_Blue_05ft_600x400.webm", "RangedMissile001_04_Blue_15ft_1000x400.webm", "RangedMissile001_04_Blue_30ft_1600x400.webm", "RangedMissile001_04_Blue_60ft_2800x400.webm", "RangedMissile001_04_Blue_90ft_4000x400.webm"], "Library/Generic/RangedSpell": ["OverchargedSphere01_01_Dark_Purple_05ft_600x400.webm", "OverchargedSphere01_01_Dark_Purple_15ft_1000x400.webm", "OverchargedSphere01_01_Dark_Purple_30ft_1600x400.webm", "OverchargedSphere01_01_Dark_Purple_60ft_2800x400.webm", "OverchargedSphere01_01_Dark_Purple_90ft_4000x400.webm", "ProjectileIceShard01_01_Regular_Blue_05ft_600x400.webm", "ProjectileIceShard01_01_Regular_Blue_15ft_1000x400.webm", "ProjectileIceShard01_01_Regular_Blue_30ft_1600x400.webm", "ProjectileIceShard01_01_Regular_Blue_60ft_2800x400.webm", "ProjectileIceShard01_01_Regular_Blue_90ft_4000x400.webm"], "Library/Generic/RangedSpell/Slash/001/Blue": ["Ranged_Projectile_Slash_Instant_001_001_Blue_15ft_1000x400.webm", "Ranged_Projectile_Slash_Instant_001_001_Blue_30ft_1600x400.webm", "Ranged_Projectile_Slash_Instant_001_001_Blue_60ft_2800x400.webm", "Ranged_Projectile_Slash_Instant_001_001_Blue_90ft_4000x400.webm"], "Library/Generic/Screen_Overlay": ["BadOmen01_01_Dark_Black_1920x1080.webm|t"], "Library/Generic/Smoke": ["Fumes04_01_Grey_Complete_400x600.webm", "Fumes04_01_Grey_Loop_400x600.webm", "Fumes04_02_Grey_Complete_400x600.webm", "Fumes04_02_Grey_Loop_400x600.webm", "Fumes_02_Steam_White_400x400.webm|t", "SmokeLine_01_Regular_LightBlue_05x05ft_400x400.webm|t", "SmokeLine_01_Regular_LightBlue_10x05ft_800x400.webm|t", "SmokeLine_01_Regular_LightBlue_15x05ft_1000x400.webm|t", "SmokeLine_01_Regular_LightBlue_25x05ft_1400x400.webm|t", "SmokePlumes01_01_Regular_Grey_400x400.webm|t", "SmokePlumes01_02_Regular_Grey_400x400.webm|t", "SmokePlumes01_03_Regular_Grey_400x400.webm|t", "SmokePlumesLoop01_01_Regular_Grey_400x400.webm", "SmokePlumesLoop01_02_Regular_Grey_400x400.webm", "SmokePlumesLoop01_03_Regular_Grey_400x400.webm", "SmokePuff01_01_Regular_Grey_400x400.webm|t", "SmokePuff01_02_Regular_Grey_400x400.webm|t", "SmokePuff01_03_Regular_Grey_400x400.webm|t", "SmokePuffRing01_01_Regular_White_400x400.webm|t", "SmokePuffRing01_02_Regular_White_400x400.webm|t", "SmokePuffRing01_03_Regular_White_400x400.webm|t", "SmokePuffSide01_01_Regular_Grey_400x400.webm|t", "SmokePuffSide01_02_Regular_Grey_400x400.webm|t", "SmokePuffSide01_03_Regular_Grey_400x400.webm|t", "SmokePuffSide01_04_Regular_Grey_400x400.webm|t", "SmokePuffSide01_05_Regular_Grey_400x400.webm|t", "SmokePuffSide02_01_Regular_White_400x400.webm|t", "SmokePuffSide02_02_Regular_White_400x400.webm|t", "SmokePuffSide02_03_Regular_White_400x400.webm|t"], "Library/Generic/Smoke/Opacities": ["Fumes_02_Steam_White_30OPA_400x400.webm", "Fumes_02_Steam_White_50OPA_400x400.webm"], "Library/Generic/Template/Circle/Aura/Aura003": ["Aura003Part01_Inward_Complete_001_Blue_1400x1400.webm", "Aura003Part01_Inward_Complete_002_Blue_1400x1400.webm", "Aura003Part01_Inward_Complete_003_Blue_1400x1400.webm", "Aura003Part01_Inward_Complete_004_Blue_1400x1400.webm", "Aura003Part01_Inward_Complete_005_Blue_1400x1400.webm", "Aura003Part01_Inward_Loop_001_Blue_1400x1400.webm", "Aura003Part01_Inward_Loop_002_Blue_1400x1400.webm", "Aura003Part01_Inward_Loop_003_Blue_1400x1400.webm", "Aura003Part01_Inward_Loop_004_Blue_1400x1400.webm", "Aura003Part01_Inward_Loop_005_Blue_1400x1400.webm", "Aura003Part01_Outward_Complete_001_Blue_1400x1400.webm", "Aura003Part01_Outward_Complete_002_Blue_1400x1400.webm", "Aura003Part01_Outward_Complete_003_Blue_1400x1400.webm", "Aura003Part01_Outward_Complete_004_Blue_1400x1400.webm", "Aura003Part01_Outward_Complete_005_Blue_1400x1400.webm", "Aura003Part01_Outward_Loop_001_Blue_1400x1400.webm", "Aura003Part01_Outward_Loop_002_Blue_1400x1400.webm", "Aura003Part01_Outward_Loop_003_Blue_1400x1400.webm", "Aura003Part01_Outward_Loop_004_Blue_1400x1400.webm", "Aura003Part01_Outward_Loop_005_Blue_1400x1400.webm", "Aura003Part02_Inward_Complete_001_Blue_1000x1000.webm", "Aura003Part02_Inward_Complete_002_Blue_1000x1000.webm", "Aura003Part02_Inward_Complete_003_Blue_1000x1000.webm", "Aura003Part02_Inward_Complete_004_Blue_1000x1000.webm", "Aura003Part02_Inward_Complete_005_Blue_1000x1000.webm", "Aura003Part02_Inward_Loop_001_Blue_1000x1000.webm", "Aura003Part02_Inward_Loop_002_Blue_1000x1000.webm", "Aura003Part02_Inward_Loop_003_Blue_1000x1000.webm", "Aura003Part02_Inward_Loop_004_Blue_1000x1000.webm", "Aura003Part02_Inward_Loop_005_Blue_1000x1000.webm", "Aura003Part02_Outward_Complete_001_Blue_1000x1000.webm", "Aura003Part02_Outward_Complete_002_Blue_1000x1000.webm", "Aura003Part02_Outward_Complete_003_Blue_1000x1000.webm", "Aura003Part02_Outward_Complete_004_Blue_1000x1000.webm", "Aura003Part02_Outward_Complete_005_Blue_1000x1000.webm", "Aura003Part02_Outward_Loop_001_Blue_1000x1000.webm", "Aura003Part02_Outward_Loop_002_Blue_1000x1000.webm", "Aura003Part02_Outward_Loop_003_Blue_1000x1000.webm", "Aura003Part02_Outward_Loop_004_Blue_1000x1000.webm", "Aura003Part02_Outward_Loop_005_Blue_1000x1000.webm", "Aura003_Inward_Complete_001_Blue_1400x1400.webm", "Aura003_Inward_Complete_002_Blue_1400x1400.webm", "Aura003_Inward_Complete_003_Blue_1400x1400.webm", "Aura003_Inward_Complete_004_Blue_1400x1400.webm", "Aura003_Inward_Complete_005_Blue_1400x1400.webm", "Aura003_Inward_Loop_001_Blue_1400x1400.webm", "Aura003_Inward_Loop_002_Blue_1400x1400.webm", "Aura003_Inward_Loop_003_Blue_1400x1400.webm", "Aura003_Inward_Loop_004_Blue_1400x1400.webm", "Aura003_Inward_Loop_005_Blue_1400x1400.webm", "Aura003_Outward_Complete_001_Blue_1400x1400.webm", "Aura003_Outward_Complete_002_Blue_1400x1400.webm", "Aura003_Outward_Complete_003_Blue_1400x1400.webm", "Aura003_Outward_Complete_004_Blue_1400x1400.webm", "Aura003_Outward_Complete_005_Blue_1400x1400.webm", "Aura003_Outward_Loop_001_Blue_1400x1400.webm", "Aura003_Outward_Loop_002_Blue_1400x1400.webm", "Aura003_Outward_Loop_003_Blue_1400x1400.webm", "Aura003_Outward_Loop_004_Blue_1400x1400.webm", "Aura003_Outward_Loop_005_Blue_1400x1400.webm"], "Library/Generic/Template/Circle/Aura/Aura004": ["Aura004Part01_Inward_Complete_001_Refraction_1400x1400.webm", "Aura004Part01_Inward_Loop_001_Refraction_1400x1400.webm", "Aura004Part01_Outward_Complete_001_Refraction_1400x1400.webm", "Aura004Part01_Outward_Loop_001_Refraction_1400x1400.webm", "Aura004Part02_Inward_Complete_001_Refraction_1000x1000.webm", "Aura004Part02_Inward_Loop_001_Refraction_1000x1000.webm", "Aura004Part02_Outward_Complete_001_Refraction_1000x1000.webm", "Aura004Part02_Outward_Loop_001_Refraction_1000x1000.webm", "Aura004_Inward_Complete_001_Refraction_1400x1400.webm", "Aura004_Inward_Loop_001_Refraction_1400x1400.webm", "Aura004_Outward_Complete_001_Refraction_1400x1400.webm", "Aura004_Outward_Loop_001_Refraction_1400x1400.webm"], "Library/Generic/Template/Circle/Aura": ["AuraComplete01_01_Regular_BluePurple_500x500.webm", "AuraComplete01_01_Regular_BluePurple_900x900.webm", "AuraComplete02_01_Regular_BluePink_500x500.webm", "AuraComplete02_01_Regular_BluePink_900x900.webm", "AuraLoop01_01_Regular_BluePurple_500x500.webm", "AuraLoop01_01_Regular_BluePurple_900x900.webm", "AuraLoop02_01_Regular_BluePink_500x500.webm", "AuraLoop02_01_Regular_BluePink_900x900.webm", "AuraThemedInwardCompleteCold01_01_Regular_Blue_700x700.webm|t", "AuraThemedInwardCompleteMetal01_01_Regular_Grey_700x700.webm|t", "AuraThemedInwardCompleteNature01_01_Regular_Green_700x700.webm|t", "AuraThemedInwardCompleteWood01_01_Regular_Green_700x700.webm|t", "AuraThemedInwardLoopCold01_01_Regular_Blue_700x700.webm", "AuraThemedInwardLoopMetal01_01_Regular_Grey_700x700.webm", "AuraThemedInwardLoopNature01_01_Regular_Green_700x700.webm", "AuraThemedInwardLoopWood01_01_Regular_Green_700x700.webm", "AuraThemedOrbitCompleteCold01_01_Regular_Blue_700x700.webm|t", "AuraThemedOrbitCompleteMetal01_01_Regular_Grey_700x700.webm|t", "AuraThemedOrbitCompleteNature01_01_Regular_Green_700x700.webm|t", "AuraThemedOrbitCompleteWood01_01_Regular_Green_700x700.webm|t", "AuraThemedOrbitLoopCold01_01_Regular_Blue_700x700.webm", "AuraThemedOrbitLoopMetal01_01_Regular_Grey_700x700.webm", "AuraThemedOrbitLoopNature01_01_Regular_Green_700x700.webm", "AuraThemedOrbitLoopWood01_01_Regular_Green_700x700.webm", "AuraThemedOutwardCompleteCold01_01_Regular_Blue_700x700.webm|t", "AuraThemedOutwardCompleteMetal01_01_Regular_Grey_700x700.webm|t", "AuraThemedOutwardCompleteNature01_01_Regular_Green_700x700.webm|t", "AuraThemedOutwardCompleteWood01_01_Regular_Green_700x700.webm|t", "AuraThemedOutwardLoopCold01_01_Regular_Blue_700x700.webm", "AuraThemedOutwardLoopMetal01_01_Regular_Grey_700x700.webm", "AuraThemedOutwardLoopNature01_01_Regular_Green_700x700.webm", "AuraThemedOutwardLoopWood01_01_Regular_Green_700x700.webm"], "Library/Generic/Template/Circle/Lightning": ["TemplateCircleLightning01_01_Regular_BluePurple_Loop_700x700.webm|t"], "Library/Generic/Template/Circle/OutPulse": ["OutPulse_01_Regular_BlueWhite_Burst_600x600.webm|t", "OutPulse_01_Regular_BlueWhite_Loop_600x600.webm|t", "OutPulse_02_Regular_BlueWhite_Burst_600x600.webm|t", "OutPulse_02_Regular_BlueWhite_Loop_600x600.webm|t"], "Library/Generic/Template/Circle/Projectile": ["VolleyProjectileArrow001_001_01_Circle_OrangeYellow_10ft_500x500.webm", "VolleyProjectileArrow001_001_01_Circle_OrangeYellow_15ft_700x700.webm", "VolleyProjectileArrow001_001_01_Circle_OrangeYellow_20ft_900x900.webm"], "Library/Generic/Template/Circle/Radar": ["RadarLoop_001_001_GreenPurple_15ft_800x800.webm", "RadarLoop_001_001_GreenPurple_30ft_1400x1400.webm", "RadarLoop_001_002_GreenPurple_15ft_800x800.webm", "RadarLoop_001_002_GreenPurple_30ft_1400x1400.webm", "RadarLoop_001_003_GreenPurple_15ft_800x800.webm", "RadarLoop_001_003_GreenPurple_30ft_1400x1400.webm", "RadarLoop_002_001_GreenPurple_15ft_800x800.webm", "RadarLoop_002_001_GreenPurple_30ft_1400x1400.webm", "RadarLoop_002_002_GreenPurple_15ft_800x800.webm", "RadarLoop_002_002_GreenPurple_30ft_1400x1400.webm", "RadarLoop_002_003_GreenPurple_15ft_800x800.webm", "RadarLoop_002_003_GreenPurple_30ft_1400x1400.webm", "RadarLoop_BG_001_GreenPurple_15ft_800x800.webm", "RadarLoop_BG_001_GreenPurple_30ft_1400x1400.webm", "RadarLoop_PingRound_001_GreenPurple_Size1_300x300.webm", "RadarLoop_PingRound_001_GreenPurple_Size2_500x500.webm", "RadarLoop_PingSquare_001_GreenPurple_Size1_300x300.webm", "RadarLoop_PingSquare_001_GreenPurple_Size2_500x500.webm", "RadarLoop_PingTriangle_001_GreenPurple_Size1_300x300.webm", "RadarLoop_PingTriangle_001_GreenPurple_Size2_500x500.webm", "RadarLoop_Pulse_001_GreenPurple_15ft_800x800.webm", "RadarLoop_Pulse_001_GreenPurple_30ft_1400x1400.webm", "RadarLoop_Pulse_002_GreenPurple_15ft_800x800.webm", "RadarLoop_Pulse_002_GreenPurple_30ft_1400x1400.webm", "RadarLoop_StillFrame_001_GreenPurple_15ft_800x800.webp", "RadarLoop_StillFrame_001_GreenPurple_30ft_1400x1400.webp", "RadarLoop_StillFrame_002_GreenPurple_15ft_800x800.webp", "RadarLoop_StillFrame_002_GreenPurple_30ft_1400x1400.webp", "RadarLoop_Sweep_001_GreenPurple_15ft_800x800.webm", "RadarLoop_Sweep_001_GreenPurple_30ft_1400x1400.webm"], "Library/Generic/Template/Circle/Smoke/Smoke001/001": ["SmokeCircleComplete001_001_GreenPurple_05ft_400x400.webm|t", "SmokeCircleComplete001_001_GreenPurple_15ft_800x800.webm|t", "SmokeCircleLoop001_001_GreenPurple_05ft_400x400.webm|t", "SmokeCircleLoop001_001_GreenPurple_15ft_800x800.webm|t"], "Library/Generic/Template/Circle": ["TemplateDropCircle_01_Regular_Red_800x800.webm|t", "TemplateFearCircle_01_Dark_Purple_800x800.webm|t", "TemplateHeartCircle_01_Regular_Pink_800x800.webm|t", "TemplateHorrorCircle_01_Regular_Purple_800x800.webm|t", "TemplateMusicNoteCircle_01_Regular_Blue_800x800.webm|t", "TemplatePoisonCircle_01_Dark_Green_800x800.webm|t", "TemplateRunesCircle_01_Regular_Orange_800x800.webm|t", "TemplateShieldCircle_01_Regular_Green_800x800.webm|t", "TemplateShieldCrackedCircle_01_Regular_Purple_800x800.webm|t", "TemplateSkullCircle_01_Regular_Purple_800x800.webm|t", "TemplateSnowflakeCircle_01_Regular_Blue_800x800.webm|t", "TemplateStunCircle_01_Regular_Purple_800x800.webm|t", "VortexIntro_01_Regular_Blue_600x600.webm|t", "VortexOutro_01_Regular_Blue_600x600.webm|t", "Vortex_01_Regular_Blue_600x600.webm|t", "WhirlIntro_01_Regular_Blue_600x600.webm|t", "WhirlOutro_01_Regular_Blue_600x600.webm|t", "Whirl_01_Regular_Blue_600x600.webm|t"], "Library/Generic/Template/Circle/Web/002": ["Template_Circle_WebComplete_002_001_White_5x5_1000.webm", "Template_Circle_WebLoop_002_001_White_5x5_1000.webm"], "Library/Generic/Template/Cone/001": ["TemplateCone5e001_001_PurpleRed_30ft_800x800.webm|t", "TemplateConePF2e001_001_PurpleRed_30ft_800x1000.webm|t"], "Library/Generic/Template/Cone/Breath_Weapon": ["BreathWeapon_Cold01_Regular_Blue_30ft_Cone_Burst_600x600.webm|t", "BreathWeapon_Fire01_Regular_Orange_30ft_Cone_Burst_600x600.webm|t", "BreathWeapon_Poison01_Regular_Green_30ft_Cone_Burst_600x600.webm|t", "Breathweapon02_Fire01_Regular_Orange_Cone_Burst_800x800.webm|t", "Breathweapon02_Fire01_Regular_Orange_Cone_Loop_800x800.webm|t", "Breathweapon02_Fire02_Regular_Orange_Cone_Burst_800x800.webm|t", "Breathweapon02_Fire02_Regular_Orange_Cone_Loop_800x800.webm|t"], "Library/Generic/Template/Cone/Lightning": ["TemplateCone5eLightning01_01_Regular_BluePurple_30ft_Loop_800x800.webm|t", "TemplateConePF2eLightning01_01_Regular_BluePurple_30ft_Loop_800x1000.webm|t"], "Library/Generic/Template/Cone/Projectile/5e": ["VolleyProjectileArrow001_001_01_Cone5e_OrangeYellow_15ft_500x500.webm", "VolleyProjectileArrow001_001_01_Cone5e_OrangeYellow_30ft_800x800.webm", "VolleyProjectileArrow001_001_01_Cone5e_OrangeYellow_60ft_1400x1400.webm"], "Library/Generic/Template/Cone/Projectile/PF2e": ["VolleyProjectileArrow001_001_01_ConePF2e_OrangeYellow_15ft_500x600.webm", "VolleyProjectileArrow001_001_01_ConePF2e_OrangeYellow_30ft_800x1000.webm", "VolleyProjectileArrow001_001_01_ConePF2e_OrangeYellow_60ft_1400x1800.webm"], "Library/Generic/Template/Line/Breath_Weapon": ["BreathWeapon_Acid01_Regular_Green_30ft_Line_Burst_1200x200.webm|t", "BreathWeapon_Fire01_Regular_Orange_30ft_Line_Burst_1200x200.webm|t", "BreathWeapon_Lightning01_Regular_Blue_30ft_Line_Burst_1200x200.webm|t", "Breathweapon02_Fire01_Regular_Orange_Line_Burst_1200x400.webm|t", "Breathweapon02_Fire01_Regular_Orange_Line_Loop_1200x400.webm|t"], "Library/Generic/Template/Line/Generic": ["Piercing_Generic01_01_Regular_Orange_1000x400.webm|t"], "Library/Generic/Template/Line/Ice": ["TemplateLineIce01_01_Regular_Blue_15ft_1000x400.webm", "TemplateLineIce01_01_Regular_Blue_30ft_1600x400.webm", "TemplateLineIce01_01_Regular_Blue_60ft_2800x400.webm"], "Library/Generic/Template/Line/Lava/Spout001": ["TemplateLineLavaSpoutComplete001_001_OrangeYellow_15ft_1000x600.webm|t", "TemplateLineLavaSpoutComplete001_001_OrangeYellow_20ft_1200x600.webm|t", "TemplateLineLavaSpoutComplete001_001_OrangeYellow_30ft_1600x600.webm|t", "TemplateLineLavaSpoutLoop001_001_OrangeYellow_15ft_1000x600.webm|t", "TemplateLineLavaSpoutLoop001_001_OrangeYellow_20ft_1200x600.webm|t", "TemplateLineLavaSpoutLoop001_001_OrangeYellow_30ft_1600x600.webm|t"], "Library/Generic/Template/Line/Projectile": ["VolleyProjectileBullet001_001_01_Line_OrangeYellow_15ft_1000x400.webm", "VolleyProjectileBullet001_001_01_Line_OrangeYellow_30ft_1600x400.webm", "VolleyProjectileBullet001_001_01_Line_OrangeYellow_60ft_2800x400.webm", "VolleyProjectileBullet001_001_01_Line_OrangeYellow_90ft_4000x400.webm", "VolleyProjectileBullet001_002_01_Line_OrangeYellow_15ft_1000x400.webm", "VolleyProjectileBullet001_002_01_Line_OrangeYellow_30ft_1600x400.webm", "VolleyProjectileBullet001_002_01_Line_OrangeYellow_60ft_2800x400.webm", "VolleyProjectileBullet001_002_01_Line_OrangeYellow_90ft_4000x400.webm"], "Library/Generic/Template/Square/Raindrop/001/Blue": ["Template_Square_Raindrops_InstantP01_001_001_Blue_5x5_500x500.webm", "Template_Square_Raindrops_InstantP01_001_001_Blue_7x7_700x700.webm", "Template_Square_Raindrops_InstantP02_001_001_Blue_3x3_300x300.webm", "Template_Square_Raindrops_InstantP02_001_001_Blue_5x5_500x500.webm", "Template_Square_Raindrops_Instant_001_001_Blue_5x5_500x500.webm", "Template_Square_Raindrops_Instant_001_001_Blue_7x7_700x700.webm"], "Library/Generic/Template/Square": ["TemplateDropSquare_01_Regular_Red_600x600.webm|t", "TemplateFearSquare_01_Dark_Purple_600x600.webm|t", "TemplateHeartSquare_01_Regular_Pink_600x600.webm|t", "TemplateHorrorSquare_01_Regular_Purple_600x600.webm|t", "TemplateMusicNoteSquare_01_Regular_Blue_600x600.webm|t", "TemplatePoisonSquare_01_Dark_Green_600x600.webm|t", "TemplateRunesSquare_01_Regular_Orange_600x600.webm|t", "TemplateShieldCrackedSquare_01_Regular_Purple_600x600.webm|t", "TemplateShieldSquare_01_Regular_Green_600x600.webm|t", "TemplateSkullSquare_01_Regular_Purple_600x600.webm|t", "TemplateSnowflakeSquare_01_Regular_Blue_600x600.webm|t", "TemplateStunSquare_01_Regular_Purple_600x600.webm|t"], "Library/Generic/Token_Border": ["TokenBorderCircleSpin_01_Regular_Blue_400x400.webm|t", "TokenBorderCircleSpin_02_Regular_Blue_400x400.webm|t", "TokenBorderCircleSpin_03_Regular_Blue_400x400.webm|t", "TokenBorderCircleSpin_04_Regular_Blue_400x400.webm|t", "TokenBorderCircleSpin_05_Regular_Blue_400x400.webm|t", "TokenBorderCircleSpin_06_Regular_Blue_400x400.webm|t", "TokenBorderCircleSpin_07_Regular_Blue_400x400.webm|t", "TokenBorderCircle_01_Regular_Blue_400x400.webm|t", "TokenBorderCircle_02_Regular_Blue_400x400.webm|t", "TokenBorderCircle_03_Regular_Blue_400x400.webm|t", "TokenBorderCircle_04_Regular_Blue_400x400.webm|t", "TokenBorderCircle_05_Regular_Blue_400x400.webm|t", "TokenBorderCircle_06_Regular_Blue_400x400.webm|t", "TokenBorderCircle_07_Regular_Blue_400x400.webm|t"], "Library/Generic/Token_Stage": ["TokenStageHex01S2_01_Regular_Blue_600x600.webm|t", "TokenStageHex01S2_02_Regular_Blue_600x600.webm|t", "TokenStageHex01S2_03_Regular_Blue_600x600.webm|t", "TokenStageHex01S2_04_Regular_Blue_600x600.webm|t", "TokenStageHex01S2_05_Regular_Blue_600x600.webm|t", "TokenStageHex01S2_06_Regular_Blue_600x600.webm|t", "TokenStageHex01S3_01_Regular_Blue_800x800.webm|t", "TokenStageHex01S3_02_Regular_Blue_800x800.webm|t", "TokenStageHex01S3_03_Regular_Blue_800x800.webm|t", "TokenStageHex01S3_04_Regular_Blue_800x800.webm|t", "TokenStageHex01S3_05_Regular_Blue_800x800.webm|t", "TokenStageHex01S3_06_Regular_Blue_800x800.webm|t", "TokenStageHex01_01_Regular_Blue_400x400.webm|t", "TokenStageHex01_02_Regular_Blue_400x400.webm|t", "TokenStageHex01_03_Regular_Blue_400x400.webm|t", "TokenStageHex01_04_Regular_Blue_400x400.webm|t", "TokenStageHex01_05_Regular_Blue_400x400.webm|t", "TokenStageHex01_06_Regular_Blue_400x400.webm|t", "TokenStageHex02S2_01_Regular_Blue_600x600.webm|t", "TokenStageHex02S2_02_Regular_Blue_600x600.webm|t", "TokenStageHex02S2_03_Regular_Blue_600x600.webm|t", "TokenStageHex02S3_01_Regular_Blue_800x800.webm|t", "TokenStageHex02S3_02_Regular_Blue_800x800.webm|t", "TokenStageHex02S3_03_Regular_Blue_800x800.webm|t", "TokenStageHex02_01_Regular_Blue_400x400.webm|t", "TokenStageHex02_02_Regular_Blue_400x400.webm|t", "TokenStageHex02_03_Regular_Blue_400x400.webm|t", "TokenStageRound01_01_Regular_Blue_400x400.webm|t", "TokenStageRound01_02_Regular_Blue_400x400.webm|t", "TokenStageRound01_03_Regular_Blue_400x400.webm|t", "TokenStageRound01_04_Regular_Blue_400x400.webm|t", "TokenStageRound01_05_Regular_Blue_400x400.webm|t", "TokenStageRound01_06_Regular_Blue_400x400.webm|t", "TokenStageRound02_01_Regular_Blue_400x400.webm|t", "TokenStageRound02_02_Regular_Blue_400x400.webm|t", "TokenStageRound02_03_Regular_Blue_400x400.webm|t", "TokenStageSquare01_01_Regular_Blue_400x400.webm|t", "TokenStageSquare01_02_Regular_Blue_400x400.webm|t", "TokenStageSquare01_03_Regular_Blue_400x400.webm|t", "TokenStageSquare01_04_Regular_Blue_400x400.webm|t", "TokenStageSquare01_05_Regular_Blue_400x400.webm|t", "TokenStageSquare01_06_Regular_Blue_400x400.webm|t", "TokenStageSquare02_01_Regular_Blue_400x400.webm|t", "TokenStageSquare02_02_Regular_Blue_400x400.webm|t", "TokenStageSquare02_03_Regular_Blue_400x400.webm|t"], "Library/Generic/Traps/Ball_Bearing/001": ["Template_Circle_BallBearings_001_001_Grey_1x1_300.webm", "Template_Circle_BallBearings_001_001_Grey_1x1_300_Endframe.webp", "Template_Circle_BallBearings_001_001_Grey_2x2_600.webm", "Template_Circle_BallBearings_001_001_Grey_2x2_600_Endframe.webp"], "Library/Generic/Traps": ["Caltrops01_01_Regular_Grey_400x400.webm|t", "Caltrops01_01_Regular_Grey_Endframe.webp", "Caltrops01_02_Regular_Grey_400x400.webm|t", "Caltrops01_02_Regular_Grey_Endframe.webp", "Caltrops01_03_Regular_Grey_400x400.webm|t", "Caltrops01_03_Regular_Grey_Endframe.webp", "FireTrap01_01_Regular_Orange_1000x1000.webm|t", "FireTrap02_01_Regular_Orange_1400x1400.webm|t", "FireTrapDual02_01_Regular_Orange_1400x1400.webm|t", "RollingBoulderRockLoop01_01_Regular_Brown_600x600.webm|t"], "Library/Generic/Traps/Falling_Rocks": ["FallingRocks01Side_01_Regular_Grey_05x05ft_600x600.webm|t", "FallingRocks01Side_01_Regular_Grey_05x05ft_Endframe.webp", "FallingRocks01Side_01_Regular_Grey_10x05ft_800x600.webm|t", "FallingRocks01Side_01_Regular_Grey_10x05ft_Endframe.webp", "FallingRocks01Side_02_Regular_Grey_05x05ft_600x600.webm|t", "FallingRocks01Side_02_Regular_Grey_05x05ft_Endframe.webp", "FallingRocks01Side_02_Regular_Grey_10x05ft_800x600.webm|t", "FallingRocks01Side_02_Regular_Grey_10x05ft_Endframe.webp", "FallingRocks01Top_01_Regular_Grey_05x05ft_600x600.webm|t", "FallingRocks01Top_01_Regular_Grey_05x05ft_Endframe.webp", "FallingRocks01Top_01_Regular_Grey_10x05ft_800x600.webm|t", "FallingRocks01Top_01_Regular_Grey_10x05ft_Endframe.webp", "FallingRocks01Top_02_Regular_Grey_05x05ft_600x600.webm|t", "FallingRocks01Top_02_Regular_Grey_05x05ft_Endframe.webp", "FallingRocks01Top_02_Regular_Grey_10x05ft_800x600.webm|t", "FallingRocks01Top_02_Regular_Grey_10x05ft_Endframe.webp"], "Library/Generic/Traps/Spike_Trap": ["SpikeTrapSideHoles01_01_Regular_Grey_05x05ft_400x300.webm|t", "SpikeTrapSideHoles01_01_Regular_Grey_10x05ft_600x300.webm|t", "SpikeTrapSideHoles01_01_Regular_Grey_10x10ft_600x300.webm|t", "SpikeTrapSideHoles01_02_Regular_Grey_05x05ft_400x300.webm|t", "SpikeTrapSideHoles01_02_Regular_Grey_10x05ft_600x300.webm|t", "SpikeTrapSideHoles01_02_Regular_Grey_10x10ft_600x300.webm|t", "SpikeTrapSideHolesRearm01_01_Regular_Grey_05x05ft_400x300.webm|t", "SpikeTrapSideHolesRearm01_01_Regular_Grey_10x05ft_600x300.webm|t", "SpikeTrapSideHolesRearm01_01_Regular_Grey_10x10ft_600x300.webm|t", "SpikeTrapSideHolesRearm01_02_Regular_Grey_05x05ft_400x300.webm|t", "SpikeTrapSideHolesRearm01_02_Regular_Grey_10x05ft_600x300.webm|t", "SpikeTrapSideHolesRearm01_02_Regular_Grey_10x10ft_600x300.webm|t", "SpikeTrapTopHoles01_01_Regular_Grey_05x05ft_400x400.webm|t", "SpikeTrapTopHoles01_01_Regular_Grey_10x05ft_600x400.webm|t", "SpikeTrapTopHoles01_01_Regular_Grey_10x10ft_600x600.webm|t", "SpikeTrapTopHoles01_02_Regular_Grey_05x05ft_400x400.webm|t", "SpikeTrapTopHoles01_02_Regular_Grey_10x05ft_600x400.webm|t", "SpikeTrapTopHoles01_02_Regular_Grey_10x10ft_600x600.webm|t", "SpikeTrapTopHolesRearm01_01_Regular_Grey_05x05ft_400x400.webm|t", "SpikeTrapTopHolesRearm01_01_Regular_Grey_10x05ft_600x400.webm|t", "SpikeTrapTopHolesRearm01_01_Regular_Grey_10x10ft_600x600.webm|t", "SpikeTrapTopHolesRearm01_02_Regular_Grey_05x05ft_400x400.webm|t", "SpikeTrapTopHolesRearm01_02_Regular_Grey_10x05ft_600x400.webm|t", "SpikeTrapTopHolesRearm01_02_Regular_Grey_10x10ft_600x600.webm|t"], "Library/Generic/Traps/Spike_Trap/Stills": ["SpikeTrapSideHolesDeployed01_Regular_Grey_05x05ft_400x300_StillFrame.webp", "SpikeTrapSideHolesDeployed01_Regular_Grey_10x05ft_600x300_StillFrame.webp", "SpikeTrapSideHolesDeployed01_Regular_Grey_10x10ft_600x300_StillFrame.webp", "SpikeTrapSideHolesHidden01_Dark_Black_05x05ft_400x300_StillFrame.webp", "SpikeTrapSideHolesHidden01_Dark_Black_10x05ft_600x300_StillFrame.webp", "SpikeTrapSideHolesHidden01_Dark_Black_10x10ft_600x300_StillFrame.webp", "SpikeTrapTopHolesDeployed01_Regular_Grey_05x05ft_400x400_StillFrame.webp", "SpikeTrapTopHolesDeployed01_Regular_Grey_10x05ft_600x400_StillFrame.webp", "SpikeTrapTopHolesDeployed01_Regular_Grey_10x10ft_600x600_StillFrame.webp", "SpikeTrapTopHolesHidden01_Dark_Black_05x05ft_400x400_StillFrame.webp", "SpikeTrapTopHolesHidden01_Dark_Black_10x05ft_600x400_StillFrame.webp", "SpikeTrapTopHolesHidden01_Dark_Black_10x10ft_600x600_StillFrame.webp"], "Library/Generic/Twinkling_Stars": ["TwinklingStars_04_100x100.webm|t", "TwinklingStars_04_Orange_100x100.webm", "TwinklingStars_05_100x100.webm|t", "TwinklingStars_05_Orange_100x100.webm", "TwinklingStars_06_100x100.webm|t", "TwinklingStars_06_Orange_100x100.webm", "TwinklingStars_07_100x100.webm|t", "TwinklingStars_07_Orange_100x100.webm", "TwinklingStars_08_100x100.webm|t", "TwinklingStars_08_Orange_100x100.webm", "TwinklingStars_09_100x100.webm|t", "TwinklingStars_09_Orange_100x100.webm"], "Library/Generic/UI": ["3Chevrons_01_Regular_Yellow_200x200.webm|t", "CriticalMiss_02_Red_200x200.webm|t", "CriticalMiss_03_Red_200x200.webm|t", "CriticalMiss_04_Red_200x200.webm|t", "Critical_02_Red_200x200.webm|t", "Critical_03_Red_200x200.webm|t", "Critical_04_Red_200x200.webm|t", "HeartbeatECG01_01_Regular_Green_400x400.webm|t", "HeartbeatECG01_02_Regular_Green_400x400.webm|t", "IconDrop_01_Regular_Red_200x200.webm|t", "IconFear_01_Dark_Purple_200x200.webm|t", "IconHeart_01_Regular_Pink_200x200.webm|t", "IconHorror_01_Regular_Purple_200x200.webm|t", "IconMusicNote_01_Regular_Blue_200x200.webm|t", "IconMute_01_Dark_Red_200x200.webm|t", "IconPoison_01_Dark_Green_200x200.webm|t", "IconRunes02_01_Regular_Orange_200x200.webm|t", "IconRunes03_01_Regular_Orange_200x200.webm|t", "IconRunes_01_Regular_Orange_200x200.webm|t", "IconShieldCracked_01_Regular_Purple_200x200.webm|t", "IconShield_01_Regular_Green_200x200.webm|t", "IconSkull_01_Regular_Purple_200x200.webm|t", "IconSnowflake_01_Regular_Blue_200x200.webm|t", "IconStun_01_Regular_Purple_200x200.webm|t", "Indicator01_02_Regular_BlueGreen_400x400.webm|t", "Indicator01_03_Regular_BlueGreen_200x200.webm|t", "Indicator02_02_Regular_BlueGreen_400x400.webm|t", "Indicator02_03_Regular_BlueGreen_200x200.webm|t", "Indicator_01_Regular_Yellow_200x200.webm|t", "Miss_02_White_200x200.webm|t", "SneakAttackText_01_Dark_Red_400x400.webm|t", "SneakAttackText_02_Dark_Red_400x400.webm|t"], "Library/Generic/Unarmed_Attacks/Flurry_Of_Blows": ["FlurryOfBlows_01_Regular_Blue_Magical01_800x600.webm|t", "FlurryOfBlows_01_Regular_Blue_Magical02_800x600.webm|t", "FlurryOfBlows_01_Regular_Blue_Physical01_800x600.webm|t"], "Library/Generic/Unarmed_Attacks/Unarmed_Strike": ["UnarmedStrike_01_Regular_Blue_Magical01_800x600.webm|t", "UnarmedStrike_01_Regular_Blue_Magical02_800x600.webm|t", "UnarmedStrike_01_Regular_Blue_Physical01_800x600.webm|t", "UnarmedStrike_01_Regular_Blue_Physical02_800x600.webm|t"], "Library/Generic/Weapon_Attacks/Melee": ["Club01_01_Regular_White_800x600.webm|t", "Club01_02_Regular_White_800x600.webm|t", "Club01_03_Regular_White_800x600.webm|t", "Club01_04_Regular_White_800x600.webm|t", "Club01_05_Regular_White_800x600.webm|t", "Club01_06_Regular_White_800x600.webm|t", "Dagger02_01_Regular_White_800x600.webm|t", "Falchion01_01_Regular_White_800x600.webm|t", "Falchion01_02_Regular_White_800x600.webm|t", "Falchion01_03_Regular_White_800x600.webm|t", "Falchion01_04_Regular_White_800x600.webm|t", "Falchion01_05_Regular_White_800x600.webm|t", "Falchion01_06_Regular_White_800x600.webm|t", "GenericSlash01_01_Regular_Orange_800x600.webm|t", "GenericSlash01_02_Regular_Orange_800x600.webm|t", "GenericSlash01_03_Regular_Orange_800x600.webm|t", "GenericWhirlwind01_01_Regular_Orange_800x600.webm|t", "GenericWhirlwind01_02_Regular_Orange_800x600.webm|t", "Glaive01_01_Regular_White_800x600.webm|t", "Glaive01_02_Regular_White_800x600.webm|t", "Glaive01_03_Regular_White_800x600.webm|t", "Glaive01_04_Regular_White_800x600.webm|t", "Glaive01_05_Regular_White_800x600.webm|t", "Glaive01_06_Regular_White_800x600.webm|t", "GreatAxe01_01_Regular_White_800x600.webm|t", "GreatClub01_01_Regular_White_800x600.webm|t", "GreatSword01_01_Regular_White_800x600.webm|t", "Halberd01_01_Regular_White_800x600.webm|t", "Halberd01_02_Regular_White_800x600.webm|t", "Halberd01_03_Regular_White_800x600.webm|t", "Halberd01_04_Regular_White_800x600.webm|t", "Halberd01_05_Regular_White_800x600.webm|t", "Halberd01_06_Regular_White_800x600.webm|t", "Hammer01_01_Regular_White_800x600.webm|t", "Hammer01_02_Regular_White_800x600.webm|t", "Hammer01_03_Regular_White_800x600.webm|t", "Hammer01_04_Regular_White_800x600.webm|t", "Hammer01_05_Regular_White_800x600.webm|t", "Hammer01_06_Regular_White_800x600.webm|t", "HandAxe02_01_Regular_White_800x600.webm|t", "LaserSword01_01_Regular_Blue_800x600.webm|t", "LaserSword01_02_Regular_Blue_800x600.webm", "Mace01_01_Regular_White_800x600.webm|t", "Mace01_02_Regular_White_800x600.webm|t", "Mace01_03_Regular_White_800x600.webm|t", "Mace01_04_Regular_White_800x600.webm|t", "Mace01_05_Regular_White_800x600.webm|t", "Mace01_06_Regular_White_800x600.webm|t", "Maul01_01_Regular_White_800x600.webm|t", "Quarterstaff01_01_Regular_White_800x600.webm|t", "Quarterstaff01_02_Regular_White_800x600.webm|t", "Quarterstaff01_03_Regular_White_800x600.webm|t", "Quarterstaff01_04_Regular_White_800x600.webm|t", "Quarterstaff01_05_Regular_White_800x600.webm|t", "Quarterstaff01_06_Regular_White_800x600.webm|t", "Rapier01_01_Regular_White_800x600.webm|t", "Rapier01_02_Regular_White_800x600.webm|t", "Rapier01_03_Regular_White_800x600.webm|t", "Rapier01_04_Regular_White_800x600.webm|t", "Rapier01_05_Regular_White_800x600.webm|t", "Rapier01_06_Regular_White_800x600.webm|t", "Scimitar01_01_Regular_White_800x600.webm|t", "Scimitar01_02_Regular_White_800x600.webm|t", "Scimitar01_03_Regular_White_800x600.webm|t", "Scimitar01_04_Regular_White_800x600.webm|t", "Scimitar01_05_Regular_White_800x600.webm|t", "Scimitar01_06_Regular_White_800x600.webm|t", "Shortsword01_01_Regular_White_800x600.webm|t", "Shortsword01_02_Regular_White_800x600.webm|t", "Shortsword01_03_Regular_White_800x600.webm|t", "Shortsword01_04_Regular_White_800x600.webm|t", "Shortsword01_05_Regular_White_800x600.webm|t", "Shortsword01_06_Regular_White_800x600.webm|t", "Spear01_01_Regular_White_800x600.webm|t", "Spear01_02_Regular_White_800x600.webm|t", "Spear01_03_Regular_White_800x600.webm|t", "Spear01_04_Regular_White_800x600.webm|t", "Spear01_05_Regular_White_800x600.webm|t", "Spear01_06_Regular_White_800x600.webm|t", "Sword01_01_Regular_White_800x600.webm|t", "Sword01_02_Regular_White_800x600.webm|t", "Sword01_03_Regular_White_800x600.webm|t", "Sword01_04_Regular_White_800x600.webm|t", "Sword01_05_Regular_White_800x600.webm|t", "Sword01_06_Regular_White_800x600.webm|t", "Warhammer01_01_Regular_White_800x600.webm|t", "Warhammer01_02_Regular_White_800x600.webm|t", "Warhammer01_03_Regular_White_800x600.webm|t", "Warhammer01_04_Regular_White_800x600.webm|t", "Warhammer01_05_Regular_White_800x600.webm|t", "Warhammer01_06_Regular_White_800x600.webm|t", "Wrench01_01_Regular_White_800x600.webm|t", "Wrench01_02_Regular_White_800x600.webm|t", "Wrench01_03_Regular_White_800x600.webm|t", "Wrench01_04_Regular_White_800x600.webm|t", "Wrench01_05_Regular_White_800x600.webm|t", "Wrench01_06_Regular_White_800x600.webm|t"], "Library/Generic/Weapon_Attacks/Melee/Group01": ["MeleeAttack01_ButterflySword01_01_800x600.webm", "MeleeAttack01_ButterflySword01_02_800x600.webm", "MeleeAttack01_ButterflySword01_03_800x600.webm", "MeleeAttack01_ButterflySword01_04_800x600.webm", "MeleeAttack01_Chakram01_01_800x600.webm", "MeleeAttack01_Chakram01_02_800x600.webm", "MeleeAttack01_Chakram01_03_800x600.webm", "MeleeAttack01_Chakram01_04_800x600.webm", "MeleeAttack01_Flail01_01_800x600.webm", "MeleeAttack01_Flail01_02_800x600.webm", "MeleeAttack01_Flail01_03_800x600.webm", "MeleeAttack01_Flail01_04_800x600.webm", "MeleeAttack01_MagicSword01_01_Regular_Yellow_800x600.webm", "MeleeAttack01_MagicSword01_02_Regular_Yellow_800x600.webm", "MeleeAttack01_MagicSword01_03_Regular_Yellow_800x600.webm", "MeleeAttack01_MagicSword01_04_Regular_Yellow_800x600.webm", "MeleeAttack01_ShortSword01_01_800x600.webm", "MeleeAttack01_ShortSword01_02_800x600.webm", "MeleeAttack01_ShortSword01_03_800x600.webm", "MeleeAttack01_ShortSword01_04_800x600.webm", "MeleeAttack01_Sickle01_01_800x600.webm", "MeleeAttack01_Sickle01_02_800x600.webm", "MeleeAttack01_Sickle01_03_800x600.webm", "MeleeAttack01_Sickle01_04_800x600.webm", "TrailAttack01_01_01_Regular_BlueYellow_800x600.webm", "TrailAttack01_01_01_Regular_OrangeRed_800x600.webm", "TrailAttack01_01_01_Regular_PinkPurple_800x600.webm", "TrailAttack01_01_02_Regular_BlueYellow_800x600.webm", "TrailAttack01_01_02_Regular_OrangeRed_800x600.webm", "TrailAttack01_01_02_Regular_PinkPurple_800x600.webm", "TrailAttack01_01_03_Regular_BlueYellow_800x600.webm", "TrailAttack01_01_03_Regular_OrangeRed_800x600.webm", "TrailAttack01_01_03_Regular_PinkPurple_800x600.webm", "TrailAttack01_01_04_Regular_BlueYellow_800x600.webm", "TrailAttack01_01_04_Regular_OrangeRed_800x600.webm", "TrailAttack01_01_04_Regular_PinkPurple_800x600.webm"], "Library/Generic/Weapon_Attacks/Melee/Group02": ["MeleeAttack02_Baguette01_01_800x600.webm", "MeleeAttack02_Baguette01_02_800x600.webm", "MeleeAttack02_Baguette01_03_800x600.webm", "MeleeAttack02_Baguette01_04_800x600.webm", "MeleeAttack02_BattleAxe01_01_800x600.webm", "MeleeAttack02_BattleAxe01_02_800x600.webm", "MeleeAttack02_BattleAxe01_03_800x600.webm", "MeleeAttack02_BattleAxe01_04_800x600.webm", "MeleeAttack02_Bone01_01_800x600.webm", "MeleeAttack02_Bone01_02_800x600.webm", "MeleeAttack02_Bone01_03_800x600.webm", "MeleeAttack02_Bone01_04_800x600.webm", "MeleeAttack02_Club01_01_800x600.webm", "MeleeAttack02_Club01_02_800x600.webm", "MeleeAttack02_Club01_03_800x600.webm", "MeleeAttack02_Club01_04_800x600.webm", "MeleeAttack02_Hammer01_01_800x600.webm", "MeleeAttack02_Hammer01_02_800x600.webm", "MeleeAttack02_Hammer01_03_800x600.webm", "MeleeAttack02_Hammer01_04_800x600.webm", "MeleeAttack02_Hammer02_01_800x600.webm", "MeleeAttack02_Hammer02_02_800x600.webm", "MeleeAttack02_Hammer02_03_800x600.webm", "MeleeAttack02_Hammer02_04_800x600.webm", "MeleeAttack02_HandAxe01_01_800x600.webm", "MeleeAttack02_HandAxe01_02_800x600.webm", "MeleeAttack02_HandAxe01_03_800x600.webm", "MeleeAttack02_HandAxe01_04_800x600.webm", "MeleeAttack02_Mace01_01_800x600.webm", "MeleeAttack02_Mace01_02_800x600.webm", "MeleeAttack02_Mace01_03_800x600.webm", "MeleeAttack02_Mace01_04_800x600.webm", "MeleeAttack02_Warhammer01_01_800x600.webm", "MeleeAttack02_Warhammer01_02_800x600.webm", "MeleeAttack02_Warhammer01_03_800x600.webm", "MeleeAttack02_Warhammer01_04_800x600.webm", "MeleeAttack02_Wrench01_01_800x600.webm", "MeleeAttack02_Wrench01_02_800x600.webm", "MeleeAttack02_Wrench01_03_800x600.webm", "MeleeAttack02_Wrench01_04_800x600.webm", "TrailAttack02_01_01_Regular_BlueYellow_800x600.webm", "TrailAttack02_01_01_Regular_OrangeRed_800x600.webm", "TrailAttack02_01_01_Regular_PinkPurple_800x600.webm", "TrailAttack02_01_02_Regular_BlueYellow_800x600.webm", "TrailAttack02_01_02_Regular_OrangeRed_800x600.webm", "TrailAttack02_01_02_Regular_PinkPurple_800x600.webm", "TrailAttack02_01_03_Regular_BlueYellow_800x600.webm", "TrailAttack02_01_03_Regular_OrangeRed_800x600.webm", "TrailAttack02_01_03_Regular_PinkPurple_800x600.webm", "TrailAttack02_01_04_Regular_BlueYellow_800x600.webm", "TrailAttack02_01_04_Regular_OrangeRed_800x600.webm", "TrailAttack02_01_04_Regular_PinkPurple_800x600.webm"], "Library/Generic/Weapon_Attacks/Melee/Group03": ["MeleeAttack03_GreatAxe01_01_800x600.webm", "MeleeAttack03_GreatAxe01_02_800x600.webm", "MeleeAttack03_GreatAxe01_03_800x600.webm", "MeleeAttack03_GreatAxe01_04_800x600.webm", "MeleeAttack03_GreatAxe02_01_Blue_800x600.webm", "MeleeAttack03_GreatAxe02_02_Blue_800x600.webm", "MeleeAttack03_GreatAxe02_03_Blue_800x600.webm", "MeleeAttack03_GreatAxe02_04_Blue_800x600.webm", "MeleeAttack03_GreatBone01_01_800x600.webm", "MeleeAttack03_GreatBone01_02_800x600.webm", "MeleeAttack03_GreatBone01_03_800x600.webm", "MeleeAttack03_GreatBone01_04_800x600.webm", "MeleeAttack03_GreatClub01_01_800x600.webm", "MeleeAttack03_GreatClub01_02_800x600.webm", "MeleeAttack03_GreatClub01_03_800x600.webm", "MeleeAttack03_GreatClub01_04_800x600.webm", "MeleeAttack03_GreatSword01_01_800x600.webm", "MeleeAttack03_GreatSword01_02_800x600.webm", "MeleeAttack03_GreatSword01_03_800x600.webm", "MeleeAttack03_GreatSword01_04_800x600.webm", "MeleeAttack03_KhyberSword01_01_800x600.webm", "MeleeAttack03_KhyberSword01_02_800x600.webm", "MeleeAttack03_KhyberSword01_03_800x600.webm", "MeleeAttack03_KhyberSword01_04_800x600.webm", "MeleeAttack03_MagicalGreatSword01_01_Regular_Orange_800x600.webm", "MeleeAttack03_MagicalGreatSword01_02_Regular_Orange_800x600.webm", "MeleeAttack03_MagicalGreatSword01_03_Regular_Orange_800x600.webm", "MeleeAttack03_MagicalGreatSword01_04_Regular_Orange_800x600.webm", "MeleeAttack03_Maul01_01_800x600.webm", "MeleeAttack03_Maul01_02_800x600.webm", "MeleeAttack03_Maul01_03_800x600.webm", "MeleeAttack03_Maul01_04_800x600.webm", "TrailAttack03_01_01_Regular_BlueYellow_800x600.webm", "TrailAttack03_01_01_Regular_OrangeRed_800x600.webm", "TrailAttack03_01_01_Regular_PinkPurple_800x600.webm", "TrailAttack03_01_02_Regular_BlueYellow_800x600.webm", "TrailAttack03_01_02_Regular_OrangeRed_800x600.webm", "TrailAttack03_01_02_Regular_PinkPurple_800x600.webm", "TrailAttack03_01_03_Regular_BlueYellow_800x600.webm", "TrailAttack03_01_03_Regular_OrangeRed_800x600.webm", "TrailAttack03_01_03_Regular_PinkPurple_800x600.webm", "TrailAttack03_01_04_Regular_BlueYellow_800x600.webm", "TrailAttack03_01_04_Regular_OrangeRed_800x600.webm", "TrailAttack03_01_04_Regular_PinkPurple_800x600.webm"], "Library/Generic/Weapon_Attacks/Melee/Group04": ["MeleeAttack04_Falchion01_01_800x600.webm", "MeleeAttack04_Falchion01_02_800x600.webm", "MeleeAttack04_Falchion01_03_800x600.webm", "MeleeAttack04_Falchion01_04_800x600.webm", "MeleeAttack04_Katana01_01_800x600.webm", "MeleeAttack04_Katana01_02_800x600.webm", "MeleeAttack04_Katana01_03_800x600.webm", "MeleeAttack04_Katana01_04_800x600.webm", "MeleeAttack04_Scimitar01_01_800x600.webm", "MeleeAttack04_Scimitar01_02_800x600.webm", "MeleeAttack04_Scimitar01_03_800x600.webm", "MeleeAttack04_Scimitar01_04_800x600.webm", "TrailAttack04_01_01_Regular_BlueYellow_800x600.webm", "TrailAttack04_01_01_Regular_OrangeRed_800x600.webm", "TrailAttack04_01_01_Regular_PinkPurple_800x600.webm", "TrailAttack04_01_02_Regular_BlueYellow_800x600.webm", "TrailAttack04_01_02_Regular_OrangeRed_800x600.webm", "TrailAttack04_01_02_Regular_PinkPurple_800x600.webm", "TrailAttack04_01_03_Regular_BlueYellow_800x600.webm", "TrailAttack04_01_03_Regular_OrangeRed_800x600.webm", "TrailAttack04_01_03_Regular_PinkPurple_800x600.webm", "TrailAttack04_01_04_Regular_BlueYellow_800x600.webm", "TrailAttack04_01_04_Regular_OrangeRed_800x600.webm", "TrailAttack04_01_04_Regular_PinkPurple_800x600.webm"], "Library/Generic/Weapon_Attacks/Melee/Group05": ["MeleeAttack05_Scythe01_01_800x600.webm", "MeleeAttack05_Scythe01_02_800x600.webm", "MeleeAttack05_Scythe01_03_800x600.webm", "MeleeAttack05_Scythe01_04_800x600.webm", "TrailAttack05_01_01_Regular_BlueYellow_800x600.webm", "TrailAttack05_01_01_Regular_OrangeRed_800x600.webm", "TrailAttack05_01_01_Regular_PinkPurple_800x600.webm", "TrailAttack05_01_02_Regular_BlueYellow_800x600.webm", "TrailAttack05_01_02_Regular_OrangeRed_800x600.webm", "TrailAttack05_01_02_Regular_PinkPurple_800x600.webm", "TrailAttack05_01_03_Regular_BlueYellow_800x600.webm", "TrailAttack05_01_03_Regular_OrangeRed_800x600.webm", "TrailAttack05_01_03_Regular_PinkPurple_800x600.webm", "TrailAttack05_01_04_Regular_BlueYellow_800x600.webm", "TrailAttack05_01_04_Regular_OrangeRed_800x600.webm", "TrailAttack05_01_04_Regular_PinkPurple_800x600.webm"], "Library/Generic/Weapon_Attacks/Melee/Group06": ["MeleeAttack06_Shield01_01_Regular_White_800x600.webm|t", "MeleeAttack06_Shield01_02_Regular_White_800x600.webm|t"], "Library/Generic/Weapon_Attacks/Melee/Legacy": ["Mace01_01_Regular_White_800x600.webm|t", "Rapier01_01_Regular_White_800x600.webm|t", "Spear01_01_Regular_White_800x600.webm|t", "Sword01_01_Regular_White_800x600.webm|t"], "Library/Generic/Weapon_Attacks/Melee/Slash02": ["GenericSlash02_001_001_Blue_800x600.webm|t", "GenericSlash02_001_002_Blue_800x600.webm|t", "GenericSlash02_001_003_Blue_800x600.webm|t", "GenericSlash02_001_004_Blue_800x600.webm|t", "GenericSlash02_002_001_Blue_800x600.webm|t", "GenericSlash02_002_002_Blue_800x600.webm|t", "GenericSlash02_002_003_Blue_800x600.webm|t", "GenericSlash02_002_004_Blue_800x600.webm|t"], "Library/Generic/Weapon_Attacks/Ranged": ["Arrow01_01_Regular_Green_05ft_600x400.webm", "Arrow01_01_Regular_Green_15ft_1000x400.webm", "Arrow01_01_Regular_Green_30ft_1600x400.webm", "Arrow01_01_Regular_Green_60ft_2800x400.webm", "Arrow01_01_Regular_Green_90ft_4000x400.webm", "Arrow01_01_Regular_White_05ft_600x400.webm", "Arrow01_01_Regular_White_15ft_1000x400.webm", "Arrow01_01_Regular_White_30ft_1600x400.webm", "Arrow01_01_Regular_White_60ft_2800x400.webm", "Arrow01_01_Regular_White_90ft_4000x400.webm", "Arrow02_01_Regular_Blue_Physical_05ft_600x400.webm", "Arrow02_01_Regular_Blue_Physical_15ft_1000x400.webm", "Arrow02_01_Regular_Blue_Physical_30ft_1600x400.webm", "Arrow02_01_Regular_Blue_Physical_60ft_2800x400.webm", "Arrow02_01_Regular_Blue_Physical_90ft_4000x400.webm", "Bolt01_01_Regular_Orange_Physical_05ft_600x400.webm", "Bolt01_01_Regular_Orange_Physical_15ft_1000x400.webm", "Bolt01_01_Regular_Orange_Physical_30ft_1600x400.webm", "Bolt01_01_Regular_Orange_Physical_60ft_2800x400.webm", "Bolt01_01_Regular_Orange_Physical_90ft_4000x400.webm", "BoulderToss02_01_Regular_Brown_05ft_600x400.webm", "BoulderToss02_01_Regular_Brown_15ft_1000x400.webm", "BoulderToss02_01_Regular_Brown_30ft_1600x400.webm", "BoulderToss02_01_Regular_Brown_60ft_2800x400.webm", "BoulderToss02_01_Regular_Brown_90ft_4000x400.webm", "Bullet_01_Regular_Orange_05ft_600x400.webm", "Bullet_01_Regular_Orange_15ft_1000x400.webm", "Bullet_01_Regular_Orange_30ft_1600x400.webm", "Bullet_01_Regular_Orange_60ft_2800x400.webm", "Bullet_01_Regular_Orange_90ft_4000x400.webm", "Bullet_02_Regular_Orange_05ft_600x400.webm", "Bullet_02_Regular_Orange_15ft_1000x400.webm", "Bullet_02_Regular_Orange_30ft_1600x400.webm", "Bullet_02_Regular_Orange_60ft_2800x400.webm", "Bullet_02_Regular_Orange_90ft_4000x400.webm", "Bullet_03_Regular_Blue_05ft_600x400.webm", "Bullet_03_Regular_Blue_15ft_1000x400.webm", "Bullet_03_Regular_Blue_30ft_1600x400.webm", "Bullet_03_Regular_Blue_60ft_2800x400.webm", "Bullet_03_Regular_Blue_90ft_4000x400.webm", "Dagger01_01_Regular_White_15ft_1000x400.webm", "Dagger01_01_Regular_White_30ft_1600x400.webm", "Dagger01_01_Regular_White_45ft_2200x400.webm", "Dagger01_01_Regular_White_60ft_2800x400.webm", "Dagger01_01_Regular_White_90ft_4000x400.webm", "Dagger01_01_Regular_White_Return_15ft_1000x400.webm", "Dagger01_01_Regular_White_Return_30ft_1600x400.webm", "Dagger01_01_Regular_White_Return_60ft_2800x400.webm", "Dagger01_01_Regular_White_Return_90ft_4000x400.webm", "LaserShot_01_Regular_Blue_05ft_600x400.webm", "LaserShot_01_Regular_Blue_15ft_1000x400.webm", "LaserShot_01_Regular_Blue_30ft_1600x400.webm", "LaserShot_01_Regular_Blue_60ft_2800x400.webm", "LaserShot_01_Regular_Blue_90ft_4000x400.webm", "LaserShot_01_Regular_Green_05ft_600x400.webm", "LaserShot_01_Regular_Green_15ft_1000x400.webm", "LaserShot_01_Regular_Green_30ft_1600x400.webm", "LaserShot_01_Regular_Green_60ft_2800x400.webm", "LaserShot_01_Regular_Green_90ft_4000x400.webm", "LaserShot_01_Regular_Orange_05ft_600x400.webm", "LaserShot_01_Regular_Orange_15ft_1000x400.webm", "LaserShot_01_Regular_Orange_30ft_1600x400.webm", "LaserShot_01_Regular_Orange_60ft_2800x400.webm", "LaserShot_01_Regular_Orange_90ft_4000x400.webm", "LaserShot_01_Regular_Red_05ft_600x400.webm", "LaserShot_01_Regular_Red_15ft_1000x400.webm", "LaserShot_01_Regular_Red_30ft_1600x400.webm", "LaserShot_01_Regular_Red_60ft_2800x400.webm", "LaserShot_01_Regular_Red_90ft_4000x400.webm", "LaserSword01_01_Regular_Blue_15ft_1000x600.webm", "LaserSword01_01_Regular_Blue_30ft_1600x600.webm", "LaserSword01_01_Regular_Blue_60ft_2800x600.webm", "LaserSword01_01_Regular_Blue_90ft_4000x600.webm", "LaserSwordDB01_01_Regular_Red_15ft_1000x600.webm", "LaserSwordDB01_01_Regular_Red_30ft_1600x600.webm", "LaserSwordDB01_01_Regular_Red_60ft_2800x600.webm", "LaserSwordDB01_01_Regular_Red_90ft_4000x600.webm", "LaunchCannonBall01_01_Regular_Black_05ft_600x400.webm", "LaunchCannonBall01_01_Regular_Black_15ft_1000x400.webm", "LaunchCannonBall01_01_Regular_Black_30ft_1600x400.webm", "LaunchCannonBall01_01_Regular_Black_60ft_2800x400.webm", "LaunchCannonBall01_01_Regular_Black_90ft_4000x400.webm", "MetalBarrelToss01_01_Regular_Red_05ft_600x400.webm", "MetalBarrelToss01_01_Regular_Red_15ft_1000x400.webm", "MetalBarrelToss01_01_Regular_Red_30ft_1600x400.webm", "MetalBarrelToss01_01_Regular_Red_60ft_2800x400.webm", "MetalBarrelToss01_01_Regular_Red_90ft_4000x400.webm", "Missile01_01_Regular_Blue_15ft_1000x400.webm", "Missile01_01_Regular_Blue_30ft_1600x400.webm", "Missile01_01_Regular_Blue_60ft_2800x400.webm", "Missile01_01_Regular_Blue_90ft_4000x400.webm", "Missile02_01_Regular_White_15ft_1000x400.webm", "Missile02_01_Regular_White_30ft_1600x400.webm", "Missile02_01_Regular_White_60ft_2800x400.webm", "Missile02_01_Regular_White_90ft_4000x400.webm", "Missile03_01_Regular_White_15ft_1000x400.webm", "Missile03_01_Regular_White_30ft_1600x400.webm", "Missile03_01_Regular_White_60ft_2800x400.webm", "Missile03_01_Regular_White_90ft_4000x400.webm", "Missile04_01_Regular_PurplePink_15ft_1000x400.webm", "Missile04_01_Regular_PurplePink_30ft_1600x400.webm", "Missile04_01_Regular_PurplePink_60ft_2800x400.webm", "Missile04_01_Regular_PurplePink_90ft_4000x400.webm", "PackhoundMissile01_01_Regular_Blue_15ft_1000x400.webm", "PackhoundMissile01_01_Regular_Blue_30ft_1600x400.webm", "PackhoundMissile01_01_Regular_Blue_60ft_2800x400.webm", "PackhoundMissile01_01_Regular_Blue_90ft_4000x400.webm", "PackhoundMissile01_02_Regular_Blue_15ft_1000x400.webm", "PackhoundMissile01_02_Regular_Blue_30ft_1600x400.webm", "PackhoundMissile01_02_Regular_Blue_60ft_2800x400.webm", "PackhoundMissile01_02_Regular_Blue_90ft_4000x400.webm", "PackhoundMissile01_03_Regular_Blue_15ft_1000x400.webm", "PackhoundMissile01_03_Regular_Blue_30ft_1600x400.webm", "PackhoundMissile01_03_Regular_Blue_60ft_2800x400.webm", "PackhoundMissile01_03_Regular_Blue_90ft_4000x400.webm", "PackhoundMissile01_04_Regular_Blue_15ft_1000x400.webm", "PackhoundMissile01_04_Regular_Blue_30ft_1600x400.webm", "PackhoundMissile01_04_Regular_Blue_60ft_2800x400.webm", "PackhoundMissile01_04_Regular_Blue_90ft_4000x400.webm", "Shield01_01_Regular_White_15ft_1000x400.webm", "Shield01_01_Regular_White_30ft_1600x400.webm", "Shield01_01_Regular_White_60ft_2800x400.webm", "Shield01_01_Regular_White_90ft_4000x400.webm", "Shield01_01_Regular_White_Return_15ft_1000x400.webm", "Shield01_01_Regular_White_Return_30ft_1600x400.webm", "Shield01_01_Regular_White_Return_60ft_2800x400.webm", "Shield01_01_Regular_White_Return_90ft_4000x400.webm", "Shield01_02_Regular_White_15ft_1000x400.webm", "Shield01_02_Regular_White_30ft_1600x400.webm", "Shield01_02_Regular_White_60ft_2800x400.webm", "Shield01_02_Regular_White_90ft_4000x400.webm", "Snipe_01_Regular_Blue_05ft_600x400.webm", "Snipe_01_Regular_Blue_15ft_1000x400.webm", "Snipe_01_Regular_Blue_30ft_1600x400.webm", "Snipe_01_Regular_Blue_60ft_2800x400.webm", "Snipe_01_Regular_Blue_90ft_4000x400.webm", "SnowballToss_01_Regular_White_05ft_600x500.webm", "SnowballToss_01_Regular_White_15ft_1000x500.webm", "SnowballToss_01_Regular_White_30ft_1600x500.webm", "SnowballToss_01_Regular_White_60ft_2800x500.webm", "SnowballToss_01_Regular_White_90ft_4000x500.webm", "ThrowBomb01_01_Regular_Black_05ft_600x400.webm", "ThrowBomb01_01_Regular_Black_15ft_1000x400.webm", "ThrowBomb01_01_Regular_Black_30ft_1600x400.webm", "ThrowBomb01_01_Regular_Black_60ft_2800x400.webm", "ThrowBomb01_01_Regular_Black_90ft_4000x400.webm", "ThrowFlask01_01_Regular_Orange_05ft_600x400.webm", "ThrowFlask01_01_Regular_Orange_15ft_1000x400.webm", "ThrowFlask01_01_Regular_Orange_30ft_1600x400.webm", "ThrowFlask01_01_Regular_Orange_60ft_2800x400.webm", "ThrowFlask01_01_Regular_Orange_90ft_4000x400.webm", "WoodenBarrelToss01_01_Regular_Brown_05ft_600x400.webm", "WoodenBarrelToss01_01_Regular_Brown_15ft_1000x400.webm", "WoodenBarrelToss01_01_Regular_Brown_30ft_1600x400.webm", "WoodenBarrelToss01_01_Regular_Brown_60ft_2800x400.webm", "WoodenBarrelToss01_01_Regular_Brown_90ft_4000x400.webm"], "Library/Generic/Wind": ["WindLines01_01_Regular_White_500x500.webm|t", "WindLines01_02_Regular_White_500x500.webm|t", "WindLinesLeaves01_01_Regular_Green_500x500.webm|t", "WindLinesLeaves01_02_Regular_Green_500x500.webm|t", "WindStreams_01_White_20OPA_1200x1200.webm"], "Library/Generic/Zoning": ["DirectionalIndicator01Line_01_200x200.webp", "DirectionalIndicator01Line_01_Regular_BlueGreen_200x200.webm|t", "DirectionalIndicator01Line_01_Regular_BlueGreen_Loop_200x200.webm|t", "DirectionalIndicator01Line_02_400x200.webp", "DirectionalIndicator01Line_02_Regular_BlueGreen_400x200.webm|t", "DirectionalIndicator01Line_02_Regular_BlueGreen_Loop_400x200.webm|t", "DirectionalIndicator01Single_01_200x200.webp", "DirectionalIndicator01Single_01_Regular_BlueGreen_200x200.webm|t", "DirectionalIndicator02Line_01_200x200.webp", "DirectionalIndicator02Line_01_Regular_BlueGreen_200x200.webm|t", "DirectionalIndicator02Line_01_Regular_BlueGreen_Loop_200x200.webm|t", "DirectionalIndicator02Line_02_400x200.webp", "DirectionalIndicator02Line_02_Regular_BlueGreen_400x200.webm|t", "DirectionalIndicator02Line_02_Regular_BlueGreen_Loop_400x200.webm|t", "DirectionalIndicator02Single_01_200x200.webp", "DirectionalIndicator02Single_01_Regular_BlueGreen_200x200.webm|t", "ZoningCircle01In_01_Regular_BlueGreen_600x600.webm|t", "ZoningCircle01In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCircle01Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningCircle01Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCircle01_01_600x600.webp", "ZoningCircle02In_01_Regular_BlueGreen_600x600.webm|t", "ZoningCircle02In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCircle02Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningCircle02Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone01In_01_Regular_BlueGreen_600x600.webm|t", "ZoningCone01In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone01Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningCone01Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone01_01_600x600.webp", "ZoningCone02In_01_Regular_BlueGreen_600x600.webm|t", "ZoningCone02In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone02Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningCone02Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone04In_01_Regular_BlueGreen_600x600.webm|t", "ZoningCone04In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone04Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningCone04Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone04_01_600x600.webp", "ZoningCone05In_01_Regular_BlueGreen_600x600.webm|t", "ZoningCone05In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone05Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningCone05Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningCone05_01_600x600.webp", "ZoningIndicator01In_01_600x600.webp", "ZoningIndicator01In_01_Regular_BlueGreen_600x600.webm|t", "ZoningIndicator01In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningIndicator01In_02_600x600.webp", "ZoningIndicator01In_02_Regular_BlueGreen_600x600.webm|t", "ZoningIndicator01In_02_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningIndicator01Out_01_600x600.webp", "ZoningIndicator01Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningIndicator01Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningIndicator01Out_02_600x600.webp", "ZoningIndicator01Out_02_Regular_BlueGreen_600x600.webm|t", "ZoningIndicator01Out_02_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningIndicator02In_01_600x600.webp", "ZoningIndicator02In_01_Regular_BlueGreen_600x600.webm|t", "ZoningIndicator02In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningIndicator02In_02_600x600.webp", "ZoningIndicator02In_02_Regular_BlueGreen_600x600.webm|t", "ZoningIndicator02In_02_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningIndicator02Out_01_600x600.webp", "ZoningIndicator02Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningIndicator02Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningIndicator02Out_02_600x600.webp", "ZoningIndicator02Out_02_Regular_BlueGreen_600x600.webm|t", "ZoningIndicator02Out_02_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningSquare01In_01_Regular_BlueGreen_600x600.webm|t", "ZoningSquare01In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningSquare01Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningSquare01Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningSquare01_01_600x600.webp", "ZoningSquare02In_01_Regular_BlueGreen_600x600.webm|t", "ZoningSquare02In_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningSquare02Out_01_Regular_BlueGreen_600x600.webm|t", "ZoningSquare02Out_01_Regular_BlueGreen_Loop_600x600.webm|t", "ZoningSquare02_01_600x600.webp"], "Library/TMFX/Border/Circle": ["BorderInPulse_01_Circle_Normal_500.webm", "BorderInPulse_02_Circle_Normal_500.webm", "BorderOutPulse_01_Circle_Normal_500.webm", "BorderOutPulse_02_Circle_Normal_500.webm", "BorderSimple_01_Circle_Normal_500.webm", "BorderSimple_02_Circle_Normal_500.webm", "BorderSimple_03_Circle_Normal_500.webm", "BorderSimple_04_Circle_Normal_500.webm"], "Library/TMFX/InFlow/Circle": ["InFlow_01_Circle_500x500.webm", "InFlow_01_Circle_Thumb .webp"], "Library/TMFX/InPulse/Circle": ["InPulse_01_Circle_Normal_500.webm", "InPulse_02_Circle_Normal_500.webm", "InPulse_03_Circle_Normal_500.webm", "InPulse_04_Circle_Normal_500.webm"], "Library/TMFX/OutFlow/Circle": ["OutFlow_01_Circle_500x500.webm", "OutFlow_01_Circle_Thumb .webp"], "Library/TMFX/OutFlow/Cone": ["OutFlow_01_Cone_500x500.webm|t"], "Library/TMFX/OutPulse/Circle": ["OutPulse_01_Circle_Normal_500.webm", "OutPulse_02_Circle_Normal_500.webm", "OutPulse_03_Circle_Normal_500.webm", "OutPulse_04_Circle_Normal_500.webm"], "Library/TMFX/OutPulse/Cone": ["OutPulse_01_Cone_Normal_500.webm", "OutPulse_02_Cone_Normal_500.webm", "OutPulse_03_Cone_Normal_500.webm", "OutPulse_04_Cone_Normal_500.webm"], "Library/TMFX/OutPulse/Line": ["OutPulse_01_Line_Normal_500.webm", "OutPulse_02_Line_Normal_500.webm", "OutPulse_03_Line_Normal_500.webm", "OutPulse_04_Line_Normal_500.webm"], "Library/TMFX/Radar/Circle": ["RadarLoop_01_Circle_Normal_500x500.webm|t", "RadarPulse_01_Circle_Normal_500x500.webm|t"], "Library/TMFX/Runes/Circle": ["AbjurationSimple_01_Circle_Normal_500.webm", "ConjurationSimple_01_Circle_Normal_500.webm", "DivinationSimple_01_Circle_Normal_500.webm", "EnchantmentSimple_01_Circle_Normal_500.webm", "EvocationSimple_01_Circle_Normal_500.webm", "IllusionSimple_01_Circle_Normal_500.webm", "NecromancySimple_01_Circle_Normal_500.webm", "TransmutationSimple_01_Circle_Normal_500.webm"] } };
 
+// src/geometry.ts
+var CONE_ANGLE = 53.13;
+var coneWidth = (len, angle) => 2 * len * Math.tan(Math.min(170, Math.max(1, angle ?? CONE_ANGLE)) / 2 * Math.PI / 180);
+var halfAngle = (angle) => Math.min(170, Math.max(1, angle ?? CONE_ANGLE)) / 2 * Math.PI / 180;
+var roundConeWidth = (len, angle) => 2 * len * Math.sin(halfAngle(angle));
+function coneLocal(e, w, h, n = 24) {
+  if (!e.coneRound) return [{ x: -w / 2, y: 0 }, { x: w / 2, y: -h / 2 }, { x: w / 2, y: h / 2 }];
+  const half = halfAngle(e.angle);
+  const pts = [{ x: -w / 2, y: 0 }];
+  for (let i = 0; i <= n; i++) {
+    const a = -half + 2 * half * i / n;
+    pts.push({ x: -w / 2 + w * Math.cos(a), y: w * Math.sin(a) * (h / 2) / Math.max(1e-9, w * Math.sin(half)) });
+  }
+  return pts;
+}
+var conePercent = (e, pad = 0) => coneLocal(e, 1, 1).map((p) => ({ x: (p.x + 0.5) * 100, y: 50 + p.y * (100 + 2 * pad) }));
+var pxPerFoot = (s) => (s.cell > 0 ? s.cell : 70) / (s.feetPerCell > 0 ? s.feetPerCell : 5);
+var turnBy = (p, a) => ({ x: p.x * Math.cos(a) - p.y * Math.sin(a), y: p.x * Math.sin(a) + p.y * Math.cos(a) });
+function placeOf(e, tokenAt) {
+  if (!e.token || !tokenAt) return { at: e.at, dir: e.dir };
+  const rot = e.turn ? tokenAt.rot ?? 0 : 0;
+  const off = e.offset ? turnBy(e.offset, rot) : { x: 0, y: 0 };
+  return { at: { x: tokenAt.x + off.x, y: tokenAt.y + off.y }, dir: e.dir === void 0 ? void 0 : e.dir + rot };
+}
+function attachTo(e, tokenId, tokenAt, turn, current) {
+  const now = placeOf(e, current ?? null);
+  const rot = turn ? tokenAt.rot ?? 0 : 0;
+  const was = e.token && e.turn ? current?.rot ?? 0 : 0;
+  if (e.points) e.points = e.points.map((p) => turnBy(p, was - rot));
+  const off = turnBy({ x: now.at.x - tokenAt.x, y: now.at.y - tokenAt.y }, -rot);
+  e.token = tokenId;
+  e.turn = turn || void 0;
+  if (!e.turn) delete e.turn;
+  if (Math.hypot(off.x, off.y) > 0.5) e.offset = off;
+  else delete e.offset;
+  if (now.dir !== void 0) e.dir = now.dir - rot;
+  e.at = now.at;
+}
+function detach(e, tokenAt) {
+  const now = placeOf(e, tokenAt);
+  if (e.points && e.token && e.turn) e.points = e.points.map((p) => turnBy(p, tokenAt?.rot ?? 0));
+  e.at = now.at;
+  if (now.dir !== void 0) e.dir = now.dir;
+  delete e.token;
+  delete e.offset;
+  delete e.turn;
+}
+var onCreature = (e) => !!e.token && e.shape === "emanation" && (!!e.on || !(e.size > 0));
+function boxOf(e, s, tokenAt, art) {
+  const ppf = pxPerFoot(s);
+  const place = placeOf(e, tokenAt);
+  const at = place.at;
+  const dir = place.dir ?? 0;
+  const spin = (e.spin ?? 0) + (e.token && e.turn ? tokenAt?.rot ?? 0 : 0);
+  switch (e.shape) {
+    case "radius": {
+      const d = 2 * e.size * ppf;
+      return { cx: at.x, cy: at.y, w: d, h: d, rot: spin };
+    }
+    case "emanation": {
+      const r = tokenAt?.r ?? s.cell / 2;
+      const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
+      return { cx: at.x, cy: at.y, w: d, h: d, rot: spin };
+    }
+    case "cube": {
+      const side = e.size * ppf;
+      if (e.dir === void 0) return { cx: at.x, cy: at.y, w: side, h: side, rot: spin };
+      const r = tokenAt?.r ?? s.cell / 2;
+      const off = r + side / 2;
+      return { cx: at.x + Math.cos(dir) * off, cy: at.y + Math.sin(dir) * off, w: side, h: side, rot: dir };
+    }
+    case "cone": {
+      const len = e.size * ppf;
+      return { cx: at.x + Math.cos(dir) * len / 2, cy: at.y + Math.sin(dir) * len / 2, w: len, h: e.coneRound ? roundConeWidth(len, e.angle) : coneWidth(len, e.angle), rot: dir };
+    }
+    case "wall": {
+      const pts = wallPoints(e, tokenAt);
+      const pad = wallThickness(e, s, !!art) / 2;
+      const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+      const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+      return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, rot: 0 };
+    }
+    case "line": {
+      const len = e.size * ppf;
+      let h = (e.width ?? s.feetPerCell) * ppf;
+      if (art && art.aspect > 0) {
+        const madeFor = art.feet > 0 ? art.feet : e.size;
+        h = madeFor / art.aspect * ppf;
+      }
+      return { cx: at.x + Math.cos(dir) * len / 2, cy: at.y + Math.sin(dir) * len / 2, w: len, h, rot: dir };
+    }
+  }
+}
+function wallPoints(e, tokenAt) {
+  const at = placeOf(e, tokenAt).at;
+  const rot = e.token && e.turn ? tokenAt?.rot ?? 0 : 0;
+  return (e.points?.length ? e.points : [{ x: 0, y: 0 }]).map((p) => {
+    const q = turnBy(p, rot);
+    return { x: at.x + q.x, y: at.y + q.y };
+  });
+}
+function wallThickness(e, s, art) {
+  return Math.max(e.width ?? s.feetPerCell / 5, art ? s.feetPerCell : s.feetPerCell / 2) * pxPerFoot(s);
+}
+function wallPieces(e, s, tokenAt, art = false) {
+  const pts = wallPoints(e, tokenAt);
+  const th = wallThickness(e, s, art);
+  const out = [];
+  const n = e.closed && pts.length > 2 ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len < 0.5) continue;
+    out.push({ cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, w: len, h: th, rot: Math.atan2(b.y - a.y, b.x - a.x) });
+  }
+  return out;
+}
+function ringPoints(diameter, s, n = 16) {
+  const r = diameter / 2 * pxPerFoot(s);
+  return Array.from({ length: n }, (_, i) => ({ x: r * Math.cos(i / n * 2 * Math.PI), y: r * Math.sin(i / n * 2 * Math.PI) }));
+}
+var pathLength = (pts) => pts.slice(1).reduce((t, p, i) => t + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
+function within(pts, next, max) {
+  const last = pts[pts.length - 1];
+  if (!last) return next;
+  const left = max - pathLength(pts);
+  const d = Math.hypot(next.x - last.x, next.y - last.y);
+  if (d <= left || d === 0) return next;
+  const k = Math.max(0, left) / d;
+  return { x: last.x + (next.x - last.x) * k, y: last.y + (next.y - last.y) * k };
+}
+var aims = (e) => e.dir !== void 0 && (e.shape === "cone" || e.shape === "line" || e.shape === "cube");
+function controlsOf(e, s, tokenAt, b, px) {
+  const c = Math.cos(b.rot), si = Math.sin(b.rot);
+  const at = (lx, ly) => ({ x: b.cx + lx * c - ly * si, y: b.cy + lx * si + ly * c });
+  const hw = b.w / 2, hh = b.h / 2;
+  const h = [];
+  const put = (id, p, cursor) => h.push({ id, x: p.x, y: p.y, cursor });
+  const size = (n) => `${Math.round(n * 10) / 10}`;
+  if (e.shape === "wall") {
+    const pts = wallPoints(e, tokenAt);
+    pts.forEach((p, i) => put("p" + i, p, "move"));
+    return { outline: { poly: pts, closed: !!e.closed }, handles: h };
+  }
+  if (e.shape === "radius" || e.shape === "emanation") {
+    const r = hw;
+    put("turn", { x: b.cx, y: b.cy - r - 24 * px }, "grab");
+    put("chev-l", { x: b.cx - r - 14 * px, y: b.cy }, "ew-resize");
+    put("chev-r", { x: b.cx + r + 14 * px, y: b.cy }, "ew-resize");
+    return { outline: { circle: { cx: b.cx, cy: b.cy, r } }, handles: h, badge: { x: b.cx + r + 50 * px, y: b.cy, text: size(e.size) } };
+  }
+  if (aims(e)) {
+    const poly2 = e.shape === "cone" ? coneLocal(e, b.w, b.h).map((q) => at(q.x, q.y)) : [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)];
+    put("len", at(hw + 14 * px, 0), "ew-resize");
+    put("turn", at(hw + 46 * px, 0), "grab");
+    const side = at(hw + 14 * px, hh + 30 * px);
+    return { outline: { poly: poly2, closed: true }, handles: h, badge: { x: side.x, y: side.y, text: size(e.size) } };
+  }
+  const poly = [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)];
+  const xs = poly.map((p) => p.x), ys = poly.map((p) => p.y);
+  const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys);
+  put("turn", { x: b.cx, y: top - 24 * px }, "grab");
+  put("chev-l", { x: left - 14 * px, y: b.cy }, "ew-resize");
+  put("chev-r", { x: right + 14 * px, y: b.cy }, "ew-resize");
+  void s;
+  return { outline: { poly, closed: true }, handles: h, badge: { x: right + 50 * px, y: b.cy, text: size(e.size) } };
+}
+function stepSize(e, by, step = 5) {
+  const min = e.shape === "emanation" ? 0 : step;
+  e.size = Math.max(min, Math.round((e.size + by * step) / step) * step);
+}
+function dragHandle(e, id, p, s, tokenAt, b, snap, corner, px = 0) {
+  const ppf = pxPerFoot(s);
+  const sq = s.feetPerCell > 0 ? s.feetPerCell : 5;
+  const feet = (px2) => {
+    const f = px2 / ppf;
+    return Math.max(snap ? sq : sq / 5, snap ? Math.round(f / sq) * sq : Math.round(f * 10 / sq) * sq / 10);
+  };
+  const turnStep = (a) => snap ? Math.round(a / (Math.PI / 12)) * (Math.PI / 12) : a;
+  const tokRot = e.token && e.turn ? tokenAt?.rot ?? 0 : 0;
+  const place = placeOf(e, tokenAt);
+  const dx = p.x - b.cx, dy = p.y - b.cy, c = Math.cos(-b.rot), si = Math.sin(-b.rot);
+  const lx = dx * c - dy * si, ly = dx * si + dy * c;
+  if (id.startsWith("p") && e.shape === "wall") {
+    const i = Number(id.slice(1));
+    const pts = wallPoints(e, tokenAt);
+    if (!pts[i]) return;
+    pts[i] = snap ? corner(p) : p;
+    e.points = pts.map((q) => turnBy({ x: q.x - place.at.x, y: q.y - place.at.y }, -tokRot));
+    if (e.closed) delete e.closed;
+    return;
+  }
+  if (id === "turn") {
+    if (aims(e)) e.dir = turnStep(dirTo(place.at, p)) - tokRot;
+    else e.spin = turnStep(Math.atan2(p.y - b.cy, p.x - b.cx) + Math.PI / 2) - tokRot;
+    return;
+  }
+  if (id === "far" && aims(e)) {
+    const r = e.shape === "cube" ? tokenAt?.r ?? s.cell / 2 : 0;
+    e.size = feet(Math.hypot(p.x - place.at.x, p.y - place.at.y) - r);
+    e.dir = turnStep(dirTo(place.at, p)) - tokRot;
+    return;
+  }
+  if ((id === "n" || id === "s") && e.shape === "line") {
+    e.width = feet(2 * Math.abs(ly));
+    return;
+  }
+  if (id === "chev-l" || id === "chev-r") {
+    const half2 = Math.abs(p.x - b.cx) - 14 * px;
+    if (e.shape === "cube") e.size = feet(2 * half2);
+    else if (e.shape === "emanation") {
+      const f = (half2 - (tokenAt?.r ?? s.cell / 2)) / ppf;
+      e.size = Math.max(0, snap ? Math.round(f / sq) * sq : Math.round(f * 10 / sq) * sq / 10);
+    } else e.size = feet(half2);
+    return;
+  }
+  if (id === "len" && aims(e)) {
+    const d = place.dir ?? 0;
+    const along = (p.x - place.at.x) * Math.cos(d) + (p.y - place.at.y) * Math.sin(d) - 14 * px;
+    const r = e.shape === "cube" ? tokenAt?.r ?? s.cell / 2 : 0;
+    e.size = feet(along - r);
+    return;
+  }
+  const half = id.length === 2 ? Math.max(Math.abs(lx), Math.abs(ly)) : id === "n" || id === "s" ? Math.abs(ly) : Math.abs(lx);
+  if (e.shape === "cube") e.size = feet(2 * half);
+  else if (e.shape === "emanation") e.size = feet(half - (tokenAt?.r ?? s.cell / 2));
+  else e.size = feet(half);
+}
+var dirTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+function snapCorner(p, cell, offset = { x: 0, y: 0 }) {
+  if (!(cell > 0)) return p;
+  return { x: Math.round((p.x - offset.x) / cell) * cell + offset.x, y: Math.round((p.y - offset.y) / cell) * cell + offset.y };
+}
+function hitEffect(e, b, p, pieces) {
+  if (e.shape === "wall" && pieces) return pieces.some((q) => hitEffect({ shape: "line" }, q, p));
+  const dx = p.x - b.cx, dy = p.y - b.cy;
+  const c = Math.cos(-b.rot), s = Math.sin(-b.rot);
+  const lx = dx * c - dy * s, ly = dx * s + dy * c;
+  switch (e.shape) {
+    case "radius":
+    case "emanation":
+      return Math.hypot(dx, dy) <= b.w / 2;
+    case "cone": {
+      if (e.coneRound) {
+        const ax = lx + b.w / 2;
+        return Math.hypot(ax, ly) <= b.w && Math.abs(Math.atan2(ly, ax)) <= halfAngle(e.angle);
+      }
+      if (lx < -b.w / 2 || lx > b.w / 2) return false;
+      const along = (lx + b.w / 2) / b.w;
+      return Math.abs(ly) <= along * b.h / 2;
+    }
+    default:
+      return Math.abs(lx) <= b.w / 2 && Math.abs(ly) <= b.h / 2;
+  }
+}
+var MOTIONS = [["", "Gentle glow"], ["still", "Still"], ["breathe", "Breathing"], ["pulse", "Pulsing"], ["shimmer", "Shimmering"], ["flicker", "Flickering"]];
+var MOTION_SPEEDS = [["slow", "Slow"], ["", "Normal"], ["fast", "Fast"]];
+function motionOf(m) {
+  const [kind = "", speed = ""] = String(m ?? "").trim().toLowerCase().split("-");
+  const ok = MOTIONS.some(([k]) => k === kind) ? kind : "";
+  const sp = speed === "slow" || speed === "fast" ? speed : "";
+  return { kind: ok, speed: sp, time: sp === "slow" ? 1.8 : sp === "fast" ? 0.5 : 1 };
+}
+var motionKey = (kind, speed) => kind || speed ? `${kind || "glow"}${speed ? "-" + speed : ""}` : void 0;
+function motionAt(m, t) {
+  const { kind, time } = motionOf(m);
+  const w = (period, phase = 0) => Math.sin(2 * Math.PI * t / (period * time) + phase);
+  switch (kind) {
+    case "still":
+      return { alpha: 1, scale: 1 };
+    case "breathe":
+      return { alpha: 0.9 + 0.1 * w(3.6), scale: 1 + 0.035 * w(3.6) };
+    case "pulse":
+      return { alpha: 0.4 + 0.6 * (0.5 + 0.5 * w(1.6)), scale: 1 };
+    case "shimmer":
+      return { alpha: 0.84 + 0.16 * ((w(1.1) + w(0.63, 1.3) + w(0.37, 2.1)) / 3), scale: 1 };
+    case "flicker": {
+      const n = (w(0.31) + w(0.17, 0.9) + w(0.11, 2.4)) / 3;
+      return { alpha: 0.72 + 0.28 * Math.max(-1, Math.min(1, n * 1.6)), scale: 1 + 8e-3 * w(0.23) };
+    }
+    default:
+      return { alpha: 0.89 + 0.11 * w(2.4), scale: 1 };
+  }
+}
+
+// src/looks.ts
+var OBSCURES = /* @__PURE__ */ new Set(["mist", "poison", "dark", "swarm"]);
+var G = (style, names) => names.split("|").map((n) => [n.trim().toLowerCase(), style]);
+var SPELLS = new Map([
+  ...G("fire", "Burning Hands|Delayed Blast Fireball|Fire Bolt|Fire Shield|Fire Storm|Fireball|Flame Blade|Flame Strike|Flaming Sphere|Heat Metal|Hellish Rebuke|Incendiary Cloud|Meteor Swarm|Produce Flame|Scorching Ray|Searing Smite|Wall of Fire|Continual Flame|Dragon's Breath|Summon Dragon|Conjure Minor Elementals"),
+  ...G("cold", "Cone of Cold|Freezing Sphere|Ice Knife|Ice Storm|Ray of Frost|Sleet Storm|Wall of Ice|Simulacrum"),
+  ...G("lightning", "Call Lightning|Chain Lightning|Lightning Bolt|Shocking Grasp|Storm of Vengeance"),
+  ...G("thunder", "Shatter|Thunderwave"),
+  ...G("wind", "Gust of Wind|Wind Wall|Wind Walk|Control Weather|Feather Fall|Levitate|Fly|Reverse Gravity"),
+  ...G("acid", "Acid Arrow|Acid Splash|Vitriolic Sphere|Grease"),
+  ...G("poison", "Cloudkill|Poison Spray|Ray of Sickness|Contagion|Stinking Cloud"),
+  ...G("mist", "Fog Cloud|Gaseous Form|Sleep|Misty Step"),
+  ...G("dark", "Darkness|Black Tentacles|Blindness-Deafness|Blindness/Deafness|Darkvision"),
+  ...G("necrotic", "Blight|Circle of Death|Finger of Death|Harm|Inflict Wounds|Vampiric Touch|Chill Touch|Bestow Curse|Hex|Symbol|Animate Dead|Create Undead|Magic Jar|Speak with Dead|Eyebite|False Life|Ray of Enfeeblement"),
+  ...G("radiant", "Spirit Guardians|Sunbeam|Sunburst|Moonbeam|Guiding Bolt|Sacred Flame|Divine Smite|Shining Smite|Starry Wisp|Daylight|Light|Dancing Lights|Guardian of Faith|Conjure Celestial|Holy Aura|Bless|Divine Favor|Divine Word|Hallow|Forbiddance|Dispel Evil and Good|Protection from Evil and Good|Beacon of Hope|True Strike|Find Steed|Faerie Fire|Detect Evil and Good"),
+  ...G("healing", "Cure Wounds|Healing Word|Mass Cure Wounds|Mass Healing Word|Mass Heal|Heal|Prayer of Healing|Power Word Heal|Regenerate|Aura of Life|Lesser Restoration|Greater Restoration|Raise Dead|Resurrection|Revivify|Reincarnate|True Resurrection|Spare the Dying|Aid|Heroes' Feast|Goodberry|Purify Food and Drink|Create Food and Water|Protection from Poison|Clone|Gentle Repose"),
+  ...G("ward", "Alarm|Antilife Shell|Antimagic Field|Arcane Lock|Counterspell|Contingency|Death Ward|Dispel Magic|Freedom of Movement|Glyph of Warding|Globe of Invulnerability|Guards and Wards|Imprisonment|Magic Circle|Mage Armor|Mind Blank|Nondetection|Pass without Trace|Planar Binding|Private Sanctum|Protection from Energy|Resistance|Sanctuary|Shield|Shield of Faith|Warding Bond|Remove Curse|Silence|Detect Poison and Disease|Sequester|Arcane Lock"),
+  ...G("force", "Arcane Hand|Arcane Sword|Blade Barrier|Eldritch Blast|Magic Missile|Disintegrate|Wall of Force|Forcecage|Tiny Hut|Resilient Sphere|Faithful Hound|Spiritual Weapon|Telekinesis|Floating Disk|Mage Hand|Unseen Servant"),
+  ...G("psychic", "Animal Friendship|Antipathy-Sympathy|Antipathy/Sympathy|Bane|Befuddlement|Calm Emotions|Charm Monster|Charm Person|Command|Compulsion|Confusion|Dissonant Whispers|Dominate Beast|Dominate Monster|Dominate Person|Enthrall|Geas|Glibness|Heroism|Hideous Laughter|Hold Monster|Hold Person|Irresistible Dance|Mass Suggestion|Mind Spike|Modify Memory|Power Word Kill|Power Word Stun|Suggestion|Vicious Mockery|Zone of Truth|Fear|Phantasmal Killer|Weird|Dream|Contact Other Plane|Detect Thoughts|Telepathic Bond|Feeblemind"),
+  ...G("illusion", "Blur|Creation|Disguise Self|Greater Invisibility|Hallucinatory Terrain|Illusory Script|Invisibility|Magic Mouth|Major Image|Minor Illusion|Mirage Arcane|Mirror Image|Mislead|Phantasmal Force|Phantom Steed|Programmed Illusion|Project Image|Seeming|Silent Image|Arcanist's Magic Aura"),
+  ...G("prismatic", "Prismatic Spray|Prismatic Wall|Color Spray|Colour Spray|Hypnotic Pattern|Chromatic Orb|Sorcerous Burst"),
+  ...G("arcane", "Arcane Eye|Augury|Clairvoyance|Commune|Comprehend Languages|Detect Magic|Divination|Find Traps|Find the Path|Foresight|Guidance|Hunter's Mark|Identify|Legend Lore|Locate Creature|Locate Object|Scrying|See Invisibility|Sending|Tongues|True Seeing|Prestidigitation|Elementalism|Wish|Fabricate|Knock|Mending|Message|Magic Weapon|Thaumaturgy|Alter Self|Polymorph|True Polymorph|Shapechange|Enhance Ability|Enlarge-Reduce|Enlarge/Reduce|Spider Climb|Jump|Animate Objects|Conjure Elemental|Shillelagh"),
+  ...G("time", "Haste|Slow|Time Stop|Longstrider|Expeditious Retreat|Blink"),
+  ...G("portal", "Dimension Door|Teleport|Teleportation Circle|Gate|Plane Shift|Word of Recall|Etherealness|Maze|Demiplane|Magnificent Mansion|Rope Trick|Secret Chest|Instant Summons|Banishment|Planar Ally|Conjure Fey|Find Familiar|Astral Projection"),
+  ...G("nature", "Barkskin|Entangle|Plant Growth|Speak with Plants|Spike Growth|Wall of Thorns|Locate Animals or Plants|Commune with Nature|Druidcraft|Awaken|Animal Shapes|Animal Messenger|Speak with Animals|Transport via Plants|Tree Stride|Conjure Animals|Conjure Woodland Beings|Ensnaring Strike"),
+  ...G("earth", "Earthquake|Move Earth|Stone Shape|Stoneskin|Wall of Stone|Meld into Stone|Flesh to Stone|Passwall"),
+  ...G("water", "Control Water|Create or Destroy Water|Tsunami|Water Breathing|Water Walk"),
+  ...G("web", "Web"),
+  ...G("swarm", "Insect Plague|Giant Insect")
+]);
+function spellStyle(name) {
+  const n = String(name ?? "").trim().toLowerCase().replace(/[’`]/g, "'");
+  return SPELLS.get(n) ?? SPELLS.get(n.replace(/\s*\(.*\)\s*$/, ""));
+}
+var STYLE_COLOURS = {
+  fire: { colour: "#ff6a1a", colour2: "#ffd04a", motion: "flicker" },
+  cold: { colour: "#8ad1f8", colour2: "#eaf8ff", motion: "shimmer" },
+  lightning: { colour: "#3a8bff", colour2: "#e0f0ff", motion: "flicker" },
+  thunder: { colour: "#6c7bff", colour2: "#d0d5ff", motion: "pulse" },
+  acid: { colour: "#7fd32a", colour2: "#e0ff8a", motion: "breathe" },
+  poison: { colour: "#4caf50", colour2: "#b5e07a", motion: "breathe" },
+  necrotic: { colour: "#6b3fa0", colour2: "#1e1230", motion: "breathe" },
+  radiant: { colour: "#ffd54a", colour2: "#fff6c8", motion: "shimmer" },
+  force: { colour: "#9a7bff", colour2: "#e6deff", motion: "pulse" },
+  psychic: { colour: "#e055c8", colour2: "#ffc4f2", motion: "pulse" },
+  mist: { colour: "#c9d1d8", colour2: "#eef2f5", motion: "breathe" },
+  dark: { colour: "#2a1640", colour2: "#050208", motion: "breathe" },
+  water: { colour: "#2f86d6", colour2: "#bfe6ff", motion: "breathe" },
+  nature: { colour: "#4f8a2b", colour2: "#bfe08a", motion: "breathe" },
+  arcane: { colour: "#5aa9ff", colour2: "#e6f3ff", motion: "shimmer" },
+  healing: { colour: "#5fd35f", colour2: "#f4ffd0", motion: "breathe" },
+  ward: { colour: "#4fa3ff", colour2: "#e2f1ff", motion: "shimmer" },
+  illusion: { colour: "#b388ff", colour2: "#ffe9fb", motion: "shimmer" },
+  portal: { colour: "#7a3cff", colour2: "#e8dcff", motion: "pulse" },
+  web: { colour: "#d9d9d2", colour2: "#ffffff", motion: "" },
+  wind: { colour: "#cfe3ee", colour2: "#ffffff", motion: "" },
+  earth: { colour: "#8a6a45", colour2: "#d8c3a0", motion: "" },
+  swarm: { colour: "#3a3420", colour2: "#8a7a40", motion: "" },
+  prismatic: { colour: "#ff5fa2", colour2: "#7fe0ff", motion: "shimmer" },
+  time: { colour: "#3fc1c9", colour2: "#f3e3a1", motion: "pulse" }
+};
+var LOOKS = { fire: "fire", frost: "cold", lightning: "lightning", mist: "mist", radiance: "radiant", shadow: "dark" };
+var DAMAGE = {
+  fire: "fire",
+  cold: "cold",
+  lightning: "lightning",
+  electricity: "lightning",
+  thunder: "thunder",
+  sonic: "thunder",
+  acid: "acid",
+  poison: "poison",
+  necrotic: "necrotic",
+  negative: "necrotic",
+  radiant: "radiant",
+  positive: "radiant",
+  force: "force",
+  psychic: "psychic",
+  mental: "psychic"
+};
+var NAMES = [
+  [/\b(heal|cure|restor|revive|resurrect|regenerat|vitality|mend wounds)/i, "healing"],
+  [/\b(web|webs|silk)\b/i, "web"],
+  [/\b(swarm|insect|locust|bees|wasps|flies)\b/i, "swarm"],
+  [/\b(prismatic|rainbow|chromatic|colou?r spray|hypnotic)/i, "prismatic"],
+  [/\b(teleport|portal|gate|blink|planar|plane shift|dimension|summon|conjure|call(?:ing)? forth)/i, "portal"],
+  [/\b(ward|warding|protect|sanctuary|shield of|abjur|glyph|antimagic|counterspell|dispel)/i, "ward"],
+  [/\b(illusion|illusory|image|invisib|mirage|phantom|blur|disguise)/i, "illusion"],
+  [/\b(earth|stone|rock|quake|tremor|boulder|mud)\b/i, "earth"],
+  [/\b(wind|gust|gale|whirlwind|tornado|cyclone|levitat|gravity)/i, "wind"],
+  [/\b(haste|slow|time|temporal|stasis)\b/i, "time"],
+  [/\b(darkness|shadow|gloom|night|blackness|void|tentacles?)\b/i, "dark"],
+  [/\b(fog|mist|cloud|smoke|vapou?r|steam|obscur|haze|dust|sand|stinking)\b/i, "mist"],
+  [/\b(fire|flame|flaming|burning|blaze|inferno|scorch|ember|magma|lava|heat|sun ?burst|meteor|fireball|immolat)/i, "fire"],
+  [/\b(cold|frost|ice|icy|snow|sleet|freez|frozen|rime|blizzard|hail)/i, "cold"],
+  [/\b(lightning|thunderbolt|shock|storm|call lightning|spark|electric)/i, "lightning"],
+  [/\b(thunder|thunderwave|shatter|boom|sonic|wave|gust|wind|whirlwind|tornado|cyclone)/i, "thunder"],
+  [/\b(acid|corrosive|caustic|melf)/i, "acid"],
+  [/\b(poison|venom|toxic|cloudkill|stench|miasma|blight|rot)\b/i, "poison"],
+  [/\b(necro|death|blight|wither|grave|harm|vampir|chill touch|spirit|soul|bone)/i, "necrotic"],
+  [/\b(radian|holy|divine|sacred|bless|guardian|dawn|daylight|light|sun|moonbeam|healing|cure|aura of)/i, "radiant"],
+  [/\b(force|wall of force|forcecage|tiny hut|shield|mage armou?r|magic missile)/i, "force"],
+  [/\b(psychic|mind|psionic|dissonant|confusion|fear|phantasm|charm|dominate|synaptic)/i, "psychic"],
+  [/\b(water|tidal|wave|tsunami|flood|rain|whirlpool|maelstrom|watery)/i, "water"],
+  [/\b(plant|entangle|spike growth|thorn|vine|grasping|web|wood|tree|druid|briar|insect|swarm|moss|earth|stone|mud|quake|erupting)/i, "nature"]
+];
+var BY_COLOUR = {
+  "#4fa3ff": "ward",
+  "#ffb347": "portal",
+  "#9fd8ff": "arcane",
+  "#ff7fd0": "psychic",
+  "#ff8a2a": "force",
+  "#b388ff": "illusion",
+  "#6b3fa0": "necrotic",
+  "#c9a227": "arcane",
+  "#5fd35f": "healing",
+  "#c9b8ff": "mist",
+  "#9e9e8e": "earth",
+  "#ffcf6b": "radiant",
+  "#3a2a5c": "dark",
+  "#6f8f2e": "poison",
+  "#5b2a6e": "psychic",
+  "#3fc1c9": "time",
+  "#cfe3ee": "wind",
+  "#4f8a2b": "nature",
+  "#8fa3b8": "ward",
+  "#c2a26b": "earth",
+  "#b5652b": "earth",
+  "#a3151b": "necrotic"
+};
+function styleOf(e) {
+  const srd = spellStyle(e.name);
+  if (srd) return srd;
+  for (const d of e.roll?.damage ?? []) {
+    const s = DAMAGE[String(d.type ?? "").toLowerCase()];
+    if (s) return s;
+  }
+  const l = e.look && LOOKS[e.look];
+  if (l) return l;
+  for (const [re, s] of NAMES) if (re.test(e.name ?? "")) return s;
+  const own = BY_COLOUR[String(e.colour ?? "").trim().toLowerCase()];
+  if (own) return own;
+  const [h, sat, lum] = hsl(e.colour);
+  if (lum < 0.18) return "dark";
+  if (sat < 0.18) return "mist";
+  if (h < 0.07 || h > 0.95) return "fire";
+  if (h < 0.14) return "fire";
+  if (h < 0.2) return "radiant";
+  if (h < 0.42) return "acid";
+  if (h < 0.56) return "cold";
+  if (h < 0.7) return "lightning";
+  if (h < 0.82) return "force";
+  return "psychic";
+}
+function rgbOf(hex) {
+  let h = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec((hex ?? "").trim())?.[1] ?? "ff8a2a";
+  if (h.length === 3) h = h.split("").map((x) => x + x).join("");
+  const n = parseInt(h, 16);
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+}
+function hsl(hex) {
+  const [r, g, b] = rgbOf(hex).map((v) => v / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+var mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+var css = (c, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${Math.max(0, Math.min(1, a))})`;
+var WHITE = [255, 255, 255];
+var BLACK = [0, 0, 0];
+function hue(h, light = 0.62) {
+  const f = (n) => {
+    const k = (n + h * 12) % 12;
+    return light - 0.5 * Math.min(light, 1 - light) * 2 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+var tintOf = (c) => Math.round(c[0]) << 16 | Math.round(c[1]) << 8 | Math.round(c[2]);
+function paletteOf(e, style) {
+  const core = rgbOf(e.colour), edge = rgbOf(e.colour2 ?? e.colour);
+  const dark = style === "dark" || style === "necrotic";
+  return { core, edge, hot: dark ? mix(edge, WHITE, 0.25) : mix(mix(core, edge, 0.5), WHITE, 0.65), deep: mix(core, BLACK, dark ? 0.85 : 0.55) };
+}
+function rngOf(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var seedOf = (s) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
+var norm = (x, y) => {
+  const d = Math.hypot(x, y) || 1;
+  return { x: x / d, y: y / d };
+};
+function geoOf(e, w, h) {
+  const pad = Math.max(w, h) * 0.08;
+  if (e.shape === "radius" || e.shape === "emanation") {
+    const r = Math.min(w, h) / 2;
+    return {
+      kind: "round",
+      w,
+      h,
+      pad,
+      reach: r,
+      path: (g) => {
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+      },
+      spawn: (rng) => {
+        const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * r * 0.95;
+        return { x: Math.cos(a) * d, y: Math.sin(a) * d };
+      },
+      out: (p, rng) => Math.hypot(p.x, p.y) < r * 0.05 && rng ? norm(rng() - 0.5, rng() - 0.5) : norm(p.x, p.y)
+    };
+  }
+  if (e.shape === "cone") {
+    const poly = coneLocal(e, w, h);
+    const inside = (p) => {
+      let c = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i], b = poly[j];
+        if (a.y > p.y !== b.y > p.y && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c;
+      }
+      return c;
+    };
+    return {
+      kind: "cone",
+      w,
+      h,
+      pad,
+      reach: w / 2,
+      path: (g) => {
+        g.beginPath();
+        poly.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
+        g.closePath();
+      },
+      spawn: (rng) => {
+        for (let k = 0; k < 24; k++) {
+          const p = { x: -w / 2 + Math.sqrt(rng()) * w, y: (rng() - 0.5) * h };
+          if (inside(p)) return p;
+        }
+        return { x: 0, y: 0 };
+      },
+      out: (p) => norm(p.x + w / 2, p.y)
+    };
+  }
+  if (e.shape === "line") {
+    return {
+      kind: "line",
+      w,
+      h,
+      pad: Math.max(h * 0.6, Math.min(w, h * 4) * 0.08),
+      reach: w / 2,
+      path: (g) => {
+        g.beginPath();
+        g.roundRect(-w / 2, -h / 2, w, h, Math.min(h / 2, w * 0.02));
+      },
+      spawn: (rng) => ({ x: (rng() - 0.5) * w * 0.98, y: (rng() - 0.5) * h * 0.85 }),
+      out: () => ({ x: 1, y: 0 })
+    };
+  }
+  return {
+    kind: "box",
+    w,
+    h,
+    pad,
+    reach: Math.max(w, h) / 2,
+    path: (g) => {
+      g.beginPath();
+      g.rect(-w / 2, -h / 2, w, h);
+    },
+    spawn: (rng) => ({ x: (rng() - 0.5) * w * 0.95, y: (rng() - 0.5) * h * 0.95 }),
+    out: (p, rng) => Math.hypot(p.x, p.y) < 1 && rng ? norm(rng() - 0.5, rng() - 0.5) : norm(p.x, p.y)
+  };
+}
+function wallGeo(pts, thick, closed) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) {
+    x0 = Math.min(x0, p.x);
+    y0 = Math.min(y0, p.y);
+    x1 = Math.max(x1, p.x);
+    y1 = Math.max(y1, p.y);
+  }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const ps = pts.map((p) => ({ x: p.x - cx, y: p.y - cy }));
+  if (closed && ps.length > 2) ps.push(ps[0]);
+  const segs = [];
+  for (let i = 1; i < ps.length; i++) {
+    const a = ps[i - 1], b = ps[i];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len > 0) segs.push({ a, b, len });
+  }
+  const total = segs.reduce((t, s) => t + s.len, 0) || 1;
+  const at = (rng) => {
+    let d = rng() * total;
+    for (const s of segs) {
+      if (d <= s.len) {
+        const t = d / s.len;
+        const n = norm(-(s.b.y - s.a.y), s.b.x - s.a.x);
+        return { p: { x: s.a.x + (s.b.x - s.a.x) * t, y: s.a.y + (s.b.y - s.a.y) * t }, n };
+      }
+      d -= s.len;
+    }
+    return { p: ps[0] ?? { x: 0, y: 0 }, n: { x: 0, y: -1 } };
+  };
+  const w = Math.max(1, x1 - x0) + thick * 2, h = Math.max(1, y1 - y0) + thick * 2;
+  return {
+    kind: "wall",
+    w,
+    h,
+    pad: thick * 1.5,
+    thick,
+    reach: total / 2,
+    cx,
+    cy,
+    path: (g) => {
+      g.beginPath();
+      ps.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
+    },
+    spawn: (rng) => {
+      const { p, n } = at(rng);
+      const off = (rng() - 0.5) * thick * 0.8;
+      return { x: p.x + n.x * off, y: p.y + n.y * off };
+    },
+    out: (p, rng) => {
+      let best = Infinity, n = { x: 0, y: -1 }, side = 0;
+      for (const s of segs) {
+        const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, t = Math.max(0, Math.min(1, ((p.x - s.a.x) * dx + (p.y - s.a.y) * dy) / (s.len * s.len)));
+        const qx = s.a.x + dx * t, qy = s.a.y + dy * t, d = Math.hypot(p.x - qx, p.y - qy);
+        if (d < best) {
+          best = d;
+          n = norm(-dy, dx);
+          side = (p.x - qx) * n.x + (p.y - qy) * n.y;
+        }
+      }
+      const flip = Math.abs(side) < 1e-6 ? (rng ?? Math.random)() < 0.5 : side < 0;
+      return flip ? { x: -n.x, y: -n.y } : n;
+    }
+  };
+}
+var canvasOf = (w, h) => {
+  const c = createEl("canvas");
+  c.width = Math.max(2, Math.round(w));
+  c.height = Math.max(2, Math.round(h));
+  return c;
+};
+function sheet(geo, most) {
+  const W = geo.w + geo.pad * 2, H = geo.h + geo.pad * 2;
+  const k = Math.min(1, most / Math.max(W, H, 1));
+  const c = canvasOf(W * k, H * k);
+  const g = c.getContext("2d");
+  if (g) {
+    g.translate(c.width / 2, c.height / 2);
+    g.scale(k, k);
+  }
+  return { c, g, k };
+}
+function cut(g, geo, k, soft) {
+  g.save();
+  g.globalCompositeOperation = "destination-in";
+  g.filter = `blur(${Math.max(0.5, soft * k)}px)`;
+  g.fillStyle = "#fff";
+  g.strokeStyle = "#fff";
+  geo.path(g);
+  if (geo.kind === "wall") {
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.lineWidth = geo.thick ?? 1;
+    g.stroke();
+  } else g.fill();
+  g.restore();
+}
+function blob(g, x, y, r, c, a, inner = 0) {
+  const rg = g.createRadialGradient(x, y, r * inner, x, y, r);
+  rg.addColorStop(0, css(c, a));
+  rg.addColorStop(1, css(c, 0));
+  g.fillStyle = rg;
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fill();
+}
+function tongue(g, p, dir, len, wid, c, a) {
+  g.save();
+  g.translate(p.x, p.y);
+  g.rotate(Math.atan2(dir.y, dir.x));
+  g.scale(len, wid);
+  const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  rg.addColorStop(0, css(c, a));
+  rg.addColorStop(0.5, css(c, a * 0.45));
+  rg.addColorStop(1, css(c, 0));
+  g.fillStyle = rg;
+  g.beginPath();
+  g.arc(0, 0, 1, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+function bolt(g, a, b, rng, rough) {
+  let pts = [a, b];
+  for (let pass = 0; pass < 6; pass++) {
+    const next = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i], d = Math.hypot(q.x - p.x, q.y - p.y);
+      const n = norm(-(q.y - p.y), q.x - p.x), off = (rng() - 0.5) * d * rough;
+      next.push({ x: (p.x + q.x) / 2 + n.x * off, y: (p.y + q.y) / 2 + n.y * off }, q);
+    }
+    pts = next;
+  }
+  g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
+  return pts;
+}
+function bodyCanvas(geo, style, pal, see = 1) {
+  const { c, g, k } = sheet(geo, 1024);
+  if (!g) return c;
+  const R = geo.reach, dark = style === "dark";
+  const strong = (dark ? 0.92 : OBSCURES.has(style) ? 0.5 : style === "fire" || style === "acid" || style === "cold" || style === "earth" ? 0.34 : 0.24) * see;
+  if (!dark) {
+    g.save();
+    g.shadowColor = css(pal.edge, 0.9);
+    g.shadowBlur = Math.max(4, Math.max(geo.w, geo.h) * 0.05) * k;
+    g.fillStyle = css(pal.edge, 0.22 * see);
+    g.strokeStyle = css(pal.edge, 0.22 * see);
+    geo.path(g);
+    if (geo.kind === "wall") {
+      g.lineWidth = (geo.thick ?? 1) * 0.9;
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      g.stroke();
+    } else g.fill();
+    g.restore();
+  }
+  const cx = geo.kind === "cone" ? -geo.w / 2 : 0;
+  const rg = geo.kind === "line" ? g.createLinearGradient(0, -geo.h / 2, 0, geo.h / 2) : g.createRadialGradient(cx, 0, 0, cx, 0, geo.kind === "cone" ? geo.w : geo.kind === "wall" ? Math.max(geo.w, geo.h) / 2 : R);
+  if (geo.kind === "line") {
+    rg.addColorStop(0, css(pal.edge, strong * 0.8));
+    rg.addColorStop(0.5, css(dark ? pal.deep : pal.core, strong * 1.4));
+    rg.addColorStop(1, css(pal.edge, strong * 0.8));
+  } else if (dark) {
+    rg.addColorStop(0, css(BLACK, 0.97));
+    rg.addColorStop(0.6, css(pal.deep, 0.93));
+    rg.addColorStop(1, css(pal.core, 0.75));
+  } else {
+    rg.addColorStop(0, css(pal.core, strong * 1.25));
+    rg.addColorStop(0.6, css(pal.core, strong));
+    rg.addColorStop(0.92, css(pal.edge, strong * 1.25));
+    rg.addColorStop(1, css(pal.edge, strong * 1.6));
+  }
+  g.fillStyle = rg;
+  g.strokeStyle = rg;
+  geo.path(g);
+  if (geo.kind === "wall") {
+    g.lineWidth = geo.thick ?? 1;
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.stroke();
+  } else g.fill();
+  if (!dark && !OBSCURES.has(style) && geo.kind !== "wall") {
+    g.save();
+    geo.path(g);
+    g.clip();
+    g.shadowColor = css(pal.hot, 1);
+    g.shadowBlur = Math.max(3, R * 0.06) * k;
+    g.strokeStyle = css(mix(pal.edge, WHITE, 0.3), 0.55);
+    g.lineWidth = Math.max(1.5 / k, R * 0.025);
+    geo.path(g);
+    g.stroke();
+    g.restore();
+  }
+  cut(g, geo, k, dark ? R * 0.08 : R * 0.02);
+  if (!dark) {
+    const glow = canvasOf(c.width, c.height);
+    const gg = glow.getContext("2d");
+    if (gg) {
+      gg.translate(c.width / 2, c.height / 2);
+      gg.scale(k, k);
+      gg.filter = `blur(${Math.max(2, Math.max(geo.w, geo.h) * 0.035 * k)}px)`;
+      gg.fillStyle = css(pal.edge, 0.4);
+      gg.strokeStyle = css(pal.edge, 0.4);
+      geo.path(gg);
+      if (geo.kind === "wall") {
+        gg.lineWidth = (geo.thick ?? 1) * 1.6;
+        gg.lineCap = "round";
+        gg.lineJoin = "round";
+        gg.stroke();
+      } else if (see < 1) {
+        gg.lineWidth = Math.max(geo.w, geo.h) * 0.04;
+        gg.strokeStyle = css(pal.edge, 0.45);
+        gg.stroke();
+      } else gg.fill();
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = "destination-over";
+      g.drawImage(glow, 0, 0);
+      g.restore();
+    }
+  }
+  return c;
+}
+var DETAIL = {
+  fire: { fade: 0.9, turn: 0.18, add: true },
+  cold: { fade: 3.2, turn: 0.03, add: true },
+  lightning: { fade: 0.12, turn: 0, flicker: true, add: true },
+  thunder: { fade: 1.6, turn: 0.05, add: true },
+  acid: { fade: 2.2, turn: 0.08, add: true },
+  poison: { fade: 3.5, turn: 0.06, add: false },
+  necrotic: { fade: 2.4, turn: -0.12, add: false },
+  radiant: { fade: 2.2, turn: 0.1, add: true },
+  force: { fade: 2.6, turn: 0.04, add: true },
+  psychic: { fade: 1.8, turn: 0.35, add: true },
+  mist: { fade: 4.5, turn: 0.05, add: false },
+  dark: { fade: 3.8, turn: -0.06, add: false },
+  water: { fade: 2.4, turn: 0.07, add: true },
+  nature: { fade: 3, turn: 0.02, add: false },
+  arcane: { fade: 2.4, turn: 0.22, add: true },
+  healing: { fade: 2.6, turn: 0.06, add: true },
+  ward: { fade: 3, turn: 0.12, add: true },
+  illusion: { fade: 1.6, turn: 0.1, add: true },
+  portal: { fade: 1.8, turn: 0.6, add: true },
+  web: { fade: 6, turn: 0, add: false },
+  wind: { fade: 0.9, turn: 0.9, add: true },
+  earth: { fade: 3.5, turn: 0, add: false },
+  swarm: { fade: 0.5, turn: 0.05, add: false },
+  prismatic: { fade: 1.4, turn: 0.25, add: true },
+  time: { fade: 3, turn: -0.15, add: true }
+};
+function detailCanvas(geo, style, pal, seed) {
+  const { c, g, k } = sheet(geo, style === "lightning" ? 768 : 512);
+  if (!g) return c;
+  const rng = rngOf(seed);
+  const R = Math.max(geo.reach, 1), area = geo.kind === "wall" ? geo.reach * 2 * (geo.thick ?? 1) : geo.w * geo.h;
+  const many = (each, lo, hi) => Math.round(Math.max(lo, Math.min(hi, area / (each * each))));
+  const size = geo.kind === "wall" ? geo.thick ?? R * 0.1 : geo.kind === "line" ? geo.h : R;
+  g.globalCompositeOperation = DETAIL[style].add ? "lighter" : "source-over";
+  switch (style) {
+    case "fire": {
+      const n = many(size * 0.32, 18, 70);
+      for (let i = 0; i < n; i++) {
+        const p = geo.spawn(rng);
+        const o = geo.out(p, rng);
+        const s = size * (0.12 + rng() * 0.22);
+        tongue(g, p, { x: o.x + (rng() - 0.5) * 1.6, y: o.y + (rng() - 0.5) * 1.6 }, s * 1.3, s * 0.5, rng() < 0.55 ? pal.edge : pal.core, 0.3);
+      }
+      for (let i = 0; i < n * 0.6; i++) {
+        const p = geo.spawn(rng);
+        const o = geo.out(p, rng);
+        const s = size * (0.08 + rng() * 0.14);
+        tongue(g, p, o, s * 1.8, s * 0.4, pal.hot, 0.35);
+      }
+      break;
+    }
+    case "cold": {
+      for (let i = 0; i < many(size * 0.4, 8, 30); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.15 + rng() * 0.25), mix(pal.core, WHITE, 0.4), 0.16);
+      }
+      g.lineCap = "round";
+      for (let i = 0; i < many(size * 0.45, 6, 22); i++) {
+        const a = geo.spawn(rng), b = { x: a.x + (rng() - 0.5) * size * 0.7, y: a.y + (rng() - 0.5) * size * 0.7 };
+        const pts = bolt(g, a, b, rng, 0.35);
+        g.strokeStyle = css(mix(pal.edge, WHITE, 0.7), 0.35);
+        g.lineWidth = Math.max(0.6 / k, size * 6e-3);
+        g.stroke();
+        const from = pts[Math.floor(rng() * pts.length)];
+        bolt(g, from, { x: from.x + (rng() - 0.5) * size * 0.3, y: from.y + (rng() - 0.5) * size * 0.3 }, rng, 0.4);
+        g.stroke();
+      }
+      for (let i = 0; i < many(size * 0.28, 8, 40); i++) {
+        const p = geo.spawn(rng), a = rng() * Math.PI * 2, l = size * (0.025 + rng() * 0.06);
+        g.strokeStyle = css(mix(pal.edge, WHITE, 0.6), 0.5);
+        g.lineWidth = Math.max(0.6 / k, l * 0.06);
+        for (let s = 0; s < 6; s++) {
+          const b = a + s * Math.PI / 3;
+          g.beginPath();
+          g.moveTo(p.x, p.y);
+          g.lineTo(p.x + Math.cos(b) * l, p.y + Math.sin(b) * l);
+          g.stroke();
+          const m = { x: p.x + Math.cos(b) * l * 0.55, y: p.y + Math.sin(b) * l * 0.55 };
+          for (const t of [-0.6, 0.6]) {
+            g.beginPath();
+            g.moveTo(m.x, m.y);
+            g.lineTo(m.x + Math.cos(b + t) * l * 0.3, m.y + Math.sin(b + t) * l * 0.3);
+            g.stroke();
+          }
+        }
+      }
+      for (let i = 0; i < many(size * 0.1, 20, 140); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * 9e-3 * (1 + rng() * 1.5), WHITE, 0.85);
+      }
+      break;
+    }
+    case "lightning": {
+      for (let i = 0; i < many(size * 0.5, 4, 14); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.25 + rng() * 0.3), pal.core, 0.12);
+      }
+      const n = geo.kind === "line" || geo.kind === "wall" ? 3 : many(size * 0.6, 3, 7);
+      for (let i = 0; i < n; i++) {
+        let a, b;
+        if (geo.kind === "line") {
+          a = { x: -geo.w / 2, y: (rng() - 0.5) * geo.h * 0.3 };
+          b = { x: geo.w / 2, y: (rng() - 0.5) * geo.h * 0.3 };
+        } else if (geo.kind === "cone") {
+          a = { x: -geo.w / 2, y: 0 };
+          b = geo.spawn(rng);
+          b = { x: geo.w / 2 - rng() * geo.w * 0.2, y: b.y * 1.1 };
+        } else {
+          a = geo.spawn(rng);
+          b = geo.spawn(rng);
+        }
+        const pts = bolt(g, a, b, rng, geo.kind === "line" ? 0.25 : 0.45);
+        g.lineJoin = "round";
+        g.lineCap = "round";
+        g.shadowColor = css(pal.edge, 1);
+        g.shadowBlur = size * 0.09 * k;
+        g.strokeStyle = css(mix(pal.edge, pal.core, 0.5), 0.45);
+        g.lineWidth = Math.max(1.2 / k, size * 0.028);
+        g.stroke();
+        g.shadowBlur = size * 0.02 * k;
+        g.shadowColor = css(WHITE, 1);
+        g.strokeStyle = css(mix(pal.core, WHITE, 0.85), 1);
+        g.lineWidth = Math.max(0.7 / k, size * 8e-3);
+        g.stroke();
+        g.shadowBlur = 0;
+        for (let f = 0; f < 2; f++) {
+          const from = pts[Math.floor(rng() * pts.length)];
+          const to = { x: from.x + (rng() - 0.5) * size * 0.8, y: from.y + (rng() - 0.5) * size * 0.8 };
+          bolt(g, from, to, rng, 0.5);
+          g.strokeStyle = css(mix(pal.edge, WHITE, 0.6), 0.6);
+          g.lineWidth = Math.max(0.6 / k, size * 0.01);
+          g.stroke();
+        }
+      }
+      break;
+    }
+    case "thunder":
+    case "force":
+    case "water": {
+      for (let i = 0; i < many(size * 0.45, 6, 26); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.2 + rng() * 0.3), style === "water" ? pal.edge : pal.core, 0.12);
+      }
+      g.lineCap = "round";
+      if (geo.kind === "round" || geo.kind === "box") {
+        const rings = style === "force" ? 3 : 5;
+        for (let i = 0; i < rings; i++) {
+          const r0 = R * (0.18 + (i + rng() * 0.6) / rings * 0.8);
+          g.strokeStyle = css(mix(pal.edge, WHITE, 0.35), style === "force" ? 0.28 : 0.22);
+          g.lineWidth = Math.max(1 / k, R * (0.012 + rng() * 0.02));
+          g.beginPath();
+          for (let s = 0; s <= 64; s++) {
+            const a = s / 64 * Math.PI * 2;
+            const wob = 1 + (style === "water" ? 0.05 : 0.02) * Math.sin(a * (3 + i) + rng() * 6);
+            const x = Math.cos(a) * r0 * wob, y = Math.sin(a) * r0 * wob;
+            if (s) g.lineTo(x, y);
+            else g.moveTo(x, y);
+          }
+          g.stroke();
+        }
+      } else {
+        for (let i = 0; i < many(size * 0.5, 4, 18); i++) {
+          const p = geo.spawn(rng), o = geo.out(p, rng), r0 = size * (0.2 + rng() * 0.35), a0 = Math.atan2(o.y, o.x);
+          g.strokeStyle = css(mix(pal.edge, WHITE, 0.35), 0.28);
+          g.lineWidth = Math.max(1 / k, size * 0.02);
+          g.beginPath();
+          g.arc(p.x - o.x * r0, p.y - o.y * r0, r0, a0 - 0.7, a0 + 0.7);
+          g.stroke();
+        }
+      }
+      if (style === "force") {
+        const hx = size * 0.22;
+        g.strokeStyle = css(mix(pal.edge, WHITE, 0.5), 0.14);
+        g.lineWidth = Math.max(0.7 / k, hx * 0.04);
+        const off = rng() * hx;
+        for (let y = -geo.h / 2 - hx; y < geo.h / 2 + hx; y += hx * 1.5) for (let x = -geo.w / 2 - hx + (Math.round(y / (hx * 1.5)) & 1 ? hx * 0.866 : 0) + off; x < geo.w / 2 + hx; x += hx * 1.732) {
+          g.beginPath();
+          for (let s = 0; s <= 6; s++) {
+            const a = Math.PI / 6 + s * Math.PI / 3;
+            const px = x + Math.cos(a) * hx * 0.98, py = y + Math.sin(a) * hx * 0.98;
+            if (s) g.lineTo(px, py);
+            else g.moveTo(px, py);
+          }
+          g.stroke();
+        }
+      }
+      if (style === "water") for (let i = 0; i < many(size * 0.3, 6, 24); i++) {
+        const p = geo.spawn(rng);
+        g.strokeStyle = css(mix(pal.edge, WHITE, 0.6), 0.3);
+        g.lineWidth = Math.max(0.7 / k, size * 0.01);
+        g.beginPath();
+        g.ellipse(p.x, p.y, size * (0.05 + rng() * 0.08), size * 0.025, rng() * Math.PI, 0, Math.PI * 2);
+        g.stroke();
+      }
+      break;
+    }
+    case "acid": {
+      for (let i = 0; i < many(size * 0.35, 10, 40); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.12 + rng() * 0.25), rng() < 0.5 ? pal.core : pal.edge, 0.22);
+      }
+      for (let i = 0; i < many(size * 0.16, 14, 70); i++) {
+        const p = geo.spawn(rng), r0 = size * (0.015 + rng() * 0.05);
+        g.strokeStyle = css(mix(pal.edge, WHITE, 0.5), 0.6);
+        g.lineWidth = Math.max(0.6 / k, r0 * 0.18);
+        g.beginPath();
+        g.arc(p.x, p.y, r0, 0, Math.PI * 2);
+        g.stroke();
+        blob(g, p.x - r0 * 0.35, p.y - r0 * 0.35, r0 * 0.35, WHITE, 0.6);
+      }
+      break;
+    }
+    case "poison":
+    case "mist":
+    case "dark":
+    case "necrotic": {
+      const dark = style === "dark" || style === "necrotic";
+      const puffs = many(size * 0.38, 10, 46);
+      for (let i = 0; i < puffs; i++) {
+        const p = geo.spawn(rng), r0 = size * (0.2 + rng() * 0.32);
+        const shade = rng();
+        const col = style === "dark" ? shade < 0.7 ? BLACK : pal.deep : style === "necrotic" ? shade < 0.5 ? pal.deep : pal.core : shade < 0.35 ? mix(pal.edge, BLACK, 0.35) : shade < 0.7 ? pal.core : mix(pal.core, WHITE, 0.45);
+        blob(g, p.x, p.y, r0, col, dark ? 0.5 : 0.34, 0.05);
+      }
+      if (dark) {
+        g.lineCap = "round";
+        for (let i = 0; i < many(size * 0.4, 6, 26); i++) {
+          const p = geo.spawn(rng), a = rng() * Math.PI * 2, l = size * (0.2 + rng() * 0.35);
+          g.strokeStyle = css(style === "dark" ? mix(pal.core, WHITE, 0.15) : mix(pal.edge, WHITE, 0.2), style === "dark" ? 0.22 : 0.3);
+          g.lineWidth = Math.max(0.8 / k, size * 0.012);
+          g.beginPath();
+          g.moveTo(p.x, p.y);
+          g.bezierCurveTo(p.x + Math.cos(a) * l * 0.5, p.y + Math.sin(a) * l * 0.5, p.x + Math.cos(a + 1.4) * l * 0.8, p.y + Math.sin(a + 1.4) * l * 0.8, p.x + Math.cos(a + 2.4) * l, p.y + Math.sin(a + 2.4) * l);
+          g.stroke();
+        }
+      }
+      break;
+    }
+    case "radiant": {
+      const ox = geo.kind === "cone" || geo.kind === "line" ? -geo.w / 2 : 0;
+      if (geo.kind !== "wall") {
+        const rays = geo.kind === "cone" || geo.kind === "line" ? 9 : 16;
+        for (let i = 0; i < rays; i++) {
+          const a = geo.kind === "round" || geo.kind === "box" ? i / rays * Math.PI * 2 + rng() * 0.3 : (rng() - 0.5) * 1.1, l = R * (geo.kind === "cone" || geo.kind === "line" ? 2.2 : 1.1) * (0.6 + rng() * 0.5), wd = 0.03 + rng() * 0.05;
+          const lg = g.createLinearGradient(ox, 0, ox + Math.cos(a) * l, Math.sin(a) * l);
+          lg.addColorStop(0, css(pal.hot, 0.24));
+          lg.addColorStop(1, css(pal.edge, 0));
+          g.fillStyle = lg;
+          g.beginPath();
+          g.moveTo(ox, 0);
+          g.lineTo(ox + Math.cos(a - wd) * l, Math.sin(a - wd) * l);
+          g.lineTo(ox + Math.cos(a + wd) * l, Math.sin(a + wd) * l);
+          g.closePath();
+          g.fill();
+        }
+      }
+      for (let i = 0; i < many(size * 0.16, 16, 70); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * 0.014 * (1 + rng() * 1.5), mix(pal.hot, WHITE, 0.6), 0.8);
+      }
+      break;
+    }
+    case "psychic":
+    case "arcane":
+    case "ward": {
+      for (let i = 0; i < many(size * 0.45, 6, 24); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.18 + rng() * 0.3), pal.core, 0.14);
+      }
+      g.lineCap = "round";
+      if (style === "psychic") {
+        for (let i = 0; i < many(size * 0.5, 4, 14); i++) {
+          const p = geo.spawn(rng), r0 = size * (0.12 + rng() * 0.25), turns = 1.5 + rng(), dir = rng() < 0.5 ? 1 : -1;
+          g.strokeStyle = css(mix(pal.edge, WHITE, 0.4), 0.4);
+          g.lineWidth = Math.max(0.8 / k, size * 0.014);
+          g.beginPath();
+          for (let s = 0; s <= 60; s++) {
+            const t = s / 60, a = dir * t * turns * Math.PI * 2, r = r0 * t;
+            const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
+            if (s) g.lineTo(x, y);
+            else g.moveTo(x, y);
+          }
+          g.stroke();
+        }
+      } else if (geo.kind !== "round" && geo.kind !== "box") {
+        g.strokeStyle = css(mix(pal.edge, WHITE, 0.4), 0.45);
+        g.lineWidth = Math.max(0.7 / k, size * 0.01);
+        for (let i = 0; i < many(size * 0.35, 6, 30); i++) {
+          const p = geo.spawn(rng), m = size * 0.08;
+          g.save();
+          g.translate(p.x, p.y);
+          g.rotate(rng() * Math.PI);
+          g.beginPath();
+          g.arc(0, 0, m, 0, Math.PI * 2);
+          g.moveTo(-m * 0.6, 0);
+          g.lineTo(m * 0.6, 0);
+          g.moveTo(0, -m * 0.6);
+          g.lineTo(0, m * 0.6);
+          g.stroke();
+          g.restore();
+        }
+      } else {
+        for (const rr of [0.84, 0.66]) {
+          const r0 = R * rr;
+          g.strokeStyle = css(mix(pal.edge, WHITE, 0.4), 0.4);
+          g.lineWidth = Math.max(0.8 / k, R * 0.012);
+          g.beginPath();
+          g.arc(0, 0, r0, 0, Math.PI * 2);
+          g.stroke();
+          const marks = Math.round(18 * rr);
+          for (let i = 0; i < marks; i++) {
+            const a = i / marks * Math.PI * 2 + rng() * 0.05, m = R * 0.05;
+            const x = Math.cos(a) * (r0 + R * 0.06 * (rr > 0.8 ? -1 : 1)), y = Math.sin(a) * (r0 + R * 0.06 * (rr > 0.8 ? -1 : 1));
+            g.save();
+            g.translate(x, y);
+            g.rotate(a + Math.PI / 2);
+            g.beginPath();
+            const kind = Math.floor(rng() * 4);
+            if (kind === 0) {
+              g.moveTo(-m / 2, -m / 2);
+              g.lineTo(0, m / 2);
+              g.lineTo(m / 2, -m / 2);
+            } else if (kind === 1) {
+              g.moveTo(0, -m / 2);
+              g.lineTo(0, m / 2);
+              g.moveTo(-m / 2, 0);
+              g.lineTo(m / 2, 0);
+            } else if (kind === 2) {
+              g.arc(0, 0, m / 2.5, 0, Math.PI * 1.5);
+            } else {
+              g.moveTo(-m / 2, m / 2);
+              g.lineTo(-m / 2, -m / 2);
+              g.lineTo(m / 2, m / 2);
+              g.lineTo(m / 2, -m / 2);
+            }
+            g.stroke();
+            g.restore();
+          }
+        }
+      }
+      for (let i = 0; i < many(size * 0.16, 14, 60); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * 0.013 * (1 + rng() * 1.5), mix(pal.edge, WHITE, 0.6), 0.8);
+      }
+      break;
+    }
+    case "healing": {
+      for (let i = 0; i < many(size * 0.45, 6, 24); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.18 + rng() * 0.3), rng() < 0.5 ? pal.core : pal.edge, 0.14);
+      }
+      for (let i = 0; i < many(size * 0.16, 14, 60); i++) {
+        const p = geo.spawn(rng), r0 = size * (0.01 + rng() * 0.02);
+        blob(g, p.x, p.y, r0 * 2.5, mix(pal.edge, WHITE, 0.5), 0.5);
+        if (rng() < 0.35) {
+          g.strokeStyle = css(mix(pal.edge, WHITE, 0.7), 0.7);
+          g.lineWidth = Math.max(0.6 / k, r0 * 0.5);
+          g.lineCap = "round";
+          g.beginPath();
+          g.moveTo(p.x - r0 * 3, p.y);
+          g.lineTo(p.x + r0 * 3, p.y);
+          g.moveTo(p.x, p.y - r0 * 3);
+          g.lineTo(p.x, p.y + r0 * 3);
+          g.stroke();
+        }
+      }
+      break;
+    }
+    case "illusion":
+    case "prismatic": {
+      const bands = style === "prismatic" ? 7 : 5, h0 = rng();
+      if (style === "prismatic") {
+        for (let i = 0; i < bands; i++) {
+          const c2 = hue((h0 + i / bands) % 1);
+          if (geo.kind === "round" || geo.kind === "box") {
+            g.strokeStyle = css(c2, 0.22);
+            g.lineWidth = R / bands * 0.9;
+            g.beginPath();
+            g.arc(0, 0, R * (i + 0.5) / bands, 0, Math.PI * 2);
+            g.stroke();
+          } else {
+            const y = -geo.h / 2 + geo.h * (i + 0.5) / bands;
+            const ox = geo.kind === "cone" ? -geo.w / 2 : -geo.w / 2;
+            g.save();
+            g.translate(ox, 0);
+            g.rotate(Math.atan2(y, geo.w) * (geo.kind === "cone" ? 1 : 0));
+            g.fillStyle = css(c2, 0.3);
+            g.fillRect(0, geo.kind === "cone" ? -geo.h / bands / 2 : y - geo.h / bands / 2, geo.w * 1.2, geo.h / bands);
+            g.restore();
+          }
+        }
+      }
+      for (let i = 0; i < many(size * 0.4, 8, 30); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.15 + rng() * 0.3), style === "prismatic" ? hue(rng()) : mix(pal.core, hue(h0 + rng() * 0.3, 0.7), 0.45), 0.16);
+      }
+      g.lineCap = "round";
+      for (let i = 0; i < many(size * 0.4, 5, 20); i++) {
+        const p = geo.spawn(rng), a = rng() * Math.PI * 2, l = size * (0.25 + rng() * 0.4), amp = size * 0.03;
+        g.strokeStyle = css(mix(style === "prismatic" ? hue(rng(), 0.8) : pal.edge, WHITE, 0.4), 0.4);
+        g.lineWidth = Math.max(0.7 / k, size * 0.01);
+        g.beginPath();
+        for (let s2 = 0; s2 <= 24; s2++) {
+          const t = s2 / 24, x = p.x + Math.cos(a) * l * t - Math.sin(a) * Math.sin(t * 12) * amp, y = p.y + Math.sin(a) * l * t + Math.cos(a) * Math.sin(t * 12) * amp;
+          if (s2) g.lineTo(x, y);
+          else g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+      break;
+    }
+    case "portal":
+    case "time": {
+      for (let i = 0; i < many(size * 0.5, 4, 14); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.2 + rng() * 0.3), pal.core, 0.12);
+      }
+      const centres = geo.kind === "round" || geo.kind === "box" ? [{ x: 0, y: 0 }] : Array.from({ length: geo.kind === "wall" ? 4 : 3 }, () => geo.spawn(rng));
+      const r0 = geo.kind === "round" || geo.kind === "box" ? R * 0.92 : size * 0.45;
+      g.lineCap = "round";
+      for (const c0 of centres) {
+        if (style === "portal") {
+          blob(g, c0.x, c0.y, r0 * 0.35, mix(pal.edge, WHITE, 0.4), 0.35);
+          const arms = 5, turn = 1.4 + rng() * 0.4;
+          for (let a = 0; a < arms; a++) {
+            g.strokeStyle = css(mix(pal.edge, WHITE, 0.3), 0.4);
+            g.lineWidth = Math.max(0.8 / k, r0 * 0.025);
+            g.beginPath();
+            for (let s2 = 0; s2 <= 40; s2++) {
+              const t = s2 / 40, ang = a / arms * Math.PI * 2 + t * turn * Math.PI, r = r0 * (0.08 + 0.92 * t);
+              const x = c0.x + Math.cos(ang) * r, y = c0.y + Math.sin(ang) * r;
+              if (s2) g.lineTo(x, y);
+              else g.moveTo(x, y);
+            }
+            g.stroke();
+          }
+        } else {
+          g.strokeStyle = css(mix(pal.edge, WHITE, 0.3), 0.45);
+          g.lineWidth = Math.max(0.8 / k, r0 * 0.015);
+          for (const rr of [0.95, 0.78]) {
+            g.beginPath();
+            g.arc(c0.x, c0.y, r0 * rr, 0, Math.PI * 2);
+            g.stroke();
+          }
+          for (let i = 0; i < 12; i++) {
+            const a = i / 12 * Math.PI * 2;
+            g.beginPath();
+            g.moveTo(c0.x + Math.cos(a) * r0 * 0.8, c0.y + Math.sin(a) * r0 * 0.8);
+            g.lineTo(c0.x + Math.cos(a) * r0 * 0.92, c0.y + Math.sin(a) * r0 * 0.92);
+            g.stroke();
+          }
+          const a1 = rng() * Math.PI * 2, a2 = rng() * Math.PI * 2;
+          g.lineWidth = Math.max(1 / k, r0 * 0.025);
+          g.beginPath();
+          g.moveTo(c0.x, c0.y);
+          g.lineTo(c0.x + Math.cos(a1) * r0 * 0.5, c0.y + Math.sin(a1) * r0 * 0.5);
+          g.moveTo(c0.x, c0.y);
+          g.lineTo(c0.x + Math.cos(a2) * r0 * 0.7, c0.y + Math.sin(a2) * r0 * 0.7);
+          g.stroke();
+        }
+      }
+      for (let i = 0; i < many(size * 0.16, 12, 50); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * 0.012 * (1 + rng() * 1.5), mix(pal.edge, WHITE, 0.6), 0.8);
+      }
+      break;
+    }
+    case "web": {
+      const centres = Array.from({ length: Math.max(1, Math.min(6, Math.round(area / (size * size) * 0.8))) }, () => geo.spawn(rng));
+      if (geo.kind === "round") centres[0] = { x: 0, y: 0 };
+      g.lineCap = "round";
+      for (const c0 of centres) {
+        const spokes = 9 + Math.floor(rng() * 5), reach = size * (0.7 + rng() * 0.5), a0 = rng() * Math.PI;
+        const tips = Array.from({ length: spokes }, (_, i) => a0 + i / spokes * Math.PI * 2 + (rng() - 0.5) * 0.3);
+        g.strokeStyle = css(mix(pal.edge, WHITE, 0.4), 0.55);
+        g.lineWidth = Math.max(0.6 / k, size * 6e-3);
+        for (const a of tips) {
+          g.beginPath();
+          g.moveTo(c0.x, c0.y);
+          g.lineTo(c0.x + Math.cos(a) * reach, c0.y + Math.sin(a) * reach);
+          g.stroke();
+        }
+        for (let ring = 1; ring <= 7; ring++) {
+          const rr = reach * (ring / 8) * (0.9 + rng() * 0.15);
+          g.beginPath();
+          tips.forEach((a, i) => {
+            const sag = 0.92;
+            const x = c0.x + Math.cos(a) * rr * (i % 2 ? sag : 1), y = c0.y + Math.sin(a) * rr * (i % 2 ? sag : 1);
+            if (i) g.lineTo(x, y);
+            else g.moveTo(x, y);
+          });
+          g.closePath();
+          g.stroke();
+        }
+      }
+      for (let i = 0; i < many(size * 0.35, 6, 30); i++) {
+        const a = geo.spawn(rng), b = geo.spawn(rng);
+        g.strokeStyle = css(WHITE, 0.25);
+        g.beginPath();
+        g.moveTo(a.x, a.y);
+        g.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + size * 0.1, b.x, b.y);
+        g.stroke();
+      }
+      for (let i = 0; i < many(size * 0.2, 10, 40); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * 0.01, WHITE, 0.8);
+      }
+      break;
+    }
+    case "wind": {
+      g.lineCap = "round";
+      for (let i = 0; i < many(size * 0.3, 8, 40); i++) {
+        const p = geo.spawn(rng), l = size * (0.25 + rng() * 0.45);
+        g.strokeStyle = css(mix(pal.core, WHITE, 0.4), 0.3 + rng() * 0.2);
+        g.lineWidth = Math.max(0.8 / k, size * (8e-3 + rng() * 0.012));
+        g.beginPath();
+        if (geo.kind === "round" || geo.kind === "box") {
+          const r = Math.hypot(p.x, p.y), a = Math.atan2(p.y, p.x);
+          g.arc(0, 0, Math.max(r, size * 0.1), a, a + l / Math.max(r, size * 0.2));
+        } else {
+          const o = geo.out(p, rng);
+          g.moveTo(p.x, p.y);
+          g.quadraticCurveTo(p.x + o.x * l * 0.5 - o.y * l * 0.1, p.y + o.y * l * 0.5 + o.x * l * 0.1, p.x + o.x * l, p.y + o.y * l);
+        }
+        g.stroke();
+      }
+      break;
+    }
+    case "earth": {
+      for (let i = 0; i < many(size * 0.35, 8, 34); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.16 + rng() * 0.3), rng() < 0.5 ? pal.core : pal.deep, 0.3);
+      }
+      g.lineJoin = "round";
+      g.lineCap = "round";
+      for (let i = 0; i < many(size * 0.5, 4, 16); i++) {
+        const a = geo.spawn(rng), b = { x: a.x + (rng() - 0.5) * size, y: a.y + (rng() - 0.5) * size };
+        bolt(g, a, b, rng, 0.4);
+        g.strokeStyle = css(mix(pal.deep, BLACK, 0.5), 0.75);
+        g.lineWidth = Math.max(1 / k, size * 0.014);
+        g.stroke();
+      }
+      for (let i = 0; i < many(size * 0.22, 8, 50); i++) {
+        const p = geo.spawn(rng), r0 = size * (0.025 + rng() * 0.06), sides = 5 + Math.floor(rng() * 3);
+        const poly = Array.from({ length: sides }, (_, j) => {
+          const a = j / sides * Math.PI * 2 + rng() * 0.4;
+          const rr = r0 * (0.7 + rng() * 0.4);
+          return { x: p.x + Math.cos(a) * rr, y: p.y + Math.sin(a) * rr };
+        });
+        g.fillStyle = css(mix(pal.core, pal.edge, rng() * 0.6), 0.85);
+        g.beginPath();
+        poly.forEach((q, j) => j ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
+        g.closePath();
+        g.fill();
+        g.strokeStyle = css(mix(pal.edge, WHITE, 0.3), 0.5);
+        g.lineWidth = Math.max(0.6 / k, r0 * 0.12);
+        g.stroke();
+      }
+      break;
+    }
+    case "swarm": {
+      for (let i = 0; i < many(size * 0.4, 8, 30); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.15 + rng() * 0.25), pal.core, 0.25);
+      }
+      for (let i = 0; i < many(size * 0.05, 60, 600); i++) {
+        const p = geo.spawn(rng);
+        g.fillStyle = css(rng() < 0.7 ? mix(pal.core, BLACK, 0.5) : pal.edge, 0.85);
+        g.beginPath();
+        g.ellipse(p.x, p.y, size * 8e-3, size * 5e-3, rng() * Math.PI, 0, Math.PI * 2);
+        g.fill();
+      }
+      break;
+    }
+    case "nature": {
+      for (let i = 0; i < many(size * 0.4, 8, 30); i++) {
+        const p = geo.spawn(rng);
+        blob(g, p.x, p.y, size * (0.18 + rng() * 0.3), rng() < 0.5 ? pal.core : pal.deep, 0.3);
+      }
+      g.lineCap = "round";
+      for (let i = 0; i < many(size * 0.3, 8, 40); i++) {
+        const p = geo.spawn(rng), a = rng() * Math.PI * 2, l = size * (0.15 + rng() * 0.3);
+        g.strokeStyle = css(mix(pal.edge, BLACK, 0.2), 0.55);
+        g.lineWidth = Math.max(0.8 / k, size * 0.02);
+        g.beginPath();
+        g.moveTo(p.x, p.y);
+        g.quadraticCurveTo(p.x + Math.cos(a + 0.8) * l * 0.6, p.y + Math.sin(a + 0.8) * l * 0.6, p.x + Math.cos(a) * l, p.y + Math.sin(a) * l);
+        g.stroke();
+        for (let t = 0.3; t < 1; t += 0.3) {
+          const q = { x: p.x + Math.cos(a) * l * t, y: p.y + Math.sin(a) * l * t };
+          g.fillStyle = css(mix(pal.edge, WHITE, 0.1), 0.5);
+          g.beginPath();
+          g.ellipse(q.x, q.y, size * 0.04, size * 0.015, a + (t * 10 % 2 ? 0.9 : -0.9), 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      break;
+    }
+  }
+  g.globalCompositeOperation = "source-over";
+  cut(g, geo, k, style === "dark" || style === "mist" || style === "poison" ? R * 0.1 : R * 0.025);
+  return c;
+}
+function moteCanvas(kind) {
+  const c = canvasOf(64, 64);
+  const g = c.getContext("2d");
+  if (!g) return c;
+  g.translate(32, 32);
+  switch (kind) {
+    case "glow":
+      blob(g, 0, 0, 30, WHITE, 1, 0.05);
+      blob(g, 0, 0, 10, WHITE, 1);
+      break;
+    case "spark":
+      blob(g, 0, 0, 30, WHITE, 0.5);
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.moveTo(0, -30);
+      g.lineTo(4, -4);
+      g.lineTo(30, 0);
+      g.lineTo(4, 4);
+      g.lineTo(0, 30);
+      g.lineTo(-4, 4);
+      g.lineTo(-30, 0);
+      g.lineTo(-4, -4);
+      g.closePath();
+      g.fill();
+      break;
+    case "flake":
+      g.strokeStyle = "#fff";
+      g.lineWidth = 3;
+      g.lineCap = "round";
+      for (let s = 0; s < 6; s++) {
+        const a = s * Math.PI / 3;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(Math.cos(a) * 26, Math.sin(a) * 26);
+        g.stroke();
+        for (const t of [-0.6, 0.6]) {
+          g.beginPath();
+          g.moveTo(Math.cos(a) * 15, Math.sin(a) * 15);
+          g.lineTo(Math.cos(a) * 15 + Math.cos(a + t) * 9, Math.sin(a) * 15 + Math.sin(a + t) * 9);
+          g.stroke();
+        }
+      }
+      blob(g, 0, 0, 14, WHITE, 0.6);
+      break;
+    case "puff":
+      for (const [x, y, r] of [[0, 0, 26], [-10, -6, 16], [11, 5, 15], [4, -11, 13]]) blob(g, x, y, r, WHITE, 0.55, 0.1);
+      break;
+    case "ring":
+      g.strokeStyle = "#fff";
+      g.lineWidth = 2.2;
+      g.shadowColor = "#fff";
+      g.shadowBlur = 4;
+      g.beginPath();
+      g.arc(0, 0, 26, 0, Math.PI * 2);
+      g.stroke();
+      break;
+    case "bubble":
+      g.strokeStyle = "rgba(255,255,255,0.9)";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(0, 0, 24, 0, Math.PI * 2);
+      g.stroke();
+      blob(g, -9, -9, 8, WHITE, 0.9);
+      blob(g, 0, 0, 24, WHITE, 0.15);
+      break;
+    case "streak": {
+      const lg = g.createLinearGradient(-30, 0, 30, 0);
+      lg.addColorStop(0, "rgba(255,255,255,0)");
+      lg.addColorStop(0.75, "rgba(255,255,255,1)");
+      lg.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = lg;
+      g.beginPath();
+      g.ellipse(0, 0, 30, 5, 0, 0, Math.PI * 2);
+      g.fill();
+      break;
+    }
+    case "leaf":
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.moveTo(-26, 0);
+      g.quadraticCurveTo(0, -18, 26, 0);
+      g.quadraticCurveTo(0, 18, -26, 0);
+      g.fill();
+      break;
+  }
+  return c;
+}
+var MOTES = {
+  healing: [
+    { kind: "glow", density: 1, size: [0.02, 0.05], out: 0.06, drift: 0.05, life: [1.6, 3], spin: 0, colour: "edge", add: true },
+    { kind: "spark", density: 0.5, size: [0.03, 0.06], out: 0.02, drift: 0.02, life: [0.8, 1.6], spin: 0.4, colour: "white", add: true, twinkle: true }
+  ],
+  ward: [
+    { kind: "ring", density: 0.1, size: [0.4, 0.7], out: 0, drift: 0, life: [2.4, 3.6], spin: 0, grow: [0.5, 1.2], colour: "edge", add: true, alpha: 0.3 },
+    { kind: "spark", density: 0.5, size: [0.02, 0.04], out: 0, drift: 0.03, life: [0.8, 1.6], spin: 0, colour: "white", add: true, twinkle: true }
+  ],
+  illusion: [
+    { kind: "glow", density: 0.9, size: [0.03, 0.06], out: 0.02, drift: 0.2, life: [1.2, 2.4], spin: 0, colour: "rainbow", add: true },
+    { kind: "spark", density: 0.4, size: [0.02, 0.05], out: 0, drift: 0.05, life: [0.6, 1.2], spin: 0.6, colour: "white", add: true, twinkle: true }
+  ],
+  prismatic: [
+    { kind: "spark", density: 0.9, size: [0.03, 0.06], out: 0.2, drift: 0.2, life: [0.6, 1.4], spin: 1.5, colour: "rainbow", add: true, twinkle: true },
+    { kind: "glow", density: 0.6, size: [0.03, 0.07], out: 0.08, drift: 0.1, life: [1, 2], spin: 0, colour: "rainbow", add: true }
+  ],
+  portal: [
+    { kind: "glow", density: 1.2, size: [0.02, 0.05], out: -0.25, drift: 0.4, life: [1, 2], spin: 0, colour: "edge", add: true },
+    { kind: "streak", density: 0.4, size: [0.06, 0.1], out: -0.3, drift: 0.5, life: [0.5, 1], spin: 0, colour: "hot", add: true, aim: true }
+  ],
+  time: [
+    { kind: "glow", density: 0.9, size: [0.015, 0.035], out: 0, drift: 0.25, life: [2, 3.5], spin: 0, colour: "edge", add: true },
+    { kind: "ring", density: 0.08, size: [0.4, 0.7], out: 0, drift: 0, life: [3, 4], spin: 0, grow: [1.3, 0.3], colour: "hot", add: true, alpha: 0.3 }
+  ],
+  web: [
+    { kind: "spark", density: 0.4, size: [0.015, 0.03], out: 0, drift: 0, life: [1, 2.5], spin: 0, colour: "white", add: true, twinkle: true }
+  ],
+  wind: [
+    { kind: "streak", density: 1.2, size: [0.08, 0.16], out: 0.6, drift: 0.5, life: [0.5, 1.1], spin: 0, colour: "white", add: true, aim: true },
+    { kind: "leaf", density: 0.25, size: [0.02, 0.04], out: 0.5, drift: 0.6, life: [0.8, 1.6], spin: 4, colour: "core", add: false }
+  ],
+  earth: [
+    { kind: "puff", density: 0.5, size: [0.12, 0.24], out: 0.04, drift: 0.05, life: [2, 4], spin: 0.2, grow: [0.6, 1.3], colour: "edge", add: false },
+    { kind: "glow", density: 0.3, size: [0.015, 0.03], out: 0.1, drift: 0.2, life: [0.6, 1.2], spin: 0, colour: "deep", add: false }
+  ],
+  swarm: [
+    { kind: "glow", density: 3, size: [8e-3, 0.016], out: 0, drift: 1.4, life: [0.4, 1], spin: 0, colour: "deep", add: false }
+  ],
+  fire: [
+    { kind: "glow", density: 1.6, size: [0.03, 0.08], out: 0.22, drift: 0.12, life: [0.6, 1.4], spin: 0, colour: "hot", add: true },
+    { kind: "spark", density: 0.5, size: [0.015, 0.035], out: 0.45, drift: 0.25, life: [0.5, 1.1], spin: 2, colour: "white", add: true, twinkle: true }
+  ],
+  cold: [
+    { kind: "flake", density: 0.9, size: [0.03, 0.07], out: 0.04, drift: 0.08, life: [2.5, 4.5], spin: 0.8, colour: "white", add: true },
+    { kind: "spark", density: 0.6, size: [0.02, 0.05], out: 0, drift: 0.01, life: [0.8, 1.6], spin: 0, colour: "white", add: true, twinkle: true }
+  ],
+  lightning: [
+    { kind: "spark", density: 1.1, size: [0.02, 0.05], out: 0.1, drift: 0.35, life: [0.15, 0.4], spin: 6, colour: "white", add: true, twinkle: true },
+    { kind: "streak", density: 0.5, size: [0.06, 0.12], out: 0.6, drift: 0.5, life: [0.12, 0.3], spin: 0, colour: "hot", add: true, aim: true }
+  ],
+  thunder: [
+    { kind: "ring", density: 0.18, size: [0.25, 0.5], out: 0, drift: 0.02, life: [1.2, 2], spin: 0, grow: [0.2, 1.6], colour: "hot", add: true, alpha: 0.6 },
+    { kind: "glow", density: 0.6, size: [0.03, 0.06], out: 0.15, drift: 0.2, life: [0.8, 1.5], spin: 0, colour: "edge", add: true }
+  ],
+  acid: [
+    { kind: "bubble", density: 1.1, size: [0.03, 0.08], out: 0, drift: 0.03, life: [0.8, 2], spin: 0, grow: [0.3, 1.2], colour: "edge", add: true },
+    { kind: "glow", density: 0.6, size: [0.04, 0.08], out: 0.05, drift: 0.06, life: [1.2, 2.4], spin: 0, colour: "core", add: true }
+  ],
+  poison: [
+    { kind: "puff", density: 0.7, size: [0.18, 0.34], out: 0.04, drift: 0.06, life: [3, 6], spin: 0.15, grow: [0.7, 1.3], colour: "core", add: false },
+    { kind: "bubble", density: 0.4, size: [0.02, 0.05], out: 0, drift: 0.04, life: [1, 2], spin: 0, grow: [0.4, 1.1], colour: "edge", add: true }
+  ],
+  necrotic: [
+    { kind: "puff", density: 0.6, size: [0.16, 0.3], out: -0.06, drift: 0.08, life: [2.5, 5], spin: -0.4, grow: [1.2, 0.6], colour: "deep", add: false },
+    { kind: "glow", density: 0.8, size: [0.02, 0.05], out: -0.18, drift: 0.12, life: [1.2, 2.5], spin: 0, colour: "edge", add: true }
+  ],
+  radiant: [
+    { kind: "glow", density: 1, size: [0.02, 0.06], out: 0.08, drift: 0.05, life: [1.5, 3], spin: 0, colour: "hot", add: true },
+    { kind: "spark", density: 0.5, size: [0.03, 0.06], out: 0.03, drift: 0.02, life: [0.8, 1.6], spin: 0.6, colour: "white", add: true, twinkle: true }
+  ],
+  force: [
+    { kind: "ring", density: 0.12, size: [0.3, 0.6], out: 0, drift: 0, life: [2, 3.2], spin: 0, grow: [0.3, 1.4], colour: "edge", add: true, alpha: 0.35 },
+    { kind: "spark", density: 0.5, size: [0.02, 0.04], out: 0, drift: 0.04, life: [0.8, 1.6], spin: 0, colour: "white", add: true, twinkle: true }
+  ],
+  psychic: [
+    { kind: "ring", density: 0.16, size: [0.2, 0.4], out: 0, drift: 0.03, life: [1.4, 2.4], spin: 0, grow: [1.4, 0.2], colour: "edge", add: true, alpha: 0.45 },
+    { kind: "glow", density: 0.9, size: [0.02, 0.05], out: -0.05, drift: 0.3, life: [1, 2.2], spin: 0, colour: "hot", add: true }
+  ],
+  mist: [
+    { kind: "puff", density: 0.8, size: [0.22, 0.42], out: 0.03, drift: 0.05, life: [4, 8], spin: 0.08, grow: [0.8, 1.25], colour: "core", add: false }
+  ],
+  dark: [
+    { kind: "puff", density: 0.9, size: [0.2, 0.4], out: -0.02, drift: 0.05, life: [3.5, 7], spin: -0.12, grow: [1.1, 0.8], colour: "deep", add: false },
+    { kind: "glow", density: 0.35, size: [0.015, 0.035], out: -0.1, drift: 0.08, life: [1.5, 3], spin: 0, colour: "edge", add: true }
+  ],
+  water: [
+    { kind: "ring", density: 0.4, size: [0.06, 0.14], out: 0, drift: 0.02, life: [1.2, 2.2], spin: 0, grow: [0.2, 1.3], colour: "white", add: true, alpha: 0.45 },
+    { kind: "glow", density: 0.6, size: [0.03, 0.06], out: 0.06, drift: 0.12, life: [1, 2], spin: 0, colour: "edge", add: true }
+  ],
+  nature: [
+    { kind: "leaf", density: 0.8, size: [0.03, 0.06], out: 0.03, drift: 0.1, life: [2, 4], spin: 1.2, colour: "edge", add: false },
+    { kind: "glow", density: 0.4, size: [0.02, 0.04], out: 0.02, drift: 0.05, life: [1.5, 3], spin: 0, colour: "hot", add: true }
+  ],
+  arcane: [
+    { kind: "glow", density: 1, size: [0.02, 0.05], out: 0.05, drift: 0.2, life: [1.4, 2.6], spin: 0, colour: "hot", add: true },
+    { kind: "spark", density: 0.4, size: [0.03, 0.05], out: 0, drift: 0.03, life: [0.8, 1.5], spin: 0.5, colour: "white", add: true, twinkle: true }
+  ]
+};
+function moteCount(geo, spec) {
+  const size = geo.kind === "wall" ? geo.thick ?? geo.reach * 0.1 : geo.kind === "line" ? geo.h : geo.reach;
+  const each = size * (spec.size[0] + spec.size[1]) / 2 * 10;
+  const area = geo.kind === "wall" ? geo.reach * 2 * (geo.thick ?? 1) * 2.5 : geo.kind === "line" ? geo.w * geo.h * 2.5 : geo.w * geo.h;
+  return Math.round(Math.max(geo.kind === "line" || geo.kind === "wall" ? 6 : 8, Math.min(60, spec.density * area / Math.max(1, each * each) * 10)));
+}
+function newMote(geo, spec, rng, fresh, burst = false) {
+  const size = geo.kind === "wall" ? geo.thick ?? geo.reach * 0.1 : geo.kind === "line" ? geo.h : geo.reach;
+  let p = geo.spawn(rng);
+  if (burst && geo.kind !== "wall") {
+    const o2 = geo.kind === "cone" || geo.kind === "line" ? { x: -geo.w / 2, y: 0 } : { x: 0, y: 0 };
+    p = { x: o2.x + (p.x - o2.x) * 0.15, y: o2.y + (p.y - o2.y) * 0.15 };
+  }
+  const o = geo.out(p, rng);
+  const speed = geo.reach * (burst ? 1.6 + rng() * 0.8 : spec.out * (0.6 + rng() * 0.8));
+  const side = geo.reach * spec.drift * (rng() - 0.5) * 2;
+  const life = spec.life[0] + rng() * (spec.life[1] - spec.life[0]);
+  return {
+    spec,
+    x: p.x,
+    y: p.y,
+    vx: o.x * speed + -o.y * side,
+    vy: o.y * speed + o.x * side,
+    age: fresh ? rng() * life : 0,
+    life,
+    size: size * (spec.size[0] + rng() * (spec.size[1] - spec.size[0])),
+    rot: rng() * Math.PI * 2,
+    spin: spec.spin * (rng() < 0.5 ? -1 : 1) * (0.5 + rng()),
+    phase: rng() * Math.PI * 2
+  };
+}
+function stepMote(m, dt, rng) {
+  m.age += dt;
+  if (m.age >= m.life) return null;
+  const wob = m.spec.drift * 0.6;
+  m.vx += (rng() - 0.5) * wob * Math.abs(m.vx + m.vy + 1) * dt;
+  m.vy += (rng() - 0.5) * wob * Math.abs(m.vx + m.vy + 1) * dt;
+  m.x += m.vx * dt;
+  m.y += m.vy * dt;
+  m.rot += m.spin * dt;
+  const t = m.age / m.life;
+  let alpha = Math.sin(Math.PI * t);
+  if (m.spec.twinkle) alpha *= 0.35 + 0.65 * Math.abs(Math.sin(m.phase + m.age * 9));
+  const g = m.spec.grow;
+  const scale = g ? g[0] + (g[1] - g[0]) * t : 1;
+  if (g && g[1] > g[0]) alpha = Math.min(alpha, 1 - t * 0.9);
+  return { alpha, scale };
+}
+function moteColour(spec, pal, rng = Math.random) {
+  if (spec.colour === "rainbow") return hue(rng(), 0.65);
+  return spec.colour === "white" ? mix(pal.hot, WHITE, 0.6) : pal[spec.colour];
+}
+function detailAlphas(style, t, rng, was) {
+  const m = DETAIL[style];
+  if (m.flicker) {
+    if (was && rng() > 0.35) return was;
+    const on = Math.floor(rng() * 4);
+    return [0, 1, 2].map((i) => i === on ? 0.7 + rng() * 0.3 : 0);
+  }
+  return [0, 1, 2].map((i) => {
+    const ph = (t / m.fade / 3 + i / 3) % 1;
+    return Math.max(0, Math.sin(ph * Math.PI)) ** 1.5;
+  });
+}
+function lookThumb(e, px = 160) {
+  const style = styleOf(e), pal = paletteOf(e, style);
+  const c = canvasOf(px, px);
+  const g = c.getContext("2d");
+  if (!g) return c;
+  const { geo, cx, cy } = thumbGeo(e, px);
+  const W = geo.w + geo.pad * 2, H = geo.h + geo.pad * 2;
+  g.globalAlpha = e.alpha !== void 0 && e.alpha < 1 ? Math.max(0.1, e.alpha) : 1;
+  g.drawImage(bodyCanvas(geo, style, pal), cx - W / 2, cy - H / 2, W, H);
+  g.globalCompositeOperation = DETAIL[style].add ? "lighter" : "source-over";
+  g.drawImage(detailCanvas(geo, style, pal, seedOf(e.name ?? "") || 1), cx - W / 2, cy - H / 2, W, H);
+  return c;
+}
+function thumbGeo(e, px) {
+  let geo, cx = px / 2;
+  const cy = px / 2;
+  if (e.shape === "wall") {
+    const s = px * 0.8;
+    const w = wallGeo([{ x: 0, y: s * 0.72 }, { x: s * 0.4, y: s * 0.3 }, { x: s * 0.62, y: s * 0.55 }, { x: s, y: s * 0.12 }], s * 0.09, false);
+    geo = w;
+  } else if (e.shape === "line") geo = geoOf(e, px * 0.78, px * 0.16);
+  else if (e.shape === "cone") {
+    const w = px * 0.62;
+    geo = geoOf({ shape: "cone", angle: e.angle, coneRound: e.coneRound }, w, Math.min(px * 0.85, e.coneRound ? 2 * w * Math.sin((e.angle ?? 53.13) / 2 * Math.PI / 180) : 2 * w * Math.tan((e.angle ?? 53.13) / 2 * Math.PI / 180)));
+    cx = px / 2 + px * 0.02;
+  } else if (e.shape === "cube") geo = geoOf(e, px * 0.54, px * 0.54);
+  else geo = geoOf(e, px * 0.66, px * 0.66);
+  return { geo, cx, cy };
+}
+
 // src/elements.ts
 var KINDS = {
   fire: "fire",
@@ -221,7 +1900,9 @@ var ABILITY_PALETTES = [
   [/\bblood\b/, { colour: "#a3151b", colour2: "#ff6b6b", motion: "pulse" }],
   [/\bbravery|\bprotect|\binvulnerab|\bbolster|\brally|\binspir|\bmarshal|\bbattle cry\b/, { colour: "#ffd54a", colour2: "#fff6c8", motion: "breathe" }]
 ];
-function paletteOf(name, text, school) {
+function paletteOf2(name, text, school) {
+  const srd = spellStyle(name);
+  if (srd) return STYLE_COLOURS[srd];
   if (/\bregains?\b[^.]*\bhit points\b/i.test(String(text ?? ""))) return { colour: "#5fd35f", colour2: "#e2ffd8", motion: "breathe" };
   const e = elementsOf(name, text)[0];
   if (e) return PALETTE[e];
@@ -532,14 +2213,14 @@ async function measureArt(data, path) {
       v.muted = true;
       v.preload = "auto";
       v.src = url;
-      await within(new Promise((ok, no) => {
+      await within2(new Promise((ok, no) => {
         v.onloadeddata = () => ok();
         v.onerror = () => no(new Error("unreadable"));
       }), 8e3);
       const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 1;
       for (let i = 0; i < 9; i++) {
         const at = d * (0.04 + 0.92 * i / 8);
-        await within(new Promise((ok) => {
+        await within2(new Promise((ok) => {
           v.onseeked = () => ok();
           v.currentTime = at;
         }), 4e3);
@@ -550,7 +2231,7 @@ async function measureArt(data, path) {
     } else {
       const im = createEl("img");
       im.src = url;
-      await within(im.decode(), 8e3);
+      await within2(im.decode(), 8e3);
       look(im, im.naturalWidth, im.naturalHeight);
     }
     return box ? [box[0], box[1], box[2], box[3], Math.round(reach * 1e3) / 1e3] : null;
@@ -560,7 +2241,7 @@ async function measureArt(data, path) {
     URL.revokeObjectURL(url);
   }
 }
-var within = (p, ms) => Promise.race([p, new Promise((_, no) => window.setTimeout(() => no(new Error("slow")), ms))]);
+var within2 = (p, ms) => Promise.race([p, new Promise((_, no) => window.setTimeout(() => no(new Error("slow")), ms))]);
 function rangedLayout(w, ft) {
   if (!(ft > 0) || !(w > 0)) return null;
   const span = ft * 40, pad = w - span;
@@ -580,291 +2261,6 @@ function fitOf(trim, shape) {
   const top = shape === "cone" ? y0 : 0;
   if (along > 0.97 && across > 0.97) return null;
   return { l: -x0 / along * 100, t: -top / across * 100, w: 100 / along, h: 100 / across };
-}
-
-// src/geometry.ts
-var CONE_ANGLE = 53.13;
-var coneWidth = (len, angle) => 2 * len * Math.tan(Math.min(170, Math.max(1, angle ?? CONE_ANGLE)) / 2 * Math.PI / 180);
-var halfAngle = (angle) => Math.min(170, Math.max(1, angle ?? CONE_ANGLE)) / 2 * Math.PI / 180;
-var roundConeWidth = (len, angle) => 2 * len * Math.sin(halfAngle(angle));
-function coneLocal(e, w, h, n = 24) {
-  if (!e.coneRound) return [{ x: -w / 2, y: 0 }, { x: w / 2, y: -h / 2 }, { x: w / 2, y: h / 2 }];
-  const half = halfAngle(e.angle);
-  const pts = [{ x: -w / 2, y: 0 }];
-  for (let i = 0; i <= n; i++) {
-    const a = -half + 2 * half * i / n;
-    pts.push({ x: -w / 2 + w * Math.cos(a), y: w * Math.sin(a) * (h / 2) / Math.max(1e-9, w * Math.sin(half)) });
-  }
-  return pts;
-}
-var conePercent = (e, pad = 0) => coneLocal(e, 1, 1).map((p) => ({ x: (p.x + 0.5) * 100, y: 50 + p.y * (100 + 2 * pad) }));
-var pxPerFoot = (s) => (s.cell > 0 ? s.cell : 70) / (s.feetPerCell > 0 ? s.feetPerCell : 5);
-var turnBy = (p, a) => ({ x: p.x * Math.cos(a) - p.y * Math.sin(a), y: p.x * Math.sin(a) + p.y * Math.cos(a) });
-function placeOf(e, tokenAt) {
-  if (!e.token || !tokenAt) return { at: e.at, dir: e.dir };
-  const rot = e.turn ? tokenAt.rot ?? 0 : 0;
-  const off = e.offset ? turnBy(e.offset, rot) : { x: 0, y: 0 };
-  return { at: { x: tokenAt.x + off.x, y: tokenAt.y + off.y }, dir: e.dir === void 0 ? void 0 : e.dir + rot };
-}
-function attachTo(e, tokenId, tokenAt, turn, current) {
-  const now = placeOf(e, current ?? null);
-  const rot = turn ? tokenAt.rot ?? 0 : 0;
-  const was = e.token && e.turn ? current?.rot ?? 0 : 0;
-  if (e.points) e.points = e.points.map((p) => turnBy(p, was - rot));
-  const off = turnBy({ x: now.at.x - tokenAt.x, y: now.at.y - tokenAt.y }, -rot);
-  e.token = tokenId;
-  e.turn = turn || void 0;
-  if (!e.turn) delete e.turn;
-  if (Math.hypot(off.x, off.y) > 0.5) e.offset = off;
-  else delete e.offset;
-  if (now.dir !== void 0) e.dir = now.dir - rot;
-  e.at = now.at;
-}
-function detach(e, tokenAt) {
-  const now = placeOf(e, tokenAt);
-  if (e.points && e.token && e.turn) e.points = e.points.map((p) => turnBy(p, tokenAt?.rot ?? 0));
-  e.at = now.at;
-  if (now.dir !== void 0) e.dir = now.dir;
-  delete e.token;
-  delete e.offset;
-  delete e.turn;
-}
-var onCreature = (e) => !!e.token && e.shape === "emanation" && (!!e.on || !(e.size > 0));
-function boxOf(e, s, tokenAt, art) {
-  const ppf = pxPerFoot(s);
-  const place = placeOf(e, tokenAt);
-  const at = place.at;
-  const dir = place.dir ?? 0;
-  const spin = (e.spin ?? 0) + (e.token && e.turn ? tokenAt?.rot ?? 0 : 0);
-  switch (e.shape) {
-    case "radius": {
-      const d = 2 * e.size * ppf;
-      return { cx: at.x, cy: at.y, w: d, h: d, rot: spin };
-    }
-    case "emanation": {
-      const r = tokenAt?.r ?? s.cell / 2;
-      const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
-      return { cx: at.x, cy: at.y, w: d, h: d, rot: spin };
-    }
-    case "cube": {
-      const side = e.size * ppf;
-      if (e.dir === void 0) return { cx: at.x, cy: at.y, w: side, h: side, rot: spin };
-      const r = tokenAt?.r ?? s.cell / 2;
-      const off = r + side / 2;
-      return { cx: at.x + Math.cos(dir) * off, cy: at.y + Math.sin(dir) * off, w: side, h: side, rot: dir };
-    }
-    case "cone": {
-      const len = e.size * ppf;
-      return { cx: at.x + Math.cos(dir) * len / 2, cy: at.y + Math.sin(dir) * len / 2, w: len, h: e.coneRound ? roundConeWidth(len, e.angle) : coneWidth(len, e.angle), rot: dir };
-    }
-    case "wall": {
-      const pts = wallPoints(e, tokenAt);
-      const pad = wallThickness(e, s, !!art) / 2;
-      const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
-      const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
-      return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, rot: 0 };
-    }
-    case "line": {
-      const len = e.size * ppf;
-      let h = (e.width ?? s.feetPerCell) * ppf;
-      if (art && art.aspect > 0) {
-        const madeFor = art.feet > 0 ? art.feet : e.size;
-        h = madeFor / art.aspect * ppf;
-      }
-      return { cx: at.x + Math.cos(dir) * len / 2, cy: at.y + Math.sin(dir) * len / 2, w: len, h, rot: dir };
-    }
-  }
-}
-function wallPoints(e, tokenAt) {
-  const at = placeOf(e, tokenAt).at;
-  const rot = e.token && e.turn ? tokenAt?.rot ?? 0 : 0;
-  return (e.points?.length ? e.points : [{ x: 0, y: 0 }]).map((p) => {
-    const q = turnBy(p, rot);
-    return { x: at.x + q.x, y: at.y + q.y };
-  });
-}
-function wallThickness(e, s, art) {
-  return Math.max(e.width ?? s.feetPerCell / 5, art ? s.feetPerCell : s.feetPerCell / 2) * pxPerFoot(s);
-}
-function wallPieces(e, s, tokenAt, art = false) {
-  const pts = wallPoints(e, tokenAt);
-  const th = wallThickness(e, s, art);
-  const out = [];
-  const n = e.closed && pts.length > 2 ? pts.length : pts.length - 1;
-  for (let i = 0; i < n; i++) {
-    const a = pts[i], b = pts[(i + 1) % pts.length];
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    if (len < 0.5) continue;
-    out.push({ cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, w: len, h: th, rot: Math.atan2(b.y - a.y, b.x - a.x) });
-  }
-  return out;
-}
-function ringPoints(diameter, s, n = 16) {
-  const r = diameter / 2 * pxPerFoot(s);
-  return Array.from({ length: n }, (_, i) => ({ x: r * Math.cos(i / n * 2 * Math.PI), y: r * Math.sin(i / n * 2 * Math.PI) }));
-}
-var pathLength = (pts) => pts.slice(1).reduce((t, p, i) => t + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
-function within2(pts, next, max) {
-  const last = pts[pts.length - 1];
-  if (!last) return next;
-  const left = max - pathLength(pts);
-  const d = Math.hypot(next.x - last.x, next.y - last.y);
-  if (d <= left || d === 0) return next;
-  const k = Math.max(0, left) / d;
-  return { x: last.x + (next.x - last.x) * k, y: last.y + (next.y - last.y) * k };
-}
-var aims = (e) => e.dir !== void 0 && (e.shape === "cone" || e.shape === "line" || e.shape === "cube");
-function controlsOf(e, s, tokenAt, b, px) {
-  const c = Math.cos(b.rot), si = Math.sin(b.rot);
-  const at = (lx, ly) => ({ x: b.cx + lx * c - ly * si, y: b.cy + lx * si + ly * c });
-  const hw = b.w / 2, hh = b.h / 2;
-  const h = [];
-  const put = (id, p, cursor) => h.push({ id, x: p.x, y: p.y, cursor });
-  const size = (n) => `${Math.round(n * 10) / 10}`;
-  if (e.shape === "wall") {
-    const pts = wallPoints(e, tokenAt);
-    pts.forEach((p, i) => put("p" + i, p, "move"));
-    return { outline: { poly: pts, closed: !!e.closed }, handles: h };
-  }
-  if (e.shape === "radius" || e.shape === "emanation") {
-    const r = hw;
-    put("turn", { x: b.cx, y: b.cy - r - 24 * px }, "grab");
-    put("chev-l", { x: b.cx - r - 14 * px, y: b.cy }, "ew-resize");
-    put("chev-r", { x: b.cx + r + 14 * px, y: b.cy }, "ew-resize");
-    return { outline: { circle: { cx: b.cx, cy: b.cy, r } }, handles: h, badge: { x: b.cx + r + 50 * px, y: b.cy, text: size(e.size) } };
-  }
-  if (aims(e)) {
-    const poly2 = e.shape === "cone" ? coneLocal(e, b.w, b.h).map((q) => at(q.x, q.y)) : [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)];
-    put("len", at(hw + 14 * px, 0), "ew-resize");
-    put("turn", at(hw + 46 * px, 0), "grab");
-    const side = at(hw + 14 * px, hh + 30 * px);
-    return { outline: { poly: poly2, closed: true }, handles: h, badge: { x: side.x, y: side.y, text: size(e.size) } };
-  }
-  const poly = [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)];
-  const xs = poly.map((p) => p.x), ys = poly.map((p) => p.y);
-  const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys);
-  put("turn", { x: b.cx, y: top - 24 * px }, "grab");
-  put("chev-l", { x: left - 14 * px, y: b.cy }, "ew-resize");
-  put("chev-r", { x: right + 14 * px, y: b.cy }, "ew-resize");
-  void s;
-  return { outline: { poly, closed: true }, handles: h, badge: { x: right + 50 * px, y: b.cy, text: size(e.size) } };
-}
-function stepSize(e, by, step = 5) {
-  const min = e.shape === "emanation" ? 0 : step;
-  e.size = Math.max(min, Math.round((e.size + by * step) / step) * step);
-}
-function dragHandle(e, id, p, s, tokenAt, b, snap, corner, px = 0) {
-  const ppf = pxPerFoot(s);
-  const sq = s.feetPerCell > 0 ? s.feetPerCell : 5;
-  const feet = (px2) => {
-    const f = px2 / ppf;
-    return Math.max(snap ? sq : sq / 5, snap ? Math.round(f / sq) * sq : Math.round(f * 10 / sq) * sq / 10);
-  };
-  const turnStep = (a) => snap ? Math.round(a / (Math.PI / 12)) * (Math.PI / 12) : a;
-  const tokRot = e.token && e.turn ? tokenAt?.rot ?? 0 : 0;
-  const place = placeOf(e, tokenAt);
-  const dx = p.x - b.cx, dy = p.y - b.cy, c = Math.cos(-b.rot), si = Math.sin(-b.rot);
-  const lx = dx * c - dy * si, ly = dx * si + dy * c;
-  if (id.startsWith("p") && e.shape === "wall") {
-    const i = Number(id.slice(1));
-    const pts = wallPoints(e, tokenAt);
-    if (!pts[i]) return;
-    pts[i] = snap ? corner(p) : p;
-    e.points = pts.map((q) => turnBy({ x: q.x - place.at.x, y: q.y - place.at.y }, -tokRot));
-    if (e.closed) delete e.closed;
-    return;
-  }
-  if (id === "turn") {
-    if (aims(e)) e.dir = turnStep(dirTo(place.at, p)) - tokRot;
-    else e.spin = turnStep(Math.atan2(p.y - b.cy, p.x - b.cx) + Math.PI / 2) - tokRot;
-    return;
-  }
-  if (id === "far" && aims(e)) {
-    const r = e.shape === "cube" ? tokenAt?.r ?? s.cell / 2 : 0;
-    e.size = feet(Math.hypot(p.x - place.at.x, p.y - place.at.y) - r);
-    e.dir = turnStep(dirTo(place.at, p)) - tokRot;
-    return;
-  }
-  if ((id === "n" || id === "s") && e.shape === "line") {
-    e.width = feet(2 * Math.abs(ly));
-    return;
-  }
-  if (id === "chev-l" || id === "chev-r") {
-    const half2 = Math.abs(p.x - b.cx) - 14 * px;
-    if (e.shape === "cube") e.size = feet(2 * half2);
-    else if (e.shape === "emanation") {
-      const f = (half2 - (tokenAt?.r ?? s.cell / 2)) / ppf;
-      e.size = Math.max(0, snap ? Math.round(f / sq) * sq : Math.round(f * 10 / sq) * sq / 10);
-    } else e.size = feet(half2);
-    return;
-  }
-  if (id === "len" && aims(e)) {
-    const d = place.dir ?? 0;
-    const along = (p.x - place.at.x) * Math.cos(d) + (p.y - place.at.y) * Math.sin(d) - 14 * px;
-    const r = e.shape === "cube" ? tokenAt?.r ?? s.cell / 2 : 0;
-    e.size = feet(along - r);
-    return;
-  }
-  const half = id.length === 2 ? Math.max(Math.abs(lx), Math.abs(ly)) : id === "n" || id === "s" ? Math.abs(ly) : Math.abs(lx);
-  if (e.shape === "cube") e.size = feet(2 * half);
-  else if (e.shape === "emanation") e.size = feet(half - (tokenAt?.r ?? s.cell / 2));
-  else e.size = feet(half);
-}
-var dirTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
-function snapCorner(p, cell, offset = { x: 0, y: 0 }) {
-  if (!(cell > 0)) return p;
-  return { x: Math.round((p.x - offset.x) / cell) * cell + offset.x, y: Math.round((p.y - offset.y) / cell) * cell + offset.y };
-}
-function hitEffect(e, b, p, pieces) {
-  if (e.shape === "wall" && pieces) return pieces.some((q) => hitEffect({ shape: "line" }, q, p));
-  const dx = p.x - b.cx, dy = p.y - b.cy;
-  const c = Math.cos(-b.rot), s = Math.sin(-b.rot);
-  const lx = dx * c - dy * s, ly = dx * s + dy * c;
-  switch (e.shape) {
-    case "radius":
-    case "emanation":
-      return Math.hypot(dx, dy) <= b.w / 2;
-    case "cone": {
-      if (e.coneRound) {
-        const ax = lx + b.w / 2;
-        return Math.hypot(ax, ly) <= b.w && Math.abs(Math.atan2(ly, ax)) <= halfAngle(e.angle);
-      }
-      if (lx < -b.w / 2 || lx > b.w / 2) return false;
-      const along = (lx + b.w / 2) / b.w;
-      return Math.abs(ly) <= along * b.h / 2;
-    }
-    default:
-      return Math.abs(lx) <= b.w / 2 && Math.abs(ly) <= b.h / 2;
-  }
-}
-var MOTIONS = [["", "Gentle glow"], ["still", "Still"], ["breathe", "Breathing"], ["pulse", "Pulsing"], ["shimmer", "Shimmering"], ["flicker", "Flickering"]];
-var MOTION_SPEEDS = [["slow", "Slow"], ["", "Normal"], ["fast", "Fast"]];
-function motionOf(m) {
-  const [kind = "", speed = ""] = String(m ?? "").trim().toLowerCase().split("-");
-  const ok = MOTIONS.some(([k]) => k === kind) ? kind : "";
-  const sp = speed === "slow" || speed === "fast" ? speed : "";
-  return { kind: ok, speed: sp, time: sp === "slow" ? 1.8 : sp === "fast" ? 0.5 : 1 };
-}
-var motionKey = (kind, speed) => kind || speed ? `${kind || "glow"}${speed ? "-" + speed : ""}` : void 0;
-function motionAt(m, t) {
-  const { kind, time } = motionOf(m);
-  const w = (period, phase = 0) => Math.sin(2 * Math.PI * t / (period * time) + phase);
-  switch (kind) {
-    case "still":
-      return { alpha: 1, scale: 1 };
-    case "breathe":
-      return { alpha: 0.9 + 0.1 * w(3.6), scale: 1 + 0.035 * w(3.6) };
-    case "pulse":
-      return { alpha: 0.4 + 0.6 * (0.5 + 0.5 * w(1.6)), scale: 1 };
-    case "shimmer":
-      return { alpha: 0.84 + 0.16 * ((w(1.1) + w(0.63, 1.3) + w(0.37, 2.1)) / 3), scale: 1 };
-    case "flicker": {
-      const n = (w(0.31) + w(0.17, 0.9) + w(0.11, 2.4)) / 3;
-      return { alpha: 0.72 + 0.28 * Math.max(-1, Math.min(1, n * 1.6)), scale: 1 + 8e-3 * w(0.23) };
-    }
-    default:
-      return { alpha: 0.89 + 0.11 * w(2.4), scale: 1 };
-  }
 }
 
 // src/rolls.ts
@@ -959,13 +2355,13 @@ function rollSpecOf(text) {
   const sav = /\b(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) sav(?:ing throw|e)\b|\bSaving Throw:/i.exec(t);
   if (atk && sav && sav.index > atk.index && !/^\s*$/.test(t.slice(atk.index, sav.index))) {
     const andThe = /^(.*)\sand (?:the target|the creature|it)\b/i.exec(t.slice(0, sav.index));
-    const cut = Math.max(t.lastIndexOf(". ", sav.index) + 2, t.lastIndexOf(", and ", sav.index) + 6, t.lastIndexOf("; ", sav.index) + 2, andThe && andThe[1].length > atk.index ? andThe[1].length + 1 : 0, atk.index + 1);
-    const first = rollSpecOf(t.slice(0, cut)), then = rollSpecOf(t.slice(cut));
+    const cut2 = Math.max(t.lastIndexOf(". ", sav.index) + 2, t.lastIndexOf(", and ", sav.index) + 6, t.lastIndexOf("; ", sav.index) + 2, andThe && andThe[1].length > atk.index ? andThe[1].length + 1 : 0, atk.index + 1);
+    const first = rollSpecOf(t.slice(0, cut2)), then = rollSpecOf(t.slice(cut2));
     if (first?.kind === "attack" && then?.kind === "save" && !then.damage.length) return first;
     if (first?.kind === "attack" && then?.kind === "save") {
-      const near = /\bwithin (\d+) (?:feet|foot|ft\.?) of (?:it|the target|that creature|the creature)\b/i.exec(t.slice(cut));
+      const near = /\bwithin (\d+) (?:feet|foot|ft\.?) of (?:it|the target|that creature|the creature)\b/i.exec(t.slice(cut2));
       first.after = { ...then, ...near ? { near: Number(near[1]) } : {}, .../\bhit or miss\b/i.test(t) ? {} : { onHit: true } };
-      if (first.upcast && !then.upcast && /\bslot level above\b/i.test(t.slice(cut))) delete first.upcast;
+      if (first.upcast && !then.upcast && /\bslot level above\b/i.test(t.slice(cut2))) delete first.upcast;
       return first;
     }
   }
@@ -1526,7 +2922,29 @@ function lasting(spell) {
   const d = String(spell.duration ?? "").trim().toLowerCase();
   return d !== "" && !/^instant/.test(d);
 }
+var STICKS = /* @__PURE__ */ new Set(["slow", "calm emotions", "confusion", "sleep", "weird", "fear", "hypnotic pattern", "faerie fire"]);
+var sticksTo = (name) => STICKS.has(String(name ?? "").trim().toLowerCase());
+function sticksByText(text) {
+  const t = text.replace(/\s+/g, " ");
+  if (/\b(?:appears|fills?|increases|flashes) (?:[\w ]{0,20})?for a moment\b|\bmomentarily (?:fills?|appears?)\b|\bappears for a moment and vanishes\b/i.test(t)) return true;
+  const stays = /\b(?:enters?|entering|moves? into|comes? within)\b|\b(?:starts?|ends?) (?:its|their) turn (?:in (?:the|that|its|this) |within (?:the|that|it)|there\b)|\bwhile (?:in|within) (?:the|that|this|it)\b|\b(?:lasts?|remains?) (?:for the duration|until the spell ends)|\bdifficult terrain\b|\b(?:heavily|lightly) obscured\b|\b(?:bright|dim) light\b|\bdarkness\b|\bspreads around corners\b|\baura\b|\byou can (?:move|teleport)\b|\bto (?:move|teleport) the (?:area|sphere|cube|cylinder|cloud|emanation)\b|\bthe (?:area|sphere|cube|cylinder|cloud|emanation|fog) (?:is|moves?|remains?|lasts?)\b/i;
+  if (stays.test(t)) return false;
+  const saves = /\b(?:creatures?|humanoids?|targets?|enem(?:y|ies))\b[^.]{0,60}?\b(?:in|within) (?:a|an|the|that|this)\b[^.]{0,120}?\b(?:must (?:succeed|make)|makes? (?:a|an)|make (?:a|an))\b[^.]{0,40}?saving throw/i.exec(t);
+  if (!saves) return false;
+  const after = t.slice(saves.index, saves.index + 600);
+  return /\bor be affected\b|\bfor (?:the|the spell's|its) duration\b|\buntil the spell ends\b|\buntil the end of (?:its|your|their) next turn\b|\brepeats? the save\b|\bending the spell on (?:itself|that|it)\b/i.test(after);
+}
 function areaOf(spell) {
+  const a = areaInText(spell);
+  return a && a.lasting && !a.target && a.shape !== "wall" && (sticksTo(spell.name) || !spell.ability && sticksByText(String(spell.descFull ?? spell.desc ?? ""))) ? { ...a, lasting: false, sticks: true } : a;
+}
+function againByAction(text, at) {
+  const start = text.lastIndexOf(".", text.lastIndexOf(".", at - 1) - 1) + 1;
+  const end = text.indexOf(".", at);
+  const near = text.slice(start, end < 0 ? void 0 : end);
+  return /\b(?:a Magic action|an action|your action|a Bonus Action|an? (?:Magic )?action on (?:later|subsequent|each of your) turns)\b/i.test(near) && /\b(?:can|later turns|subsequent turns|each of your turns|again)\b/i.test(near) && /\b(?:exhale|emit|unleash|release|breathe|create|blast|send|fire|loose)s?\b|\bburst\b|\bwave\b/i.test(near) && !/\bto (?:move|teleport) the\b/i.test(near);
+}
+function areaInText(spell) {
   const text = String(spell.descFull ?? spell.desc ?? "");
   const range = String(spell.range ?? "").trim();
   const self = /^(self|s:)/i.test(range);
@@ -1554,8 +2972,15 @@ function areaOf(spell) {
     found.push({ at: wall.index, area: { shape: "wall", size: length, width: thick ? num2(thick[1]) : inches ? Math.max(0.1, num2(inches[1]) / 12) : 1, ...ring ? { ring: num2(ring[1] ?? ring[2]) } : {}, blocks, from: "point", lasting: last } });
   }
   for (const f of found) f.area = inGame(f.area);
-  if (!found.length) generic(text, range, self, last, found);
+  const onOne = /\b(?:one|a|an) (?:creature|target)\b[^.]{0,40}\b(?:you can see|within range)\b/i.test(text);
+  const notLight = (f) => !(onOne && /\b(?:bright|dim) light (?:in|within|for) (?:a|an)\s*$/i.test(text.slice(Math.max(0, f.at - 40), f.at)));
+  for (let i = found.length - 1; i >= 0; i--) if (!notLight(found[i])) found.splice(i, 1);
+  if (!found.length) {
+    generic(text, range, self, last, found);
+    for (let i = found.length - 1; i >= 0; i--) if (!notLight(found[i])) found.splice(i, 1);
+  }
   found.sort((x, y) => x.at - y.at);
+  if (found.length && found[0].area.size > 0 && found[0].area.lasting && found[0].area.shape !== "wall" && againByAction(text, found[0].at)) return { ...found[0].area, lasting: false };
   if (found.length && found[0].area.size > 0) return found[0].area;
   let m;
   if (spell.ability && (m = new RegExp(String.raw`\b(?:each|every|all|any)\b[^.]*?\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(?:the|it|its|him|her|them|that)\b`, "i").exec(text)))
@@ -2156,6 +3581,343 @@ function opsOf(st) {
   };
 }
 
+// src/pixel.ts
+var mix2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+var WHITE2 = [255, 255, 255];
+var BLACK2 = [0, 0, 0];
+var SPRITES = {
+  plus: ["..#..", "..#..", "#####", "..#..", "..#.."],
+  star: [".#.", "###", ".#."],
+  flake: ["#.#", ".#.", "#.#"],
+  bubble: [".#.", "#.#", ".#."],
+  puff: [".##.", "####", "####", ".##."],
+  leaf: [".#", "#."],
+  z1: ["###", "..#", ".#.", "#..", "###"],
+  z2: ["####", "...#", "..#.", ".#..", "#...", "####"],
+  heart: [".#.#.", "#####", "#####", ".###.", "..#.."],
+  skull: [".###.", "#####", "#.#.#", "#####", ".#.#."],
+  glassA: ["#####", ".#s#.", "..s..", ".#.#.", "#...#", "#####"],
+  glassB: ["#####", ".#.#.", "..s..", ".#s#.", "#sss#", "#####"],
+  chevron: ["#..#..", ".#..#.", "..#..#", ".#..#.", "#..#.."],
+  bang: ["##", "##", "##", "..", "##"],
+  shield: ["#####", "#sss#", "#sss#", ".#s#.", "..#.."],
+  swirl: [".###.", "#...#", "#.#.#", "#..#.", ".##.."]
+};
+var AURAS = /* @__PURE__ */ new Set(["radiant", "healing", "ward", "arcane", "psychic", "force", "time", "illusion", "necrotic", "thunder"]);
+function iconOf(e, style) {
+  const n = `${e.name ?? ""} ${(e.conditions ?? []).join(" ")}`.toLowerCase();
+  if (/\bsleep|unconscious|catnap|slumber/.test(n)) return "z";
+  if (/\bhaste|alacrity|expeditious|longstrider/.test(n)) return "chevron";
+  if (/\bslow|time stop|stasis/.test(n)) return "hourglass";
+  if (/\bcharm|hypnotic|friends?\b|calm emotions|belaborment|enthrall|suggestion|dominate/.test(n)) return "heart";
+  if (/\bfear|frighten|weird|terror|dread|phantasmal killer/.test(n)) return "bang";
+  if (/\bconfus|befuddle|bane\b|crown of madness/.test(n)) return "swirl";
+  if (style === "healing") return "plus";
+  if (style === "necrotic") return "skull";
+  if (style === "ward") return "shield";
+  if (style === "time") return "hourglass";
+  return null;
+}
+var bright = (p) => [mix2(p.hot, WHITE2, 0.3), p.hot, p.edge, p.core, mix2(p.core, p.deep, 0.5)];
+var cloud = (p) => [mix2(p.core, WHITE2, 0.35), mix2(p.core, WHITE2, 0.15), p.core, mix2(p.core, p.edge, 0.5), mix2(p.core, p.deep, 0.35)];
+var FILL = {
+  fire: { speed: 10, cover: 0.8, ramp: (p) => [[255, 246, 200], mix2(p.edge, WHITE2, 0.2), p.edge, p.core, mix2(p.core, [122, 30, 14], 0.6)] },
+  cold: { speed: 3, cover: 0.6, ramp: (p) => [WHITE2, mix2(p.edge, WHITE2, 0.5), p.edge, p.core, mix2(p.core, p.deep, 0.3)] },
+  lightning: { speed: 14, cover: 0.22, ramp: (p) => [p.core, mix2(p.core, p.edge, 0.5)] },
+  thunder: { speed: 4, cover: 0.3, ramp: bright },
+  acid: { speed: 4, cover: 0.8, ramp: bright },
+  poison: { speed: 2, cover: 0.93, ramp: cloud },
+  necrotic: { speed: 2.5, cover: 0.85, ramp: (p) => [p.edge, mix2(p.core, p.edge, 0.4), p.core, p.deep, mix2(p.deep, BLACK2, 0.5)] },
+  radiant: { speed: 5, cover: 0.6, ramp: (p) => [WHITE2, mix2(p.edge, WHITE2, 0.4), p.edge, p.core] },
+  force: { speed: 4, cover: 0.45, ramp: bright },
+  psychic: { speed: 5, cover: 0.5, ramp: bright },
+  mist: { speed: 1.5, cover: 0.95, ramp: cloud },
+  dark: { speed: 1.2, cover: 0.97, ramp: (p) => [BLACK2, mix2(BLACK2, p.deep, 0.5), p.deep, mix2(p.deep, p.core, 0.5)] },
+  water: { speed: 3, cover: 0.75, ramp: (p) => [mix2(p.edge, WHITE2, 0.4), p.edge, p.core, mix2(p.core, p.deep, 0.4)] },
+  nature: { speed: 1.5, cover: 0.7, ramp: (p) => [p.edge, mix2(p.edge, p.core, 0.5), p.core, mix2(p.core, p.deep, 0.5)] },
+  arcane: { speed: 4, cover: 0.4, ramp: bright },
+  healing: { speed: 4, cover: 0.45, ramp: bright },
+  ward: { speed: 3, cover: 0.35, ramp: bright },
+  illusion: { speed: 5, cover: 0.5, ramp: bright },
+  portal: { speed: 6, cover: 0.6, ramp: bright },
+  web: { speed: 0, cover: 0, ramp: (p) => [WHITE2, p.edge, p.core] },
+  wind: { speed: 8, cover: 0.12, ramp: (p) => [WHITE2, p.edge, p.core] },
+  earth: { speed: 1, cover: 0.8, ramp: (p) => [p.edge, mix2(p.edge, p.core, 0.5), p.core, mix2(p.core, p.deep, 0.4), p.deep] },
+  swarm: { speed: 12, cover: 0.55, ramp: (p) => [p.deep, mix2(p.deep, BLACK2, 0.5), p.core] },
+  prismatic: { speed: 6, cover: 0.7, ramp: bright },
+  time: { speed: 3, cover: 0.35, ramp: bright }
+};
+var geo0 = (l) => l.across;
+var hash = (x, y, t) => {
+  const s = Math.sin(x * 12.9898 + y * 78.233 + t * 37.719) * 43758.5453;
+  return s - Math.floor(s);
+};
+var RADIAL = /* @__PURE__ */ new Set(["fire", "cold", "acid", "radiant", "thunder", "force", "psychic", "arcane", "healing", "ward", "illusion", "time", "water"]);
+var RAINBOW = [[255, 95, 162], [255, 179, 71], [255, 242, 107], [127, 227, 107], [95, 216, 255], [138, 123, 255], [224, 123, 255]];
+var PixelLook = class {
+  constructor(geo, style, pal, o) {
+    this.geo = geo;
+    this.style = style;
+    this.pal = pal;
+    this.o = o;
+    const room = o.onCreature ? o.cell * 12 : 0;
+    const W = geo.w + geo.pad * 2 + room, H = geo.h + geo.pad * 2 + room;
+    this.cell = Math.max(o.cell, Math.max(W, H) / 192);
+    this.w = Math.max(4, Math.ceil(W / this.cell));
+    this.h = Math.max(4, Math.ceil(H / this.cell));
+    this.across = Math.max(geo.w, geo.h) / this.cell;
+    this.canvas = createEl("canvas");
+    this.canvas.width = this.w;
+    this.canvas.height = this.h;
+    this.g = this.canvas.getContext("2d");
+    this.img = this.g ? this.g.createImageData(this.w, this.h) : null;
+    this.rng = rngOf(seedOf(o.seed));
+    this.fill = FILL[style];
+    this.ramp = this.fill.ramp(pal);
+    const m = createEl("canvas");
+    m.width = this.w;
+    m.height = this.h;
+    const mg = m.getContext("2d");
+    this.mask = new Float32Array(this.w * this.h);
+    this.rim = new Uint8Array(this.w * this.h);
+    if (mg) {
+      mg.translate(this.w / 2, this.h / 2);
+      mg.scale(1 / this.cell, 1 / this.cell);
+      mg.fillStyle = "#fff";
+      mg.strokeStyle = "#fff";
+      geo.path(mg);
+      if (geo.kind === "wall") {
+        mg.lineWidth = Math.max(this.cell * 1.5, geo.thick ?? 1);
+        mg.lineCap = "round";
+        mg.lineJoin = "round";
+        mg.stroke();
+      } else if (o.onCreature) {
+        mg.lineWidth = this.cell * 1.2;
+        mg.stroke();
+      } else mg.fill();
+      const a = mg.getImageData(0, 0, this.w, this.h).data;
+      for (let i = 0; i < this.mask.length; i++) this.mask[i] = (a[i * 4 + 3] ?? 0) / 255;
+      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+        const i = y * this.w + x;
+        if (this.mask[i] < 0.5) continue;
+        const out = (xx, yy) => xx < 0 || yy < 0 || xx >= this.w || yy >= this.h || this.mask[yy * this.w + xx] < 0.5;
+        if (out(x - 1, y) || out(x + 1, y) || out(x, y - 1) || out(x, y + 1)) this.rim[i] = 1;
+      }
+    }
+    this.origin = geo.kind === "cone" || geo.kind === "line" ? { x: this.w / 2 - geo.w / 2 / this.cell, y: this.h / 2 } : { x: this.w / 2, y: this.h / 2 };
+    this.far = geo.kind === "cone" || geo.kind === "line" ? geo.w / this.cell : geo.kind === "box" ? Math.hypot(geo.w, geo.h) / 2 / this.cell : geo.reach / this.cell;
+    if (style === "web") this.threads = this.spin();
+    if (!o.onCreature) for (const spec of MOTES[style]) {
+      for (let n = Math.ceil(moteCount(geo, spec) * 0.6); n > 0; n--) this.dots.push({ m: newMote(geo, spec, this.rng, !o.instant, o.instant), rgb: moteColour(spec, pal, this.rng) });
+    }
+  }
+  geo;
+  style;
+  pal;
+  o;
+  canvas;
+  cell;
+  /** Its area across (not its room round it), in its pixels. */
+  across;
+  g;
+  w;
+  h;
+  /** How far inside its area each pixel is (0: out; 1: in), and its edge pixels. */
+  mask;
+  rim;
+  /** A web's threads, made once. */
+  threads = null;
+  ramp;
+  fill;
+  rng;
+  dots = [];
+  signs = [];
+  origin;
+  far;
+  img;
+  signAt = 0;
+  last = -1;
+  /** A web's threads: spokes from a few hubs, and rings round them. */
+  spin() {
+    const t = new Uint8Array(this.w * this.h);
+    const hubs = Math.max(1, Math.min(5, Math.round(this.w * this.h / 900)));
+    for (let k = 0; k < hubs; k++) {
+      let p = this.geo.spawn(this.rng);
+      if (k === 0 && this.geo.kind === "round") p = { x: 0, y: 0 };
+      const cx = this.w / 2 + p.x / this.cell, cy = this.h / 2 + p.y / this.cell, reach = Math.min(this.w, this.h) * 0.6;
+      const spokes = 9 + Math.floor(this.rng() * 4);
+      for (let s = 0; s < spokes; s++) {
+        const a = s / spokes * Math.PI * 2 + this.rng() * 0.3;
+        for (let r = 0; r < reach; r += 1) this.dot(t, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      }
+      for (let ring = 4; ring < reach; ring += 4 + this.rng() * 2) for (let a = 0; a < Math.PI * 2; a += 1 / ring) if (this.rng() < 0.85) this.dot(t, cx + Math.cos(a) * ring, cy + Math.sin(a) * ring);
+    }
+    return t;
+  }
+  dot(t, x, y) {
+    const i = Math.round(y) * this.w + Math.round(x);
+    if (x >= 0 && y >= 0 && x < this.w && y < this.h && this.mask[i] > 0.5) t[i] = 1;
+  }
+  /**
+   * Redraws it for `t` seconds since it began, `reveal` of it shown (0 to 1: a burst or a sweep from where it starts);
+   * false when it's too soon to (its pixels change about ten times a second).
+   */
+  draw(t, reveal = 1) {
+    const frame = Math.floor(t * 11);
+    if (frame === this.last || !this.g || !this.img) return false;
+    const dt = this.last < 0 ? 0 : (frame - this.last) / 11;
+    this.last = frame;
+    const d = this.img.data;
+    d.fill(0);
+    const put = (x, y, c, a = 255) => {
+      x = Math.round(x);
+      y = Math.round(y);
+      if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+      const i = (y * this.w + x) * 4;
+      d[i] = c[0];
+      d[i + 1] = c[1];
+      d[i + 2] = c[2];
+      d[i + 3] = a;
+    };
+    const reach = reveal >= 1 ? Infinity : this.far * reveal;
+    const shown = (x, y) => reach === Infinity || Math.hypot(x - this.origin.x, y - this.origin.y) <= reach;
+    const f = this.fill, ramp = this.ramp, st = this.style, tick = Math.floor(t * f.speed);
+    const cover = this.o.onCreature ? 0 : this.o.see ? 0.07 : f.cover;
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      const i = y * this.w + x, k = this.mask[i];
+      if (k < 0.5 || !shown(x, y)) continue;
+      const rim = this.rim[i] === 1;
+      if (this.threads) {
+        if (this.threads[i]) put(x, y, hash(x, y, Math.floor(t * 2)) < 0.04 ? WHITE2 : ramp[1], 150);
+        continue;
+      }
+      const n = hash(x >> (st === "mist" || st === "poison" || st === "dark" ? 1 : 0), y >> (st === "mist" || st === "poison" || st === "dark" ? 1 : 0), tick);
+      const edge = rim && (this.o.see || this.o.onCreature) ? 0.75 : 0;
+      if (n > Math.max(cover, edge)) continue;
+      let c;
+      if (st === "prismatic") c = RAINBOW[(Math.floor(Math.hypot(x - this.origin.x, y - this.origin.y) / 3 - t * 6) % 7 + 7) % 7];
+      else if (st === "portal") {
+        const a = Math.atan2(y - this.origin.y, x - this.origin.x), r = Math.hypot(x - this.origin.x, y - this.origin.y);
+        c = ramp[Math.floor((a + r * 0.25 - t * 3) / (Math.PI * 2) * 10 % ramp.length + ramp.length) % ramp.length];
+      } else if (RADIAL.has(st) && !this.o.see) {
+        const dn = Math.min(1, Math.hypot(x - this.origin.x, y - this.origin.y) / Math.max(1, this.far));
+        const m = hash(x + 7, y + 3, tick);
+        if (n > cover * (1 - dn * 0.45)) continue;
+        c = ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor((dn * 0.75 + m * 0.45) * ramp.length)))];
+      } else c = ramp[Math.min(ramp.length - 1, Math.floor(n / Math.max(cover, edge, 0.01) * ramp.length))];
+      put(x, y, rim && !this.o.see ? mix2(c, ramp[0], 0.3) : c, this.o.see && !rim ? 200 : 255);
+    }
+    if (st === "lightning" && !this.o.onCreature && hash(frame, 1, 2) < 0.75) {
+      const bolts = this.geo.kind === "line" ? 1 : 2;
+      for (let b = 0; b < bolts; b++) {
+        let x = this.origin.x, y = this.origin.y;
+        if (this.geo.kind !== "line" && this.geo.kind !== "cone") {
+          const p = this.geo.spawn(this.rng);
+          x = this.w / 2 + p.x / this.cell;
+          y = this.h / 2 + p.y / this.cell;
+        }
+        const ang = this.geo.kind === "line" || this.geo.kind === "cone" ? (this.rng() - 0.5) * 0.6 : this.rng() * Math.PI * 2;
+        for (let s = 0; s < this.far * 1.2; s++) {
+          x += Math.cos(ang);
+          y += Math.sin(ang) + (this.rng() - 0.5) * 2;
+          const i = Math.round(y) * this.w + Math.round(x);
+          if (x < 0 || y < 0 || x >= this.w || y >= this.h || this.mask[i] < 0.5) break;
+          if (!shown(x, y)) break;
+          put(x, y, WHITE2);
+          if (this.rng() < 0.3) put(x, y + (this.rng() < 0.5 ? 1 : -1), mix2(this.pal.edge, WHITE2, 0.5));
+        }
+      }
+    }
+    for (const dt0 of this.dots) {
+      let look = stepMote(dt0.m, dt, this.rng);
+      if (!look) {
+        dt0.m = newMote(this.geo, dt0.m.spec, this.rng, false);
+        look = { alpha: 0, scale: 1 };
+      }
+      const mm = dt0.m, x = this.w / 2 + mm.x / this.cell, y = this.h / 2 + mm.y / this.cell;
+      if (!shown(x, y) || hash(x, y, frame) > look.alpha + 0.15) continue;
+      const kind = mm.spec.kind, c = dt0.rgb;
+      const big = mm.size * look.scale / this.cell;
+      if (kind === "ring") {
+        const r = Math.max(1, big / 2), keep = 0.8 * (mm.spec.alpha ?? 1);
+        for (let a = 0; a < Math.PI * 2; a += 0.9 / r) if (hash(a * 9, r, frame) < keep) put(x + Math.cos(a) * r, y + Math.sin(a) * r, c, 170);
+        continue;
+      }
+      if (kind === "streak") {
+        const l = Math.max(2, Math.round(big)), ux = mm.vx, uy = mm.vy, n = Math.hypot(ux, uy) || 1;
+        for (let s = 0; s < l; s++) put(x - ux / n * s, y - uy / n * s, s === 0 ? WHITE2 : c);
+        continue;
+      }
+      const spr = kind === "flake" ? SPRITES.flake : kind === "spark" ? SPRITES.star : kind === "bubble" ? SPRITES.bubble : kind === "puff" ? SPRITES.puff : kind === "leaf" ? SPRITES.leaf : null;
+      if (spr && big >= 2.2) this.sprite(put, spr, x, y, c, null);
+      else {
+        put(x, y, c);
+        if (big > 1.4) put(x + 1, y, c);
+      }
+    }
+    if (this.o.icon) {
+      if (t >= this.signAt) {
+        this.signs.push({ x: this.w / 2 + (this.rng() - 0.5) * geo0(this) * 0.5, y: this.h / 2 - geo0(this) * 0.45, age: 0, life: 2.2 + this.rng() });
+        this.signAt = t + (this.o.icon === "hourglass" ? 99 : 0.9 + this.rng() * 0.6);
+      }
+      for (const s of this.signs) {
+        s.age += dt;
+        const ic = this.o.icon, k = s.age / s.life;
+        if (ic === "hourglass") {
+          s.age = Math.min(s.age, 0.5);
+          this.sprite(put, Math.floor(t / 2) % 2 ? SPRITES.glassB : SPRITES.glassA, this.w / 2, this.h / 2 - geo0(this) * 0.62 + Math.round(Math.sin(t * 1.5)), [232, 212, 138], [58, 46, 18], mix2(this.pal.core, WHITE2, 0.2));
+          continue;
+        }
+        s.y -= dt * geo0(this) * 0.45;
+        if (ic === "z" || ic === "chevron") s.x += dt * geo0(this) * (ic === "chevron" ? 0.5 : 0.15);
+        if (k > 0.7 && frame % 2) continue;
+        const spr = ic === "plus" ? SPRITES.plus : ic === "z" ? k < 0.5 ? SPRITES.z1 : SPRITES.z2 : ic === "heart" ? SPRITES.heart : ic === "skull" ? SPRITES.skull : ic === "chevron" ? SPRITES.chevron : ic === "bang" ? SPRITES.bang : ic === "shield" ? SPRITES.shield : SPRITES.swirl;
+        const col = ic === "plus" ? [107, 224, 107] : ic === "z" ? [223, 232, 255] : ic === "heart" ? frame % 4 < 2 ? [255, 127, 191] : [255, 95, 168] : ic === "skull" ? [201, 166, 255] : ic === "chevron" ? [255, 213, 74] : ic === "bang" ? [255, 90, 70] : mix2(this.pal.edge, WHITE2, 0.3);
+        this.sprite(put, spr, s.x, s.y, k < 0.12 ? mix2(col, WHITE2, 0.6) : col, mix2(col, BLACK2, 0.75), mix2(this.pal.core, WHITE2, 0.2));
+      }
+      for (let i = this.signs.length - 1; i >= 0; i--) if (this.signs[i].age >= this.signs[i].life) this.signs.splice(i, 1);
+    }
+    this.g.putImageData(this.img, 0, 0);
+    return true;
+  }
+  /** A sprite at x, y (its middle), in colour `c`, with a 1-pixel outline in `out` if given. */
+  sprite(put, s, x, y, c, out, second) {
+    const x0 = Math.round(x - s[0].length / 2), y0 = Math.round(y - s.length / 2);
+    if (out) s.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) if (row[i] !== ".") {
+        put(x0 + i - 1, y0 + j, out);
+        put(x0 + i + 1, y0 + j, out);
+        put(x0 + i, y0 + j - 1, out);
+        put(x0 + i, y0 + j + 1, out);
+      }
+    });
+    s.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        const ch = row[i];
+        if (ch === "#") put(x0 + i, y0 + j, c);
+        else if (ch === "s") put(x0 + i, y0 + j, second ?? c);
+      }
+    });
+  }
+};
+function pixelThumb(e, px = 160) {
+  const style = styleOf(e), pal = paletteOf(e, style);
+  const { geo, cx, cy } = thumbGeo(e, px);
+  const look = new PixelLook(geo, style, pal, { cell: px / 40, instant: false, see: !!e.lasting && !OBSCURES.has(style) && AURAS.has(style), onCreature: false, icon: null, seed: e.name ?? "x" });
+  look.draw(1.2);
+  const c = createEl("canvas");
+  c.width = px;
+  c.height = px;
+  const g = c.getContext("2d");
+  if (g) {
+    g.imageSmoothingEnabled = false;
+    g.globalAlpha = e.alpha !== void 0 && e.alpha < 1 ? Math.max(0.1, e.alpha) : 1;
+    const W = look.canvas.width * look.cell, H = look.canvas.height * look.cell;
+    g.drawImage(look.canvas, cx - W / 2, cy - H / 2, W, H);
+  }
+  return c;
+}
+
 // src/pixi.ts
 var kits = /* @__PURE__ */ new WeakMap();
 function kitOf(viewport) {
@@ -2385,49 +4147,6 @@ function drawnCanvas(e, w, h) {
   }
   return c;
 }
-function drawnWall(e, pts, thick) {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const p of pts) {
-    x0 = Math.min(x0, p.x);
-    y0 = Math.min(y0, p.y);
-    x1 = Math.max(x1, p.x);
-    y1 = Math.max(y1, p.y);
-  }
-  const pad = thick * 2;
-  x0 -= pad;
-  y0 -= pad;
-  x1 += pad;
-  y1 += pad;
-  const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
-  const k = Math.min(1, 1600 / Math.max(w, h));
-  const c = createEl("canvas");
-  c.width = Math.max(2, Math.round(w * k));
-  c.height = Math.max(2, Math.round(h * k));
-  const g = c.getContext("2d");
-  if (g) {
-    g.scale(k, k);
-    g.translate(-x0, -y0);
-    const path = () => {
-      g.beginPath();
-      pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
-      if (e.closed) g.closePath();
-    };
-    g.lineCap = "round";
-    g.lineJoin = "round";
-    path();
-    g.shadowColor = rgba(e.colour2 ?? e.colour, 1);
-    g.shadowBlur = thick * k;
-    g.strokeStyle = rgba(e.colour2 ?? e.colour, 0.7);
-    g.lineWidth = thick;
-    g.stroke();
-    path();
-    g.shadowBlur = 0;
-    g.strokeStyle = rgba(e.colour, 0.85);
-    g.lineWidth = Math.max(1, thick * 0.35);
-    g.stroke();
-  }
-  return { canvas: c, box: { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w, h, rot: 0 } };
-}
 var PixiPainter = class _PixiPainter {
   constructor(kit, viewport, renderer, world, read, wake, fail) {
     this.kit = kit;
@@ -2573,6 +4292,12 @@ var PixiPainter = class _PixiPainter {
   }
   /** Whether Atlas's renders are asked for directly (its scheduler found). */
   asked = false;
+  /** Drawn looks in the Pixel style (chunky pixels and pixel sprites) rather than the smooth one. */
+  pixel = false;
+  /** Pixels to a grid square, in the Pixel style. */
+  pixelsPerSquare = 8;
+  /** The map's square (world pixels), as the effect being placed now has it. */
+  cellPx = 70;
   /** Whether an effect is drawn here (the others are for the overlay: the one being placed). */
   static wants(e) {
     return e.id !== "preview" && e.id !== AIM;
@@ -2596,7 +4321,7 @@ var PixiPainter = class _PixiPainter {
       if (!s) continue;
       const tok = e.token ? this.world.token(e.map, e.token) : null;
       if (e.token && !tok) continue;
-      const look = [e.file ?? "", e.colour, e.colour2 ?? "", e.shape, e.closed ? 1 : 0, e.outline ? e.id === AIM ? "a" : "o" : "", onCreature(e) ? "c" : "", this.overTokens(e) ? "t" : "", e.shape === "wall" ? JSON.stringify(e.points ?? []) + (e.width ?? "") : ""].join("|");
+      const look = [e.file ?? "", e.file || e.outline ? "" : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : ""), e.colour, e.colour2 ?? "", e.shape, e.closed ? 1 : 0, e.outline ? e.id === AIM ? "a" : "o" : "", onCreature(e) ? "c" : "", this.overTokens(e) ? "t" : "", e.shape === "wall" ? JSON.stringify(e.points ?? []) + (e.width ?? "") : ""].join("|");
       let it = this.items.get(e.id);
       if (it && it.look !== look) {
         this.drop(e.id);
@@ -2620,10 +4345,19 @@ var PixiPainter = class _PixiPainter {
       if (!e.lasting && it.drawn) {
         const t = Math.min(1, (now - e.started) / DRAWN_MS);
         a *= t < 0.18 ? t / 0.18 : t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.45);
-        const grow = t < 0.55 ? 0.15 + 0.85 * (t / 0.55) : 1;
-        for (const sp of it.sprites) {
-          const k0 = sp.sfxBase ?? { x: 1, y: 1 };
-          sp.scale.set(k0.x * grow, k0.y * (e.shape === "cone" || e.shape === "line" ? 1 : grow));
+        if (it.pix) {
+          const u = Math.min(1, t / 0.6);
+          it.pix.reveal = u * u * (3 - 2 * u);
+        } else if ((e.shape === "cone" || e.shape === "line") && it.rich) {
+          const u = Math.min(1, t / 0.75), ease = u * u * (3 - 2 * u);
+          this.reveal(it, it.rich.geo.w * (0.08 + 1.25 * ease), u >= 1);
+        } else {
+          const grow = t < 0.55 ? 0.15 + 0.85 * (t / 0.55) : 1;
+          for (const sp of it.sprites) {
+            const k0 = sp.sfxBase ?? { x: 1, y: 1 };
+            sp.scale.set(k0.x * grow, k0.y * (e.shape === "cone" || e.shape === "line" ? 1 : grow));
+          }
+          if (it.rich) it.rich.fx.scale.set(grow, e.shape === "cone" || e.shape === "line" ? 1 : grow);
         }
         animating = true;
       }
@@ -2697,6 +4431,7 @@ var PixiPainter = class _PixiPainter {
   }
   /** Where an effect's sprites go: its box, its art fitted (a wall's copies along it). */
   place(it, e, s, tok) {
+    if (s.cell > 0) this.cellPx = s.cell;
     const info = e.file ? artInfo.get(e.file) : void 0;
     const tex = it.textures[0];
     if (e.file && !tex) return;
@@ -2713,20 +4448,26 @@ var PixiPainter = class _PixiPainter {
       const key = `${Math.round(b.w)}x${Math.round(b.h)}${e.coneRound ? "r" : ""}`;
       const sp0 = it.sprites[0];
       if (!sp0 || sp0.sfxKey !== key) {
-        for (const sp3 of it.sprites) {
-          it.node.removeChild(sp3);
-          sp3.destroy({ texture: true, textureSource: true });
+        for (const sp2 of it.sprites) {
+          it.node.removeChild(sp2);
+          sp2.destroy({ texture: true, textureSource: true });
         }
-        const canvas = drawnCanvas(e, b.w, b.h);
-        const sp2 = new this.kit.Sprite(this.kit.texture(canvas));
-        sp2.anchor.set(0.5);
-        sp2.sfxKey = key;
-        const padK = Math.max(b.w, b.h) * 0.08;
-        sp2.width = b.w + padK * 2;
-        sp2.height = b.h + padK * 2;
-        sp2.sfxBase = { x: sp2.scale.x, y: sp2.scale.y };
-        it.node.addChild(sp2);
-        it.sprites = [sp2];
+        this.undress(it);
+        if (e.outline) {
+          const canvas = drawnCanvas(e, b.w, b.h);
+          const sp2 = new this.kit.Sprite(this.kit.texture(canvas));
+          sp2.anchor.set(0.5);
+          sp2.sfxKey = key;
+          const padK = Math.max(b.w, b.h) * 0.08;
+          sp2.width = b.w + padK * 2;
+          sp2.height = b.h + padK * 2;
+          sp2.sfxBase = { x: sp2.scale.x, y: sp2.scale.y };
+          it.node.addChild(sp2);
+          it.sprites = [sp2];
+        } else {
+          this.dress(it, e, geoOf(e, b.w, b.h), { x: 0, y: 0 });
+          it.sprites[0].sfxKey = key;
+        }
       }
       return;
     }
@@ -2835,23 +4576,224 @@ var PixiPainter = class _PixiPainter {
     const key = JSON.stringify(pts.map((p) => [Math.round(p.x), Math.round(p.y)])) + thick.toFixed(1);
     const sp0 = it.sprites[0];
     if (sp0 && sp0.sfxKey === key) return;
-    for (const sp2 of it.sprites) {
-      it.node.removeChild(sp2);
-      sp2.destroy({ texture: true, textureSource: true });
+    for (const sp of it.sprites) {
+      it.node.removeChild(sp);
+      sp.destroy({ texture: true, textureSource: true });
     }
-    const { canvas, box } = drawnWall(e, pts, thick);
-    const sp = new this.kit.Sprite(this.kit.texture(canvas));
-    sp.anchor.set(0.5);
-    sp.sfxKey = key;
-    sp.x = box.cx;
-    sp.y = box.cy;
-    sp.width = box.w;
-    sp.height = box.h;
+    this.undress(it);
     it.node.x = 0;
     it.node.y = 0;
     it.node.rotation = 0;
-    it.node.addChild(sp);
-    it.sprites = [sp];
+    if (pts.length < 2) return;
+    const geo = wallGeo(pts, thick, !!e.closed);
+    this.dress(it, e, geo, { x: geo.cx, y: geo.cy });
+    it.sprites[0].sfxKey = key;
+  }
+  /** The white pictures motes are made of, one of each kind (tinted as each is drawn). */
+  moteTex = /* @__PURE__ */ new Map();
+  moteTexture(kind) {
+    let t = this.moteTex.get(kind);
+    if (!t) {
+      t = this.kit.texture(moteCanvas(kind));
+      this.moteTex.set(kind, t);
+    }
+    return t;
+  }
+  /**
+   * A drawn look on `it`: its body (glowing, in its colours), three pictures of what it's made of fading one into
+   * the next, and its motes; all centred at `at` (in its node), the pictures `geo`'s size and its room for glow.
+   */
+  dress(it, e, geo, at) {
+    const style = styleOf(e), pal = paletteOf(e, style);
+    if (this.pixel) {
+      const on = onCreature(e);
+      const look = new PixelLook(geo, style, pal, { cell: this.cellPx / Math.max(2, this.pixelsPerSquare), instant: !e.lasting, see: e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== "wall", onCreature: on, icon: on ? iconOf(e, style) : null, seed: e.id });
+      look.draw(0, e.lasting ? 1 : 0);
+      const tex = this.kit.texture({ resource: look.canvas, scaleMode: "nearest" });
+      try {
+        const src = tex.source;
+        if (src) {
+          src.scaleMode = "nearest";
+          if (src.style) src.style.scaleMode = "nearest";
+        }
+      } catch {
+      }
+      const sp = new this.kit.Sprite(tex);
+      sp.anchor.set(0.5);
+      sp.width = look.canvas.width * look.cell;
+      sp.height = look.canvas.height * look.cell;
+      sp.x = at.x;
+      sp.y = at.y;
+      it.node.addChild(sp);
+      it.sprites = [sp];
+      it.pix = { look, tex, t0: performance.now(), reveal: e.lasting ? 1 : 0 };
+      this.spin();
+      return;
+    }
+    const W = geo.w + geo.pad * 2, H = geo.h + geo.pad * 2;
+    const sized = (sp) => {
+      sp.anchor.set(0.5);
+      sp.width = W;
+      sp.height = H;
+    };
+    const see = e.lasting && !OBSCURES.has(style) ? 0.55 : 1;
+    const body = new this.kit.Sprite(this.kit.texture(bodyCanvas(geo, style, pal, see)));
+    sized(body);
+    body.x = at.x;
+    body.y = at.y;
+    body.sfxBase = { x: body.scale.x, y: body.scale.y };
+    it.node.addChild(body);
+    it.sprites = [body];
+    const fx = new this.kit.Container();
+    fx.eventMode = "none";
+    fx.x = at.x;
+    fx.y = at.y;
+    fx.label = "sfx-look";
+    it.node.addChild(fx);
+    const seed = seedOf(e.id);
+    const details = [];
+    for (let i = 0; i < 3; i++) {
+      const sp = new this.kit.Sprite(this.kit.texture(detailCanvas(geo, style, pal, seed + i * 7919)));
+      sized(sp);
+      sp.alpha = 0;
+      if (DETAIL[style].add) sp.blendMode = "add";
+      fx.addChild(sp);
+      details.push(sp);
+    }
+    const rng = rngOf(seed ^ 2654435769);
+    const instant = !e.lasting;
+    const motes = [];
+    for (const spec of MOTES[style]) {
+      const tex = this.moteTexture(spec.kind);
+      for (let n = Math.round(moteCount(geo, spec) * (onCreature(e) ? 0.5 : 1)); n > 0; n--) {
+        const sp = new this.kit.Sprite(tex);
+        sp.anchor.set(0.5);
+        sp.alpha = 0;
+        sp.tint = tintOf(moteColour(spec, pal, rng));
+        if (spec.add) sp.blendMode = "add";
+        fx.addChild(sp);
+        motes.push({ m: newMote(geo, spec, rng, !instant, instant), sp });
+      }
+    }
+    it.rich = { style, pal, geo, fx, details, motes, rng, t0: performance.now(), last: 0, flickAt: 0, instant, soft: (onCreature(e) ? 0.5 : 1) * (see < 1 ? 0.6 : 1) };
+    this.spin();
+  }
+  /** A soft round spot, white at its heart, clear at its edge: what a cone or line sweeping out shows through. */
+  revealTex = null;
+  /**
+   * Shows a drawn cone or line only within `r` of where it starts (its point; a line's near end), the edge soft;
+   * `done`: all of it again.
+   */
+  reveal(it, r, done) {
+    const rich = it.rich;
+    if (!rich) return;
+    let m = rich.mask;
+    if (done) {
+      if (m) {
+        it.node.mask = null;
+        it.node.removeChild(m);
+        m.destroy();
+        rich.mask = void 0;
+      }
+      return;
+    }
+    if (!m) {
+      if (!this.revealTex) {
+        const c = createEl("canvas");
+        c.width = c.height = 256;
+        const g = c.getContext("2d");
+        if (g) {
+          const rg = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+          rg.addColorStop(0, "#fff");
+          rg.addColorStop(0.72, "#fff");
+          rg.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = rg;
+          g.fillRect(0, 0, 256, 256);
+        }
+        this.revealTex = this.kit.texture(c);
+      }
+      m = new this.kit.Sprite(this.revealTex);
+      m.anchor.set(0.5);
+      m.label = "sfx-reveal";
+      m.x = rich.fx.x - rich.geo.w / 2;
+      m.y = rich.fx.y;
+      it.node.addChild(m);
+      it.node.mask = m;
+      rich.mask = m;
+    }
+    m.width = m.height = Math.max(1, r * 2);
+  }
+  /** Takes a drawn look's moving parts off (made again with its body). */
+  undress(it) {
+    it.pix = void 0;
+    const r = it.rich;
+    if (!r) return;
+    if (r.mask) {
+      it.node.mask = null;
+      it.node.removeChild(r.mask);
+      r.mask.destroy();
+    }
+    it.rich = void 0;
+    for (const sp of r.details) sp.texture.destroy(true);
+    r.fx.parent?.removeChild(r.fx);
+    r.fx.destroy({ children: true });
+  }
+  /** The loop that moves drawn looks, while there are any (each frame asks Atlas to draw again). */
+  raf = 0;
+  spin() {
+    if (this.raf) return;
+    const step = () => {
+      this.raf = 0;
+      if (this.animateLooks(performance.now())) {
+        this.nudge();
+        this.raf = window.requestAnimationFrame(step);
+      }
+    };
+    this.raf = window.requestAnimationFrame(step);
+  }
+  /** Moves every drawn look on to `now`; whether any are left to move. */
+  animateLooks(now) {
+    let any = false;
+    for (const it of this.items.values()) {
+      if (it.pix && !it.node.destroyed) {
+        any = true;
+        if (it.pix.look.draw((now - it.pix.t0) / 1e3, it.pix.reveal)) it.pix.tex.source?.update?.();
+        continue;
+      }
+      const r = it.rich;
+      if (!r || it.node.destroyed) continue;
+      any = true;
+      const dt = r.last ? Math.min(0.1, (now - r.last) / 1e3) : 0;
+      r.last = now;
+      const t = (now - r.t0) / 1e3;
+      const m = DETAIL[r.style];
+      if (!m.flicker || now >= r.flickAt) {
+        r.alphas = detailAlphas(r.style, t, r.rng, m.flicker ? r.alphas : void 0);
+        if (m.flicker) r.flickAt = now + 50 + r.rng() * 90;
+      }
+      const round = r.geo.kind === "round";
+      r.details.forEach((sp, i) => {
+        const a = (r.alphas?.[i] ?? 0) * r.soft;
+        if (Math.abs(sp.alpha - a) > 4e-3) sp.alpha = a;
+        if (round && m.turn) sp.rotation = m.turn * t * (i === 1 ? -0.7 : 1) + i * 2.1;
+      });
+      for (const o of r.motes) {
+        let look = stepMote(o.m, dt, r.rng);
+        if (!look) {
+          o.m = newMote(r.geo, o.m.spec, r.rng, false);
+          look = { alpha: 0, scale: o.m.spec.grow?.[0] ?? 1 };
+        }
+        const mm = o.m, sp = o.sp;
+        sp.x = mm.x;
+        sp.y = mm.y;
+        sp.rotation = mm.spec.aim ? Math.atan2(mm.vy, mm.vx) : mm.rot;
+        const px = mm.size * look.scale;
+        sp.width = mm.spec.aim ? px * 3 : px;
+        sp.height = px;
+        sp.alpha = look.alpha * (mm.spec.add ? 0.9 : 0.75) * (mm.spec.alpha ?? 1) * r.soft;
+      }
+    }
+    return any;
   }
   /** Drops an effect (made again when next painted). */
   drop(id) {
@@ -2865,6 +4807,7 @@ var PixiPainter = class _PixiPainter {
       v.removeAttribute("src");
       v.load();
     }
+    this.undress(it);
     const drawn = it.drawn || !it.textures.length;
     it.node.parent?.removeChild(it.node);
     it.node.destroy({ children: true, texture: drawn, textureSource: drawn });
@@ -2873,6 +4816,14 @@ var PixiPainter = class _PixiPainter {
   /** Everything off the map. */
   stop() {
     for (const id of [...this.items.keys()]) this.drop(id);
+    if (this.raf) {
+      window.cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    }
+    for (const t of this.moteTex.values()) t.destroy(true);
+    this.moteTex.clear();
+    this.revealTex?.destroy(true);
+    this.revealTex = null;
     this.unprobe?.();
     this.unprobe = null;
     this.probe = null;
@@ -3009,18 +4960,21 @@ function effectFromArea(e, a, ppf, cell) {
       return null;
   }
 }
+var ATLAS_LOOK = { fire: "fire", cold: "frost", lightning: "lightning", poison: "mist", mist: "mist", radiant: "radiance", healing: "radiance", necrotic: "shadow", dark: "shadow" };
 function lookOf(spell) {
   if (!spell) return null;
   const name = String(spell.name ?? "");
   const text = String(spell.descFull ?? "");
-  const LOOKS = { fire: "fire", cold: "frost", lightning: "lightning", radiant: "radiance", necrotic: "shadow" };
+  const srd = spellStyle(name);
+  if (srd) return ATLAS_LOOK[srd] ?? null;
+  const LOOKS2 = { fire: "fire", cold: "frost", lightning: "lightning", radiant: "radiance", necrotic: "shadow" };
   const given = (Array.isArray(spell.damageInflict) ? spell.damageInflict.map((d) => String(d ?? "")) : String(spell.damageInflict ?? "").split(/[^\p{L}]+/u)).filter(Boolean).map((d) => `${d} damage`).join(", ");
   if (/darkness/i.test(name) || /magical darkness/i.test(text)) return "shadow";
   if (/\b(fog|mist|cloud|smoke|steam)\b/i.test(name)) return "mist";
   if (/\b(?:poison|noxious|toxic|sleep|slowing|weakening|paraly[sz]ing|repulsion|euphoria|stench|fetid|spores?|miasma|vapou?rs?|gas|dust)\b/i.test(name)) return "mist";
   if (/\billuminat|\bradiance\b|\bluminous\b/i.test(name)) return "radiance";
   for (const e of [...given ? elementsOf("", given) : [], .../\bdamage\b/i.test(text) ? elementsOf(name, text) : elementsOf(name, "")]) {
-    const l = LOOKS[e];
+    const l = LOOKS2[e];
     if (l) return l;
   }
   return null;
@@ -3031,19 +4985,19 @@ function atlasLightOf(a, look, ppf, cell, color) {
   if (!o || !e || !(ppf > 0) || !look) return null;
   const len = Math.hypot(e.x - o.x, e.y - o.y);
   const units = (w) => Math.round(w / ppf * 10) / 10;
-  let bright, dim;
+  let bright2, dim;
   if (a.shape === "circle" || a.shape === "cone") {
-    bright = units(len);
+    bright2 = units(len);
     dim = units(2 * len);
   } else {
     const across = a.shape === "line" ? Math.min(a.width ?? cell, len) : len;
     const d = Math.max(cell, across / 2);
-    bright = units(d / 2);
+    bright2 = units(d / 2);
     dim = units(d);
   }
-  if (look === "shadow") return a.shape === "circle" ? { bright: 0, dim: bright, color, intensity: 1, animation: "none", darkness: true } : null;
-  if (look === "fire" || look === "lightning") return { bright, dim, color, intensity: 1, animation: "torch" };
-  if (look === "radiance") return { bright, dim, color, intensity: 1, animation: "none" };
+  if (look === "shadow") return a.shape === "circle" ? { bright: 0, dim: bright2, color, intensity: 1, animation: "none", darkness: true } : null;
+  if (look === "fire" || look === "lightning") return { bright: bright2, dim, color, intensity: 1, animation: "torch" };
+  if (look === "radiance") return { bright: bright2, dim, color, intensity: 1, animation: "none" };
   return null;
 }
 function toolShapeOf(area) {
@@ -3191,6 +5145,8 @@ var ALIASES = {
   "eruption": "Generic/Fire/Eruption",
   "immolation": "Generic/Fire/Flame/Flames04",
   "create bonfire": "Generic/Fire/Campfire",
+  "flame blade": "Generic/Fire/Flame/Flames_01",
+  "silence": "Generic/Marker/MarkerBubbleLoop",
   "continual flame": "Generic/Fire/Brazier",
   "control flames": "Generic/Fire/Flame/Flames_01",
   "produce flame": "Generic/Fire/Flame/Flames_01",
@@ -3308,13 +5264,38 @@ var BY_ELEMENT = {
   earth: { burst: "Generic/Impact/GroundCrackImpact_02", aura: "Generic/Fire/GroundCrackLoop_01", square: "Generic/Impact/GroundCrackImpact_01", bolt: "Generic/RangedSpell/02/", on: "Generic/Impact/GroundCrackImpact_01" },
   weapon: { burst: "Generic/Template/Circle/Projectile/", cone: "Generic/Template/Cone/Projectile/5e/", line: "Generic/Template/Line/Projectile/", bolt: "Generic/Weapon_Attacks/Ranged/", on: "Generic/Weapon_Attacks/Melee/GenericSlash01" }
 };
+var AREA_DOES = [
+  // a trap that grabs or binds: chains
+  [(n, t) => /\bsnare\b|\btrap\b/.test(n) || /\bmagical trap\b/i.test(t), "Generic/Marker/MarkerChainStandard"],
+  // a hush, or magic snuffed out (a sphere of silence, an antimagic zone): a dome
+  [(_n, t) => /\bno sound\b|\bantimagic\b|\bmagic\b[^.]{0,40}\bsuppressed\b|\bspells? can'?t be cast\b/i.test(t), "Generic/Marker/MarkerBubbleLoop"],
+  // a warning when something comes in: a radar's sweep
+  [(n, t) => /\balarm\b/.test(n) || /\balert(?:s|ed)? you\b/i.test(t), "TMFX/Radar/Circle/Radar"],
+  // music, a song or a tune: notes
+  [(n) => /\b(?:song|tune|melody|music|chord|ballad|serenade|symphony|aria|hymn|lullaby)\b/.test(n), { square: "Generic/Template/Square/TemplateMusicNoteSquare", burst: "Generic/Template/Circle/TemplateMusicNoteCircle", aura: "Generic/Template/Circle/TemplateMusicNoteCircle" }],
+  // a charm over an area: hearts; fear: its dark circle
+  [(_n, t, _h, sc) => sc === "enchantment" && /\bcharmed\b/i.test(t), { square: "Generic/Template/Square/TemplateHeartSquare", burst: "Generic/Template/Circle/TemplateHeartCircle", aura: "Generic/Template/Circle/TemplateHeartCircle" }],
+  [(_n, t) => /\b(?:is|be|becomes?) frightened\b|\bfrightened condition\b/i.test(t), { square: "Generic/Template/Square/TemplateFearSquare", burst: "Generic/Template/Circle/TemplateFearCircle", aura: "Generic/Template/Circle/TemplateFearCircle", cone: "Generic/Template/Cone/001/TemplateCone5e001" }],
+  // a light: a glowing orb
+  [(n, t) => !/\bdark/.test(n) && /\bsheds? bright light\b|\bbright light in an?\b/i.test(t), "Generic/Marker/MarkerLightOrb"],
+  // the ground itself moved or shaped: cracking ground
+  [(n, _t, _h, _sc, kind) => kind !== "line" && /\b(?:earth|stone|ground|rock)\b/.test(n), "Generic/Impact/GroundCrackImpact_01"],
+  // plants that grow: plant growth
+  [(n, t) => /\b(?:plants?|vines?|trees?|grove|undergrowth|brambles?|thorns?)\b/.test(n) || /\b(?:plants?|vines?|undergrowth|brambles?|thorns?|roots)\b[^.]{0,40}\b(?:grow|sprout|spring|burst|twist|writhe|fill)/i.test(t), { square: "Generic/Nature/PlantGrowthSquare", line: "Generic/Nature/GroupVineNatureLoop", burst: "Generic/Nature/PlantGrowthRound", aura: "Generic/Nature/PlantGrowthRing" }],
+  // a wall of stone or rock: rocks falling into place
+  [(_n, _t, head, _sc, kind) => kind === "line" && /\b(?:stone|rock|earth)\b/i.test(head), "Generic/Traps/Falling_Rocks/FallingRocks01Top"],
+  // an illusion over an area: a shimmering refraction
+  [(_n, _t, _h, sc, kind) => sc === "illusion" && kind !== "cone" && kind !== "line", "Generic/Template/Circle/Aura/Aura004/Aura004_Outward"],
+  // a ward or a blessing over an area (abjuration, or an aura that shields): a soft blue aura
+  [(_n, t, _h, sc, kind) => sc === "abjuration" && kind !== "cone" && kind !== "line" || kind === "aura" && /\bresistance to\b|\badvantage on (?:saving throws|[a-z]+ saving throws)\b|\bcan'?t be (?:charmed|frightened|possessed)\b/i.test(t), "Generic/Template/Circle/Aura/Aura003/Aura003Part01_Outward"]
+];
 var SCHOOL_COLOUR = { abjuration: "Blue", conjuration: "Yellow", divination: "Blue", enchantment: "Pink", evocation: "Red", illusion: "Purple", necromancy: "Green", transmutation: "Yellow" };
 var BUFF_COLOUR = { abjuration: "BlueTeal", conjuration: "OrangeYellow", divination: "Blue", enchantment: "PinkYellow", evocation: "OrangeYellow", illusion: "BluePurple", necromancy: "GreenPurple", transmutation: "GreenYellow" };
 var rel = (f) => {
   const i = f.path.indexOf("Library/");
   return i < 0 || !(f.remote || /JB2A/i.test(f.path)) ? null : f.path.slice(i + 8);
 };
-function packFile(prefix, files, lasting2 = false, bolt = false, fire = false) {
+function packFile(prefix, files, lasting2 = false, bolt2 = false, fire = false) {
   let best = null, top = -Infinity;
   for (const f of files) {
     const r = rel(f);
@@ -3327,7 +5308,7 @@ function packFile(prefix, files, lasting2 = false, bolt = false, fire = false) {
     if (!lasting2 && /Loop/.test(name)) s -= 1;
     if (/_30ft|_60ft/.test(name)) s += 1;
     if (/_01_|Regular/.test(name)) s += 0.5;
-    if (/Beam|Projectile|Missile/.test(name)) s += bolt ? 2 : -3;
+    if (/Beam|Projectile|Missile/.test(name)) s += bolt2 ? 2 : -3;
     if (fire && /Orange|Yellow|Red/.test(name)) s += 1;
     if (s > top) {
       top = s;
@@ -3340,16 +5321,12 @@ function fiveEFile(name, text, school, area, files) {
   const n = name.trim().toLowerCase().replace(/[’`]/g, "'");
   const t = String(text ?? "");
   const lasting2 = !!area?.lasting;
-  let bolt = area?.target === "bolt";
+  let bolt2 = area?.target === "bolt";
   const fiery = /\bfire|flame|burn/i.test(n);
-  const own = (p) => packFile(p, files, lasting2, bolt, fiery);
+  const own = (p) => packFile(p, files, lasting2, bolt2, fiery);
   const alias = ALIASES[n];
   if (alias) {
     const f = own(alias);
-    if (f) return f;
-  }
-  for (const [re, p] of ABILITY_LOOKS) if (re.test(n)) {
-    const f = own(p);
     if (f) return f;
   }
   const folder = n.replace(/[^a-z0-9 ]/g, "").split(" ").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("_");
@@ -3357,11 +5334,15 @@ function fiveEFile(name, text, school, area, files) {
     const f = own(`${lv}/${folder}/`) ?? own(`${lv}/${folder.replace(/_Of_|_The_/g, (m) => m.toLowerCase())}/`);
     if (f) return f;
   }
+  for (const [re, p] of ABILITY_LOOKS) if (re.test(n)) {
+    const f = own(p);
+    if (f) return f;
+  }
   const sc = String(school ?? "").trim().toLowerCase();
   const kind = !area ? "on" : area.target === "bolt" ? "bolt" : area.target || area.self ? "on" : area.shape === "cone" ? "cone" : area.shape === "line" || area.shape === "wall" ? "line" : area.shape === "cube" ? "square" : area.shape === "emanation" && (lasting2 || /\baura\b|\bpresence\b|\bnimbus\b|\bshroud\b|\bfield\b/.test(n)) ? "aura" : "burst";
   const hurts = /\d+d\d+[^.]{0,60}?\b[a-z]+ damage\b/i.test(t) || /\b\d+(?:\s*\([^)]*\))?\s+[a-z]+ damage\b/i.test(t);
-  bolt = kind === "bolt";
-  if (!hurts && /(?<!can['’]?t |cannot )\bregains? (?:a number of |\d+(?:d\d+)?(?:\s*\+\s*\d+)? )?hit points\b|\brestores? [^.]*hit points\b/i.test(t)) {
+  bolt2 = kind === "bolt";
+  if (!hurts && /(?<!can['’]?t |cannot )\bregains? (?:a number of |\d+(?:d\d+)?(?:\s*\+\s*\d+)? )?hit points?\b|\brestores? [^.]*hit points\b/i.test(t)) {
     const f = own(kind === "aura" || kind === "burst" || kind === "square" ? "Generic/Healing/HealingAbility_02_Regular_GreenOrange" : "Generic/Healing/HealingAbility_01_Green");
     if (f) return f;
   }
@@ -3393,6 +5374,13 @@ function fiveEFile(name, text, school, area, files) {
     const harm = /\bsaving throw\b|\bdisadvantage\b|\bcurse/i.test(t) && !/\badvantage on\b(?![^.]*\bagainst you\b)/i.test(t.slice(0, 300));
     const f = harm ? own("Generic/Conditions/Curse01/") : own(`Generic/On_Token/Buff/Ontoken_Buff001_001_${BUFF_COLOUR[sc] ?? "Blue"}`) ?? own("Generic/Conditions/Boon01/");
     if (f) return f;
+  }
+  if (!hurts && kind !== "on" && kind !== "bolt") {
+    const head = `${n} ${t.slice(0, 400)}`;
+    for (const [does, p] of AREA_DOES) if (does(n, t, head, sc, kind)) {
+      const f = own(typeof p === "string" ? p : p[kind] ?? p.burst ?? "");
+      if (f) return f;
+    }
   }
   if (kind === "cone") {
     const f = own("Generic/Template/Cone/001/TemplateCone5e001");
@@ -3462,7 +5450,7 @@ var WEAPONS = [
   [/\bbites?\b|\bjaws\b|\bfangs?\b|\bteeth\b|\btooth\b|\bmaw\b|\bbeaks?\b|\bpeck\b|\bproboscis\b|\bgnash\w*\b|\bdeath roll\b|\bflytrap\b|\bblood drain\b|\bmandibles\b|\bswallow\b|\bengulf\b/, "Generic/Creature/Bite", false],
   [/\bclaws?\b|\bclawed\b|\bscratch\b|\btalons?\b|\brake\b|\braking\b|\brend\b|\bgouge\b|\bswipe\b|\bslash\b|\bgore\b|\bhorns?\b|\bantlers\b|\btusks?\b|\bsting(?:er)?\b|\btentacles?\b|\btendrils?\b|\bconstrict\w*\b|\bgrasp\w*\b|\bgrab\w*\b|\bsmother\b|\battach\b|\bforelegs?\b|\blegs?\b|\bbeard\b|\bsnaky hair\b|\bsnake hair\b|\bravage\b|\bpinions?\b/, "Generic/Creature/Claw/", false]
 ];
-function attackFile(name, text, files, defaults, bolt, ranged) {
+function attackFile(name, text, files, defaults, bolt2, ranged) {
   const said = /\bdamage\b/i.test(text) ? text : text.replace(/\b(acid|cold|fire|force|lightning|necrotic|poison|psychic|radiant|thunder)\b(?!\s+damage)(?=\s*(?:[.,;]|$|\+|and\b|or\b))/gi, "$1 damage");
   const magical = elementsOf(name, said).length > 0;
   const pick = (prefix) => {
@@ -3490,7 +5478,7 @@ function attackFile(name, text, files, defaults, bolt, ranged) {
     if (f) return f;
   }
   if (magical) {
-    const b = bolt(said);
+    const b = bolt2(said);
     if (b) return b;
   }
   return pick(ranged ? defaults.ranged : defaults.melee);
@@ -3742,8 +5730,8 @@ function multiOf(text, attacks) {
   }
   return out;
 }
-var norm = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s*[/‐–-]\s*/g, "-").replace(/\s+/g, " ").trim();
-var bare = (s) => norm(s.replace(/\([^)]*\)/g, "").replace(/[\s.:;,*]+$/g, ""));
+var norm2 = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s*[/‐–-]\s*/g, "-").replace(/\s+/g, " ").trim();
+var bare = (s) => norm2(s.replace(/\([^)]*\)/g, "").replace(/[\s.:;,*]+$/g, ""));
 var esc2 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+").replace(/'/g, "['\u2019]").replace(/-/g, "\\s*[/\u2010\u2013-]\\s*");
 function abilityLinksOf(entries) {
   const units = entries.map((u) => ({ name: u.name.replace(/[*_]/g, "").replace(/[\s.:]+$/, "").trim(), text: u.text.replace(/[*_]/g, "") })).filter((u) => u.name);
@@ -3757,7 +5745,7 @@ function abilityLinksOf(entries) {
       continue;
     }
     if (!u.e || /spellcasting/i.test(u.name)) continue;
-    out.push({ key: "ability:" + norm(u.name), name: u.name, ability: u.text, ...u.e.plain === "attack" ? { attack: true } : {} });
+    out.push({ key: "ability:" + norm2(u.name), name: u.name, ability: u.text, ...u.e.plain === "attack" ? { attack: true } : {} });
   }
   return out;
 }
@@ -3766,7 +5754,7 @@ var SpellNames = class {
   byName = /* @__PURE__ */ new Map();
   constructor(links) {
     for (const l of links) {
-      const n = norm(l.name);
+      const n = norm2(l.name);
       if (n.length >= 3 && !this.byName.has(n)) this.byName.set(n, l);
     }
     const names = [...this.byName.keys()].sort((a, b) => b.length - a.length);
@@ -3797,7 +5785,7 @@ var SpellNames = class {
     this.re.lastIndex = 0;
     for (let m; m = this.re.exec(text); ) {
       const start = m.index + m[1].length, name = m[2];
-      const link = this.byName.get(norm(name));
+      const link = this.byName.get(norm2(name));
       if (link) out.push({ start, end: start + name.length, link });
       if (name.length === 0) this.re.lastIndex++;
     }
@@ -3895,7 +5883,7 @@ var StatblockLinker = class {
       const u = this.bare.get(el);
       if (!u || !like(bare2(u.name))) continue;
       const e = abilityEntry(u.name, u.text);
-      if (e) return { key: "ability:" + norm(u.name), name: u.name, ability: u.text, ...e.plain === "attack" ? { attack: true } : {} };
+      if (e) return { key: "ability:" + norm2(u.name), name: u.name, ability: u.text, ...e.plain === "attack" ? { attack: true } : {} };
     }
     return null;
   }
@@ -4039,7 +6027,7 @@ var StatblockLinker = class {
             const many = loose.get(unit) === true;
             for (const f of names.find(text)) {
               const said = text.slice(f.start, f.end);
-              if (t !== null && (norm(f.link.name) === norm(t) || norm(said) === norm(t)) || many && /\s/.test(said.trim())) hits.push({ node: n, ...f });
+              if (t !== null && (norm2(f.link.name) === norm2(t) || norm2(said) === norm2(t)) || many && /\s/.test(said.trim())) hits.push({ node: n, ...f });
             }
             continue;
           }
@@ -4289,7 +6277,7 @@ var StatblockLinker = class {
             why.push(`${u.name}: no button (an attack, and attack buttons are off for this creature: rolling is off, or it's a player's and rolling is for NPCs only; and animations for attacks are off)`);
             continue;
           }
-          const link = { key: "ability:" + norm(u.name), name: u.name, ability: u.text, ...ae.plain === "attack" ? { attack: true } : {} };
+          const link = { key: "ability:" + norm2(u.name), name: u.name, ability: u.text, ...ae.plain === "attack" ? { attack: true } : {} };
           const prev = u.anchor.previousSibling;
           if (prev?.instanceOf(Element) && prev.classList.contains(CAST_BTN)) {
             if (prev.classList.contains("is-ability")) {
@@ -4806,8 +6794,8 @@ function placedLight(e, light, box, tokenAt, ppf = 0) {
   const darkFeet = ppf > 0 && (e.shape === "radius" || e.shape === "emanation") ? Math.round(box.w / 2 / ppf) : e.shape === "cube" && ppf > 0 ? Math.round(box.w / 2 / ppf) : light.dim;
   const coneReach = e.shape === "cone" ? e.size / Math.cos(Math.min(170, Math.max(1, e.angle ?? 53.13)) / 2 * Math.PI / 180) : 0;
   const fill = e.shape === "radius" || e.shape === "emanation" ? darkFeet : e.shape === "cone" ? Math.min(coneReach, e.size * 3) : 0;
-  const bright = Math.max(0, Math.min(light.bright, light.dim), Math.round(fill));
-  const emission = dark ? { bright: 0, dim: Math.max(1, darkFeet), color: light.colour || DARKNESS_COLOUR, intensity: 1, animation: "none", sourceRadius: 1, darkness: true, kind: "darkness" } : { bright, dim: Math.max(light.bright, light.dim, bright, 1), color: light.colour || LIGHT_COLOUR, intensity: 1, animation: "magic", sourceRadius: 1, kind: "magical" };
+  const bright2 = Math.max(0, Math.min(light.bright, light.dim), Math.round(fill));
+  const emission = dark ? { bright: 0, dim: Math.max(1, darkFeet), color: light.colour || DARKNESS_COLOUR, intensity: 1, animation: "none", sourceRadius: 1, darkness: true, kind: "darkness" } : { bright: bright2, dim: Math.max(light.bright, light.dim, bright2, 1), color: light.colour || LIGHT_COLOUR, intensity: 1, animation: "magic", sourceRadius: 1, kind: "magical" };
   const place = placeOf(e, tokenAt);
   if (e.shape === "cone") {
     const deg = (place.dir ?? 0) * 180 / Math.PI + 90;
@@ -4896,7 +6884,7 @@ function storeMatters(now, before) {
   return false;
 }
 var isCanvas = (c) => !!c && typeof c.instanceOf === "function" && c.instanceOf(HTMLCanvasElement);
-var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", drawnStyle: "smooth", pixelsPerSquare: 8, markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 var byName = new Intl.Collator();
 function changedAt(f) {
   const st = f.stat;
@@ -5080,6 +7068,9 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     flip("toggle-online", "Atlas Online view on or off", () => this.settings.online, (v) => {
       this.settings.online = v;
     }, (v) => v ? "Atlas Online view: only what online players see." : "Atlas Online view off: animations and drawn effects shown.");
+    flip("toggle-pixel-look", "Combat+ look: Pixel or Smooth", () => this.settings.drawnStyle === "pixel", (v) => {
+      this.settings.drawnStyle = v ? "pixel" : "smooth";
+    }, (v) => `${v ? "Pixel" : "Smooth"} look.`);
     flip("toggle-effects", "Spell effects (animations) on or off", () => this.settings.animations, (v) => {
       this.settings.animations = v;
     }, (v) => `spell effects ${v ? "on" : "off"}.`);
@@ -7196,6 +9187,12 @@ ${text}`);
     return null;
   }
   /** A cone's angle when its spell doesn't say: the one set in the settings, else the game system's (Atlas's). */
+  /** Whether cones end round (Atlas's game system says; round unless it makes them flat, as Atlas does). */
+  coneRound() {
+    const t = this.atlasTab();
+    if (t) this.scaleOf(t);
+    return this.atlasSystem?.coneRound ?? true;
+  }
   coneAngle(fromAtlas = false) {
     if (!fromAtlas && this.settings.coneAngle > 0) return this.settings.coneAngle;
     const t = this.atlasTab();
@@ -7625,6 +9622,8 @@ ${text}`);
           pp = new PixiPainter(kit, t.viewport, t.renderer, world, (path) => this.readFile(path), () => this.wake(), giveUp);
           this.pixiPainters.set(t.view, pp);
         }
+        pp.pixel = this.settings.drawnStyle === "pixel";
+        pp.pixelsPerSquare = this.settings.pixelsPerSquare > 1 ? this.settings.pixelsPerSquare : 8;
         const px = pp, map = this.mapOf(t), pl2 = this.placing;
         const aim = this.settings.showAim && pl2 && pl2.tab.view === t.view ? pl2.preview : null;
         let fine = true;
@@ -8031,6 +10030,10 @@ ${text}`);
     if (d.why) r.why = d.why;
     else delete r.why;
     delete r.own;
+    if (!saved && c?.push && !c.push.at?.[token]) {
+      const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
+      if (t) this.pushNow(t, c.name, c.push.dist, c.push.from, c.push.r, [token], c);
+    }
     this.saveSoon();
     this.wake();
   }
@@ -8315,8 +10318,7 @@ ${text}`);
         if (!e.measure || !this.atlasCount(t, e.measure) || age < 300 && !this.atlasCount(t, e.measure).length) continue;
       }
       this.toCatch.delete(id);
-      this.catchIn(e);
-      this.pushCaught(e, t);
+      if (!this.catchIn(e)) this.pushCaught(e, t);
     }
   }
   /** A token of this size put on the grid as Atlas has them (an odd-sized one's middle in a square's, an even one's on a corner). */
@@ -8354,21 +10356,60 @@ ${text}`);
     st.moveToken(id, to.x, to.y);
     return true;
   }
-  /** A spell that pushes or pulls, just cast: those in its area move (not its caster), away from or towards where it comes from. */
-  pushCaught(e, t) {
-    if (!e.push || e.bolt || e.on || e.outline || e.id === "preview") return;
+  /** A spell that pushes or pulls, just cast: those in its area it can move (not its caster), and from where. */
+  pushOf(e, t) {
+    if (!e.push || e.bolt || e.on || e.outline || e.id === "preview") return null;
     const own = e.token ? this.tokenOf(t, e.token) : null;
     const from = own ? { x: own.x, y: own.y } : e.at;
-    let n = 0;
+    const ids = [];
     for (const id of this.insideOf(t, e)) {
       if (id === e.token || id === e.caster) continue;
       const k = this.tokenOf(t, id);
       if (!k) continue;
       if (!own && Math.hypot(k.x - from.x, k.y - from.y) <= k.r + 1) continue;
-      if (this.shove(t, id, from, e.push, own?.r ?? 0)) n++;
+      ids.push(id);
     }
-    if (n) new import_obsidian4.Notice(`${e.name}: ${e.push > 0 ? "pushed" : "pulled"} ${n} creature${n === 1 ? "" : "s"} ${Math.abs(e.push)} ${unitLabel()}. Ctrl+Z puts each back.`);
+    return { from, r: own?.r ?? 0, ids };
+  }
+  /** A spell that pushes or pulls, not rolled: everyone in its area moves (whether they saved is yours to judge). */
+  pushCaught(e, t) {
+    const p = this.pushOf(e, t);
+    if (!p || !e.push) return;
+    this.pushNow(t, e.name, e.push, p.from, p.r, p.ids);
+  }
+  /** These pushed (or pulled) now; where each stood kept on its card, to put back. How many moved. */
+  pushNow(t, name, dist, from, r, ids, card) {
+    let n = 0;
+    for (const id of ids) {
+      const k = this.tokenOf(t, id);
+      if (!k) continue;
+      const was = { x: k.x, y: k.y };
+      if (this.shove(t, id, from, dist, r)) {
+        n++;
+        if (card?.push) (card.push.at ??= {})[id] = was;
+      }
+    }
+    if (n) new import_obsidian4.Notice(`${name}: ${dist > 0 ? "pushed" : "pulled"} ${n} creature${n === 1 ? "" : "s"} ${Math.abs(dist)} ${unitLabel()}. Ctrl+Z puts each back.`);
+    if (card) this.saveSoon();
     this.wake();
+    return n;
+  }
+  /**
+   * A push once its rolls are in: only those that failed their save or were hit. A save yours or a player's to
+   * judge waits: marking a player's save failed on the card pushes them then.
+   */
+  pushRolled(t, cardId, name, dist, from, r, ids, roll) {
+    const rows = roll?.rows ?? [];
+    const out = (id) => rows.find((x) => x.id === id)?.outcome;
+    const go = ids.filter((id) => {
+      const o = out(id);
+      return o !== void 0 && o !== "saved" && o !== "miss" && o !== "fumble" && o !== "unknown";
+    });
+    const wait = ids.filter((id) => out(id) === "unknown");
+    const card = this.settings.caught.find((c) => c.id === cardId);
+    if (card) card.push = { from, dist, r };
+    this.pushNow(t, name, dist, from, r, go, card);
+    if (wait.length) new import_obsidian4.Notice(`${name}: ${wait.length} creature${wait.length === 1 ? "" : "s"} not ${dist > 0 ? "pushed" : "pulled"} yet, their save yours to judge. Mark a player's save failed on the card and they move; anyone else, move by hand if they fail.`, 8e3);
   }
   /** The caster's level, where its statblock's note gives one (its properties: level, or a class with a number): for spells that grow with it. */
   levelOf(t, token) {
@@ -8410,9 +10451,13 @@ ${text}`);
       this.toldPlayers = true;
       new import_obsidian4.Notice(`Combat+: ${this.tokenName(t, casterId)} is a player character and rolling is set to NPCs only, so they roll their own. Settings \u2192 Rolling \u2192 Everyone rolls for them too.`, 8e3);
     }
+    const m0 = pending.more;
+    const rolled = !!(target && this.rollsFor(t, casterId) && pending.roll);
     if (target && this.rollsFor(t, casterId) && pending.roll) {
       const after = pending.roll.after;
-      void this.rollOn(t, uid(), pending.name, pending.roll, [target], casterId).then((roll) => {
+      const rid = uid();
+      void this.rollOn(t, rid, pending.name, pending.roll, [target], casterId).then((roll) => {
+        if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target], roll), 350);
         if (!after) return;
         const o = roll?.rows[0]?.outcome;
         if (after.onHit && (o === "miss" || o === "fumble")) return;
@@ -8442,28 +10487,67 @@ ${text}`);
         if (fx) this.castTarget(fx, plain);
       }, 220 + i * 90));
     }
-    if (m.push && caster) window.setTimeout(() => {
+    if (m.push && caster && !rolled) window.setTimeout(() => {
       if (this.shove(t, target, caster, m.push ?? 0)) this.wake();
     }, 350);
   }
+  /**
+   * A spell whose area only picked who it touched (Slow, Fear, Hypnotic Pattern): now on each creature it affected,
+   * in its look, lasting till taken off (the creature saves, the spell ends). Creatures with no token: on the card only.
+   */
+  stickOn(t, e, ids) {
+    for (const id of ids) {
+      const k = this.tokenOf(t, id);
+      if (!k) continue;
+      const fx = {
+        id: uid(),
+        map: e.map,
+        name: e.name,
+        shape: "emanation",
+        size: 0,
+        at: { x: k.x, y: k.y },
+        token: id,
+        on: true,
+        lasting: true,
+        started: Date.now(),
+        colour: e.colour,
+        ...e.colour2 ? { colour2: e.colour2 } : {},
+        ...e.alpha ? { alpha: e.alpha } : {},
+        ...e.look ? { look: e.look } : {},
+        ...e.caster ? { caster: e.caster } : {},
+        ...e.rollBy ? { rollBy: e.rollBy } : {},
+        ...e.motion ? { motion: e.motion } : {},
+        // (an animation's spell: the pack's one for a creature; Combat+'s own look otherwise; Atlas's area only: its look)
+        ...e.file && e.stickFile && e.draw !== "area" ? { file: e.stickFile } : {},
+        ...e.draw ? { draw: e.draw } : {}
+      };
+      this.cast(fx);
+    }
+  }
   /** An instant spell (Fireball) just went off: the creatures it hit, on a card. */
   catchIn(e) {
-    if (e.lasting || e.bolt || e.outline || e.on) return;
+    if (e.lasting || e.bolt || e.outline || e.on) return false;
     const tr = this.atlasTabs().find((x) => this.mapOf(x) === e.map);
     if (tr && this.rollsFor(tr, e.rollBy ?? e.caster) && e.roll) {
       const t2 = tr;
       const ids2 = this.insideOf(t2, e);
-      if (ids2.length) void this.rollOn(t2, e.id, e.name, e.roll, ids2, e.rollBy ?? e.caster);
-      return;
+      const push = this.pushOf(e, t2);
+      if (ids2.length) void this.rollOn(t2, e.id, e.name, e.roll, ids2, e.rollBy ?? e.caster).then((roll) => {
+        if (e.sticks) this.stickOn(t2, e, roll ? roll.rows.filter((r) => r.outcome === "failed" || r.outcome === "unknown").map((r) => r.id) : ids2);
+        if (push && e.push) this.pushRolled(t2, e.id, e.name, e.push, push.from, push.r, push.ids, roll);
+      });
+      return true;
     }
-    if (!this.settings.markCreatures) return;
     const t = this.atlasTabs().find((x) => this.mapOf(x) === e.map);
-    if (!t) return;
+    if (!t) return false;
     const ids = this.insideOf(t, e);
-    if (!ids.length) return;
-    if (this.settings.caught.some((c) => c.id === e.id)) return;
+    if (!ids.length) return false;
+    if (e.sticks) this.stickOn(t, e, ids);
+    if (!this.settings.markCreatures) return false;
+    if (this.settings.caught.some((c) => c.id === e.id)) return false;
     this.settings.caught.push({ id: e.id, map: e.map, name: e.name, tokens: ids.map((id) => ({ id, name: this.tokenName(t, id) })) });
     this.saveSoon();
+    return false;
   }
   /**
    * Atlas's own window for one of its areas (its handle clicked): the spell's part of it, under Atlas's choices. For
@@ -8810,6 +10894,13 @@ ${text}`);
     else r.why = r.onSave.why;
     delete r.onSave;
     delete r.temp;
+    const was = c.push?.at?.[rowId];
+    if (was) {
+      const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
+      const st = t?.store.getState();
+      if (typeof st?.moveToken === "function") st.moveToken(rowId, was.x, was.y);
+      delete c.push.at[rowId];
+    }
     const k = `${c.map}|${rowId}`;
     this.settings.legendary[k] = (this.settings.legendary[k] ?? 0) + 1;
     this.saveSoon();
@@ -9742,11 +11833,11 @@ ${text}`);
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(safe.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join(""), 128, 134);
-    const blob = await new Promise((res) => c.toBlob(res, "image/png"));
-    if (!blob) return "";
+    const blob2 = await new Promise((res) => c.toBlob(res, "image/png"));
+    if (!blob2) return "";
     try {
       for (const part of ["Spell Effects", folder]) if (!this.app.vault.getAbstractFileByPath(part)) await this.app.vault.createFolder(part);
-      await this.app.vault.createBinary(path, await blob.arrayBuffer());
+      await this.app.vault.createBinary(path, await blob2.arrayBuffer());
     } catch {
       if (!this.app.vault.getAbstractFileByPath(path)) return "";
     }
@@ -10083,7 +12174,7 @@ ${text}`);
       const map = this.mapOf(tab);
       const sc = this.scaleOf(tab);
       const p = aims2 || needsCaster ? q : inRange(q);
-      const base = { id, map, ...casterToken ? { rollBy: casterToken } : {}, name: pending.name, shape: a.shape, size: a.size, ...a.width ? { width: a.width } : {}, ...a.shape === "cone" ? { angle: a.angle ?? this.coneAngle() } : {}, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, lasting: a.lasting, started: Date.now(), ...pending.file ? { file: pending.file } : {}, ...pending.light && id !== "preview" ? { light: { ...pending.light } } : {}, ...condsOf(pending) };
+      const base = { id, map, ...casterToken ? { rollBy: casterToken } : {}, name: pending.name, shape: a.shape, size: a.size, ...a.width ? { width: a.width } : {}, ...a.shape === "cone" ? { angle: a.angle ?? this.coneAngle(), ...this.coneRound() ? { coneRound: true } : {} } : {}, ...a.sticks && !a.lasting ? { sticks: true, ...pending.stickFile ? { stickFile: pending.stickFile } : {} } : {}, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, lasting: a.lasting, started: Date.now(), ...pending.file ? { file: pending.file } : {}, ...pending.light && id !== "preview" ? { light: { ...pending.light } } : {}, ...condsOf(pending) };
       const c = this.placing?.caster;
       if (needsCaster && !c) {
         const tok = this.tokenAt(tab, p);
@@ -10190,7 +12281,7 @@ ${text}`);
   castAt(tab, pending, casterToken, done = 0) {
     const a = pending.area;
     let by = casterToken;
-    const bolt = a.target === "bolt";
+    const bolt2 = a.target === "bolt";
     const doc = tab.canvas.ownerDocument;
     const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: "sfx-hint" });
     const ct = casterToken ? this.tokenOf(tab, casterToken) : null;
@@ -10227,7 +12318,7 @@ ${text}`);
     };
     const say = () => {
       showAlts();
-      hint.textContent = `${pending.name}: ` + (bolt && !caster ? "click the caster (a token, or a spot)   \xB7   Esc to stop" : a.self ? "click the caster\u2019s token   \xB7   Esc to stop" : pending.sequence?.length && total > 1 ? `attack ${Math.min(total, count2 + 1)} of ${total}: ${(() => {
+      hint.textContent = `${pending.name}: ` + (bolt2 && !caster ? "click the caster (a token, or a spot)   \xB7   Esc to stop" : a.self ? "click the caster\u2019s token   \xB7   Esc to stop" : pending.sequence?.length && total > 1 ? `attack ${Math.min(total, count2 + 1)} of ${total}: ${(() => {
         const al = altsNow();
         return al ? (choice === null ? `${al.map((o) => o.name).join(" or ")} (by distance)` : al[choice % al.length].name) + "   \xB7   Tab, a number key or the buttons below to switch" : pending.sequence[Math.min(count2, pending.sequence.length - 1)].name;
       })()}   \xB7   click a target   \xB7   Esc when done` : total > 1 ? `click target ${Math.min(total, count2 + 1)} of ${total} (the same one again for more than one on it)   \xB7   Esc when done` : count2 ? "click another target, or Esc / right-click when done" : "click a target (a creature, or a spot)   \xB7   Esc to stop");
@@ -10266,7 +12357,7 @@ ${text}`);
         return;
       }
       if (e.button !== 0) return;
-      if (bolt && !caster) {
+      if (bolt2 && !caster) {
         const tok = this.tokenAt(tab, p);
         caster = tok ? { x: tok.x, y: tok.y } : this.snapPoint(tab, p, e);
         if (tok) {
@@ -10351,13 +12442,13 @@ ${text}`);
   /** A targeted spell's effect: on the token at `p` (or the spot), or a bolt from `caster` to it. */
   targetEffect(tab, pending, caster, id, p, on) {
     const a = pending.area;
-    const bolt = a.target === "bolt";
+    const bolt2 = a.target === "bolt";
     const tok = on ? (() => {
       const k = this.tokenOf(tab, on);
       return k ? { ...k, id: on } : null;
     })() : this.tokenAt(tab, p);
     const base = { id, map: this.mapOf(tab), name: pending.name, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, started: Date.now(), ...pending.file ? { file: pending.file } : {}, ...condsOf(pending) };
-    if (bolt) {
+    if (bolt2) {
       if (!caster) return null;
       const to = tok ? { x: tok.x, y: tok.y } : p;
       const len = Math.hypot(to.x - caster.x, to.y - caster.y) / pxPerFoot(this.scaleOf(tab));
@@ -10533,7 +12624,7 @@ ${text}`);
     };
     const aim = (e, p) => {
       const q = this.snapPoint(tab, p, e);
-      return round || !pts.length ? q : within2(pts, q, max());
+      return round || !pts.length ? q : within(pts, q, max());
     };
     const move = (e) => {
       const p = toWorld(e);
@@ -10673,11 +12764,13 @@ ${text}`);
    * rules make cones flat), so the add-on's cone and Atlas's are the same shape. True: changed.
    */
   fitCone(e, t = this.atlasTab()) {
-    if (e.shape !== "cone" || !t || !this.areasOn(t) || e.draw === "animation" || e.on || e.bolt || e.outline) return false;
+    if (e.shape !== "cone" || !t || e.bolt || e.outline) return false;
     this.scaleOf(t);
-    const angle = this.atlasSystem?.cone ?? CONE_ANGLE, round = this.atlasSystem?.coneRound ?? true;
+    const round = this.atlasSystem?.coneRound ?? true;
+    const area = this.areasOn(t) && e.draw !== "animation" && !e.on;
+    const angle = area ? this.atlasSystem?.cone ?? CONE_ANGLE : e.angle;
     if (e.angle === angle && !!e.coneRound === round) return false;
-    e.angle = angle;
+    if (angle !== void 0) e.angle = angle;
     if (round) e.coneRound = true;
     else delete e.coneRound;
     return true;
@@ -10938,6 +13031,14 @@ function lookPicker(anim, colourEl, c) {
   drawn.title = "Drawn by the add-on in your colours: no animation file";
   const dt = drawn.createDiv({ cls: "sfx-thumb" });
   const sample = drawnSample(dt, c.shape, c.colour, c.colour2, c.alpha, c.angle, c.motion);
+  try {
+    const spec = { shape: c.shape, angle: c.angle, coneRound: c.coneRound, look: c.look, roll: c.roll, name: c.name, colour: c.colour, colour2: c.colour2, alpha: c.alpha };
+    const th = P.settings.drawnStyle === "pixel" ? pixelThumb(spec) : lookThumb(spec);
+    th.addClass("sfx-look-thumb");
+    dt.appendChild(th);
+    sample.addClass("sfx-under-thumb");
+  } catch {
+  }
   dt.createSpan({ cls: "sfx-badge", text: "Custom" });
   drawn.createSpan({ cls: "sfx-tile-name", text: "Drawn" });
   drawn.onclick = () => c.set({ file: void 0 }, true);
@@ -11353,6 +13454,9 @@ var EditModal = class _EditModal extends import_obsidian4.Modal {
       app: this.app,
       plugin: P,
       name: fx.name,
+      coneRound: !!fx.coneRound,
+      look: fx.look,
+      roll: fx.roll,
       shape: fx.shape,
       angle: fx.angle,
       size: fx.size,
@@ -11543,7 +13647,8 @@ var CastModal = class extends import_obsidian4.Modal {
         ...r?.round ? { round: true } : {},
         ...r?.blocks ?? a?.blocks ? { blocks: r?.blocks ?? a?.blocks } : {},
         ...(r ? r.target : a?.target) ? { target: r ? r.target : a?.target } : {},
-        ...(r ? r.self : a?.self) ? { self: true } : {}
+        ...(r ? r.self : a?.self) ? { self: true } : {},
+        ...r?.sticks ?? a?.sticks ? { sticks: true } : {}
       };
       if (this.area.target === "on" && !r) this.area.size = a?.size ?? 0;
       const five = !r && P.systemOf().startsWith("builtin:dnd5e") ? fiveEFile(c.name, entry?.descFull ?? entry?.desc, entry?.school, this.area, P.files) : null;
@@ -11553,15 +13658,15 @@ var CastModal = class extends import_obsidian4.Modal {
         const spec = rollSpecOf(text);
         const ranged = !!spec && (!!spec.ranged || spec.short !== void 0 && spec.reach === void 0);
         this.area = { shape: "line", size: squares(6), width: square(), from: "caster", lasting: false, target: "bolt" };
-        const bolt = this.area;
-        this.file = r?.file ?? attackFile(c.name, text, P.files, { melee: MELEE_DEFAULTS[P.settings.attackMelee] ?? "", ranged: RANGED_DEFAULTS[P.settings.attackRanged] ?? "" }, (said2) => fiveEFile(c.name, said2, void 0, bolt, P.files), ranged)?.path;
+        const bolt2 = this.area;
+        this.file = r?.file ?? attackFile(c.name, text, P.files, { melee: MELEE_DEFAULTS[P.settings.attackMelee] ?? "", ranged: RANGED_DEFAULTS[P.settings.attackRanged] ?? "" }, (said2) => fiveEFile(c.name, said2, void 0, bolt2, P.files), ranged)?.path;
       }
       if (r?.colour) this.colour = r.colour;
       this.colour2 = r?.colour2;
       this.alpha = r?.alpha;
       this.motion = r?.motion;
       if (!this.file && !r?.colour) {
-        const pal = paletteOf(c.name, entry?.descFull ?? entry?.desc, entry?.school);
+        const pal = paletteOf2(c.name, entry?.descFull ?? entry?.desc, entry?.school);
         if (pal) {
           this.colour = pal.colour;
           this.colour2 = r?.colour2 ?? pal.colour2;
@@ -11885,6 +13990,11 @@ var CastModal = class extends import_obsidian4.Modal {
       this.area.lasting = v;
       this.render();
     });
+    if (!this.area.target && !this.area.lasting) toggle("Stays on those it affects", !!this.area.sticks, (v) => {
+      if (v) this.area.sticks = true;
+      else delete this.area.sticks;
+      this.render();
+    }, "The area shows as it\u2019s cast, then the spell stays on each creature that fails its save, till you end it on them");
     toggle("Snap to grid", P.settings.snap, () => {
       void P.toggleSnap();
     }, "Areas land on grid corners, sizes go in whole squares (Alt: the other way)");
@@ -11923,6 +14033,9 @@ var CastModal = class extends import_obsidian4.Modal {
       app: this.app,
       plugin: P,
       name: this.name === "Effect" ? "" : this.name,
+      coneRound: P.coneRound(),
+      look: this.look || void 0,
+      roll: rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc) ?? void 0,
       shape: this.area.shape,
       angle: this.area.angle ?? P.coneAngle(),
       size: this.area.size,
@@ -12036,7 +14149,7 @@ var CastModal = class extends import_obsidian4.Modal {
   }
   /** The choices made here, to be remembered. */
   memo() {
-    return { unit: unitNow(), more: this.kept(), ...this.motion ? { motion: this.motion } : {}, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, shape: this.area.shape, size: this.area.size, ...this.area.width ? { width: this.area.width } : {}, ...this.area.angle ? { angle: this.area.angle } : {}, from: this.area.from, lasting: this.area.lasting, light: this.light, ...this.area.ring ? { ring: this.area.ring } : {}, ...this.area.round ? { round: true } : {}, ...this.area.blocks ? { blocks: this.area.blocks } : {}, ...this.area.target ? { target: this.area.target } : {}, ...this.area.self ? { self: true } : {}, conditions: [...this.conditions], teleport: this.teleport, ...this.walkSet ? { walk: this.walk } : {}, look: this.look, atlas: { ...this.atlas } };
+    return { unit: unitNow(), more: this.kept(), ...this.motion ? { motion: this.motion } : {}, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, shape: this.area.shape, size: this.area.size, ...this.area.width ? { width: this.area.width } : {}, ...this.area.angle ? { angle: this.area.angle } : {}, from: this.area.from, lasting: this.area.lasting, ...this.area.sticks ? { sticks: true } : {}, light: this.light, ...this.area.ring ? { ring: this.area.ring } : {}, ...this.area.round ? { round: true } : {}, ...this.area.blocks ? { blocks: this.area.blocks } : {}, ...this.area.target ? { target: this.area.target } : {}, ...this.area.self ? { self: true } : {}, conditions: [...this.conditions], teleport: this.teleport, ...this.walkSet ? { walk: this.walk } : {}, look: this.look, atlas: { ...this.atlas } };
   }
   /** What is set up now, ready to place (its animation fetched first; a spell's choices remembered). */
   async pending() {
@@ -12046,6 +14159,14 @@ var CastModal = class extends import_obsidian4.Modal {
     const key = this.choice?.entry?.key ?? this.choice?.key ?? "effect";
     if (this.choice && !this.choice.stored) P.remember(key, this.memo());
     const range = this.range;
+    let stickFile;
+    if (this.area.sticks && !this.area.lasting && this.file) {
+      const f = fiveEFile(this.name, this.choice?.entry?.descFull ?? this.choice?.entry?.desc, this.choice?.entry?.school, { shape: "emanation", size: 0, from: "caster", lasting: true, target: "on" }, P.files);
+      if (f && await P.ensureFile(f.path)) {
+        stickFile = f.path;
+        P.indexVault();
+      }
+    }
     const spec = rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc);
     if (spec) {
       const lv = Number(this.choice?.entry?.level);
@@ -12063,7 +14184,7 @@ var CastModal = class extends import_obsidian4.Modal {
       if (this.choice?.entry?.plain === "attack" && /(?:^|\s)\+\d\b|\((?:uncommon|rare|very rare|legendary|artifact|artefact)\)|\bmagic(?:al)? (?:weapon|attack)/i.test(`${this.choice.name} ${this.choice.entry.descFull ?? ""}`)) spec.magic = true;
       if (this.conditions.length && spec.kind !== "damage" && !this.area.lasting) spec.conds = [...this.conditions];
     }
-    return { name: this.name, key, ...this.choice?.entry?.plain ? { plain: true } : {}, ...spec ? { roll: spec } : {}, ...hasMore(this.more) ? { more: { ...this.more } } : {}, ...this.motion ? { motion: this.motion } : {}, ...range ? { range } : {}, ...this.conditions.length && this.area.target !== "bolt" ? { conditions: [...this.conditions] } : {}, area: { ...this.area }, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, ...this.attach ? { attach: true } : {}, ...this.light ? { light: { ...this.light } } : {}, ...this.teleport > 0 ? { teleport: this.teleport } : {}, ...this.walk ? { walk: { ...this.walk } } : {}, ...this.look ? { look: this.look } : {}, ...Object.keys(this.atlas).length ? { atlas: { ...this.atlas } } : {} };
+    return { name: this.name, key, ...stickFile ? { stickFile } : {}, ...this.choice?.entry?.plain ? { plain: true } : {}, ...spec ? { roll: spec } : {}, ...hasMore(this.more) ? { more: { ...this.more } } : {}, ...this.motion ? { motion: this.motion } : {}, ...range ? { range } : {}, ...this.conditions.length && this.area.target !== "bolt" ? { conditions: [...this.conditions] } : {}, area: { ...this.area }, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, ...this.attach ? { attach: true } : {}, ...this.light ? { light: { ...this.light } } : {}, ...this.teleport > 0 ? { teleport: this.teleport } : {}, ...this.walk ? { walk: { ...this.walk } } : {}, ...this.look ? { look: this.look } : {}, ...Object.keys(this.atlas).length ? { atlas: { ...this.atlas } } : {} };
   }
   /**
    * Its Atlas area (Atlas 0.15 on, where the add-on uses Atlas's areas): Atlas's own choices for it (its look, its
@@ -12112,7 +14233,7 @@ var CastModal = class extends import_obsidian4.Modal {
    */
   morePicker(body) {
     const a = this.area, m = this.more;
-    const bolt = a.target === "bolt", aimed = !!a.target, wall = a.shape === "wall";
+    const bolt2 = a.target === "bolt", aimed = !!a.target, wall = a.shape === "wall";
     if (wall || this.teleport > 0) return;
     const box = body.createDiv({ cls: "sfx-more" });
     box.createDiv({ cls: "sfx-label", text: "Also" });
@@ -12137,14 +14258,14 @@ var CastModal = class extends import_obsidian4.Modal {
     }, 0);
     if (!a.self && a.from !== "caster" || aimed) {
       const steps = m.steps?.length ? ` More as the caster\u2019s level goes up (${m.steps.map(([lv, c]) => `${c} at level ${lv}`).join(", ")}), when cast from a statblock that gives its level.` : "";
-      const cr = new import_obsidian4.Setting(box).setName("How many").setDesc(((m.count ?? 1) > 1 || steps ? aimed ? `${bolt ? "Bolts" : "Targets"} to click, one after another; it stops by itself after the last.` : "Areas to place, one after another." : "One.") + steps);
+      const cr = new import_obsidian4.Setting(box).setName("How many").setDesc(((m.count ?? 1) > 1 || steps ? aimed ? `${bolt2 ? "Bolts" : "Targets"} to click, one after another; it stops by itself after the last.` : "Areas to place, one after another." : "One.") + steps);
       num3(cr, m.count ?? 1, (n) => {
         const k = Math.round(n);
         if (k > 1) m.count = Math.min(12, k);
         else delete m.count;
       }, 1);
     }
-    if (bolt) {
+    if (bolt2) {
       const ch = new import_obsidian4.Setting(box).setName("Leaps on").setDesc(m.chain ? `From its target on to the ${m.chain} nearest other creature${m.chain === 1 ? "" : "s"} within ${m.chainRange ?? 30} ${unitLabel()} of it.` : "Off: it stops at its target.");
       ch.addToggle((t) => t.setValue(!!m.chain).onChange((v) => {
         if (v) {
@@ -12165,7 +14286,7 @@ var CastModal = class extends import_obsidian4.Modal {
         });
       }
     }
-    if (!bolt && !a.self && a.lasting && (a.from === "point" || aimed) && !["cone", "line", "cube"].includes(a.shape)) {
+    if (!bolt2 && !a.self && a.lasting && (a.from === "point" || aimed) && !["cone", "line", "cube"].includes(a.shape)) {
       new import_obsidian4.Setting(box).setName("A thing that can be moved").setDesc(m.summon ? "It\u2019s put on the map as a token of its own, named after the spell, with its animation on it: drag it like any token (players can, online). Ending the spell takes it away." : "Off: it\u2019s an area on the map.").addToggle((t) => t.setValue(!!m.summon).onChange((v) => {
         if (v) m.summon = true;
         else delete m.summon;
@@ -12665,6 +14786,33 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
             await p.save();
           });
         });
+      }
+    });
+    anims.push({
+      name: "Combat+ look",
+      desc: "How spells with no animation file are drawn: Smooth (soft, glowing, always moving) or Pixel (chunky pixels and little pixel sprites, flickering like an old game).",
+      render: (st) => {
+        st.addDropdown((d) => d.addOptions({ smooth: "Smooth", pixel: "Pixel" }).setValue(s.drawnStyle).onChange((v) => {
+          void (async () => {
+            s.drawnStyle = v === "pixel" ? "pixel" : "smooth";
+            await p.save();
+            p.wake();
+            this.redraw();
+          })();
+        }));
+      }
+    });
+    if (s.drawnStyle === "pixel") anims.push({
+      name: "Pixels to a square",
+      desc: "How chunky the Pixel look is: fewer is chunkier.",
+      render: (st) => {
+        st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).setDynamicTooltip().onChange((v) => {
+          void (async () => {
+            s.pixelsPerSquare = v;
+            await p.save();
+            p.wake();
+          })();
+        }));
       }
     });
     const remote = p.files.filter((f) => f.remote).length;

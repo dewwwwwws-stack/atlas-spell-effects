@@ -6,6 +6,7 @@
 // its first point to its second, as wide as its width. An aura is a circle that follows a token, reaching `aura`
 // game units past its space.
 
+import { spellStyle, type Style } from './looks';
 import { elementsOf, type Element } from './elements';
 import type { Box, Effect, Point } from './geometry';
 
@@ -147,10 +148,16 @@ export function effectFromArea(e: Effect, a: AreaShape, ppf: number, cell: numbe
  * radiant (radiance), necrotic and magical darkness (shadow), fog, mist and clouds (mist). Null: none (the plain
  * wash).
  */
+/** Each drawn look's nearest of Atlas's looks (none where Atlas has nothing like it). */
+const ATLAS_LOOK: Partial<Record<Style, AreaLook>> = { fire: 'fire', cold: 'frost', lightning: 'lightning', poison: 'mist', mist: 'mist', radiant: 'radiance', healing: 'radiance', necrotic: 'shadow', dark: 'shadow' };
+
 export function lookOf(spell: { name?: string; descFull?: string; damageInflict?: unknown } | null | undefined): AreaLook | null {
   if (!spell) return null;
   const name = String(spell.name ?? '');
   const text = String(spell.descFull ?? '');
+  // an SRD spell: its own look's (Web: none, though fire burns it; Fire Shield: fire, not the frost of its other choice)
+  const srd = spellStyle(name);
+  if (srd) return ATLAS_LOOK[srd] ?? null;
   // what it's made of (its kinds of damage, as its game system writes them): the first with a look
   const LOOKS: Partial<Record<Element, AreaLook>> = { fire: 'fire', cold: 'frost', lightning: 'lightning', radiant: 'radiance', necrotic: 'shadow' };
   // (a spell list's own "damageInflict", where it has one: surer than its text)

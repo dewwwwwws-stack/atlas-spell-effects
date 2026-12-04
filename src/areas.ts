@@ -32,6 +32,11 @@ export interface Area {
   from: 'caster' | 'point';
   /** Stays on the map until ended (a duration other than instantaneous). */
   lasting: boolean;
+  /**
+   * The area only picks who the spell touches, then is gone (Slow, Fear, Hypnotic Pattern): it shows as the spell
+   * goes off, and the spell stays on each creature it affected (failed its save) until taken off.
+   */
+  sticks?: boolean;
 }
 
 export interface SpellEntry { key: string; name: string; range?: string; duration?: string; descFull?: string; desc?: string; level?: number; school?: string; /** A creature's ability read from its statblock (Fire Breath), not a spell. */ ability?: boolean; /** A plain attack (a sword, a bite) or a save at one creature (Stunning Strike): rolled at a creature, with no area and no animation. */ plain?: 'attack' | 'save' | 'damage' }
@@ -212,8 +217,50 @@ export function lasting(spell: SpellEntry): boolean {
   return d !== '' && !/^instant/.test(d);
 }
 
+/**
+ * SRD 5.2.1 spells whose area is there only as they're cast, the spell then lasting on the creatures it affected:
+ * "up to six creatures of your choice in a 40-foot Cube" (Slow), "The pattern appears for a moment and vanishes"
+ * (Hypnotic Pattern). A spell whose area stays (a cloud, an aura, a zone creatures enter) isn't one.
+ */
+const STICKS = new Set(['slow', 'calm emotions', 'confusion', 'sleep', 'weird', 'fear', 'hypnotic pattern', 'faerie fire']);
+/** Whether a spell's area only picks who it touches, the spell then lasting on them (STICKS). */
+export const sticksTo = (name: string | undefined): boolean => STICKS.has(String(name ?? '').trim().toLowerCase());
+
+/**
+ * The same read from a spell's text, for spells by any name: its area's creatures save or something lasts on them
+ * ("Each creature in a 10-foot-radius Sphere must succeed on a Wisdom saving throw or have the Charmed condition
+ * until the spell ends"; "for the duration"; "until the end of its next turn"), and nothing says the area itself
+ * stays: no creature entering it or ending its turn there, no terrain, light, darkness or cloud in it, no moving it.
+ * Or it's there only for a moment ("appears for a moment and vanishes", "momentarily fills").
+ */
+export function sticksByText(text: string): boolean {
+  const t = text.replace(/\s+/g, ' ');
+  if (/\b(?:appears|fills?|increases|flashes) (?:[\w ]{0,20})?for a moment\b|\bmomentarily (?:fills?|appears?)\b|\bappears for a moment and vanishes\b/i.test(t)) return true;
+  const stays = /\b(?:enters?|entering|moves? into|comes? within)\b|\b(?:starts?|ends?) (?:its|their) turn (?:in (?:the|that|its|this) |within (?:the|that|it)|there\b)|\bwhile (?:in|within) (?:the|that|this|it)\b|\b(?:lasts?|remains?) (?:for the duration|until the spell ends)|\bdifficult terrain\b|\b(?:heavily|lightly) obscured\b|\b(?:bright|dim) light\b|\bdarkness\b|\bspreads around corners\b|\baura\b|\byou can (?:move|teleport)\b|\bto (?:move|teleport) the (?:area|sphere|cube|cylinder|cloud|emanation)\b|\bthe (?:area|sphere|cube|cylinder|cloud|emanation|fog) (?:is|moves?|remains?|lasts?)\b/i;
+  if (stays.test(t)) return false;
+  const saves = /\b(?:creatures?|humanoids?|targets?|enem(?:y|ies))\b[^.]{0,60}?\b(?:in|within) (?:a|an|the|that|this)\b[^.]{0,120}?\b(?:must (?:succeed|make)|makes? (?:a|an)|make (?:a|an))\b[^.]{0,40}?saving throw/i.exec(t);
+  if (!saves) return false;
+  const after = t.slice(saves.index, saves.index + 600);
+  return /\bor be affected\b|\bfor (?:the|the spell's|its) duration\b|\buntil the spell ends\b|\buntil the end of (?:its|your|their) next turn\b|\brepeats? the save\b|\bending the spell on (?:itself|that|it)\b/i.test(after);
+}
+
 /** The spell's area, or null when its text names none. */
 export function areaOf(spell: SpellEntry): Area | null {
+  const a = areaInText(spell);
+  return a && a.lasting && !a.target && a.shape !== 'wall' && (sticksTo(spell.name) || (!spell.ability && sticksByText(String(spell.descFull ?? spell.desc ?? '')))) ? { ...a, lasting: false, sticks: true } : a;
+}
+
+/** Whether the area named at `at` is one made again with an action (in its sentence or the one before). */
+function againByAction(text: string, at: number): boolean {
+  const start = text.lastIndexOf('.', text.lastIndexOf('.', at - 1) - 1) + 1;
+  const end = text.indexOf('.', at); const near = text.slice(start, end < 0 ? undefined : end);
+  return /\b(?:a Magic action|an action|your action|a Bonus Action|an? (?:Magic )?action on (?:later|subsequent|each of your) turns)\b/i.test(near)
+    && /\b(?:can|later turns|subsequent turns|each of your turns|again)\b/i.test(near)
+    && /\b(?:exhale|emit|unleash|release|breathe|create|blast|send|fire|loose)s?\b|\bburst\b|\bwave\b/i.test(near)
+    && !/\bto (?:move|teleport) the\b/i.test(near);
+}
+
+function areaInText(spell: SpellEntry): Area | null {
   const text = String(spell.descFull ?? spell.desc ?? '');
   const range = String(spell.range ?? '').trim();
   const self = /^(self|s:)/i.test(range);
@@ -246,8 +293,16 @@ export function areaOf(spell: SpellEntry): Area | null {
   }
   // the patterns above read feet (as 5e writes them): into game units
   for (const f of found) f.area = inGame(f.area);
-  if (!found.length) generic(text, range, self, last, found);
+  // (the light a spell on one creature makes it shed isn't its area: Immolation's "sheds bright light in a 30-foot
+  // radius" is on the creature it burns)
+  const onOne = /\b(?:one|a|an) (?:creature|target)\b[^.]{0,40}\b(?:you can see|within range)\b/i.test(text);
+  const notLight = (f: { at: number }) => !(onOne && /\b(?:bright|dim) light (?:in|within|for) (?:a|an)\s*$/i.test(text.slice(Math.max(0, f.at - 40), f.at)));
+  for (let i = found.length - 1; i >= 0; i--) if (!notLight(found[i])) found.splice(i, 1);
+  if (!found.length) { generic(text, range, self, last, found); for (let i = found.length - 1; i >= 0; i--) if (!notLight(found[i])) found.splice(i, 1); }
   found.sort((x, y) => x.at - y.at);
+  // (an area its caster, or the creature it's cast on, can make again with an action, as a breath or a beam: it goes
+  // off each time, so it isn't left on the map: Dragon's Breath's "can take a Magic action to exhale a 15-foot Cone")
+  if (found.length && found[0].area.size > 0 && found[0].area.lasting && found[0].area.shape !== 'wall' && againByAction(text, found[0].at)) return { ...found[0].area, lasting: false };
   if (found.length && found[0].area.size > 0) return found[0].area;
   let m: RegExpExecArray | null;
   // an ability with no shape named: "each creature within 120 feet of the dragon"

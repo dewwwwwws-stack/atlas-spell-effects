@@ -7,6 +7,8 @@ import { BaseReader, basesReady } from './bases';
 import { jb2aFiles, fetchJb2a, fetchAll } from './jb2a';
 import { measureArt, hasReach, type Trim } from './trim';
 import { kitOf, PixiPainter, forgetBlobs, type AimLook } from './pixi';
+import { lookThumb } from './looks';
+import { pixelThumb } from './pixel';
 import { areaOf as atlasAreaOf, wallMore, areaKey, effectFromArea, lookOf, areaCarries, atlasLightOf, toolShapeOf, AREA_LOOKS, LOOK_NAMES, LOOK_COLOURS, type AreaShape, type AreaLook } from './measures';
 import { moreOf, countAt, hasMore, terrainCost, type More } from './more';
 import { fiveEFile } from './fives';
@@ -38,7 +40,7 @@ const uid = () => 'fx' + Date.now().toString(36) + Math.random().toString(36).sl
 
 /** A preset, from versions before 1.4: made into a saved spell (a note of its own) when the add-on loads. */
 export interface Preset { id: string; name: string; of: string; area: Area; file?: string; colour: string; colour2?: string; alpha?: number; attach?: boolean; light?: EffectLight | null }
-interface Remembered { /** An ability given its button by hand (its text names nothing the add-on reads): its shape and size are these. */ own?: boolean; /** How it moves its creature (null: it doesn't), when changed from its text's. */ walk?: Walk | null; more?: More; motion?: string; atlas?: AtlasChoices; look?: string; teleport?: number; conditions?: string[]; range?: number; unit?: string; angle?: number; target?: 'on' | 'bolt'; self?: boolean; colour2?: string; alpha?: number; file?: string; colour?: string; shape?: Shape; size?: number; width?: number; from?: 'caster' | 'point'; lasting?: boolean; light?: EffectLight | null; ring?: number; round?: boolean; blocks?: WallBlocks }
+interface Remembered { /** An ability given its button by hand (its text names nothing the add-on reads): its shape and size are these. */ own?: boolean; /** How it moves its creature (null: it doesn't), when changed from its text's. */ walk?: Walk | null; more?: More; motion?: string; atlas?: AtlasChoices; look?: string; teleport?: number; conditions?: string[]; range?: number; unit?: string; angle?: number; target?: 'on' | 'bolt'; self?: boolean; colour2?: string; alpha?: number; file?: string; colour?: string; shape?: Shape; size?: number; width?: number; from?: 'caster' | 'point'; lasting?: boolean; sticks?: boolean; light?: EffectLight | null; ring?: number; round?: boolean; blocks?: WallBlocks }
 interface Settings {
   folders: string;                 // vault folders with effect files, comma-separated; '' = any folder named like JB2A or "Spell Effects"
   remember: Record<string, Remembered>;
@@ -53,6 +55,10 @@ interface Settings {
   presets: Preset[];               // older versions' presets, not made into saved spells yet
   showAim: boolean;                // the players see where a spell is aimed, before it is cast
   aimLook: AimLook;                // how: its outline, filled in, or its animation
+  /** How Combat+'s own drawn looks are drawn: smooth and glowing, or chunky pixels with pixel sprites. */
+  drawnStyle: 'smooth' | 'pixel';
+  /** Pixels to a grid square, in the Pixel style. */
+  pixelsPerSquare: number;
   jb2aFolder: string;              // where JB2A animations are downloaded to
   jb2aOffer: boolean;              // offer every JB2A animation (downloaded when first used)
   /** Combat+'s own drawn animations only: JB2A's (in the vault or offered) left out. */
@@ -109,6 +115,8 @@ interface Caught {
   extras?: { name: string; dice: string; type?: string }[]; added?: string[];
   /** A roll from Atlas's dice (a player's), its total applied by hand to creatures picked: damage, or healing. */
   manual?: { total: number; heal?: boolean; temp?: boolean };
+  /** A push or pull that waits on its saves: where from, how far, and where each it moved stood before (to put back). */
+  push?: { from: Point; dist: number; r: number; at?: Record<string, Point> };
 }
 /** A card's row in words: its roll and what came of it ("17+5 = 22 vs AC 15: hit, 14"). */
 function rowText(r: import('./rolls').RollRow, withDamage = true): string {
@@ -147,7 +155,7 @@ export function storeMatters(now: unknown, before: unknown): boolean {
 /** A canvas, whichever window it's in (a popped-out one's too). */
 const isCanvas = (c: unknown): c is HTMLCanvasElement => !!c && typeof (c as Node).instanceOf === 'function' && (c as Node).instanceOf(HTMLCanvasElement);
 
-const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', drawnStyle: 'smooth', pixelsPerSquare: 8, markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 
 /** A spell to pick in the cast window: a saved one, or a spell note (from a Base or found in the vault). */
 export interface Choice { key: string; name: string; source: 'stored' | 'note'; entry?: SpellEntry; stored?: StoredSpell; notePath?: string; /** A creature's ability from a statblock (Fire Breath), not a spell. */ ability?: boolean; /** Whose ability it is (its creature's name). */ owner?: string; /** A built-in SRD spell (no note of its own). */ srd?: boolean }
@@ -175,7 +183,7 @@ function pickOpt(s: Step, feet: number | undefined, choice: number | null): Step
 /** One attack of a Multiattack: its name, roll and animation; `alts`, the attacks it may be instead (itself first). */
 interface StepOpt { name: string; roll: RollSpec; file?: string }
 interface Step extends StepOpt { alts?: StepOpt[] }
-interface Pending { name: string; key: string; area: Area; /** A creature's ability that moves it ("moves up to half its Speed, and it makes one Rend attack"): how far, and what it does after. */ walk?: Walk; file?: string; colour: string; colour2?: string; /** How its drawn shape moves while it lasts. */ motion?: string; /** What it rolls, from its text. */ roll?: RollSpec; /** A plain attack: rolled at each creature clicked, with nothing drawn. */ plain?: boolean; /** A Multiattack: the attacks it makes, one for each creature clicked, in turn. */ sequence?: Step[]; /** What else it does (pushes, how many, a chain, a thing it makes, difficult terrain). */ more?: More; alpha?: number; attach?: boolean; light?: EffectLight; /** How far from its caster it can be cast (feet, from the edge of their space). */ range?: number; /** The conditions it gives the creatures inside it (names). */ conditions?: string[]; /** It teleports its caster up to this far (game units). */ teleport?: number; /** Atlas's look for its area (fire, frost…); '' or missing: none. */ look?: string; /** Its Atlas area's choices (Atlas 0.15 on). */ atlas?: AtlasChoices }
+interface Pending { name: string; key: string; area: Area; /** Its animation on each creature it stays on (Area.sticks). */ stickFile?: string; /** A creature's ability that moves it ("moves up to half its Speed, and it makes one Rend attack"): how far, and what it does after. */ walk?: Walk; file?: string; colour: string; colour2?: string; /** How its drawn shape moves while it lasts. */ motion?: string; /** What it rolls, from its text. */ roll?: RollSpec; /** A plain attack: rolled at each creature clicked, with nothing drawn. */ plain?: boolean; /** A Multiattack: the attacks it makes, one for each creature clicked, in turn. */ sequence?: Step[]; /** What else it does (pushes, how many, a chain, a thing it makes, difficult terrain). */ more?: More; alpha?: number; attach?: boolean; light?: EffectLight; /** How far from its caster it can be cast (feet, from the edge of their space). */ range?: number; /** The conditions it gives the creatures inside it (names). */ conditions?: string[]; /** It teleports its caster up to this far (game units). */ teleport?: number; /** Atlas's look for its area (fire, frost…); '' or missing: none. */ look?: string; /** Its Atlas area's choices (Atlas 0.15 on). */ atlas?: AtlasChoices }
 /** A spell's Atlas area, as chosen in the cast window: how it's drawn, its light, walls, players, how it's placed. */
 interface AtlasChoices { draw?: 'area' | 'animation'; areaLight?: 'atlas' | 'none'; throughWalls?: boolean; hidden?: boolean; tool?: boolean }
 /** A spell's remembered choices in the game's units now (remembered in another game system's: the same squares). */
@@ -289,6 +297,7 @@ export default class AtlasSpellEffects extends Plugin {
     flip('toggle-rolling', 'Rolling on or off', () => this.settings.rolling, (v) => { this.settings.rolling = v; }, (v) => `rolling ${v ? `on (${this.settings.rollWho === 'npcs' ? 'NPCs only' : 'everyone'})` : 'off'}.`, () => this.rescanStatblocks());
     this.addCommand({ id: 'rolling-who', name: 'Rolling for everyone or NPCs only', callback: () => { void (async () => { this.settings.rollWho = this.settings.rollWho === 'npcs' ? 'all' : 'npcs'; await this.save(); this.rescanStatblocks(); new Notice(`Combat+: rolling for ${this.settings.rollWho === 'npcs' ? 'NPCs only' : 'everyone'}${this.settings.rolling ? '' : ' (rolling is off)'}.`); })(); } });
     flip('toggle-online', 'Atlas Online view on or off', () => this.settings.online, (v) => { this.settings.online = v; }, (v) => v ? 'Atlas Online view: only what online players see.' : 'Atlas Online view off: animations and drawn effects shown.');
+    flip('toggle-pixel-look', 'Combat+ look: Pixel or Smooth', () => this.settings.drawnStyle === 'pixel', (v) => { this.settings.drawnStyle = v ? 'pixel' : 'smooth'; }, (v) => `${v ? 'Pixel' : 'Smooth'} look.`);
     flip('toggle-effects', 'Spell effects (animations) on or off', () => this.settings.animations, (v) => { this.settings.animations = v; }, (v) => `spell effects ${v ? 'on' : 'off'}.`);
     for (const [k, v, t] of [['atlas', 'Atlas areas only (works with Atlas Online)', 'Atlas areas only'], ['drawn', 'Combat+ animations, with Atlas areas', 'Combat+ animations'], ['jb2a', 'JB2A animations, with Atlas areas', 'JB2A animations']] as const)
       this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => { void this.setStyle(k).then(() => new Notice(`Combat+: ${t}.`)); } });
@@ -2021,6 +2030,12 @@ export default class AtlasSpellEffects extends Plugin {
   }
 
   /** A cone's angle when its spell doesn't say: the one set in the settings, else the game system's (Atlas's). */
+  /** Whether cones end round (Atlas's game system says; round unless it makes them flat, as Atlas does). */
+  coneRound(): boolean {
+    const t = this.atlasTab(); if (t) this.scaleOf(t);
+    return this.atlasSystem?.coneRound ?? true;
+  }
+
   coneAngle(fromAtlas = false): number {
     if (!fromAtlas && this.settings.coneAngle > 0) return this.settings.coneAngle;
     const t = this.atlasTab(); if (t) this.scaleOf(t);
@@ -2350,6 +2365,7 @@ export default class AtlasSpellEffects extends Plugin {
         // Atlas's canvas went wrong for effects once: drawn over it from then on (as before)
         const giveUp = (e: unknown) => { this.noCanvas.add(t.viewport); this.pixiPainters.get(t.view)?.stop(); this.pixiPainters.delete(t.view); console.error('Combat+: drawing in Atlas’s canvas went wrong; drawing over it instead', e); this.wake(); };
         if (!pp) { pp = new PixiPainter(kit, t.viewport, t.renderer, world, (path) => this.readFile(path), () => this.wake(), giveUp); this.pixiPainters.set(t.view, pp); }
+        pp.pixel = this.settings.drawnStyle === 'pixel'; pp.pixelsPerSquare = this.settings.pixelsPerSquare > 1 ? this.settings.pixelsPerSquare : 8;
         const px = pp, map = this.mapOf(t), pl = this.placing;
         const aim = this.settings.showAim && pl && pl.tab.view === t.view ? pl.preview : null;
         let fine = true;
@@ -2687,6 +2703,7 @@ export default class AtlasSpellEffects extends Plugin {
     Object.assign(r, { outcome: saved ? 'saved' : 'failed', rolled: d.rolled, damage: d.damage, note: 'their player rolled' });
     if (d.why) r.why = d.why; else delete r.why;
     delete r.own;
+    if (!saved && c?.push && !c.push.at?.[token]) { const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t) this.pushNow(t, c.name, c.push.dist, c.push.from, c.push.r, [token], c); }
     this.saveSoon(); this.wake();
   }
   /** A condition put on a creature from a hit card (once; not tracked: you take it off). */
@@ -2922,8 +2939,8 @@ export default class AtlasSpellEffects extends Plugin {
         if (!e.measure || !this.atlasCount(t, e.measure) || (age < 300 && !this.atlasCount(t, e.measure)!.length)) continue;
       }
       this.toCatch.delete(id);
-      this.catchIn(e);
-      this.pushCaught(e, t);
+      // (rolled: pushed once their saves are in, only those that failed)
+      if (!this.catchIn(e)) this.pushCaught(e, t);
     }
   }
 
@@ -2961,21 +2978,52 @@ export default class AtlasSpellEffects extends Plugin {
     return true;
   }
 
-  /** A spell that pushes or pulls, just cast: those in its area move (not its caster), away from or towards where it comes from. */
-  private pushCaught(e: Effect, t: Tab): void {
-    if (!e.push || e.bolt || e.on || e.outline || e.id === 'preview') return;
+  /** A spell that pushes or pulls, just cast: those in its area it can move (not its caster), and from where. */
+  private pushOf(e: Effect, t: Tab): { from: Point; r: number; ids: string[] } | null {
+    if (!e.push || e.bolt || e.on || e.outline || e.id === 'preview') return null;
     const own = e.token ? this.tokenOf(t, e.token) : null;
     const from = own ? { x: own.x, y: own.y } : e.at;
-    let n = 0;
+    const ids: string[] = [];
     for (const id of this.insideOf(t, e)) {
       if (id === e.token || id === e.caster) continue;
       const k = this.tokenOf(t, id); if (!k) continue;
       // (a caster the cone starts from, not named: whoever stands on its point)
       if (!own && Math.hypot(k.x - from.x, k.y - from.y) <= k.r + 1) continue;
-      if (this.shove(t, id, from, e.push, own?.r ?? 0)) n++;
+      ids.push(id);
     }
-    if (n) new Notice(`${e.name}: ${e.push > 0 ? 'pushed' : 'pulled'} ${n} creature${n === 1 ? '' : 's'} ${Math.abs(e.push)} ${unitLabel()}. Ctrl+Z puts each back.`);
+    return { from, r: own?.r ?? 0, ids };
+  }
+  /** A spell that pushes or pulls, not rolled: everyone in its area moves (whether they saved is yours to judge). */
+  private pushCaught(e: Effect, t: Tab): void {
+    const p = this.pushOf(e, t); if (!p || !e.push) return;
+    this.pushNow(t, e.name, e.push, p.from, p.r, p.ids);
+  }
+  /** These pushed (or pulled) now; where each stood kept on its card, to put back. How many moved. */
+  private pushNow(t: Tab, name: string, dist: number, from: Point, r: number, ids: string[], card?: Caught): number {
+    let n = 0;
+    for (const id of ids) {
+      const k = this.tokenOf(t, id); if (!k) continue;
+      const was = { x: k.x, y: k.y };
+      if (this.shove(t, id, from, dist, r)) { n++; if (card?.push) (card.push.at ??= {})[id] = was; }
+    }
+    if (n) new Notice(`${name}: ${dist > 0 ? 'pushed' : 'pulled'} ${n} creature${n === 1 ? '' : 's'} ${Math.abs(dist)} ${unitLabel()}. Ctrl+Z puts each back.`);
+    if (card) this.saveSoon();
     this.wake();
+    return n;
+  }
+  /**
+   * A push once its rolls are in: only those that failed their save or were hit. A save yours or a player's to
+   * judge waits: marking a player's save failed on the card pushes them then.
+   */
+  private pushRolled(t: Tab, cardId: string, name: string, dist: number, from: Point, r: number, ids: string[], roll: CastRoll | null): void {
+    const rows = roll?.rows ?? [];
+    const out = (id: string) => rows.find((x) => x.id === id)?.outcome;
+    const go = ids.filter((id) => { const o = out(id); return o !== undefined && o !== 'saved' && o !== 'miss' && o !== 'fumble' && o !== 'unknown'; });
+    const wait = ids.filter((id) => out(id) === 'unknown');
+    const card = this.settings.caught.find((c) => c.id === cardId);
+    if (card) card.push = { from, dist, r };
+    this.pushNow(t, name, dist, from, r, go, card);
+    if (wait.length) new Notice(`${name}: ${wait.length} creature${wait.length === 1 ? '' : 's'} not ${dist > 0 ? 'pushed' : 'pulled'} yet, their save yours to judge. Mark a player's save failed on the card and they move; anyone else, move by hand if they fail.`, 8000);
   }
 
   /** The caster's level, where its statblock's note gives one (its properties: level, or a class with a number): for spells that grow with it. */
@@ -3017,9 +3065,14 @@ export default class AtlasSpellEffects extends Plugin {
       this.toldPlayers = true;
       new Notice(`Combat+: ${this.tokenName(t, casterId)} is a player character and rolling is set to NPCs only, so they roll their own. Settings → Rolling → Everyone rolls for them too.`, 8000);
     }
+    const m0 = pending.more;
+    const rolled = !!(target && this.rollsFor(t, casterId) && pending.roll);
     if (target && this.rollsFor(t, casterId) && pending.roll) {
       const after = pending.roll.after;
-      void this.rollOn(t, uid(), pending.name, pending.roll, [target], casterId).then((roll) => {
+      const rid = uid();
+      void this.rollOn(t, rid, pending.name, pending.roll, [target], casterId).then((roll) => {
+        // pushed (Repelling Blast, Thunderwave's one) only on a hit or a failed save
+        if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target], roll), 350);
         // what follows (Ice Knife's burst, hit or miss; a spider's poison, on a hit): its save for the target and those
         // near it, on a card of its own
         if (!after) return;
@@ -3047,25 +3100,51 @@ export default class AtlasSpellEffects extends Plugin {
         if (fx) this.castTarget(fx, plain);
       }, 220 + i * 90));
     }
-    if (m.push && caster) window.setTimeout(() => { if (this.shove(t, target, caster, m.push ?? 0)) this.wake(); }, 350);
+    if (m.push && caster && !rolled) window.setTimeout(() => { if (this.shove(t, target, caster, m.push ?? 0)) this.wake(); }, 350);
+  }
+
+  /**
+   * A spell whose area only picked who it touched (Slow, Fear, Hypnotic Pattern): now on each creature it affected,
+   * in its look, lasting till taken off (the creature saves, the spell ends). Creatures with no token: on the card only.
+   */
+  private stickOn(t: Tab, e: Effect, ids: string[]): void {
+    for (const id of ids) {
+      const k = this.tokenOf(t, id); if (!k) continue;
+      const fx: Effect = {
+        id: uid(), map: e.map, name: e.name, shape: 'emanation', size: 0, at: { x: k.x, y: k.y }, token: id, on: true, lasting: true, started: Date.now(),
+        colour: e.colour, ...(e.colour2 ? { colour2: e.colour2 } : {}), ...(e.alpha ? { alpha: e.alpha } : {}), ...(e.look ? { look: e.look } : {}),
+        ...(e.caster ? { caster: e.caster } : {}), ...(e.rollBy ? { rollBy: e.rollBy } : {}), ...(e.motion ? { motion: e.motion } : {}),
+        // (an animation's spell: the pack's one for a creature; Combat+'s own look otherwise; Atlas's area only: its look)
+        ...(e.file && e.stickFile && e.draw !== 'area' ? { file: e.stickFile } : {}), ...(e.draw ? { draw: e.draw } : {}),
+      };
+      this.cast(fx);
+    }
   }
 
   /** An instant spell (Fireball) just went off: the creatures it hit, on a card. */
-  private catchIn(e: Effect): void {
-    if (e.lasting || e.bolt || e.outline || e.on) return;
+  private catchIn(e: Effect): boolean {
+    if (e.lasting || e.bolt || e.outline || e.on) return false;
     const tr = this.atlasTabs().find((x) => this.mapOf(x) === e.map);
     if (tr && this.rollsFor(tr, e.rollBy ?? e.caster) && e.roll) {
       const t = tr;
       const ids = this.insideOf(t, e);
-      if (ids.length) void this.rollOn(t, e.id, e.name, e.roll, ids, e.rollBy ?? e.caster);
-      return;
+      const push = this.pushOf(e, t);
+      // (a spell that stays on those it affects: on each that failed its save, or whose save is yours to judge)
+      if (ids.length) void this.rollOn(t, e.id, e.name, e.roll, ids, e.rollBy ?? e.caster).then((roll) => {
+        if (e.sticks) this.stickOn(t, e, roll ? roll.rows.filter((r) => r.outcome === 'failed' || r.outcome === 'unknown').map((r) => r.id) : ids);
+        // (pushed only once the saves are in: those that failed)
+        if (push && e.push) this.pushRolled(t, e.id, e.name, e.push, push.from, push.r, push.ids, roll);
+      });
+      return true;
     }
-    if (!this.settings.markCreatures) return;
-    const t = this.atlasTabs().find((x) => this.mapOf(x) === e.map); if (!t) return;
-    const ids = this.insideOf(t, e); if (!ids.length) return;
-    if (this.settings.caught.some((c) => c.id === e.id)) return;
+    const t = this.atlasTabs().find((x) => this.mapOf(x) === e.map); if (!t) return false;
+    const ids = this.insideOf(t, e); if (!ids.length) return false;
+    if (e.sticks) this.stickOn(t, e, ids);
+    if (!this.settings.markCreatures) return false;
+    if (this.settings.caught.some((c) => c.id === e.id)) return false;
     this.settings.caught.push({ id: e.id, map: e.map, name: e.name, tokens: ids.map((id) => ({ id, name: this.tokenName(t, id) })) });
     this.saveSoon();
+    return false;
   }
 
   /**
@@ -3330,6 +3409,9 @@ export default class AtlasSpellEffects extends Plugin {
     Object.assign(r, { outcome: 'saved', rolled: r.onSave.rolled, damage: r.onSave.damage, legendary: true, note: [r.note, 'Legendary Resistance'].filter(Boolean).join('; ') });
     if (!r.onSave.why) delete r.why; else r.why = r.onSave.why;
     delete r.onSave; delete r.temp;
+    // (pushed for the save it failed: back where it stood)
+    const was = c.push?.at?.[rowId];
+    if (was) { const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map); const st = t?.store.getState(); if (typeof st?.moveToken === 'function') st.moveToken(rowId, was.x, was.y); delete c.push!.at![rowId]; }
     const k = `${c.map}|${rowId}`; this.settings.legendary[k] = (this.settings.legendary[k] ?? 0) + 1;
     this.saveSoon(); this.wake();
   }
@@ -4285,7 +4367,7 @@ export default class AtlasSpellEffects extends Plugin {
     const shapeAt = (q: Point, id: string): Effect | null => {
       const map = this.mapOf(tab); const sc = this.scaleOf(tab);
       const p = aims || needsCaster ? q : inRange(q);
-      const base = { id, map, ...(casterToken ? { rollBy: casterToken } : {}), name: pending.name, shape: a.shape, size: a.size, ...(a.width ? { width: a.width } : {}), ...(a.shape === 'cone' ? { angle: a.angle ?? this.coneAngle() } : {}), colour: pending.colour, ...(pending.colour2 ? { colour2: pending.colour2 } : {}), ...(pending.alpha ? { alpha: pending.alpha } : {}), lasting: a.lasting, started: Date.now(), ...(pending.file ? { file: pending.file } : {}), ...(pending.light && id !== 'preview' ? { light: { ...pending.light } } : {}), ...condsOf(pending) };
+      const base = { id, map, ...(casterToken ? { rollBy: casterToken } : {}), name: pending.name, shape: a.shape, size: a.size, ...(a.width ? { width: a.width } : {}), ...(a.shape === 'cone' ? { angle: a.angle ?? this.coneAngle(), ...(this.coneRound() ? { coneRound: true } : {}) } : {}), ...(a.sticks && !a.lasting ? { sticks: true, ...(pending.stickFile ? { stickFile: pending.stickFile } : {}) } : {}), colour: pending.colour, ...(pending.colour2 ? { colour2: pending.colour2 } : {}), ...(pending.alpha ? { alpha: pending.alpha } : {}), lasting: a.lasting, started: Date.now(), ...(pending.file ? { file: pending.file } : {}), ...(pending.light && id !== 'preview' ? { light: { ...pending.light } } : {}), ...condsOf(pending) };
       const c = this.placing?.caster;
       if (needsCaster && !c) {
         // before the caster is chosen: show the area on whatever is under the pointer
@@ -4709,11 +4791,14 @@ export default class AtlasSpellEffects extends Plugin {
    * rules make cones flat), so the add-on's cone and Atlas's are the same shape. True: changed.
    */
   fitCone(e: Effect, t: Tab | null = this.atlasTab()): boolean {
-    if (e.shape !== 'cone' || !t || !this.areasOn(t) || e.draw === 'animation' || e.on || e.bolt || e.outline) return false;
+    if (e.shape !== 'cone' || !t || e.bolt || e.outline) return false;
     this.scaleOf(t);                                               // Atlas's rules read
-    const angle = this.atlasSystem?.cone ?? CONE_ANGLE, round = this.atlasSystem?.coneRound ?? true;
+    const round = this.atlasSystem?.coneRound ?? true;
+    // (its angle as Atlas's only where Atlas draws it too: one of its areas)
+    const area = this.areasOn(t) && e.draw !== 'animation' && !e.on;
+    const angle = area ? this.atlasSystem?.cone ?? CONE_ANGLE : e.angle;
     if (e.angle === angle && !!e.coneRound === round) return false;
-    e.angle = angle;
+    if (angle !== undefined) e.angle = angle;
     if (round) e.coneRound = true; else delete e.coneRound;
     return true;
   }
@@ -4920,6 +5005,8 @@ const AREA_CHOICES: [AreaChoice, string][] = [['radius', 'Sphere'], ['emanation'
 interface LookCtx {
   app: App; plugin: AtlasSpellEffects; name: string; shape: Shape; size: number; file: string | undefined; colour: string; fileQuery: string;
   colour2?: string | undefined; alpha?: number | undefined; angle?: number | undefined; motion?: string | undefined;
+  /** Atlas's look, and what it rolls: what its drawn look is made of (fire, frost…). */
+  look?: string | undefined; roll?: import('./rolls').RollSpec | undefined; coneRound?: boolean;
   set(change: { file?: string | undefined; colour?: string; colour2?: string | undefined; alpha?: number | undefined; fileQuery?: string; motion?: string | undefined }, rerender: boolean): void;
 }
 
@@ -4939,6 +5026,8 @@ function lookPicker(anim: HTMLElement, colourEl: HTMLElement, c: LookCtx): void 
   drawn.title = 'Drawn by the add-on in your colours: no animation file';
   const dt = drawn.createDiv({ cls: 'sfx-thumb' });
   const sample = drawnSample(dt, c.shape, c.colour, c.colour2, c.alpha, c.angle, c.motion);
+  // the look itself, as the map will draw it (made of fire, frost…), over the plain shape (kept for its motion)
+  try { const spec = { shape: c.shape, angle: c.angle, coneRound: c.coneRound, look: c.look, roll: c.roll, name: c.name, colour: c.colour, colour2: c.colour2, alpha: c.alpha }; const th = P.settings.drawnStyle === 'pixel' ? pixelThumb(spec) : lookThumb(spec); th.addClass('sfx-look-thumb'); dt.appendChild(th); sample.addClass('sfx-under-thumb'); } catch { /* the plain shape stays */ }
   dt.createSpan({ cls: 'sfx-badge', text: 'Custom' });
   drawn.createSpan({ cls: 'sfx-tile-name', text: 'Drawn' });
   drawn.onclick = () => c.set({ file: undefined }, true);
@@ -5198,7 +5287,7 @@ class EditModal extends Modal {
     }
 
     // look
-    lookPicker(body.createDiv(), bottom, { app: this.app, plugin: P, name: fx.name, shape: fx.shape, angle: fx.angle, size: fx.size, file: fx.file, colour: fx.colour, colour2: fx.colour2, alpha: fx.alpha, motion: fx.motion, fileQuery: this.fileQuery,
+    lookPicker(body.createDiv(), bottom, { app: this.app, plugin: P, name: fx.name, coneRound: !!fx.coneRound, look: fx.look, roll: fx.roll, shape: fx.shape, angle: fx.angle, size: fx.size, file: fx.file, colour: fx.colour, colour2: fx.colour2, alpha: fx.alpha, motion: fx.motion, fileQuery: this.fileQuery,
       set: (c, re) => {
         if ('motion' in c) { if (c.motion) fx.motion = c.motion; else delete fx.motion; P.refresh(fx.id); P.changed(); }
         if ('colour2' in c) { if (c.colour2) fx.colour2 = c.colour2; else delete fx.colour2; P.refresh(fx.id); }
@@ -5305,7 +5394,7 @@ class CastModal extends Modal {
       if (preset) this.saved = 'Saved ability';
       this.name = c.name;
       this.area = { shape: r?.shape ?? a?.shape ?? 'radius', size: r?.size ?? a?.size ?? squares(4), ...((r?.width ?? a?.width) ? { width: r?.width ?? a?.width } : {}), ...(r?.angle ? { angle: r.angle } : {}), from: r?.from ?? a?.from ?? 'point', lasting: r?.lasting ?? a?.lasting ?? false,
-        ...((r?.ring ?? a?.ring) ? { ring: r?.ring ?? a?.ring } : {}), ...(r?.round ? { round: true } : {}), ...((r?.blocks ?? a?.blocks) ? { blocks: r?.blocks ?? a?.blocks } : {}), ...((r ? r.target : a?.target) ? { target: (r ? r.target : a?.target)! } : {}), ...((r ? r.self : a?.self) ? { self: true } : {}) };
+        ...((r?.ring ?? a?.ring) ? { ring: r?.ring ?? a?.ring } : {}), ...(r?.round ? { round: true } : {}), ...((r?.blocks ?? a?.blocks) ? { blocks: r?.blocks ?? a?.blocks } : {}), ...((r ? r.target : a?.target) ? { target: (r ? r.target : a?.target)! } : {}), ...((r ? r.self : a?.self) ? { self: true } : {}), ...((r?.sticks ?? a?.sticks) ? { sticks: true } : {}) };
       if (this.area.target === 'on' && !r) this.area.size = a?.size ?? 0;
       // D&D 5e: the JB2A free pack's best fit for the spell (its own, else by what it is); other systems: by its name
       const five = !r && P.systemOf().startsWith('builtin:dnd5e') ? fiveEFile(c.name, entry?.descFull ?? entry?.desc, entry?.school, this.area, P.files) : null;
@@ -5536,6 +5625,8 @@ class CastModal extends Modal {
       }, 'Click each target token after casting: it shoots to it from the caster');
     }
     if (this.area.target !== 'bolt') toggle('Lasts until ended', this.area.lasting, (v) => { this.area.lasting = v; this.render(); });
+    // (Slow, Fear, Hypnotic Pattern: the area only picks who it touches; the spell stays on them)
+    if (!this.area.target && !this.area.lasting) toggle('Stays on those it affects', !!this.area.sticks, (v) => { if (v) this.area.sticks = true; else delete this.area.sticks; this.render(); }, 'The area shows as it’s cast, then the spell stays on each creature that fails its save, till you end it on them');
     toggle('Snap to grid', P.settings.snap, () => { void P.toggleSnap(); }, 'Areas land on grid corners, sizes go in whole squares (Alt: the other way)');
     if (!this.area.target && (this.area.shape === 'cone' || this.area.shape === 'line' || (this.area.shape === 'cube' && this.area.from === 'caster') || (this.area.shape === 'radius' && this.area.from === 'caster'))) {
       toggle('Follows the caster', this.attach, (v) => { this.attach = v; }, 'It moves with the caster’s token (a beholder’s eye, a breath that stays)');
@@ -5564,7 +5655,7 @@ class CastModal extends Modal {
       this.atlasPicker(at); drop(at);
     }
 
-    lookPicker(lookBox.createDiv(), lookBox.createDiv({ cls: 'sfx-look-colours' }), { app: this.app, plugin: P, name: this.name === 'Effect' ? '' : this.name, shape: this.area.shape, angle: this.area.angle ?? P.coneAngle(), size: this.area.size, file: this.file, colour: this.colour, colour2: this.colour2, alpha: this.alpha, fileQuery: this.fileQuery,
+    lookPicker(lookBox.createDiv(), lookBox.createDiv({ cls: 'sfx-look-colours' }), { app: this.app, plugin: P, name: this.name === 'Effect' ? '' : this.name, coneRound: P.coneRound(), look: this.look || undefined, roll: rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc) ?? undefined, shape: this.area.shape, angle: this.area.angle ?? P.coneAngle(), size: this.area.size, file: this.file, colour: this.colour, colour2: this.colour2, alpha: this.alpha, fileQuery: this.fileQuery,
       set: (c, re) => {
         if ('file' in c) this.file = c.file;
         if (c.colour !== undefined) this.colour = c.colour;
@@ -5649,7 +5740,7 @@ class CastModal extends Modal {
 
   /** The choices made here, to be remembered. */
   memo(): Remembered {
-    return { unit: unitNow(), more: this.kept(), ...(this.motion ? { motion: this.motion } : {}), ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), shape: this.area.shape, size: this.area.size, ...(this.area.width ? { width: this.area.width } : {}), ...(this.area.angle ? { angle: this.area.angle } : {}), from: this.area.from, lasting: this.area.lasting, light: this.light, ...(this.area.ring ? { ring: this.area.ring } : {}), ...(this.area.round ? { round: true } : {}), ...(this.area.blocks ? { blocks: this.area.blocks } : {}), ...(this.area.target ? { target: this.area.target } : {}), ...(this.area.self ? { self: true } : {}), conditions: [...this.conditions], teleport: this.teleport, ...(this.walkSet ? { walk: this.walk } : {}), look: this.look, atlas: { ...this.atlas } };
+    return { unit: unitNow(), more: this.kept(), ...(this.motion ? { motion: this.motion } : {}), ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), shape: this.area.shape, size: this.area.size, ...(this.area.width ? { width: this.area.width } : {}), ...(this.area.angle ? { angle: this.area.angle } : {}), from: this.area.from, lasting: this.area.lasting, ...(this.area.sticks ? { sticks: true } : {}), light: this.light, ...(this.area.ring ? { ring: this.area.ring } : {}), ...(this.area.round ? { round: true } : {}), ...(this.area.blocks ? { blocks: this.area.blocks } : {}), ...(this.area.target ? { target: this.area.target } : {}), ...(this.area.self ? { self: true } : {}), conditions: [...this.conditions], teleport: this.teleport, ...(this.walkSet ? { walk: this.walk } : {}), look: this.look, atlas: { ...this.atlas } };
   }
 
   /** What is set up now, ready to place (its animation fetched first; a spell's choices remembered). */
@@ -5660,6 +5751,12 @@ class CastModal extends Modal {
       const key = this.choice?.entry?.key ?? this.choice?.key ?? 'effect';
       if (this.choice && !this.choice.stored) P.remember(key, this.memo());
       const range = this.range;
+      // (a spell that stays on those it affects, animated: the pack's animation for a creature, for each of them)
+      let stickFile: string | undefined;
+      if (this.area.sticks && !this.area.lasting && this.file) {
+        const f = fiveEFile(this.name, this.choice?.entry?.descFull ?? this.choice?.entry?.desc, this.choice?.entry?.school, { shape: 'emanation', size: 0, from: 'caster', lasting: true, target: 'on' }, P.files);
+        if (f && await P.ensureFile(f.path)) { stickFile = f.path; P.indexVault(); }
+      }
       const spec = rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc);
       if (spec) {
         const lv = Number(this.choice?.entry?.level);
@@ -5673,7 +5770,7 @@ class CastModal extends Modal {
         // (a lasting one's conditions follow its area instead)
         if (this.conditions.length && spec.kind !== 'damage' && !this.area.lasting) spec.conds = [...this.conditions];
       }
-      return { name: this.name, key, ...(this.choice?.entry?.plain ? { plain: true } : {}), ...(spec ? { roll: spec } : {}), ...(hasMore(this.more) ? { more: { ...this.more } } : {}), ...(this.motion ? { motion: this.motion } : {}), ...(range ? { range } : {}), ...(this.conditions.length && this.area.target !== 'bolt' ? { conditions: [...this.conditions] } : {}), area: { ...this.area }, ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), ...(this.attach ? { attach: true } : {}), ...(this.light ? { light: { ...this.light } } : {}), ...(this.teleport > 0 ? { teleport: this.teleport } : {}), ...(this.walk ? { walk: { ...this.walk } } : {}), ...(this.look ? { look: this.look } : {}), ...(Object.keys(this.atlas).length ? { atlas: { ...this.atlas } } : {}) };
+      return { name: this.name, key, ...(stickFile ? { stickFile } : {}), ...(this.choice?.entry?.plain ? { plain: true } : {}), ...(spec ? { roll: spec } : {}), ...(hasMore(this.more) ? { more: { ...this.more } } : {}), ...(this.motion ? { motion: this.motion } : {}), ...(range ? { range } : {}), ...(this.conditions.length && this.area.target !== 'bolt' ? { conditions: [...this.conditions] } : {}), area: { ...this.area }, ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), ...(this.attach ? { attach: true } : {}), ...(this.light ? { light: { ...this.light } } : {}), ...(this.teleport > 0 ? { teleport: this.teleport } : {}), ...(this.walk ? { walk: { ...this.walk } } : {}), ...(this.look ? { look: this.look } : {}), ...(Object.keys(this.atlas).length ? { atlas: { ...this.atlas } } : {}) };
   }
   /**
    * Its Atlas area (Atlas 0.15 on, where the add-on uses Atlas's areas): Atlas's own choices for it (its look, its
@@ -6035,6 +6132,16 @@ class EffectSettings extends PluginSettingTab {
     });
 
     // ── animations ──
+    anims.push({
+      name: 'Combat+ look',
+      desc: 'How spells with no animation file are drawn: Smooth (soft, glowing, always moving) or Pixel (chunky pixels and little pixel sprites, flickering like an old game).',
+      render: (st) => { st.addDropdown((d) => d.addOptions({ smooth: 'Smooth', pixel: 'Pixel' }).setValue(s.drawnStyle).onChange((v) => { void (async () => { s.drawnStyle = v === 'pixel' ? 'pixel' : 'smooth'; await p.save(); p.wake(); this.redraw(); })(); })); },
+    });
+    if (s.drawnStyle === 'pixel') anims.push({
+      name: 'Pixels to a square',
+      desc: 'How chunky the Pixel look is: fewer is chunkier.',
+      render: (st) => { st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).setDynamicTooltip().onChange((v) => { void (async () => { s.pixelsPerSquare = v; await p.save(); p.wake(); })(); })); },
+    });
     const remote = p.files.filter((f) => f.remote).length;
     anims.push({
       name: 'Offer every JB2A animation',

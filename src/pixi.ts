@@ -6,14 +6,17 @@
 // Container, and a Sprite and Texture from a picture on it. When they can't be found, the overlay (overlay.ts)
 // draws effects instead, as before.
 
-import { boxOf, onCreature, coneLocal, motionAt, wallPieces, wallPoints, wallThickness, type Box, type Effect, type Point, type Scale, type TokenAt } from './geometry';
+import { boxOf, onCreature, coneLocal, motionAt, wallPieces, wallPoints, wallThickness,type Effect, type Point, type Scale, type TokenAt } from './geometry';
 import { artInfo, instantMs, FADE_MS, DRAWN_MS, type World } from './overlay';
 import { fitOf, rangedLayout } from './trim';
 import { fromFeet } from './areas';
 import { call, type AtlasViewport } from './atlas';
+import { PixelLook, iconOf, AURAS } from './pixel';
+import { OBSCURES, styleOf, paletteOf, geoOf, wallGeo, bodyCanvas, detailCanvas, detailAlphas, moteCanvas, moteCount, newMote, stepMote, moteColour, tintOf, rngOf, seedOf, DETAIL, MOTES, type Geo, type Mote, type MoteKind, type Palette, type Rng, type Style } from './looks';
 
 /** The parts of a pixi node the add-on uses. */
 interface PNode {
+  mask?: PNode | null;
   x: number; y: number; rotation: number; alpha: number; visible: boolean; zIndex: number; label?: string; eventMode?: string;
   parent: PNode | null; children: PNode[]; destroyed?: boolean; sortableChildren?: boolean;
   scale: { x: number; y: number; set(x: number, y?: number): void };
@@ -22,7 +25,7 @@ interface PNode {
 }
 interface PTexture { destroy(destroySource?: boolean): void; source?: { update?(): void; alphaMode?: string } }
 type AlphaMode = 'premultiply-alpha-on-upload' | 'premultiplied-alpha';
-interface PSprite extends PNode { texture: PTexture; anchor: { set(x: number, y?: number): void }; width: number; height: number }
+interface PSprite extends PNode { texture: PTexture; anchor: { set(x: number, y?: number): void }; width: number; height: number; tint?: number; blendMode?: string }
 interface Kit {
   Container: new () => PNode; Sprite: new (texture?: PTexture) => PSprite;
   texture(source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement): PTexture;
@@ -223,26 +226,6 @@ function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
   return c;
 }
 
-/** A wall drawn in its colours along its corners, in a picture covering it; where that picture goes (world). */
-function drawnWall(e: Effect, pts: Point[], thick: number): { canvas: HTMLCanvasElement; box: Box } {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
-  const pad = thick * 2;
-  x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
-  const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
-  const k = Math.min(1, 1600 / Math.max(w, h));
-  const c = createEl('canvas'); c.width = Math.max(2, Math.round(w * k)); c.height = Math.max(2, Math.round(h * k));
-  const g = c.getContext('2d');
-  if (g) {
-    g.scale(k, k); g.translate(-x0, -y0);
-    const path = () => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); if (e.closed) g.closePath(); };
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    path(); g.shadowColor = rgba(e.colour2 ?? e.colour, 1); g.shadowBlur = thick * k; g.strokeStyle = rgba(e.colour2 ?? e.colour, 0.7); g.lineWidth = thick; g.stroke();
-    path(); g.shadowBlur = 0; g.strokeStyle = rgba(e.colour, 0.85); g.lineWidth = Math.max(1, thick * 0.35); g.stroke();
-  }
-  return { canvas: c, box: { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w, h, rot: 0 } };
-}
-
 /** One effect on the map: its node, and what it was made from (made again when its look changes). */
 interface Item {
   node: PNode;
@@ -254,6 +237,23 @@ interface Item {
   video: HTMLVideoElement | null;
   drawn: boolean;
   outAt: number | null;
+  /** A drawn look's moving parts (made with its body; see looks.ts). */
+  rich?: Rich;
+  /** A drawn look in the Pixel style: its picture, redrawn about ten times a second (see pixel.ts). */
+  pix?: { look: PixelLook; tex: PTexture; t0: number; reveal: number };
+}
+
+/** A drawn look as it moves: its three detail pictures fading one into the next, and its motes. */
+interface Rich {
+  style: Style; pal: Palette; geo: Geo;
+  fx: PNode; details: PSprite[]; motes: Array<{ m: Mote; sp: PSprite }>;
+  rng: Rng; t0: number; last: number; alphas?: number[]; flickAt: number;
+  /** Cast in a moment (not lasting): its motes burst out from its heart. */
+  instant: boolean;
+  /** How much its detail and motes show: less on a creature (its token must still be seen through it). */
+  soft: number;
+  /** A cone or line sweeping out: the spot it shows through. */
+  mask?: PSprite;
 }
 
 /** The effects of one Atlas map tab, in its canvas. */
@@ -388,6 +388,12 @@ export class PixiPainter {
   }
   /** Whether Atlas's renders are asked for directly (its scheduler found). */
   asked = false;
+  /** Drawn looks in the Pixel style (chunky pixels and pixel sprites) rather than the smooth one. */
+  pixel = false;
+  /** Pixels to a grid square, in the Pixel style. */
+  pixelsPerSquare = 8;
+  /** The map's square (world pixels), as the effect being placed now has it. */
+  private cellPx = 70;
 
   /** Whether an effect is drawn here (the others are for the overlay: the one being placed). */
   static wants(e: Effect): boolean { return e.id !== 'preview' && e.id !== AIM; }
@@ -409,7 +415,7 @@ export class PixiPainter {
       const s = this.world.scale(e.map); if (!s) continue;
       const tok = e.token ? this.world.token(e.map, e.token) : null;
       if (e.token && !tok) continue;
-      const look = [e.file ?? '', e.colour, e.colour2 ?? '', e.shape, e.closed ? 1 : 0, e.outline ? (e.id === AIM ? 'a' : 'o') : '', onCreature(e) ? 'c' : '', this.overTokens(e) ? 't' : '', e.shape === 'wall' ? JSON.stringify(e.points ?? []) + (e.width ?? '') : ''].join('|');
+      const look = [e.file ?? '', e.file || e.outline ? '' : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : ''), e.colour, e.colour2 ?? '', e.shape, e.closed ? 1 : 0, e.outline ? (e.id === AIM ? 'a' : 'o') : '', onCreature(e) ? 'c' : '', this.overTokens(e) ? 't' : '', e.shape === 'wall' ? JSON.stringify(e.points ?? []) + (e.width ?? '') : ''].join('|');
       let it = this.items.get(e.id);
       if (it && it.look !== look) { this.drop(e.id); it = undefined; }
       if (!it) { it = this.make(e, look); const into = onCreature(e) && this.over ? this.over : this.top && this.overTokens(e) ? this.top : root; it.node.label = e.id === AIM ? AIM : 'sfx-effect'; this.items.set(e.id, it); into.addChild(it.node); }
@@ -421,12 +427,22 @@ export class PixiPainter {
       if (!e.lasting && it.drawn) {
         const t = Math.min(1, (now - e.started) / DRAWN_MS);
         a *= t < 0.18 ? t / 0.18 : t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.45);
-        const grow = t < 0.55 ? 0.15 + 0.85 * (t / 0.55) : 1;
-        // (on top of the scale that fits its picture to the area: a picture capped at 1024 pixels is scaled up a
-        // lot on a big area or a map with big squares, and setting the scale outright shrank it to a patch)
-        for (const sp of it.sprites as (PSprite & { sfxBase?: { x: number; y: number } })[]) {
-          const k0 = sp.sfxBase ?? { x: 1, y: 1 };
-          sp.scale.set(k0.x * grow, k0.y * (e.shape === 'cone' || e.shape === 'line' ? 1 : grow));
+        if (it.pix) {
+          // (pixels: it bursts or sweeps out from where it starts, its picture its own size throughout)
+          const u = Math.min(1, t / 0.6); it.pix.reveal = u * u * (3 - 2 * u);
+        } else if ((e.shape === 'cone' || e.shape === 'line') && it.rich) {
+          // a cone or a line keeps its shape: it sweeps out from where it starts, a soft front easing to its end
+          const u = Math.min(1, t / 0.75), ease = u * u * (3 - 2 * u);
+          this.reveal(it, it.rich.geo.w * (0.08 + 1.25 * ease), u >= 1);
+        } else {
+          const grow = t < 0.55 ? 0.15 + 0.85 * (t / 0.55) : 1;
+          // (on top of the scale that fits its picture to the area: a picture capped at 1024 pixels is scaled up a
+          // lot on a big area or a map with big squares, and setting the scale outright shrank it to a patch)
+          for (const sp of it.sprites as (PSprite & { sfxBase?: { x: number; y: number } })[]) {
+            const k0 = sp.sfxBase ?? { x: 1, y: 1 };
+            sp.scale.set(k0.x * grow, k0.y * (e.shape === 'cone' || e.shape === 'line' ? 1 : grow));
+          }
+          if (it.rich) it.rich.fx.scale.set(grow, e.shape === 'cone' || e.shape === 'line' ? 1 : grow);
         }
         animating = true;
       }
@@ -477,6 +493,7 @@ export class PixiPainter {
 
   /** Where an effect's sprites go: its box, its art fitted (a wall's copies along it). */
   private place(it: Item, e: Effect, s: Scale, tok: TokenAt | null): void {
+    if (s.cell > 0) this.cellPx = s.cell;
     const info = e.file ? artInfo.get(e.file) : undefined;
     const tex = it.textures[0];
     if (e.file && !tex) return;                                     // its animation still loading
@@ -493,14 +510,20 @@ export class PixiPainter {
       const sp0 = it.sprites[0] as (PSprite & { sfxKey?: string }) | undefined;
       if (!sp0 || sp0.sfxKey !== key) {
         for (const sp of it.sprites) { it.node.removeChild(sp); sp.destroy({ texture: true, textureSource: true }); }
-        const canvas = drawnCanvas(e, b.w, b.h);
-        const sp = new this.kit.Sprite(this.kit.texture(canvas)) as PSprite & { sfxKey?: string };
-        sp.anchor.set(0.5); sp.sfxKey = key;
-        // the picture has room round it for the glow: the shape itself is the box
-        const padK = Math.max(b.w, b.h) * 0.08;
-        sp.width = b.w + padK * 2; sp.height = b.h + padK * 2;
-        (sp as PSprite & { sfxBase?: { x: number; y: number } }).sfxBase = { x: sp.scale.x, y: sp.scale.y };
-        it.node.addChild(sp); it.sprites = [sp];
+        this.undress(it);
+        if (e.outline) {
+          const canvas = drawnCanvas(e, b.w, b.h);
+          const sp = new this.kit.Sprite(this.kit.texture(canvas)) as PSprite & { sfxKey?: string };
+          sp.anchor.set(0.5); sp.sfxKey = key;
+          // the picture has room round it for the glow: the shape itself is the box
+          const padK = Math.max(b.w, b.h) * 0.08;
+          sp.width = b.w + padK * 2; sp.height = b.h + padK * 2;
+          (sp as PSprite & { sfxBase?: { x: number; y: number } }).sfxBase = { x: sp.scale.x, y: sp.scale.y };
+          it.node.addChild(sp); it.sprites = [sp];
+        } else {
+          this.dress(it, e, geoOf(e, b.w, b.h), { x: 0, y: 0 });
+          (it.sprites[0] as PSprite & { sfxKey?: string }).sfxKey = key;
+        }
       }
       return;
     }
@@ -577,12 +600,157 @@ export class PixiPainter {
     const sp0 = it.sprites[0] as (PSprite & { sfxKey?: string }) | undefined;
     if (sp0 && sp0.sfxKey === key) return;
     for (const sp of it.sprites) { it.node.removeChild(sp); sp.destroy({ texture: true, textureSource: true }); }
-    const { canvas, box } = drawnWall(e, pts, thick);
-    const sp = new this.kit.Sprite(this.kit.texture(canvas)) as PSprite & { sfxKey?: string };
-    sp.anchor.set(0.5); sp.sfxKey = key;
-    sp.x = box.cx; sp.y = box.cy; sp.width = box.w; sp.height = box.h;
+    this.undress(it);
     it.node.x = 0; it.node.y = 0; it.node.rotation = 0;
-    it.node.addChild(sp); it.sprites = [sp];
+    if (pts.length < 2) return;
+    const geo = wallGeo(pts, thick, !!e.closed);
+    this.dress(it, e, geo, { x: geo.cx, y: geo.cy });
+    (it.sprites[0] as PSprite & { sfxKey?: string }).sfxKey = key;
+  }
+
+  /** The white pictures motes are made of, one of each kind (tinted as each is drawn). */
+  private moteTex = new Map<MoteKind, PTexture>();
+  private moteTexture(kind: MoteKind): PTexture {
+    let t = this.moteTex.get(kind);
+    if (!t) { t = this.kit.texture(moteCanvas(kind)); this.moteTex.set(kind, t); }
+    return t;
+  }
+
+  /**
+   * A drawn look on `it`: its body (glowing, in its colours), three pictures of what it's made of fading one into
+   * the next, and its motes; all centred at `at` (in its node), the pictures `geo`'s size and its room for glow.
+   */
+  private dress(it: Item, e: Effect, geo: Geo, at: Point): void {
+    const style = styleOf(e), pal = paletteOf(e, style);
+    if (this.pixel) {
+      const on = onCreature(e);
+      const look = new PixelLook(geo, style, pal, { cell: this.cellPx / Math.max(2, this.pixelsPerSquare), instant: !e.lasting, see: e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== 'wall', onCreature: on, icon: on ? iconOf(e, style) : null, seed: e.id });
+      look.draw(0, e.lasting ? 1 : 0);
+      // (its pixels kept square when scaled up: no smoothing)
+      const tex = this.kit.texture({ resource: look.canvas, scaleMode: 'nearest' } as unknown as HTMLCanvasElement);
+      try { const src = tex.source as { scaleMode?: string; style?: { scaleMode?: string } } | undefined; if (src) { src.scaleMode = 'nearest'; if (src.style) src.style.scaleMode = 'nearest'; } } catch { /* as made */ }
+      const sp = new this.kit.Sprite(tex); sp.anchor.set(0.5);
+      sp.width = look.canvas.width * look.cell; sp.height = look.canvas.height * look.cell; sp.x = at.x; sp.y = at.y;
+      it.node.addChild(sp); it.sprites = [sp];
+      it.pix = { look, tex, t0: performance.now(), reveal: e.lasting ? 1 : 0 };
+      this.spin();
+      return;
+    }
+    const W = geo.w + geo.pad * 2, H = geo.h + geo.pad * 2;
+    const sized = (sp: PSprite) => { sp.anchor.set(0.5); sp.width = W; sp.height = H; };
+    // a lasting area that hides nothing (an aura, a ward, a zone) lets the floor and those in it show through
+    const see = e.lasting && !OBSCURES.has(style) ? 0.55 : 1;
+    const body = new this.kit.Sprite(this.kit.texture(bodyCanvas(geo, style, pal, see)));
+    sized(body); body.x = at.x; body.y = at.y;
+    (body as PSprite & { sfxBase?: { x: number; y: number } }).sfxBase = { x: body.scale.x, y: body.scale.y };
+    it.node.addChild(body); it.sprites = [body];
+    const fx = new this.kit.Container(); fx.eventMode = 'none'; fx.x = at.x; fx.y = at.y; fx.label = 'sfx-look';
+    it.node.addChild(fx);
+    const seed = seedOf(e.id);
+    const details: PSprite[] = [];
+    for (let i = 0; i < 3; i++) {
+      const sp = new this.kit.Sprite(this.kit.texture(detailCanvas(geo, style, pal, seed + i * 7919)));
+      sized(sp); sp.alpha = 0; if (DETAIL[style].add) sp.blendMode = 'add';
+      fx.addChild(sp); details.push(sp);
+    }
+    const rng = rngOf(seed ^ 0x9e3779b9);
+    const instant = !e.lasting;
+    const motes: Rich['motes'] = [];
+    for (const spec of MOTES[style]) {
+      const tex = this.moteTexture(spec.kind);
+      for (let n = Math.round(moteCount(geo, spec) * (onCreature(e) ? 0.5 : 1)); n > 0; n--) {
+        const sp = new this.kit.Sprite(tex); sp.anchor.set(0.5); sp.alpha = 0; sp.tint = tintOf(moteColour(spec, pal, rng));
+        if (spec.add) sp.blendMode = 'add';
+        fx.addChild(sp); motes.push({ m: newMote(geo, spec, rng, !instant, instant), sp });
+      }
+    }
+    it.rich = { style, pal, geo, fx, details, motes, rng, t0: performance.now(), last: 0, flickAt: 0, instant, soft: (onCreature(e) ? 0.5 : 1) * (see < 1 ? 0.6 : 1) };
+    this.spin();
+  }
+
+  /** A soft round spot, white at its heart, clear at its edge: what a cone or line sweeping out shows through. */
+  private revealTex: PTexture | null = null;
+  /**
+   * Shows a drawn cone or line only within `r` of where it starts (its point; a line's near end), the edge soft;
+   * `done`: all of it again.
+   */
+  private reveal(it: Item, r: number, done: boolean): void {
+    const rich = it.rich; if (!rich) return;
+    let m = rich.mask;
+    if (done) { if (m) { it.node.mask = null; it.node.removeChild(m); m.destroy(); rich.mask = undefined; } return; }
+    if (!m) {
+      if (!this.revealTex) {
+        const c = createEl('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+        if (g) { const rg = g.createRadialGradient(128, 128, 0, 128, 128, 128); rg.addColorStop(0, '#fff'); rg.addColorStop(0.72, '#fff'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 256, 256); }
+        this.revealTex = this.kit.texture(c);
+      }
+      m = new this.kit.Sprite(this.revealTex); m.anchor.set(0.5); m.label = 'sfx-reveal';
+      m.x = rich.fx.x - rich.geo.w / 2; m.y = rich.fx.y;
+      it.node.addChild(m); it.node.mask = m; rich.mask = m;
+    }
+    m.width = m.height = Math.max(1, r * 2);
+  }
+
+  /** Takes a drawn look's moving parts off (made again with its body). */
+  private undress(it: Item): void {
+    it.pix = undefined;
+    const r = it.rich; if (!r) return;
+    if (r.mask) { it.node.mask = null; it.node.removeChild(r.mask); r.mask.destroy(); }
+    it.rich = undefined;
+    for (const sp of r.details) sp.texture.destroy(true);
+    r.fx.parent?.removeChild(r.fx);
+    r.fx.destroy({ children: true });
+  }
+
+  /** The loop that moves drawn looks, while there are any (each frame asks Atlas to draw again). */
+  private raf = 0;
+  private spin(): void {
+    if (this.raf) return;
+    const step = () => {
+      this.raf = 0;
+      if (this.animateLooks(performance.now())) { this.nudge(); this.raf = window.requestAnimationFrame(step); }
+    };
+    this.raf = window.requestAnimationFrame(step);
+  }
+
+  /** Moves every drawn look on to `now`; whether any are left to move. */
+  private animateLooks(now: number): boolean {
+    let any = false;
+    for (const it of this.items.values()) {
+      if (it.pix && !it.node.destroyed) {
+        any = true;
+        if (it.pix.look.draw((now - it.pix.t0) / 1000, it.pix.reveal)) it.pix.tex.source?.update?.();
+        continue;
+      }
+      const r = it.rich; if (!r || it.node.destroyed) continue;
+      any = true;
+      const dt = r.last ? Math.min(0.1, (now - r.last) / 1000) : 0; r.last = now;
+      const t = (now - r.t0) / 1000;
+      // its detail: one picture into the next (lightning: a new bolt now and then); round ones turn slowly
+      const m = DETAIL[r.style];
+      if (!m.flicker || now >= r.flickAt) {
+        r.alphas = detailAlphas(r.style, t, r.rng, m.flicker ? r.alphas : undefined);
+        if (m.flicker) r.flickAt = now + 50 + r.rng() * 90;
+      }
+      const round = r.geo.kind === 'round';
+      r.details.forEach((sp, i) => {
+        const a = (r.alphas?.[i] ?? 0) * r.soft;
+        if (Math.abs(sp.alpha - a) > 0.004) sp.alpha = a;
+        if (round && m.turn) sp.rotation = m.turn * t * (i === 1 ? -0.7 : 1) + i * 2.1;
+      });
+      // its motes: on their way, and new ones where old ones end
+      for (const o of r.motes) {
+        let look = stepMote(o.m, dt, r.rng);
+        if (!look) { o.m = newMote(r.geo, o.m.spec, r.rng, false); look = { alpha: 0, scale: o.m.spec.grow?.[0] ?? 1 }; }
+        const mm = o.m, sp = o.sp;
+        sp.x = mm.x; sp.y = mm.y;
+        sp.rotation = mm.spec.aim ? Math.atan2(mm.vy, mm.vx) : mm.rot;
+        const px = mm.size * look.scale;
+        sp.width = mm.spec.aim ? px * 3 : px; sp.height = px;
+        sp.alpha = look.alpha * (mm.spec.add ? 0.9 : 0.75) * (mm.spec.alpha ?? 1) * r.soft;
+      }
+    }
+    return any;
   }
 
   /** Drops an effect (made again when next painted). */
@@ -590,6 +758,7 @@ export class PixiPainter {
     const it = this.items.get(id); if (!it) return;
     this.items.delete(id);
     if (it.video) { const v = it.video; it.video = null; v.pause(); v.removeAttribute('src'); v.load(); }
+    this.undress(it);
     const drawn = it.drawn || !it.textures.length;
     it.node.parent?.removeChild(it.node);
     it.node.destroy({ children: true, texture: drawn, textureSource: drawn });
@@ -599,6 +768,10 @@ export class PixiPainter {
   /** Everything off the map. */
   stop(): void {
     for (const id of [...this.items.keys()]) this.drop(id);
+    if (this.raf) { window.cancelAnimationFrame(this.raf); this.raf = 0; }
+    for (const t of this.moteTex.values()) t.destroy(true);
+    this.moteTex.clear();
+    this.revealTex?.destroy(true); this.revealTex = null;
     this.unprobe?.(); this.unprobe = null; this.probe = null;
     if (this.root) { this.root.parent?.removeChild(this.root); this.root.destroy({ children: true }); this.root = null; }
     if (this.over) { this.over.parent?.removeChild(this.over); this.over.destroy({ children: true }); }
