@@ -31,6 +31,10 @@ export interface Effect {
   outline?: boolean;
   /** Centre (radius / cube at a point) or origin (cone, line, cube from the caster). */
   at: Point;
+  /** A cone breathed or cast down from above (a flyer's): how far below level it's aimed (radians, to π/2 straight down). */
+  tilt?: number;
+  /** That cone's point: how high above the floor it starts (feet). */
+  rise?: number;
   /** Direction from the origin (radians), for cones, lines and cubes from the caster. */
   dir?: number;
   /** A token it follows (emanations, areas around the caster, a beholder's eye). */
@@ -111,13 +115,85 @@ export const coneWidth = (len: number, angle?: number): number => 2 * len * Math
 export interface Box { cx: number; cy: number; w: number; h: number; rot: number }
 
 const halfAngle = (angle?: number): number => ((Math.min(170, Math.max(1, angle ?? CONE_ANGLE)) / 2) * Math.PI) / 180;
+/** A cone aimed down from above: its point `rise` feet up, `tilt` below level. */
+export const tilted = (e: Partial<Pick<Effect, 'shape' | 'tilt' | 'rise'>>): boolean => (e.shape === undefined || e.shape === 'cone') && (e.tilt ?? 0) > 1e-3 && (e.rise ?? 0) > 0;
+type ConeIn = Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size' | 'shape'>>;
+/**
+ * Inside a cone aimed down from above? A spot `x` feet along its aim from the point under its tip, `y` across, `z`
+ * up from the floor. As wide at any distance as its angle makes it (5e's: as wide as it is far), out to its length:
+ * a flat end there, or (round) as far as its length in every direction.
+ */
+export function inTiltedCone(e: ConeIn, x: number, y: number, z: number): boolean {
+  const th = e.tilt ?? 0, L = e.size ?? 0, t = Math.tan(halfAngle(e.angle)), eps = 1e-6 * Math.max(1, L);
+  const dx = x, dz = z - (e.rise ?? 0);
+  const ax = dx * Math.cos(th) - dz * Math.sin(th);            // along its aim
+  if (ax < -eps) return false;
+  const px = dx - ax * Math.cos(th), pz = dz + ax * Math.sin(th);
+  const off = Math.hypot(px, y, pz);                           // out from its middle
+  if (off > Math.max(0, ax) * t + eps) return false;
+  return e.coneRound ? Math.hypot(dx, y, dz) <= L + eps : ax <= L + eps;
+}
+const hull = (pts: Point[]): Point[] => {
+  const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
+  if (p.length < 3) return p;
+  const cross = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lo: Point[] = [], hi: Point[] = [];
+  for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of [...p].reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  return [...lo.slice(0, -1), ...hi.slice(0, -1)];
+};
+/**
+ * Where a cone aimed down from above meets the floor (feet: x along its aim from the point under its tip, y
+ * across): a circle straight down, an oval leaning, longer the flatter it's aimed. One that doesn't reach the
+ * floor: its shadow on it (`ground` false), where it passes overhead.
+ */
+export function footprint(e: ConeIn): { pts: Point[]; x0: number; x1: number; y1: number; ground: boolean } | null {
+  const th = e.tilt ?? 0, h = e.rise ?? 0, L = e.size ?? 0;
+  if (!(L > 0) || !(h > 0)) return null;
+  const al = halfAngle(e.angle), t = Math.tan(al), eps = 1e-6 * Math.max(1, L);
+  const a = { x: Math.cos(th), z: -Math.sin(th) }, u = { x: Math.sin(th), z: Math.cos(th) };
+  const gen = (f: number) => ({ x: a.x * Math.cos(al) + u.x * Math.cos(f) * Math.sin(al), y: Math.sin(f) * Math.sin(al), z: a.z * Math.cos(al) + u.z * Math.cos(f) * Math.sin(al) });
+  const N = 180, floor: Point[] = [];
+  for (let i = 0; i < N; i++) {
+    const g = gen((2 * Math.PI * i) / N); if (g.z >= -1e-9) continue;
+    const k = h / -g.z;                                        // along its edge to the floor
+    if (e.coneRound ? k <= L + eps : k * Math.cos(al) <= L + eps) floor.push({ x: k * g.x, y: k * g.y });
+  }
+  if (e.coneRound) {
+    // its end: as far as its length every way, where that meets the floor
+    if (h < L) { const rr = Math.sqrt(L * L - h * h); for (let i = 0; i < N; i++) { const f = (2 * Math.PI * i) / N, q = { x: rr * Math.cos(f), y: rr * Math.sin(f) }; if (inTiltedCone(e, q.x, q.y, 0)) floor.push(q); } }
+  } else {
+    // its flat end (a disc across its aim, at its length), where that meets the floor
+    const cx = a.x * L, cz = h + a.z * L, rc = L * t;
+    if (Math.abs(u.z) > 1e-9) {
+      const sAlong = -cz / u.z;
+      if (Math.abs(sAlong) <= rc + eps) { const half = Math.sqrt(Math.max(0, rc * rc - sAlong * sAlong)); for (let i = 0; i <= 24; i++) floor.push({ x: cx + sAlong * u.x, y: -half + (2 * half * i) / 24 }); }
+    } else if (Math.abs(cz) <= eps) for (let i = 0; i < N; i++) { const f = (2 * Math.PI * i) / N; floor.push({ x: cx + rc * Math.cos(f), y: rc * Math.sin(f) }); }
+  }
+  let pts = floor.length >= 3 ? hull(floor) : [];
+  const ground = pts.length >= 3;
+  if (!ground) {
+    // overhead only: its shadow
+    const sh: Point[] = [{ x: 0, y: 0 }];
+    const reach = e.coneRound ? L : L / Math.cos(al);
+    for (let i = 0; i < 72; i++) { const g = gen((2 * Math.PI * i) / 72); sh.push({ x: reach * g.x, y: reach * g.y }); }
+    if (!e.coneRound) for (let i = 0; i < 72; i++) { const f = (2 * Math.PI * i) / 72; sh.push({ x: a.x * L + u.x * Math.cos(f) * L * t, y: Math.sin(f) * L * t }); }
+    pts = hull(sh);
+  }
+  if (pts.length < 3) return null;
+  let x0 = Infinity, x1 = -Infinity, y1 = 0;
+  for (const q of pts) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y1 = Math.max(y1, Math.abs(q.y)); }
+  return { pts, x0, x1, y1, ground };
+}
 /** A round-ended cone's width (its arc's ends), from its length and angle. */
 export const roundConeWidth = (len: number, angle?: number): number => 2 * len * Math.sin(halfAngle(angle));
 /**
  * A cone's outline in its box's own frame (the box's middle at 0,0, its point at -w/2,0, pointing along +x): a
  * triangle, or (round) its point and an arc as far from it as it is long, as Atlas draws a cone.
  */
-export function coneLocal(e: Pick<Effect, 'angle' | 'coneRound'>, w: number, h: number, n = 24): Point[] {
+export function coneLocal(e: ConeIn, w: number, h: number, n = 24): Point[] {
+  // aimed down from above: where it meets the floor, in its box
+  if (tilted(e)) { const f = footprint(e); if (f) return f.pts.map((q) => ({ x: ((q.x - f.x0) / Math.max(1e-9, f.x1 - f.x0) - 0.5) * w, y: (q.y / Math.max(1e-9, 2 * f.y1)) * h })); }
   if (!e.coneRound) return [{ x: -w / 2, y: 0 }, { x: w / 2, y: -h / 2 }, { x: w / 2, y: h / 2 }];
   const half = halfAngle(e.angle);
   const pts: Point[] = [{ x: -w / 2, y: 0 }];
@@ -125,7 +201,7 @@ export function coneLocal(e: Pick<Effect, 'angle' | 'coneRound'>, w: number, h: 
   return pts;
 }
 /** The same outline as percentages of its box (for SVG polygons and clip paths). */
-export const conePercent = (e: Pick<Effect, 'angle' | 'coneRound'>, pad = 0): Point[] => coneLocal(e, 1, 1).map((p) => ({ x: (p.x + 0.5) * 100, y: 50 + p.y * (100 + 2 * pad) }));
+export const conePercent = (e: ConeIn, pad = 0): Point[] => coneLocal(e, 1, 1).map((p) => ({ x: (p.x + 0.5) * 100, y: 50 + p.y * (100 + 2 * pad) }));
 
 /** What the map says about sizes: the grid's cell in world units and how many feet one cell is. */
 export interface Scale { cell: number; feetPerCell: number }
@@ -137,7 +213,7 @@ export const pxPerFoot = (s: Scale): number => (s.cell > 0 ? s.cell : 70) / (s.f
  * `art` is the animation's own shape where it has one: its width / height, and for a line the feet it was made
  * for (JB2A's "60ft" rays), so a longer line stretches it but keeps its thickness.
  */
-export interface TokenAt { /** Its id in Atlas. */ id?: string; x: number; y: number; r: number; /** The token's rotation, radians (Atlas: degrees, clockwise). */ rot?: number; /** Picked in Atlas (its handles are showing). */ sel?: boolean; /** Off the map (Atlas keeps it aside). */ off?: boolean }
+export interface TokenAt { /** Its id in Atlas. */ id?: string; x: number; y: number; r: number; /** The token's rotation, radians (Atlas: degrees, clockwise). */ rot?: number; /** Picked in Atlas (its handles are showing). */ sel?: boolean; /** Off the map (Atlas keeps it aside). */ off?: boolean; /** Its height above the floor (Atlas's token height, game units; below 0: under it). */ h?: number }
 
 const turnBy = (p: Point, a: number): Point => ({ x: p.x * Math.cos(a) - p.y * Math.sin(a), y: p.x * Math.sin(a) + p.y * Math.cos(a) });
 
@@ -204,6 +280,9 @@ export function boxOf(e: Effect, s: Scale, tokenAt?: TokenAt | null, art?: { asp
       return { cx: at.x + Math.cos(dir) * off, cy: at.y + Math.sin(dir) * off, w: side, h: side, rot: dir };
     }
     case 'cone': {
+      // aimed down from above: round where it meets the floor
+      const f = tilted(e) ? footprint(e) : null;
+      if (f) { const mid = ((f.x0 + f.x1) / 2) * ppf; return { cx: at.x + Math.cos(dir) * mid, cy: at.y + Math.sin(dir) * mid, w: Math.max(1, (f.x1 - f.x0) * ppf), h: Math.max(1, 2 * f.y1 * ppf), rot: dir }; }
       // the cone's point at the origin, as wide at its end as its angle makes it
       const len = e.size * ppf;
       return { cx: at.x + Math.cos(dir) * len / 2, cy: at.y + Math.sin(dir) * len / 2, w: len, h: e.coneRound ? roundConeWidth(len, e.angle) : coneWidth(len, e.angle), rot: dir };
@@ -410,7 +489,7 @@ export function snapCorner(p: Point, cell: number, offset: Point = { x: 0, y: 0 
 }
 
 /** Whether the world point `p` is inside the effect's shape (its box `b`): circle, square, cone or line. */
-export function hitEffect(e: Pick<Effect, 'shape' | 'angle' | 'coneRound'>, b: Box, p: Point, pieces?: readonly Box[]): boolean {
+export function hitEffect(e: Pick<Effect, 'shape'> & ConeIn, b: Box, p: Point, pieces?: readonly Box[]): boolean {
   if (e.shape === 'wall' && pieces) return pieces.some((q) => hitEffect({ shape: 'line' }, q, p));
   const dx = p.x - b.cx, dy = p.y - b.cy;
   const c = Math.cos(-b.rot), s = Math.sin(-b.rot);
@@ -420,6 +499,7 @@ export function hitEffect(e: Pick<Effect, 'shape' | 'angle' | 'coneRound'>, b: B
     case 'emanation':
       return Math.hypot(dx, dy) <= b.w / 2;
     case 'cone': {
+      if (tilted(e)) { const poly = coneLocal(e, b.w, b.h); let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const q = poly[i], r = poly[j]; if ((q.y > ly) !== (r.y > ly) && lx < ((r.x - q.x) * (ly - q.y)) / (r.y - q.y || 1e-12) + q.x) c = !c; } return c; }
       if (e.coneRound) { const ax = lx + b.w / 2; return Math.hypot(ax, ly) <= b.w && Math.abs(Math.atan2(ly, ax)) <= halfAngle(e.angle); }
       if (lx < -b.w / 2 || lx > b.w / 2) return false;
       const along = (lx + b.w / 2) / b.w;                         // 0 at the point, 1 at the far end

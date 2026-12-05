@@ -628,7 +628,7 @@ export class PixiPainter {
       look.draw(0, e.lasting ? 1 : 0);
       // (its pixels kept square when scaled up: no smoothing)
       const tex = this.kit.texture({ resource: look.canvas, scaleMode: 'nearest' } as unknown as HTMLCanvasElement);
-      try { const src = tex.source as { scaleMode?: string; style?: { scaleMode?: string } } | undefined; if (src) { src.scaleMode = 'nearest'; if (src.style) src.style.scaleMode = 'nearest'; } } catch { /* as made */ }
+      try { const src = tex.source as { scaleMode?: string } | undefined; if (src) src.scaleMode = 'nearest'; } catch { /* as made */ }
       const sp = new this.kit.Sprite(tex); sp.anchor.set(0.5);
       sp.width = look.canvas.width * look.cell; sp.height = look.canvas.height * look.cell; sp.x = at.x; sp.y = at.y;
       it.node.addChild(sp); it.sprites = [sp];

@@ -199,7 +199,7 @@ export interface Geo {
 const norm = (x: number, y: number): Point => { const d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d }; };
 
 /** The shape of a round, cube, cone or line area, w × h. */
-export function geoOf(e: Pick<Effect, 'shape' | 'angle' | 'coneRound'>, w: number, h: number): Geo {
+export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size'>>, w: number, h: number): Geo {
   const pad = Math.max(w, h) * 0.08;
   if (e.shape === 'radius' || e.shape === 'emanation') {
     const r = Math.min(w, h) / 2;

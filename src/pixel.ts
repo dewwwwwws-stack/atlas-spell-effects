@@ -176,7 +176,7 @@ export class PixelLook {
     if (style === 'web') this.threads = this.spin();
     // its motes, as pixels (fewer of them: each is bigger than a smooth one)
     if (!o.onCreature) for (const spec of MOTES[style]) {
-      for (let n = Math.ceil(moteCount(geo, spec) * 0.6); n > 0; n--) this.dots.push({ m: newMote(geo, spec, this.rng, !o.instant, o.instant), rgb: moteColour(spec, pal, this.rng) as RGB });
+      for (let n = Math.ceil(moteCount(geo, spec) * 0.6); n > 0; n--) this.dots.push({ m: newMote(geo, spec, this.rng, !o.instant, o.instant), rgb: moteColour(spec, pal, this.rng) });
     }
   }
 

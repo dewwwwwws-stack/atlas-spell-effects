@@ -8,7 +8,7 @@
 
 import { spellStyle, type Style } from './looks';
 import { elementsOf, type Element } from './elements';
-import type { Box, Effect, Point } from './geometry';
+import { tilted, type Box, type Effect, type Point } from './geometry';
 
 /** Atlas's looks for an area (drawn in its own colour). */
 export type AreaLook = 'fire' | 'frost' | 'lightning' | 'mist' | 'radiance' | 'shadow';
@@ -72,6 +72,12 @@ export function areaOf(e: Effect, b: Box, all = false, wall?: { points: Point[];
       return { shape: 'square', points: [{ x: r1(o.x), y: r1(o.y) }, { x: r1(o.x + dir.x * b.w), y: r1(o.y + dir.y * b.w) }], color };
     }
     case 'cone': {
+      // aimed down from above (Atlas draws its areas flat): Atlas's nearest, a circle, or a long oval's band
+      if (tilted(e)) {
+        if (b.w <= b.h * 1.3 && b.h <= b.w * 1.3) { const r = Math.max(b.w, b.h) / 2; return { shape: 'circle', points: [{ x: r1(b.cx), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color }; }
+        const long = b.w >= b.h, d = long ? dir : { x: -dir.y, y: dir.x }, len = long ? b.w : b.h, wid = long ? b.h : b.w;
+        return { shape: 'line', points: [{ x: r1(b.cx - d.x * len / 2), y: r1(b.cy - d.y * len / 2) }, { x: r1(b.cx + d.x * len / 2), y: r1(b.cy + d.y * len / 2) }], width: r1(wid), color };
+      }
       const o = from(b.w);
       return { shape: 'cone', points: [{ x: r1(o.x), y: r1(o.y) }, { x: r1(o.x + dir.x * b.w), y: r1(o.y + dir.y * b.w) }], color };
     }

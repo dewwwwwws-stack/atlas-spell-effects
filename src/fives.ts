@@ -87,6 +87,12 @@ const BY_ELEMENT: Record<string, Partial<Record<'cone' | 'line' | 'burst' | 'aur
   weapon: { burst: 'Generic/Template/Circle/Projectile/', cone: 'Generic/Template/Cone/Projectile/5e/', line: 'Generic/Template/Line/Projectile/', bolt: 'Generic/Weapon_Attacks/Ranged/', on: 'Generic/Weapon_Attacks/Melee/GenericSlash01' },
 };
 type AreaKind = 'cone' | 'line' | 'burst' | 'aura' | 'square' | 'bolt' | 'on';
+/** A cone's animation, breathed straight down: the same element's burst instead (a cone seen from above is round). */
+export function burstFor(cone: string, files: readonly EffectFile[]): EffectFile | null {
+  const rel = cone.replace(/^.*?Library\//, '');
+  for (const el of Object.values(BY_ELEMENT)) if (el.cone && el.burst && rel.startsWith(el.cone)) { const f = packFile(el.burst, files); if (f) return f; }
+  return null;
+}
 /**
  * Areas that do no damage, by what they do (their name and text, never a spell list's own names): each to the pack's
  * nearest animation, rather than its school's plain circle.

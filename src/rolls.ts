@@ -316,7 +316,7 @@ export function die(sides: number, random: () => number = defaultRandom): number
   return Math.min(sides, Math.floor(random() * sides) + 1);
 }
 function defaultRandom(): number {
-  const c = globalThis.crypto;
+  const c = typeof window !== 'undefined' ? window.crypto : undefined;
   if (c?.getRandomValues) { const a = new Uint32Array(1); c.getRandomValues(a); return a[0] / 2 ** 32; }
   return Math.random();
 }

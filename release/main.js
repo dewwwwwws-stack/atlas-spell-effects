@@ -128,8 +128,96 @@ var jb2a_list_default = { sha: "e930132102cbfa22a0ba964a3df73feb3412727a", dirs:
 var CONE_ANGLE = 53.13;
 var coneWidth = (len, angle) => 2 * len * Math.tan(Math.min(170, Math.max(1, angle ?? CONE_ANGLE)) / 2 * Math.PI / 180);
 var halfAngle = (angle) => Math.min(170, Math.max(1, angle ?? CONE_ANGLE)) / 2 * Math.PI / 180;
+var tilted = (e) => (e.shape === void 0 || e.shape === "cone") && (e.tilt ?? 0) > 1e-3 && (e.rise ?? 0) > 0;
+function inTiltedCone(e, x, y, z) {
+  const th = e.tilt ?? 0, L = e.size ?? 0, t = Math.tan(halfAngle(e.angle)), eps = 1e-6 * Math.max(1, L);
+  const dx = x, dz = z - (e.rise ?? 0);
+  const ax = dx * Math.cos(th) - dz * Math.sin(th);
+  if (ax < -eps) return false;
+  const px = dx - ax * Math.cos(th), pz = dz + ax * Math.sin(th);
+  const off = Math.hypot(px, y, pz);
+  if (off > Math.max(0, ax) * t + eps) return false;
+  return e.coneRound ? Math.hypot(dx, y, dz) <= L + eps : ax <= L + eps;
+}
+var hull = (pts) => {
+  const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
+  if (p.length < 3) return p;
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lo = [], hi = [];
+  for (const q of p) {
+    while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop();
+    lo.push(q);
+  }
+  for (const q of [...p].reverse()) {
+    while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop();
+    hi.push(q);
+  }
+  return [...lo.slice(0, -1), ...hi.slice(0, -1)];
+};
+function footprint(e) {
+  const th = e.tilt ?? 0, h = e.rise ?? 0, L = e.size ?? 0;
+  if (!(L > 0) || !(h > 0)) return null;
+  const al = halfAngle(e.angle), t = Math.tan(al), eps = 1e-6 * Math.max(1, L);
+  const a = { x: Math.cos(th), z: -Math.sin(th) }, u = { x: Math.sin(th), z: Math.cos(th) };
+  const gen = (f) => ({ x: a.x * Math.cos(al) + u.x * Math.cos(f) * Math.sin(al), y: Math.sin(f) * Math.sin(al), z: a.z * Math.cos(al) + u.z * Math.cos(f) * Math.sin(al) });
+  const N2 = 180, floor = [];
+  for (let i = 0; i < N2; i++) {
+    const g = gen(2 * Math.PI * i / N2);
+    if (g.z >= -1e-9) continue;
+    const k = h / -g.z;
+    if (e.coneRound ? k <= L + eps : k * Math.cos(al) <= L + eps) floor.push({ x: k * g.x, y: k * g.y });
+  }
+  if (e.coneRound) {
+    if (h < L) {
+      const rr = Math.sqrt(L * L - h * h);
+      for (let i = 0; i < N2; i++) {
+        const f = 2 * Math.PI * i / N2, q = { x: rr * Math.cos(f), y: rr * Math.sin(f) };
+        if (inTiltedCone(e, q.x, q.y, 0)) floor.push(q);
+      }
+    }
+  } else {
+    const cx = a.x * L, cz = h + a.z * L, rc = L * t;
+    if (Math.abs(u.z) > 1e-9) {
+      const sAlong = -cz / u.z;
+      if (Math.abs(sAlong) <= rc + eps) {
+        const half = Math.sqrt(Math.max(0, rc * rc - sAlong * sAlong));
+        for (let i = 0; i <= 24; i++) floor.push({ x: cx + sAlong * u.x, y: -half + 2 * half * i / 24 });
+      }
+    } else if (Math.abs(cz) <= eps) for (let i = 0; i < N2; i++) {
+      const f = 2 * Math.PI * i / N2;
+      floor.push({ x: cx + rc * Math.cos(f), y: rc * Math.sin(f) });
+    }
+  }
+  let pts = floor.length >= 3 ? hull(floor) : [];
+  const ground = pts.length >= 3;
+  if (!ground) {
+    const sh = [{ x: 0, y: 0 }];
+    const reach = e.coneRound ? L : L / Math.cos(al);
+    for (let i = 0; i < 72; i++) {
+      const g = gen(2 * Math.PI * i / 72);
+      sh.push({ x: reach * g.x, y: reach * g.y });
+    }
+    if (!e.coneRound) for (let i = 0; i < 72; i++) {
+      const f = 2 * Math.PI * i / 72;
+      sh.push({ x: a.x * L + u.x * Math.cos(f) * L * t, y: Math.sin(f) * L * t });
+    }
+    pts = hull(sh);
+  }
+  if (pts.length < 3) return null;
+  let x0 = Infinity, x1 = -Infinity, y1 = 0;
+  for (const q of pts) {
+    x0 = Math.min(x0, q.x);
+    x1 = Math.max(x1, q.x);
+    y1 = Math.max(y1, Math.abs(q.y));
+  }
+  return { pts, x0, x1, y1, ground };
+}
 var roundConeWidth = (len, angle) => 2 * len * Math.sin(halfAngle(angle));
 function coneLocal(e, w, h, n = 24) {
+  if (tilted(e)) {
+    const f = footprint(e);
+    if (f) return f.pts.map((q) => ({ x: ((q.x - f.x0) / Math.max(1e-9, f.x1 - f.x0) - 0.5) * w, y: q.y / Math.max(1e-9, 2 * f.y1) * h }));
+  }
   if (!e.coneRound) return [{ x: -w / 2, y: 0 }, { x: w / 2, y: -h / 2 }, { x: w / 2, y: h / 2 }];
   const half = halfAngle(e.angle);
   const pts = [{ x: -w / 2, y: 0 }];
@@ -196,6 +284,11 @@ function boxOf(e, s, tokenAt, art) {
       return { cx: at.x + Math.cos(dir) * off, cy: at.y + Math.sin(dir) * off, w: side, h: side, rot: dir };
     }
     case "cone": {
+      const f = tilted(e) ? footprint(e) : null;
+      if (f) {
+        const mid = (f.x0 + f.x1) / 2 * ppf;
+        return { cx: at.x + Math.cos(dir) * mid, cy: at.y + Math.sin(dir) * mid, w: Math.max(1, (f.x1 - f.x0) * ppf), h: Math.max(1, 2 * f.y1 * ppf), rot: dir };
+      }
       const len = e.size * ppf;
       return { cx: at.x + Math.cos(dir) * len / 2, cy: at.y + Math.sin(dir) * len / 2, w: len, h: e.coneRound ? roundConeWidth(len, e.angle) : coneWidth(len, e.angle), rot: dir };
     }
@@ -367,6 +460,15 @@ function hitEffect(e, b, p, pieces) {
     case "emanation":
       return Math.hypot(dx, dy) <= b.w / 2;
     case "cone": {
+      if (tilted(e)) {
+        const poly = coneLocal(e, b.w, b.h);
+        let c2 = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const q = poly[i], r = poly[j];
+          if (q.y > ly !== r.y > ly && lx < (r.x - q.x) * (ly - q.y) / (r.y - q.y || 1e-12) + q.x) c2 = !c2;
+        }
+        return c2;
+      }
       if (e.coneRound) {
         const ax = lx + b.w / 2;
         return Math.hypot(ax, ly) <= b.w && Math.abs(Math.atan2(ly, ax)) <= halfAngle(e.angle);
@@ -2518,7 +2620,7 @@ function die(sides, random = defaultRandom) {
   return Math.min(sides, Math.floor(random() * sides) + 1);
 }
 function defaultRandom() {
-  const c = globalThis.crypto;
+  const c = typeof window !== "undefined" ? window.crypto : void 0;
   if (c?.getRandomValues) {
     const a = new Uint32Array(1);
     c.getRandomValues(a);
@@ -3346,7 +3448,7 @@ var Painter = class {
       setVar(el, "--fx-h", `${fo.h.toFixed(2)}%`);
     }
     if (el.classList.contains("sfx-fit") !== !!fo) el.classList.toggle("sfx-fit", !!fo);
-    const clip = e.file && e.shape === "cone" ? e.coneRound ? `polygon(${conePercent(e, 0.04).map((p) => `${p.x.toFixed(1)}% ${p.y.toFixed(1)}%`).join(", ")})` : "polygon(0 50%, 100% -4%, 100% 104%)" : "";
+    const clip = e.file && e.shape === "cone" ? e.coneRound || tilted(e) ? `polygon(${conePercent(e, 0.04).map((p) => `${p.x.toFixed(1)}% ${p.y.toFixed(1)}%`).join(", ")})` : "polygon(0 50%, 100% -4%, 100% 104%)" : "";
     if (el.style.clipPath !== clip) el.style.clipPath = clip;
     if (e.shape === "cone" && !e.file) {
       const pts = conePercent(e).map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ");
@@ -4612,10 +4714,7 @@ var PixiPainter = class _PixiPainter {
       const tex = this.kit.texture({ resource: look.canvas, scaleMode: "nearest" });
       try {
         const src = tex.source;
-        if (src) {
-          src.scaleMode = "nearest";
-          if (src.style) src.style.scaleMode = "nearest";
-        }
+        if (src) src.scaleMode = "nearest";
       } catch {
       }
       const sp = new this.kit.Sprite(tex);
@@ -4895,6 +4994,14 @@ function areaOf2(e, b, all2 = false, wall) {
       return { shape: "square", points: [{ x: r1(o.x), y: r1(o.y) }, { x: r1(o.x + dir.x * b.w), y: r1(o.y + dir.y * b.w) }], color };
     }
     case "cone": {
+      if (tilted(e)) {
+        if (b.w <= b.h * 1.3 && b.h <= b.w * 1.3) {
+          const r = Math.max(b.w, b.h) / 2;
+          return { shape: "circle", points: [{ x: r1(b.cx), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
+        }
+        const long = b.w >= b.h, d = long ? dir : { x: -dir.y, y: dir.x }, len = long ? b.w : b.h, wid = long ? b.h : b.w;
+        return { shape: "line", points: [{ x: r1(b.cx - d.x * len / 2), y: r1(b.cy - d.y * len / 2) }, { x: r1(b.cx + d.x * len / 2), y: r1(b.cy + d.y * len / 2) }], width: r1(wid), color };
+      }
       const o = from(b.w);
       return { shape: "cone", points: [{ x: r1(o.x), y: r1(o.y) }, { x: r1(o.x + dir.x * b.w), y: r1(o.y + dir.y * b.w) }], color };
     }
@@ -5268,6 +5375,14 @@ var BY_ELEMENT = {
   earth: { burst: "Generic/Impact/GroundCrackImpact_02", aura: "Generic/Fire/GroundCrackLoop_01", square: "Generic/Impact/GroundCrackImpact_01", bolt: "Generic/RangedSpell/02/", on: "Generic/Impact/GroundCrackImpact_01" },
   weapon: { burst: "Generic/Template/Circle/Projectile/", cone: "Generic/Template/Cone/Projectile/5e/", line: "Generic/Template/Line/Projectile/", bolt: "Generic/Weapon_Attacks/Ranged/", on: "Generic/Weapon_Attacks/Melee/GenericSlash01" }
 };
+function burstFor(cone, files) {
+  const rel2 = cone.replace(/^.*?Library\//, "");
+  for (const el of Object.values(BY_ELEMENT)) if (el.cone && el.burst && rel2.startsWith(el.cone)) {
+    const f = packFile(el.burst, files);
+    if (f) return f;
+  }
+  return null;
+}
 var AREA_DOES = [
   // a trap that grabs or binds: chains
   [(n, t) => /\bsnare\b|\btrap\b/.test(n) || /\bmagical trap\b/i.test(t), "Generic/Marker/MarkerChainStandard"],
@@ -8930,7 +9045,7 @@ ${text}`);
     }
     const said = texts.join("\n");
     const map = this.mapOf(t);
-    const conds = Array.isArray(tok?.["conditions"]) ? tok["conditions"].map(String) : [];
+    const conds = Array.isArray(tok?.["conditions"]) ? (tok?.["conditions"]).map(String) : [];
     const defs = conds.length ? this.conditionDefs(t) : [];
     const aloft = typeof tok?.["elevation"] === "number" && tok["elevation"] > 0 || conds.some((id) => {
       const d = defs.find((x) => x.id === id);
@@ -9000,7 +9115,8 @@ ${text}`);
     const ours = memo(mine, (p) => this.terrainAt(t, p, who));
     const theirs = memo(atlas, (p) => polys.some((f) => inPolygon(p, f.polygon)) ? 2 : 1);
     let diff = 0;
-    for (let i = 1; i < points.length; i++) diff += this.moveCost(t, points[i - 1], points[i], r, ours) - this.moveCost(t, points[i - 1], points[i], r, theirs);
+    const pts = points.filter((q) => !!q && typeof q.x === "number" && typeof q.y === "number");
+    for (let i = 1; i < pts.length; i++) diff += this.moveCost(t, pts[i - 1], pts[i], r, ours) - this.moveCost(t, pts[i - 1], pts[i], r, theirs);
     return diff / cell;
   }
   /**
@@ -9075,12 +9191,30 @@ ${text}`);
    * How far apart two points are as the map's rules count it (world units): on a square grid a diagonal square counts
    * as one (D&D), 5-10-5, two, or its true length, as the collection's diagonal rule says.
    */
-  ruleDist(t, dx, dy, cellSize) {
+  ruleDist(t, dx, dy, cellSize, rise = 0) {
     const cell = cellSize ?? this.scaleOf(t).cell;
     const whole = (v) => {
       const r = Math.round(v);
       return Math.abs(v - r) < 1e-3 ? r : v;
     };
+    if (rise) {
+      let straight, diagonal, euclid;
+      if (this.hex) {
+        const steps2 = this.ruleDist(t, dx, dy, cell) / cell;
+        straight = steps2;
+        diagonal = 0;
+        euclid = steps2;
+      } else {
+        const a2 = whole(Math.abs(dx) / cell), b2 = whole(Math.abs(dy) / cell);
+        diagonal = Math.min(a2, b2);
+        straight = Math.max(a2, b2) - diagonal;
+        euclid = Math.hypot(a2, b2);
+      }
+      const climb = whole(Math.abs(rise)), steps = straight + diagonal;
+      const rule = this.diagonal;
+      const cells2 = rule === "euclidean" ? Math.hypot(euclid, climb) : rule === "manhattan" ? straight + 2 * diagonal + climb : rule === "alternating" ? Math.max(steps, climb) + Math.floor((climb <= steps ? Math.max(diagonal, climb) : steps) / 2) : Math.max(steps, climb);
+      return cells2 * cell;
+    }
     if (this.hex) {
       const rad = cell / Math.sqrt(3), pointy = this.hex === "pointy";
       const q = pointy ? (Math.sqrt(3) / 3 * dx - dy / 3) / rad : 2 / 3 * dx / rad;
@@ -9113,7 +9247,8 @@ ${text}`);
     const s = this.scaleOf(t);
     const ppf = pxPerFoot(s);
     const pad = Math.max(a.r, half) + Math.max(b.r, half) - s.cell;
-    const d = this.ruleDist(t, Math.max(0, Math.abs(b.x - a.x) - pad), Math.max(0, Math.abs(b.y - a.y) - pad), s.cell);
+    const rise = Math.abs((a.h ?? 0) - (b.h ?? 0)) / square();
+    const d = this.ruleDist(t, Math.max(0, Math.abs(b.x - a.x) - pad), Math.max(0, Math.abs(b.y - a.y) - pad), s.cell, rise);
     return Math.max(square(), d / ppf);
   }
   /** How far to go along a direction (unit vector) to cover `want` (world units) as the map's rules count it. */
@@ -9208,7 +9343,8 @@ ${text}`);
     const tok = t.store.getState()?.objects?.tokens?.[id];
     if (!tok || !Number.isFinite(tok.x) || !Number.isFinite(tok.y)) return null;
     const cell = this.scaleOf(t).cell;
-    return { x: tok.x, y: tok.y, r: cellsAcross(tok.size) * cell / 2, rot: (Number(tok.rotation) || 0) * Math.PI / 180 };
+    const h = typeof tok.elevation === "number" && Number.isFinite(tok.elevation) ? Math.max(-1e5, Math.min(1e5, tok.elevation)) : 0;
+    return { x: tok.x, y: tok.y, r: cellsAcross(tok.size) * cell / 2, rot: (Number(tok.rotation) || 0) * Math.PI / 180, ...h ? { h } : {} };
   }
   tokenName(t, id) {
     const e = this.entryOf(t, id);
@@ -9858,7 +9994,7 @@ ${text}`);
         const seen = this.areaSeen.get(e.id);
         const now = areaKey(m);
         if (seen && now !== seen.shape) {
-          const p0 = Array.isArray(m?.["points"]) ? m["points"][0] : void 0;
+          const p0 = Array.isArray(m?.["points"]) ? (m?.["points"])[0] : void 0;
           const was = this.areaSeen.get(e.id)?.at;
           const moved = e.shape === "wall" ? p0 && was && e.at ? { ...e, at: { x: e.at.x + p0.x - was.x, y: e.at.y + p0.y - was.y } } : null : effectFromArea(e, m, ppf, sc.cell);
           if (moved) {
@@ -10085,8 +10221,8 @@ ${text}`);
    * Whether an area catches a creature, as the collection's area rule says (Atlas's "an area covers a cell when"):
    * each square of its space is caught when half of it is covered (the default), its middle is, or any of it is.
    */
-  caughtBy(e, b, at, cell, pieces) {
-    const hit = (p) => hitEffect(e, b, p, pieces);
+  caughtBy(e, b, at, cell, pieces, hitAt) {
+    const hit = hitAt ?? ((p) => hitEffect(e, b, p, pieces));
     const n = Math.max(1, Math.round(2 * at.r / cell));
     const side = 2 * at.r / n;
     const rule = e.shape === "wall" ? "any" : this.cellRule;
@@ -10112,7 +10248,7 @@ ${text}`);
   /** The tokens inside an effect on a tab's map now (any part of their space: their middle, or round it). */
   insideOf(t, e) {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
-    const counted = e.measure && e.shape !== "wall" && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
+    const counted = e.measure && e.shape !== "wall" && !tilted(e) && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
     if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && id !== e.caster && !(e.shape === "emanation" && id === e.token));
     if (e.on) {
       const own = e.token ? tokens[e.token] : void 0;
@@ -10128,6 +10264,16 @@ ${text}`);
       if (tok.offMap || id === e.caster || e.shape === "emanation" && id === e.token) continue;
       const at = this.tokenOf(t, id);
       if (!at) continue;
+      if (tilted(e)) {
+        const ppf = pxPerFoot(s), pl = placeOf(e, follow), d = pl.dir ?? 0, cs = Math.cos(d), sn = Math.sin(d);
+        const foot = at.h ?? 0, tall = Math.max(1, 2 * at.r / ppf);
+        const hit3 = (p) => {
+          const dx = (p.x - pl.at.x) / ppf, dy = (p.y - pl.at.y) / ppf, x = dx * cs + dy * sn, y = -dx * sn + dy * cs;
+          return [0, 0.25, 0.5, 0.75, 1].some((k) => inTiltedCone(e, x, y, foot + k * tall));
+        };
+        if (this.caughtBy(e, b, at, s.cell, pieces, hit3)) out.push(id);
+        continue;
+      }
       if (this.caughtBy(e, b, at, s.cell, pieces)) out.push(id);
     }
     return out;
@@ -11128,11 +11274,11 @@ ${text}`);
         continue;
       }
       const up = (n) => Math.min(res[key].max, res[key].current + n), down = (n) => Math.max(0, res[key].current - n);
-      if (key && left > 0 && r.outcome === "heal") {
+      if (key && hpr && left > 0 && r.outcome === "heal") {
         res[key] = { ...res[key], current: hpr.fills ? down(left) : up(left) };
         left = 0;
       }
-      if (key && left > 0) res[key] = { ...res[key], current: hpr.fills ? up(left) : down(left) };
+      if (key && hpr && left > 0) res[key] = { ...res[key], current: hpr.fills ? up(left) : down(left) };
       if (temp !== tmp.value || (r.temp ?? 0) > 0) res[tmp.key] = temp > 0 ? { current: temp, max: (r.temp ?? 0) >= temp && (r.temp ?? 0) > tmp.value ? temp : Math.max(tmp.max, temp) } : { current: 0, max: 0 };
       changes.push({ id: r.id, changes: { resources: res } });
       r.applied = true;
@@ -11935,7 +12081,19 @@ ${text}`);
     const ft = pending.range;
     if (!ft || !(ft > 0)) return null;
     const ppf = pxPerFoot(this.scaleOf(tab));
-    const reach = caster.r + ft * ppf;
+    let reach = caster.r + ft * ppf;
+    if (caster.h) {
+      const cell = this.scaleOf(tab).cell, rise = Math.abs(caster.h) / square(), r = caster.r;
+      const far = (q) => r + this.ruleDist(tab, Math.max(0, Math.abs(q.x - caster.x) - r), Math.max(0, Math.abs(q.y - caster.y) - r), cell, rise);
+      if (far(caster) > reach + 0.5) return { reach: 0, far, ring: this.reachShape(tab, { id: "preview-range", map: this.mapOf(tab), name: pending.name, at: { x: caster.x, y: caster.y }, colour: pending.colour, lasting: false, started: 0 }, 0.01) };
+      let lo = 0, hi = reach;
+      for (let i = 0; i < 30; i++) {
+        const m = (lo + hi) / 2;
+        if (far({ x: caster.x + m, y: caster.y }) <= reach + 0.5) lo = m;
+        else hi = m;
+      }
+      return { reach, far, ring: this.reachShape(tab, { id: "preview-range", map: this.mapOf(tab), name: pending.name, at: { x: caster.x, y: caster.y }, colour: pending.colour, lasting: false, started: 0 }, lo / ppf) };
+    }
     return { reach, ring: this.reachShape(tab, { id: "preview-range", map: this.mapOf(tab), name: pending.name, at: { x: caster.x, y: caster.y }, colour: pending.colour, lasting: false, started: 0 }, reach / ppf) };
   }
   /**
@@ -12158,7 +12316,7 @@ ${text}`);
     const needsCaster = a.from === "caster";
     const aims2 = a.shape === "cone" || a.shape === "line" || a.shape === "cube" && a.from === "caster";
     const say = () => {
-      hint.textContent = `${pending.name}: ` + (needsCaster && !this.placing?.caster ? `first click the caster\u2019s token (it starts from them${aims2 ? "; then aim" : ""})` : aims2 ? "aim and click" : reach ? `click where it goes (within its ${pending.range} ${unitLabel()} range, shown round the caster)` : "click where it goes") + (many > 1 ? `   \xB7   ${placed2 + 1} of ${many}` : "") + "   \xB7   Esc to stop";
+      hint.textContent = `${pending.name}: ` + (needsCaster && !this.placing?.caster ? `first click the caster\u2019s token (it starts from them${aims2 ? "; then aim" : ""})` : aims2 ? "aim and click" + (a.shape === "cone" && (this.tokenOf(tab, this.placing?.caster?.token ?? casterToken ?? "")?.h ?? 0) > 0 ? " (they\u2019re up in the air: point at the ground to breathe down at it, right under them for straight down; hold Shift to aim level)" : "") : reach ? `click where it goes (within its ${pending.range} ${unitLabel()} range, shown round the caster)` : "click where it goes") + (many > 1 ? `   \xB7   ${placed2 + 1} of ${many}` : "") + "   \xB7   Esc to stop";
     };
     const toWorld = (e) => {
       const r = tab.canvas.getBoundingClientRect();
@@ -12166,10 +12324,10 @@ ${text}`);
       const p = call(tab.viewport, "toWorld", e.clientX - r.left, e.clientY - r.top);
       return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null;
     };
-    let alt = false;
+    let alt = false, level = false, lastDir = 0;
     const rc = casterToken && !needsCaster ? this.tokenOf(tab, casterToken) : null;
     const reach = rc ? this.rangeRing(tab, pending, rc) : null;
-    const inRange = (p) => reach && rc ? this.clampRule(tab, rc, p, reach.reach) : p;
+    const inRange = (p) => reach && rc ? reach.far && reach.reach === 0 ? { x: rc.x, y: rc.y } : this.clampRule(tab, rc, p, reach.reach, reach.far) : p;
     const effectAt = (q, id) => {
       const fx = shapeAt(q, id);
       if (fx) this.fitCone(fx, tab);
@@ -12185,6 +12343,16 @@ ${text}`);
         const tok = this.tokenAt(tab, p);
         return { ...base, at: tok ? { x: tok.x, y: tok.y } : p, ...aims2 ? { dir: 0 } : {} };
       }
+      const up = a.shape === "cone" && c?.token && !level ? this.tokenOf(tab, c.token)?.h ?? 0 : 0;
+      if (aims2 && c && up > 0) {
+        const away = Math.hypot(p.x - c.x, p.y - c.y) / pxPerFoot(sc), below = away < square() / 2;
+        if (!below) lastDir = dirTo(c, p);
+        const file = pending.file ? burstFor(pending.file, this.files)?.path : void 0;
+        if (file && id !== "preview") void this.ensureFile(file).catch(() => void 0);
+        const { file: _cone, ...plain } = base;
+        void _cone;
+        return { ...plain, ...file ? { file } : {}, at: { x: c.x, y: c.y }, dir: lastDir, tilt: below ? Math.PI / 2 : Math.atan2(up, away), rise: up, ...c.token ? { caster: c.token } : {}, ...c.token && pending.attach ? { token: c.token } : {} };
+      }
       if (aims2 && c) return { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...c.token ? { caster: c.token } : {}, ...c.token && (pending.attach || a.shape === "cube") ? { token: c.token } : {} };
       if (needsCaster && c) return { ...base, at: { x: c.x, y: c.y }, ...c.token ? { token: c.token, caster: c.token } : {} };
       void sc;
@@ -12193,6 +12361,7 @@ ${text}`);
     };
     const move = (e) => {
       alt = e.altKey;
+      level = e.shiftKey;
       const p = toWorld(e);
       if (!p || !this.placing) return;
       this.placing.preview = effectAt(p, "preview");
@@ -12209,6 +12378,7 @@ ${text}`);
       }
       if (e.button !== 0) return;
       alt = e.altKey;
+      level = e.shiftKey;
       if (needsCaster && !this.placing.caster) {
         const tok = this.tokenAt(tab, p);
         const q = tok ? p : this.snapPoint(tab, p, e);
@@ -13821,7 +13991,7 @@ var CastModal = class extends import_obsidian4.Modal {
     const acts = head.createDiv({ cls: "sfx-head-actions" });
     ht.createSpan({ cls: "sfx-chip", text: this.choice?.ability ? P.settings.abilities[P.abilityKey(this.name)] ? "Saved ability" : "Ability" : this.choice?.source === "stored" ? "Saved" : this.choice?.source === "note" ? "Spell note" : "Your own effect" });
     ht.createDiv({ cls: "sfx-head-sum", text: this.summary() });
-    const body = pane.createDiv({ cls: "sfx-body" });
+    const body = pane.createDiv({ cls: "sfx-body sfx-cards" });
     const bottom = pane.createDiv({ cls: "sfx-bottom" });
     const sec = (id, title, val, set, always = false) => {
       const d = body.createEl("details", { cls: "sfx-sec" + (set ? " is-set" : "") + (always ? " is-main" : "") });
@@ -14797,7 +14967,7 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
       name: "Pixels to a square",
       desc: "How chunky Combat+ (Pixel) is: fewer is chunkier.",
       render: (st) => {
-        st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).setDynamicTooltip().onChange((v) => {
+        st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).onChange((v) => {
           void (async () => {
             s.pixelsPerSquare = v;
             await p.save();

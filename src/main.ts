@@ -11,7 +11,7 @@ import { lookThumb } from './looks';
 import { pixelThumb } from './pixel';
 import { areaOf as atlasAreaOf, wallMore, areaKey, effectFromArea, lookOf, areaCarries, atlasLightOf, toolShapeOf, AREA_LOOKS, LOOK_NAMES, LOOK_COLOURS, type AreaShape, type AreaLook } from './measures';
 import { moreOf, countAt, hasMore, terrainCost, type More } from './more';
-import { fiveEFile } from './fives';
+import { burstFor, fiveEFile } from './fives';
 import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES } from './attacks';
 import { paletteOf } from './elements';
 import { rollSpecOf, statsOf, rollAgainst, addExtra, type RollSpec, type CastRoll, type Edge, type Stats } from './rolls';
@@ -26,7 +26,7 @@ import { looksLikeItem, looksLikeSpell, looksLikeStatblock, spellFromNote } from
 import { loadSrd, splitNote, type SrdEdition } from './srd';
 import { lightOf, placedLights, adoptLook, lightKey, LIGHT_COLOUR, type EffectLight } from './lights';
 
-import { boxOf, wallThickness, dirTo, hitEffect, MOTIONS, MOTION_SPEEDS, motionOf, motionKey, snapCorner, placeOf, pxPerFoot, attachTo, detach, wallPieces, wallPoints, ringPoints, pathLength, within, controlsOf, stepSize, dragHandle, aims, CONE_ANGLE, coneLocal, type Box, type Effect, type Point, type Scale, type TokenAt } from './geometry';
+import { boxOf, tilted, inTiltedCone, wallThickness, dirTo, hitEffect, MOTIONS, MOTION_SPEEDS, motionOf, motionKey, snapCorner, placeOf, pxPerFoot, attachTo, detach, wallPieces, wallPoints, ringPoints, pathLength, within, controlsOf, stepSize, dragHandle, aims, CONE_ANGLE, coneLocal, type Box, type Effect, type Point, type Scale, type TokenAt } from './geometry';
 import { Painter, artInfo, instantMs, FADE_MS, paintHandles, drawnSample, moving, type Surface, type World, type Mapping } from './overlay';
 
 const ATLAS_VIEW = 'atlas-vtt';
@@ -1034,7 +1034,7 @@ export default class AtlasSpellEffects extends Plugin {
     const path = typeof tok?.['statblockPath'] === 'string' ? tok['statblockPath'] : '';
     const f = path ? this.app.vault.getAbstractFileByPath(path) : null;
     if (f instanceof TFile) {
-      const fm = this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined;
+      const fm: Record<string, unknown> | undefined = this.app.metadataCache.getFileCache(f)?.frontmatter;
       for (const k of ['speed', 'speeds', 'movement']) if (fm?.[k] !== undefined) texts.push(typeof fm[k] === 'string' || typeof fm[k] === 'number' ? String(fm[k]) : JSON.stringify(fm[k]));
     }
     // (or the open statblock it was used from)
@@ -1796,9 +1796,9 @@ export default class AtlasSpellEffects extends Plugin {
     const said = texts.join('\n');
     const map = this.mapOf(t);
     // up in the air: its token raised above the floor, or with a condition that makes it airborne (Flying)
-    const conds = Array.isArray(tok?.['conditions']) ? (tok!['conditions'] as unknown[]).map(String) : [];
+    const conds = Array.isArray(tok?.['conditions']) ? (tok?.['conditions'] as unknown[]).map(String) : [];
     const defs = conds.length ? this.conditionDefs(t) as { id: string; name: string; effect?: string }[] : [];
-    const aloft = (typeof tok?.['elevation'] === 'number' && (tok['elevation'] as number) > 0) || conds.some((id) => { const d = defs.find((x) => x.id === id); return d?.effect === 'airborne' || /^(?:flying|airborne|levitating)$/i.test(d?.name ?? ''); });
+    const aloft = (typeof tok?.['elevation'] === 'number' && tok['elevation'] > 0) || conds.some((id) => { const d = defs.find((x) => x.id === id); return d?.effect === 'airborne' || /^(?:flying|airborne|levitating)$/i.test(d?.name ?? ''); });
     const freedom = !!token && this.effects.some((e) => e.map === map && e.token === token && /\bfreedom of movement\b/i.test(e.name));
     // (its own: not "the target ignores difficult terrain", an ally's, or another creature's)
     const IGN = /\b(?:ignores?|ignoring)\s+(?:all\s+)?(?:nonmagical\s+)?difficult terrain\b|\b(?:isn['’]t|is not|aren['’]t|are not)\s+(?:slowed|affected|hindered)\s+by\s+(?:nonmagical\s+)?difficult terrain\b|\bdifficult terrain\s+(?:doesn['’]t|does not)\s+(?:cost|slow)\b|\bLand['’]s Stride\b|\bcosts? (?:it|them|you) no extra movement\b/gi;
@@ -1852,7 +1852,8 @@ export default class AtlasSpellEffects extends Plugin {
     const ours = memo(mine, (p) => this.terrainAt(t, p, who));
     const theirs = memo(atlas, (p) => polys.some((f) => inPolygon(p, f.polygon!)) ? 2 : 1);
     let diff = 0;
-    for (let i = 1; i < points.length; i++) diff += this.moveCost(t, points[i - 1], points[i], r, ours) - this.moveCost(t, points[i - 1], points[i], r, theirs);
+    const pts: Point[] = (points as unknown[]).filter((q): q is Point => !!q && typeof (q as Point).x === 'number' && typeof (q as Point).y === 'number');
+    for (let i = 1; i < pts.length; i++) diff += this.moveCost(t, pts[i - 1], pts[i], r, ours) - this.moveCost(t, pts[i - 1], pts[i], r, theirs);
     return diff / cell;
   }
 
@@ -1925,9 +1926,20 @@ export default class AtlasSpellEffects extends Plugin {
    * How far apart two points are as the map's rules count it (world units): on a square grid a diagonal square counts
    * as one (D&D), 5-10-5, two, or its true length, as the collection's diagonal rule says.
    */
-  ruleDist(t: Tab, dx: number, dy: number, cellSize?: number): number {
+  ruleDist(t: Tab, dx: number, dy: number, cellSize?: number, rise = 0): number {
     const cell = cellSize ?? this.scaleOf(t).cell;
     const whole = (v: number) => { const r = Math.round(v); return Math.abs(v - r) < 1e-3 ? r : v; };
+    // a height between them (cells): a third way to go, counted under the same rule, as Atlas's own ruler counts it
+    if (rise) {
+      let straight: number, diagonal: number, euclid: number;
+      if (this.hex) { const steps = this.ruleDist(t, dx, dy, cell) / cell; straight = steps; diagonal = 0; euclid = steps; }
+      else { const a = whole(Math.abs(dx) / cell), b = whole(Math.abs(dy) / cell); diagonal = Math.min(a, b); straight = Math.max(a, b) - diagonal; euclid = Math.hypot(a, b); }
+      const climb = whole(Math.abs(rise)), steps = straight + diagonal;
+      const rule = this.diagonal;
+      const cells = rule === 'euclidean' ? Math.hypot(euclid, climb) : rule === 'manhattan' ? straight + 2 * diagonal + climb
+        : rule === 'alternating' ? Math.max(steps, climb) + Math.floor((climb <= steps ? Math.max(diagonal, climb) : steps) / 2) : Math.max(steps, climb);
+      return cells * cell;
+    }
     if (this.hex) {
       // hex steps, as Atlas counts them: the cube distance (whole between hex middles)
       const rad = cell / Math.sqrt(3), pointy = this.hex === 'pointy';
@@ -1955,10 +1967,12 @@ export default class AtlasSpellEffects extends Plugin {
    * How far apart two creatures are as the rules count it (game units): square to nearest square, diagonals by the
    * map's rule, next to each other 5 ft. `half`: the least half-size a space is (a tiny creature's is still a square).
    */
-  feetApart(t: Tab, a: { x: number; y: number; r: number }, b: { x: number; y: number; r: number }, half = 0): number {
+  feetApart(t: Tab, a: { x: number; y: number; r: number; h?: number }, b: { x: number; y: number; r: number; h?: number }, half = 0): number {
     const s = this.scaleOf(t); const ppf = pxPerFoot(s);
     const pad = Math.max(a.r, half) + Math.max(b.r, half) - s.cell;
-    const d = this.ruleDist(t, Math.max(0, Math.abs(b.x - a.x) - pad), Math.max(0, Math.abs(b.y - a.y) - pad), s.cell);
+    // (one up in the air and one on the floor: the height between them counts too)
+    const rise = Math.abs((a.h ?? 0) - (b.h ?? 0)) / square();
+    const d = this.ruleDist(t, Math.max(0, Math.abs(b.x - a.x) - pad), Math.max(0, Math.abs(b.y - a.y) - pad), s.cell, rise);
     return Math.max(square(), d / ppf);
   }
 
@@ -2046,7 +2060,8 @@ export default class AtlasSpellEffects extends Plugin {
     const tok = t.store.getState()?.objects?.tokens?.[id];
     if (!tok || !Number.isFinite(tok.x) || !Number.isFinite(tok.y)) return null;
     const cell = this.scaleOf(t).cell;
-    return { x: tok.x, y: tok.y, r: (cellsAcross(tok.size) * cell) / 2, rot: ((Number(tok.rotation) || 0) * Math.PI) / 180 };
+    const h = typeof tok.elevation === 'number' && Number.isFinite(tok.elevation) ? Math.max(-100_000, Math.min(100_000, tok.elevation)) : 0;
+    return { x: tok.x, y: tok.y, r: (cellsAcross(tok.size) * cell) / 2, rot: ((Number(tok.rotation) || 0) * Math.PI) / 180, ...(h ? { h } : {}) };
   }
 
   tokenName(t: Tab, id: string): string {
@@ -2552,7 +2567,7 @@ export default class AtlasSpellEffects extends Plugin {
         if (seen && now !== seen.shape) {
           // changed in Atlas: the spell takes its new shape, place, size and colour
           // (a wall keeps its corners: moved as a whole, by as far as its area's first end moved)
-          const p0 = Array.isArray(m?.['points']) ? (m!['points'] as Point[])[0] : undefined;
+          const p0 = Array.isArray(m?.['points']) ? (m?.['points'] as Point[])[0] : undefined;
           const was = this.areaSeen.get(e.id)?.at;
           const moved = e.shape === 'wall' ? (p0 && was && e.at ? { ...e, at: { x: e.at.x + p0.x - was.x, y: e.at.y + p0.y - was.y } } : null) : effectFromArea(e, m as unknown as AreaShape, ppf, sc.cell);
           if (moved) { Object.assign(e, moved); if (!moved.token) { delete e.token; delete e.offset; delete e.turn; } if (moved.dir === undefined) delete e.dir; }
@@ -2734,8 +2749,8 @@ export default class AtlasSpellEffects extends Plugin {
    * Whether an area catches a creature, as the collection's area rule says (Atlas's "an area covers a cell when"):
    * each square of its space is caught when half of it is covered (the default), its middle is, or any of it is.
    */
-  caughtBy(e: Effect, b: ReturnType<typeof boxOf>, at: { x: number; y: number; r: number }, cell: number, pieces?: ReturnType<typeof wallPieces>): boolean {
-    const hit = (p: Point) => hitEffect(e, b, p, pieces);
+  caughtBy(e: Effect, b: ReturnType<typeof boxOf>, at: { x: number; y: number; r: number }, cell: number, pieces?: ReturnType<typeof wallPieces>, hitAt?: (p: Point) => boolean): boolean {
+    const hit = hitAt ?? ((p: Point) => hitEffect(e, b, p, pieces));
     const n = Math.max(1, Math.round((2 * at.r) / cell));
     const side = (2 * at.r) / n;
     // (a wall or a creature smaller than a square: any of it, as before)
@@ -2759,7 +2774,7 @@ export default class AtlasSpellEffects extends Plugin {
   insideOf(t: Tab, e: Effect): string[] {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
     // its Atlas area: Atlas's own count (its grid's rule, as far as walls let it), as Atlas rings them
-    const counted = e.measure && e.shape !== 'wall' && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
+    const counted = e.measure && e.shape !== 'wall' && !tilted(e) && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
     if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && id !== e.caster && !(e.shape === 'emanation' && id === e.token));
     if (e.on) { const own = e.token ? tokens[e.token] : undefined; return e.token && own && !own.offMap ? [e.token] : []; }
     const s = this.scaleOf(t);
@@ -2772,6 +2787,15 @@ export default class AtlasSpellEffects extends Plugin {
       // a cone, a line or an aura from its caster: the others in it, not the caster
       if (tok.offMap || id === e.caster || (e.shape === 'emanation' && id === e.token)) continue;
       const at = this.tokenOf(t, id); if (!at) continue;
+      // a cone aimed down from above: in three dimensions, each spot of the creature from its feet to its head
+      // (as tall as its space is wide), and where it stands or flies
+      if (tilted(e)) {
+        const ppf = pxPerFoot(s), pl = placeOf(e, follow), d = pl.dir ?? 0, cs = Math.cos(d), sn = Math.sin(d);
+        const foot = at.h ?? 0, tall = Math.max(1, (2 * at.r) / ppf);
+        const hit3 = (p: Point) => { const dx = (p.x - pl.at.x) / ppf, dy = (p.y - pl.at.y) / ppf, x = dx * cs + dy * sn, y = -dx * sn + dy * cs; return [0, 0.25, 0.5, 0.75, 1].some((k) => inTiltedCone(e, x, y, foot + k * tall)); };
+        if (this.caughtBy(e, b, at, s.cell, pieces, hit3)) out.push(id);
+        continue;
+      }
       if (this.caughtBy(e, b, at, s.cell, pieces)) out.push(id);
     }
     return out;
@@ -3032,7 +3056,7 @@ export default class AtlasSpellEffects extends Plugin {
     const tok = t.store.getState()?.objects?.tokens?.[token] as Record<string, unknown> | undefined;
     for (const key of ['statblockPath', 'notePath'] as const) {
       const path = tok?.[key]; if (typeof path !== 'string' || !path) continue;
-      const fm = this.app.metadataCache.getCache(path)?.frontmatter as Record<string, unknown> | undefined; if (!fm) continue;
+      const fm: Record<string, unknown> | undefined = this.app.metadataCache.getCache(path)?.frontmatter; if (!fm) continue;
       for (const k of Object.keys(fm)) {
         if (!/^(?:character[ _-]?|total[ _-]?|char[ _-]?)?(?:level|lvl)$/i.test(k)) continue;
         const n = Number(String(fm[k]).match(/\d+/)?.[0]);
@@ -3454,7 +3478,7 @@ export default class AtlasSpellEffects extends Plugin {
     const r = this.rollAt(ev.target); if (!r) return;
     ev.preventDefault(); ev.stopPropagation();
     const t = this.atlasTab();
-    const sel = t ? ((t.store.getState()?.selectedIds ?? []) as string[]).filter((id) => !!t.store.getState()?.objects?.tokens?.[id]) : [];
+    const sel = t ? (t.store.getState()?.selectedIds ?? []).filter((id) => !!t.store.getState()?.objects?.tokens?.[id]) : [];
     const half = Math.floor(r.total / 2);
     const menu = new Menu();
     menu.addItem((i) => i.setTitle(`${[r.who, r.what].filter(Boolean).join(': ') || 'Roll'}   ·   ${r.total}`).setIcon('dices').setDisabled(true));
@@ -3574,8 +3598,8 @@ export default class AtlasSpellEffects extends Plugin {
       if (left > 0 && !key) { missing++; continue; }
       // (hit points that fill as they're marked, as Daggerheart's do: damage adds, healing takes away)
       const up = (n: number) => Math.min(res[key!].max, res[key!].current + n), down = (n: number) => Math.max(0, res[key!].current - n);
-      if (key && left > 0 && r.outcome === 'heal') { res[key] = { ...res[key], current: hpr!.fills ? down(left) : up(left) }; left = 0; }
-      if (key && left > 0) res[key] = { ...res[key], current: hpr!.fills ? up(left) : down(left) };
+      if (key && hpr && left > 0 && r.outcome === 'heal') { res[key] = { ...res[key], current: hpr.fills ? down(left) : up(left) }; left = 0; }
+      if (key && hpr && left > 0) res[key] = { ...res[key], current: hpr.fills ? up(left) : down(left) };
       // the bar: full when given, emptying as they're used; gone (no maximum) once none are left
       if (temp !== tmp.value || (r.temp ?? 0) > 0) res[tmp.key] = temp > 0 ? { current: temp, max: (r.temp ?? 0) >= temp && (r.temp ?? 0) > tmp.value ? temp : Math.max(tmp.max, temp) } : { current: 0, max: 0 };
       changes.push({ id: r.id, changes: { resources: res } });
@@ -4176,11 +4200,20 @@ export default class AtlasSpellEffects extends Plugin {
    * A spell's range round its caster, as a ring to show while placing, and how far that reaches (world units,
    * from the caster's centre: their space's edge plus the range). Null without a range (Self, or not said).
    */
-  rangeRing(tab: Tab, pending: Pending, caster: { x: number; y: number; r: number }): { ring: Effect; reach: number } | null {
+  rangeRing(tab: Tab, pending: Pending, caster: { x: number; y: number; r: number; h?: number }): { ring: Effect; reach: number; far?: (q: Point) => number } | null {
     const ft = pending.range;
     if (!ft || !(ft > 0)) return null;
     const ppf = pxPerFoot(this.scaleOf(tab));
-    const reach = caster.r + ft * ppf;
+    let reach = caster.r + ft * ppf;
+    // a caster up in the air (or below the floor): the height counts, so the ring on the ground is smaller
+    if (caster.h) {
+      const cell = this.scaleOf(tab).cell, rise = Math.abs(caster.h) / square(), r = caster.r;
+      const far = (q: Point) => r + this.ruleDist(tab, Math.max(0, Math.abs(q.x - caster.x) - r), Math.max(0, Math.abs(q.y - caster.y) - r), cell, rise);
+      if (far(caster) > reach + 0.5) return { reach: 0, far, ring: this.reachShape(tab, { id: 'preview-range', map: this.mapOf(tab), name: pending.name, at: { x: caster.x, y: caster.y }, colour: pending.colour, lasting: false, started: 0 }, 0.01) };
+      let lo = 0, hi = reach;
+      for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (far({ x: caster.x + m, y: caster.y }) <= reach + 0.5) lo = m; else hi = m; }
+      return { reach, far, ring: this.reachShape(tab, { id: 'preview-range', map: this.mapOf(tab), name: pending.name, at: { x: caster.x, y: caster.y }, colour: pending.colour, lasting: false, started: 0 }, lo / ppf) };
+    }
     return { reach, ring: this.reachShape(tab, { id: 'preview-range', map: this.mapOf(tab), name: pending.name, at: { x: caster.x, y: caster.y }, colour: pending.colour, lasting: false, started: 0 }, reach / ppf) };
   }
 
@@ -4349,19 +4382,19 @@ export default class AtlasSpellEffects extends Plugin {
     const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: 'sfx-hint' });
     const needsCaster = a.from === 'caster';
     const aims = a.shape === 'cone' || a.shape === 'line' || (a.shape === 'cube' && a.from === 'caster');
-    const say = () => { hint.textContent = `${pending.name}: ` + (needsCaster && !this.placing?.caster ? `first click the caster’s token (it starts from them${aims ? '; then aim' : ''})` : aims ? 'aim and click' : reach ? `click where it goes (within its ${pending.range} ${unitLabel()} range, shown round the caster)` : 'click where it goes') + (many > 1 ? `   ·   ${placed + 1} of ${many}` : '') + '   ·   Esc to stop'; };
+    const say = () => { hint.textContent = `${pending.name}: ` + (needsCaster && !this.placing?.caster ? `first click the caster’s token (it starts from them${aims ? '; then aim' : ''})` : aims ? 'aim and click' + (a.shape === 'cone' && (this.tokenOf(tab, this.placing?.caster?.token ?? casterToken ?? '')?.h ?? 0) > 0 ? ' (they’re up in the air: point at the ground to breathe down at it, right under them for straight down; hold Shift to aim level)' : '') : reach ? `click where it goes (within its ${pending.range} ${unitLabel()} range, shown round the caster)` : 'click where it goes') + (many > 1 ? `   ·   ${placed + 1} of ${many}` : '') + '   ·   Esc to stop'; };
     const toWorld = (e: PointerEvent | MouseEvent): Point | null => {
       const r = tab.canvas.getBoundingClientRect();
       if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) return null;
       const p = call<Point>(tab.viewport, 'toWorld', e.clientX - r.left, e.clientY - r.top);
       return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null;
     };
-    let alt = false;
+    let alt = false, level = false, lastDir = 0;
     // a spell cast at a point, by a known caster (a statblock's creature): its range shows round them, and the
     // area can't go beyond it
     const rc = casterToken && !needsCaster ? this.tokenOf(tab, casterToken) : null;
     const reach = rc ? this.rangeRing(tab, pending, rc) : null;
-    const inRange = (p: Point): Point => reach && rc ? this.clampRule(tab, rc, p, reach.reach) : p;
+    const inRange = (p: Point): Point => reach && rc ? (reach.far && reach.reach === 0 ? { x: rc.x, y: rc.y } : this.clampRule(tab, rc, p, reach.reach, reach.far)) : p;
     // a cone shown (and cast) as Atlas will draw it
     const effectAt = (q: Point, id: string): Effect | null => { const fx = shapeAt(q, id); if (fx) this.fitCone(fx, tab); return fx; };
     const shapeAt = (q: Point, id: string): Effect | null => {
@@ -4374,6 +4407,17 @@ export default class AtlasSpellEffects extends Plugin {
         const tok = this.tokenAt(tab, p);
         return { ...base, at: tok ? { x: tok.x, y: tok.y } : p, ...(aims ? { dir: 0 } : {}) };
       }
+      // a cone from a caster up in the air: breathed down at the spot pointed to (straight down right under them);
+      // Shift aims it level
+      const up = a.shape === 'cone' && c?.token && !level ? this.tokenOf(tab, c.token)?.h ?? 0 : 0;
+      if (aims && c && up > 0) {
+        const away = Math.hypot(p.x - c.x, p.y - c.y) / pxPerFoot(sc), below = away < square() / 2;
+        if (!below) lastDir = dirTo(c, p);
+        const file = pending.file ? burstFor(pending.file, this.files)?.path : undefined;
+        if (file && id !== 'preview') void this.ensureFile(file).catch(() => undefined);
+        const { file: _cone, ...plain } = base; void _cone;
+        return { ...plain, ...(file ? { file } : {}), at: { x: c.x, y: c.y }, dir: lastDir, tilt: below ? Math.PI / 2 : Math.atan2(up, away), rise: up, ...(c.token ? { caster: c.token } : {}), ...(c.token && pending.attach ? { token: c.token } : {}) };
+      }
       if (aims && c) return { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...(c.token ? { caster: c.token } : {}), ...(c.token && (pending.attach || a.shape === 'cube') ? { token: c.token } : {}) };
       if (needsCaster && c) return { ...base, at: { x: c.x, y: c.y }, ...(c.token ? { token: c.token, caster: c.token } : {}) };
       void sc;
@@ -4381,7 +4425,7 @@ export default class AtlasSpellEffects extends Plugin {
       return { ...base, at };
     };
     const move = (e: PointerEvent) => {
-      alt = e.altKey;
+      alt = e.altKey; level = e.shiftKey;
       const p = toWorld(e); if (!p || !this.placing) return;
       this.placing.preview = effectAt(p, 'preview');
     };
@@ -4390,7 +4434,7 @@ export default class AtlasSpellEffects extends Plugin {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
       if (e.button === 2) { this.placing.stop(); return; }
       if (e.button !== 0) return;
-      alt = e.altKey;
+      alt = e.altKey; level = e.shiftKey;
       if (needsCaster && !this.placing.caster) {
         const tok = this.tokenAt(tab, p);
         const q = tok ? p : this.snapPoint(tab, p, e);                 // a spot on empty ground lands on a grid corner
@@ -5526,7 +5570,7 @@ class CastModal extends Modal {
     ht.createDiv({ cls: 'sfx-head-sum', text: this.summary() });
 
     // the settings scroll, in sections; the buttons stay in view below them
-    const body = pane.createDiv({ cls: 'sfx-body' });
+    const body = pane.createDiv({ cls: 'sfx-body sfx-cards' });
     const bottom = pane.createDiv({ cls: 'sfx-bottom' });
     // a section: its title and what it's set to; the area and the look always open, the rest folded unless set
     const sec = (id: string, title: string, val: string, set: boolean, always = false): HTMLElement => {
@@ -6135,7 +6179,7 @@ class EffectSettings extends PluginSettingTab {
     if (s.drawnStyle === 'pixel') anims.push({
       name: 'Pixels to a square',
       desc: 'How chunky Combat+ (Pixel) is: fewer is chunkier.',
-      render: (st) => { st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).setDynamicTooltip().onChange((v) => { void (async () => { s.pixelsPerSquare = v; await p.save(); p.wake(); })(); })); },
+      render: (st) => { st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).onChange((v) => { void (async () => { s.pixelsPerSquare = v; await p.save(); p.wake(); })(); })); },
     });
     const remote = p.files.filter((f) => f.remote).length;
     anims.push({
