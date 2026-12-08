@@ -121,7 +121,7 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.14.3", notes: `# Combat+ 1.14.3
+var changelog_default = { releases: [{ version: "1.14.4", notes: "# Combat+ 1.14.4\n\n- **No more Atlas flames under animations.** A spell's Atlas area used to get Atlas's own Fire, Frost\u2026 look even with a BLFX, JB2A or Combat+ animation playing over it. The flames were drawn twice and stayed behind on lasting spells. Now the area under an animation is plain, in the spell's colour. The look is kept where Atlas's area is all there is: the Atlas Effects style, *Atlas's area only*, the Online view, and areas you drew yourself.\n- **Fixed for Obsidian's review:** the What's new window let go of what it draws when it closes, instead of holding on to it until Obsidian quits. Two needless type casts were removed.\n- **The README says how the clipboard is used:** never read, only written when you press **Copy** on a report.\n" }, { version: "1.14.3", notes: `# Combat+ 1.14.3
 
 - **Fixed: Shift sometimes missed when aiming a breath from a flying creature.** Holding Shift aims a flyer's cone level instead of down at the ground, but Combat+ only noticed Shift when the mouse moved, and only on the map's own window. When it missed it, the breath stayed aimed down, and its footprint looked like a cone with a rounded end. Now Shift takes effect the moment you press or release it, without moving the mouse, even when the keyboard is focused on another pane or a pop-out window.
 - **Fixed: healing yourself didn't roll.** A heal cast on its own caster (a Second Wind spell note, "Cast on <caster>") played its animation but rolled nothing. Now it rolls, shows its card and heals. A healing area around the caster heals the caster too. Damaging areas still leave the caster out.
@@ -10700,6 +10700,19 @@ ${text}`);
    * files): shown as Atlas's own area alone, as the Atlas Effects style shows it (a bolt, a spell on a creature or a
    * wall too). Combat+ still draws one that Atlas has no area for.
    */
+  /**
+   * The look (Fire, Frost…) a spell's Atlas area is given. None under an animation Combat+ plays on your screen: the
+   * flames would be drawn twice, and an area looks the same to everyone. Kept where Atlas's area is all there is
+   * (Atlas Effects, Atlas Online view, effects off, "Atlas's area only"), and on an area you drew yourself.
+   */
+  areaLook(e) {
+    const look = e.look && AREA_LOOKS.includes(e.look) ? e.look : "";
+    if (!look) return "";
+    const s = this.settings;
+    const animated = !s.online && s.animations && e.draw !== "area" && !this.atlasOnly(e);
+    const yours = !!e.measure && !!s.areas[e.measure] && !s.areas[e.measure].mine;
+    return animated && !yours ? "" : look;
+  }
   atlasOnly(e) {
     const s = this.settings;
     return !s.online && !s.noJb2a && s.animations && s.restLook === "atlas" && !e.file && e.draw !== "animation" && !e.id.startsWith("preview");
@@ -10769,7 +10782,7 @@ ${text}`);
         const optsKey = JSON.stringify(opts);
         const light = this.areaLightOf(t, e, want);
         const lightKey2 = JSON.stringify(light);
-        const look = e.look && AREA_LOOKS.includes(e.look) ? e.look : "";
+        const look = this.areaLook(e);
         if (light) this.areaLight.add(e.id);
         else this.areaLight.delete(e.id);
         const m = e.measure ? measures[e.measure] : void 0;
@@ -10839,7 +10852,7 @@ ${text}`);
         const tok = e.token ? this.tokenOf(t, e.token) : null;
         const more = wallMore(e, { points: wallPoints(e, tok), width: wallThickness(e, sc, false) });
         const pierce = !!e.throughWalls || this.settings.throughWalls;
-        const look = e.look && AREA_LOOKS.includes(e.look) ? e.look : "";
+        const look = this.areaLook(e);
         const had = Object.entries(this.settings.areas).filter(([, r]) => r.map === map && r.effect === e.id && r.piece);
         if (had.some(([id]) => !measures[id] && this.areaSeen.has(`${e.id}#${id}`))) {
           ended.push(e.id);
@@ -15642,8 +15655,11 @@ var WhatsNewModal = class extends import_obsidian5.Modal {
   version;
   seen;
   done;
+  /** What the notes are rendered for: let go when the window closes. */
+  part = new import_obsidian5.Component();
   onOpen() {
     const P = this.plugin, el = this.contentEl;
+    this.part.load();
     this.modalEl.addClass("sfx-whatsnew");
     this.titleEl.setText(`What\u2019s new in Combat+${this.version ? ` ${this.version}` : ""}`);
     const all3 = changelog_default.releases.filter((r) => !this.version || newer(r.version, this.version) <= 0);
@@ -15656,7 +15672,7 @@ var WhatsNewModal = class extends import_obsidian5.Modal {
       sum.createSpan({ text: r.version, cls: "sfx-release-v" });
       if (isNew(r)) sum.createSpan({ text: "New", cls: "sfx-release-new" });
       const body = d.createDiv({ cls: "sfx-release-body" });
-      void import_obsidian5.MarkdownRenderer.render(this.app, r.notes.replace(/^#\s+Combat\+[^\n]*\n+/, ""), body, "", P);
+      void import_obsidian5.MarkdownRenderer.render(this.app, r.notes.replace(/^#\s+Combat\+[^\n]*\n+/, ""), body, "", this.part);
     });
     const foot = el.createDiv({ cls: "sfx-foot" });
     const lab = foot.createEl("label", { cls: "sfx-whatsnew-pref" });
@@ -15670,6 +15686,7 @@ var WhatsNewModal = class extends import_obsidian5.Modal {
     foot.createEl("button", { text: "Close", cls: "mod-cta" }).onclick = () => this.close();
   }
   onClose() {
+    this.part.unload();
     this.contentEl.empty();
     this.done();
   }

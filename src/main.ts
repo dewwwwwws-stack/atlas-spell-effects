@@ -2,7 +2,7 @@
 // Cast from the command palette or the ribbon: pick a spell (your spell list says its area), pick its animation
 // (JB2A or your own files; or one the add-on draws), click the caster / aim / click where it lands. It plays on
 // your map and on the player window (the TV) at the right place and size; lasting ones stay until you end them.
-import { FuzzySuggestModal, MarkdownRenderer, Plugin, Modal, Menu, Notice, PluginSettingTab, Setting, setIcon, TFile, MarkdownView, parseYaml, type App, type TextComponent, type WorkspaceLeaf, type SettingDefinitionItem } from 'obsidian';
+import { Component, FuzzySuggestModal, MarkdownRenderer, Plugin, Modal, Menu, Notice, PluginSettingTab, Setting, setIcon, TFile, MarkdownView, parseYaml, type App, type TextComponent, type WorkspaceLeaf, type SettingDefinitionItem } from 'obsidian';
 import { BaseReader, basesReady } from './bases';
 import CHANGES from './changelog.json';
 import { jb2aFiles, fetchJb2a, fetchAll } from './jb2a';
@@ -1702,7 +1702,7 @@ export default class AtlasSpellEffects extends Plugin {
   }
   /** Moves a pack one place up the order it's tried in. */
   async movePack(k: 'jb2a' | 'blfx'): Promise<void> {
-    const o = (this.settings.packOrder?.length ? [...this.settings.packOrder] : ['jb2a', 'blfx']) as ('jb2a' | 'blfx')[];
+    const o: ('jb2a' | 'blfx')[] = this.settings.packOrder?.length ? [...this.settings.packOrder] : ['jb2a', 'blfx'];
     for (const x of ['jb2a', 'blfx'] as const) if (!o.includes(x)) o.push(x);
     const i = o.indexOf(k); if (i <= 0) return;
     o.splice(i, 1); o.splice(i - 1, 0, k);
@@ -2632,6 +2632,19 @@ export default class AtlasSpellEffects extends Plugin {
    * files): shown as Atlas's own area alone, as the Atlas Effects style shows it (a bolt, a spell on a creature or a
    * wall too). Combat+ still draws one that Atlas has no area for.
    */
+  /**
+   * The look (Fire, Frost…) a spell's Atlas area is given. None under an animation Combat+ plays on your screen: the
+   * flames would be drawn twice, and an area looks the same to everyone. Kept where Atlas's area is all there is
+   * (Atlas Effects, Atlas Online view, effects off, "Atlas's area only"), and on an area you drew yourself.
+   */
+  areaLook(e: Effect): string {
+    const look = e.look && (AREA_LOOKS as readonly string[]).includes(e.look) ? e.look : '';
+    if (!look) return '';
+    const s = this.settings;
+    const animated = !s.online && s.animations && e.draw !== 'area' && !this.atlasOnly(e);
+    const yours = !!e.measure && !!s.areas[e.measure] && !s.areas[e.measure].mine;
+    return animated && !yours ? '' : look;
+  }
   atlasOnly(e: Effect): boolean {
     const s = this.settings;
     return !s.online && !s.noJb2a && s.animations && s.restLook === 'atlas' && !e.file && e.draw !== 'animation' && !e.id.startsWith('preview');
@@ -2696,7 +2709,7 @@ export default class AtlasSpellEffects extends Plugin {
         const optsKey = JSON.stringify(opts);
         const light = this.areaLightOf(t, e, want);
         const lightKey = JSON.stringify(light);
-        const look = e.look && (AREA_LOOKS as readonly string[]).includes(e.look) ? e.look : '';
+        const look = this.areaLook(e);
         if (light) this.areaLight.add(e.id); else this.areaLight.delete(e.id);
         const m = e.measure ? measures[e.measure] : undefined;
         if (e.measure && !m) {
@@ -2751,7 +2764,7 @@ export default class AtlasSpellEffects extends Plugin {
         const tok = e.token ? this.tokenOf(t, e.token) : null;
         const more = wallMore(e, { points: wallPoints(e, tok), width: wallThickness(e, sc, false) });
         const pierce = !!e.throughWalls || this.settings.throughWalls;
-        const look = e.look && (AREA_LOOKS as readonly string[]).includes(e.look) ? e.look : '';
+        const look = this.areaLook(e);
         const had = Object.entries(this.settings.areas).filter(([, r]) => r.map === map && r.effect === e.id && r.piece);
         if (had.some(([id]) => !measures[id] && this.areaSeen.has(`${e.id}#${id}`))) { ended.push(e.id); continue; }
         more.forEach((line, i) => {
@@ -6265,12 +6278,15 @@ export function newer(a: string, b: string): number {
 
 /** What's new in Combat+: each version's release notes; the ones since you last looked open, the rest folded. */
 class WhatsNewModal extends Modal {
+  /** What the notes are rendered for: let go when the window closes. */
+  private readonly part = new Component();
   constructor(app: App, private readonly plugin: AtlasSpellEffects, private readonly version: string, private readonly seen: string, private readonly done: () => void) { super(app); }
   onOpen(): void {
     const P = this.plugin, el = this.contentEl;
+    this.part.load();
     this.modalEl.addClass('sfx-whatsnew');
     this.titleEl.setText(`What’s new in Combat+${this.version ? ` ${this.version}` : ''}`);
-    const all = (CHANGES as { releases: { version: string; notes: string }[] }).releases
+    const all = CHANGES.releases
       .filter((r) => !this.version || newer(r.version, this.version) <= 0);
     const isNew = (r: { version: string }): boolean => this.seen ? newer(r.version, this.seen) > 0 : r.version === this.version;
     const list = el.createDiv({ cls: 'sfx-whatsnew-list' });
@@ -6282,7 +6298,7 @@ class WhatsNewModal extends Modal {
       if (isNew(r)) sum.createSpan({ text: 'New', cls: 'sfx-release-new' });
       // (its own "# Combat+ x.y.z" heading: the summary says it)
       const body = d.createDiv({ cls: 'sfx-release-body' });
-      void MarkdownRenderer.render(this.app, r.notes.replace(/^#\s+Combat\+[^\n]*\n+/, ''), body, '', P);
+      void MarkdownRenderer.render(this.app, r.notes.replace(/^#\s+Combat\+[^\n]*\n+/, ''), body, '', this.part);
     });
     const foot = el.createDiv({ cls: 'sfx-foot' });
     const lab = foot.createEl('label', { cls: 'sfx-whatsnew-pref' });
@@ -6291,7 +6307,7 @@ class WhatsNewModal extends Modal {
     box.onchange = () => { P.settings.whatsNew = box.checked; void P.save(); };
     foot.createEl('button', { text: 'Close', cls: 'mod-cta' }).onclick = () => this.close();
   }
-  onClose(): void { this.contentEl.empty(); this.done(); }
+  onClose(): void { this.part.unload(); this.contentEl.empty(); this.done(); }
 }
 
 class DownloadModal extends Modal {
