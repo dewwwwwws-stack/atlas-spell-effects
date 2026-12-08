@@ -2,9 +2,11 @@
 // Cast from the command palette or the ribbon: pick a spell (your spell list says its area), pick its animation
 // (JB2A or your own files; or one the add-on draws), click the caster / aim / click where it lands. It plays on
 // your map and on the player window (the TV) at the right place and size; lasting ones stay until you end them.
-import { FuzzySuggestModal, Plugin, Modal, Menu, Notice, PluginSettingTab, Setting, setIcon, TFile, MarkdownView, parseYaml, type App, type TextComponent, type WorkspaceLeaf, type SettingDefinitionItem } from 'obsidian';
+import { FuzzySuggestModal, MarkdownRenderer, Plugin, Modal, Menu, Notice, PluginSettingTab, Setting, setIcon, TFile, MarkdownView, parseYaml, type App, type TextComponent, type WorkspaceLeaf, type SettingDefinitionItem } from 'obsidian';
 import { BaseReader, basesReady } from './bases';
+import CHANGES from './changelog.json';
 import { jb2aFiles, fetchJb2a, fetchAll } from './jb2a';
+import { blfxFiles, fetchBlfx, blfxMissing, writeBlfxCredit, blfxSpell, blfxAttack } from './blfx';
 import { measureArt, hasReach, type Trim } from './trim';
 import { kitOf, PixiPainter, forgetBlobs, type AimLook } from './pixi';
 import { lookThumb } from './looks';
@@ -14,7 +16,7 @@ import { moreOf, countAt, hasMore, terrainCost, type More } from './more';
 import { burstFor, fiveEFile } from './fives';
 import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES } from './attacks';
 import { paletteOf } from './elements';
-import { rollSpecOf, statsOf, rollAgainst, addExtra, type RollSpec, type CastRoll, type Edge, type Stats } from './rolls';
+import { rollSpecOf, statsOf, rollAgainst, withThrower, type Thrower, addExtra, type RollSpec, type CastRoll, type Edge, type Stats } from './rolls';
 import { IN_SPELL_ID, IN_SPELL, ROUND_SECS, idsOf, upFor, timeOf, secondsOf, spellConditions, type ConditionDef } from './conditions';
 import { call, field, playersViewOf, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike, opsOf } from './atlas';
 import { FolderSuggest, BaseSuggest } from './suggest';
@@ -40,7 +42,7 @@ const uid = () => 'fx' + Date.now().toString(36) + Math.random().toString(36).sl
 
 /** A preset, from versions before 1.4: made into a saved spell (a note of its own) when the add-on loads. */
 export interface Preset { id: string; name: string; of: string; area: Area; file?: string; colour: string; colour2?: string; alpha?: number; attach?: boolean; light?: EffectLight | null }
-interface Remembered { /** An ability given its button by hand (its text names nothing the add-on reads): its shape and size are these. */ own?: boolean; /** How it moves its creature (null: it doesn't), when changed from its text's. */ walk?: Walk | null; more?: More; motion?: string; atlas?: AtlasChoices; look?: string; teleport?: number; conditions?: string[]; range?: number; unit?: string; angle?: number; target?: 'on' | 'bolt'; self?: boolean; colour2?: string; alpha?: number; file?: string; colour?: string; shape?: Shape; size?: number; width?: number; from?: 'caster' | 'point'; lasting?: boolean; sticks?: boolean; light?: EffectLight | null; ring?: number; round?: boolean; blocks?: WallBlocks }
+interface Remembered { /** The animation packs in use (in order) when it was cast: a pack's animation picked again after they change. */ styleWas?: string; /** An ability given its button by hand (its text names nothing the add-on reads): its shape and size are these. */ own?: boolean; /** How it moves its creature (null: it doesn't), when changed from its text's. */ walk?: Walk | null; more?: More; motion?: string; atlas?: AtlasChoices; look?: string; teleport?: number; conditions?: string[]; range?: number; unit?: string; angle?: number; target?: 'on' | 'bolt'; self?: boolean; colour2?: string; alpha?: number; file?: string; colour?: string; shape?: Shape; size?: number; width?: number; from?: 'caster' | 'point'; lasting?: boolean; sticks?: boolean; light?: EffectLight | null; ring?: number; round?: boolean; blocks?: WallBlocks }
 interface Settings {
   folders: string;                 // vault folders with effect files, comma-separated; '' = any folder named like JB2A or "Spell Effects"
   remember: Record<string, Remembered>;
@@ -57,12 +59,20 @@ interface Settings {
   aimLook: AimLook;                // how: its outline, filled in, or its animation
   /** How Combat+'s own drawn looks are drawn: smooth and glowing, or chunky pixels with pixel sprites. */
   drawnStyle: 'smooth' | 'pixel';
+  /** With animation packs: a spell none of them has an animation for, drawn by Combat+ ('drawn', in drawnStyle) or shown as Atlas's own area alone ('atlas'). */
+  restLook: 'drawn' | 'atlas';
   /** Pixels to a grid square, in the Pixel style. */
   pixelsPerSquare: number;
   jb2aFolder: string;              // where JB2A animations are downloaded to
   jb2aOffer: boolean;              // offer every JB2A animation (downloaded when first used)
   /** Combat+'s own drawn animations only: JB2A's (in the vault or offered) left out. */
   noJb2a: boolean;
+  /** Offer Boss Loot's free BLFX animations too (fetched when first used). */
+  blfxOffer: boolean;
+  /** Where BLFX animations are downloaded to. */
+  blfxFolder: string;
+  /** The animation packs in the order they're tried: a spell or attack gets the first one's that has one that fits. */
+  packOrder: ('jb2a' | 'blfx')[];
   orphanLights: { map: string; id: string; wall?: boolean }[];   // lights of ended effects on maps that weren't open: removed when they are
   noteSpells: boolean;             // offer the vault's spell notes (notes whose properties say they are spells)
   artTrim: Record<string, Trim | 0>;   // where each animation's picture is in its frame (0: looked, nothing to trim)
@@ -77,6 +87,11 @@ interface Settings {
   autoClose: boolean;
   /** Post each roll's results to Atlas's table log, when a table is running. */
   rollPost: boolean;
+  /** Combat+'s rolls thrown with Atlas's own dice (its 3D dice and dice log), where the map has them. */
+  atlasDice: boolean;
+  /** The newest version whose changes you've seen (what's new shows once after each update); show them after an update. */
+  seenVersion: string;
+  whatsNew: boolean;
   /** Legendary Resistance used, by map and token ("map|token"): reset by hand on the card. */
   legendary: Record<string, number>;
   /** Choices a statblock doesn't say, asked for once: "<note>|Elemental Affinity" → "fire". */
@@ -135,6 +150,22 @@ export function cellsAcross(size: unknown): number {
   return Math.max(0.5, 2 * s - 1);
 }
 
+/**
+ * The centres of the squares a token covers (Atlas's way: each square whose centre is inside it; one placed where
+ * squares meet, the square its centre is in).
+ */
+export function cellsUnder(k: { x: number; y: number; r: number }, cell: number, off: Point): Point[] {
+  const centre = (p: Point): Point => ({ x: off.x + (Math.floor((p.x - off.x) / cell) + 0.5) * cell, y: off.y + (Math.floor((p.y - off.y) / cell) + 0.5) * cell });
+  const reach = k.r, tol = cell * 0.01, step = cell / 2, span = Math.ceil(reach / step) + 1;
+  const found = new Map<string, Point>();
+  for (let i = -span; i <= span; i++) for (let j = -span; j <= span; j++) {
+    const c = centre({ x: k.x + i * step, y: k.y + j * step }), key = `${Math.round(c.x * 8)},${Math.round(c.y * 8)}`;
+    if (found.has(key)) continue;
+    if (Math.abs(c.x - k.x) < reach - tol && Math.abs(c.y - k.y) < reach - tol) found.set(key, c);
+  }
+  return found.size ? [...found.values()] : [centre(k)];
+}
+
 /** A target that's a combatant of the initiative tracker with no token: `init:` and its entry's id. */
 const INIT = 'init:';
 
@@ -155,7 +186,7 @@ export function storeMatters(now: unknown, before: unknown): boolean {
 /** A canvas, whichever window it's in (a popped-out one's too). */
 const isCanvas = (c: unknown): c is HTMLCanvasElement => !!c && typeof (c as Node).instanceOf === 'function' && (c as Node).instanceOf(HTMLCanvasElement);
 
-const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', drawnStyle: 'smooth', pixelsPerSquare: 8, markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', drawnStyle: 'smooth', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 
 /** A spell to pick in the cast window: a saved one, or a spell note (from a Base or found in the vault). */
 export interface Choice { key: string; name: string; source: 'stored' | 'note'; entry?: SpellEntry; stored?: StoredSpell; notePath?: string; /** A creature's ability from a statblock (Fire Breath), not a spell. */ ability?: boolean; /** Whose ability it is (its creature's name). */ owner?: string; /** A built-in SRD spell (no note of its own). */ srd?: boolean }
@@ -238,6 +269,8 @@ export default class AtlasSpellEffects extends Plugin {
   async onload(): Promise<void> {
     const loaded = ((await this.loadData()) ?? {}) as Partial<Settings> & Record<string, unknown>;
     this.settings = { ...DEFAULTS, ...loaded };
+    // (a new install: nothing saved before, so nothing to tell about what changed)
+    const installed = Object.keys(loaded).length > 0;
     const firstBases = !('bases' in loaded);
     // the old default (5e's) gives way to Atlas's game system; an angle someone chose stays
     if (this.settings.coneAngle === CONE_ANGLE) this.settings.coneAngle = 0;
@@ -299,7 +332,7 @@ export default class AtlasSpellEffects extends Plugin {
     flip('toggle-online', 'Atlas Online view on or off', () => this.settings.online, (v) => { this.settings.online = v; }, (v) => v ? 'Atlas Online view: only what online players see.' : 'Atlas Online view off: animations and drawn effects shown.');
     flip('toggle-pixel-look', 'Combat+ look: Pixel or Smooth', () => this.settings.drawnStyle === 'pixel', (v) => { this.settings.drawnStyle = v ? 'pixel' : 'smooth'; }, (v) => `${v ? 'Pixel' : 'Smooth'} look.`);
     flip('toggle-effects', 'Spell effects (animations) on or off', () => this.settings.animations, (v) => { this.settings.animations = v; }, (v) => `spell effects ${v ? 'on' : 'off'}.`);
-    for (const [k, v] of [['atlas', 'Atlas Effects (works with Online)'], ['drawn', 'Combat+ (Smooth)'], ['pixel', 'Combat+ (Pixel)'], ['jb2a', 'JB2A']] as const)
+    for (const [k, v] of [['atlas', 'Atlas Effects (works with Online)'], ['drawn', 'Combat+ (Smooth)'], ['pixel', 'Combat+ (Pixel)'], ['jb2a', 'JB2A'], ['blfx', 'BLFX, then JB2A'], ['blfxdrawn', 'BLFX, then Combat+’s own']] as const)
       this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => { if (k === 'drawn' || k === 'pixel') this.settings.drawnStyle = k === 'pixel' ? 'pixel' : 'smooth'; void this.setStyle(k === 'pixel' ? 'drawn' : k).then(() => new Notice(`Combat+: ${v}.`)); } });
     flip('toggle-aim-preview', 'Show players the area while you aim, on or off', () => this.settings.showAim, (v) => { this.settings.showAim = v; }, (v) => `players ${v ? 'see' : 'don’t see'} the area while you aim.`);
     flip('toggle-walls', 'Areas go through walls, on or off', () => this.settings.throughWalls, (v) => { this.settings.throughWalls = v; }, (v) => `areas ${v ? 'go through' : 'stop at'} walls.`);
@@ -308,12 +341,14 @@ export default class AtlasSpellEffects extends Plugin {
     this.addCommand({ id: 'over-tokens', name: 'Spells over tokens: none, instant ones, or all', callback: () => { void (async () => { const next = { none: 'instant', instant: 'all', all: 'none' } as const; this.settings.above = next[this.settings.above]; await this.save(); this.wake(); new Notice(`Combat+: ${({ none: 'spells under the tokens', instant: 'instant spells and bolts over the tokens', all: 'every spell over the tokens' } as const)[this.settings.above]}.`); })(); } });
     this.addCommand({ id: 'srd-creatures', name: 'Add SRD creatures to the vault…', callback: () => { void this.pickSrdCreatures(); } });
     this.addCommand({ id: 'srd-spells', name: 'Add the SRD spells to the vault as notes', callback: () => { void this.writeSrd('spells').then((n) => new Notice(`Combat+: ${n} SRD spell notes added.`)); } });
+    this.addCommand({ id: 'whats-new', name: 'What’s new in Combat+', callback: () => this.showWhatsNew() });
     this.addCommand({ id: 'reload', name: 'Look again for spell notes and effect files', callback: () => { this.indexVault(); this.indexSpells(); } });
     this.app.workspace.onLayoutReady(() => {
       // from an older version: its Spell Storage folder's Base becomes the first spell Base
       if (firstBases) { const b = `${this.storageFolder()}/${this.storageFolder().split('/').pop()}.base`; if (this.app.vault.getAbstractFileByPath(b)) { this.settings.bases = [b]; void this.save(); } }
       this.indexVault(); this.indexSpells(); void this.readSrd(); void this.startBases(); this.linkStatblocks(); this.wake();
       void this.presetsToSaved();
+      this.whatsNewAfterUpdate(installed);
     });
     this.registerEvent(this.app.vault.on('modify', (f) => { if (this.settings.bases.includes(f.path)) void this.startBases(); }));
     const respell = () => { window.clearTimeout(this.timers.rs); this.timers.rs = window.setTimeout(() => this.indexSpells(true), 800); };
@@ -976,7 +1011,7 @@ export default class AtlasSpellEffects extends Plugin {
       // animated attacks: each its own weapon's swing or shot
       const ranged = !!r.ranged || (r.short !== undefined && r.reach === undefined);
       const saved = this.settings.abilities[this.abilityKey(x.name)]?.file;
-      const file = this.settings.attackAnims ? saved ? saved : attackFile(x.name, x.text, this.files, { melee: MELEE_DEFAULTS[this.settings.attackMelee] ?? '', ranged: RANGED_DEFAULTS[this.settings.attackRanged] ?? '' }, (said) => fiveEFile(x.name, said, undefined, { shape: 'line', size: squares(6), width: square(), from: 'caster', lasting: false, target: 'bolt' }, this.files), ranged)?.path : undefined;
+      const file = this.settings.attackAnims ? saved ? saved : this.attackFileFor(x.name, x.text, ranged, { shape: 'line', size: squares(6), width: square(), from: 'caster', lasting: false, target: 'bolt' })?.path : undefined;
       return { name: x.name, roll: { ...r, spell: false }, ...(file ? { file } : {}) };
     };
     for (const x of link.multi) {
@@ -1631,29 +1666,104 @@ export default class AtlasSpellEffects extends Plugin {
 
   /** A JB2A animation (in its download folder, or any folder named for it). */
   isJb2a(path: string): boolean { return path.startsWith(this.jb2aRoot() + '/') || /(^|\/)[^/]*jb2a[^/]*\//i.test(path); }
-  /** Which of the three animation styles the settings make (custom: changed by hand since). */
-  styleNow(): 'atlas' | 'drawn' | 'jb2a' | 'custom' {
+  /** A BLFX animation (in its download folder). */
+  isBlfx(path: string): boolean { return path.startsWith(this.blfxRoot() + '/'); }
+  /** An animation from a downloaded pack (JB2A's or BLFX's): none with Combat+'s own drawn looks. */
+  isPack(path: string): boolean { return this.isJb2a(path) || this.isBlfx(path); }
+  /** Which of the animation styles (presets) the settings make (custom: any other mix, set below them). */
+  styleNow(): 'atlas' | 'drawn' | 'jb2a' | 'blfx' | 'blfxdrawn' | 'custom' {
     const s = this.settings;
     if (s.online) return 'atlas';
     if (!s.animations || !s.atlasAreas) return 'custom';
-    return s.noJb2a ? 'drawn' : 'jb2a';
+    if (s.noJb2a) return 'drawn';
+    const p = this.packsOn().join('>');
+    return p === 'jb2a' || p === 'jb2a>blfx' ? 'jb2a' : p === 'blfx>jb2a' ? 'blfx' : p === 'blfx' ? 'blfxdrawn' : 'custom';
   }
-  /** Sets one of the three animation styles. */
-  async setStyle(v: 'atlas' | 'drawn' | 'jb2a'): Promise<void> {
+  /** Sets one of the animation styles (presets of the packs, their order, and Combat+'s own looks). */
+  async setStyle(v: 'atlas' | 'drawn' | 'jb2a' | 'blfx' | 'blfxdrawn'): Promise<void> {
     const s = this.settings;
     s.atlasAreas = true;
     if (v === 'atlas') s.online = true;
-    else { s.online = false; s.animations = true; s.noJb2a = v === 'drawn'; if (v === 'jb2a') s.jb2aOffer = true; }
+    else {
+      s.online = false; s.animations = true; s.noJb2a = v === 'drawn';
+      if (v === 'jb2a') { s.jb2aOffer = true; s.packOrder = ['jb2a', 'blfx']; }
+      if (v === 'blfx') { s.jb2aOffer = true; s.blfxOffer = true; s.packOrder = ['blfx', 'jb2a']; }
+      if (v === 'blfxdrawn') { s.jb2aOffer = false; s.blfxOffer = true; s.packOrder = ['blfx', 'jb2a']; }
+    }
     await this.save(); this.indexVault(); this.wake();
+  }
+  /** The animation packs in use, in the order they're tried (none with Combat+'s own looks, or animations off). */
+  packsOn(): ('jb2a' | 'blfx')[] {
+    const s = this.settings;
+    if (s.noJb2a || !s.animations) return [];
+    const order: ('jb2a' | 'blfx')[] = (s.packOrder?.length ? s.packOrder : ['jb2a', 'blfx'] as const).filter((k, i, a) => (k === 'jb2a' || k === 'blfx') && a.indexOf(k) === i);
+    for (const k of ['jb2a', 'blfx'] as const) if (!order.includes(k)) order.push(k);
+    return order.filter((k) => (k === 'jb2a' ? s.jb2aOffer : s.blfxOffer));
+  }
+  /** Moves a pack one place up the order it's tried in. */
+  async movePack(k: 'jb2a' | 'blfx'): Promise<void> {
+    const o = (this.settings.packOrder?.length ? [...this.settings.packOrder] : ['jb2a', 'blfx']) as ('jb2a' | 'blfx')[];
+    for (const x of ['jb2a', 'blfx'] as const) if (!o.includes(x)) o.push(x);
+    const i = o.indexOf(k); if (i <= 0) return;
+    o.splice(i, 1); o.splice(i - 1, 0, k);
+    this.settings.packOrder = o; await this.save(); this.indexVault(); this.wake();
+  }
+  /** The packs in use as one word (what a remembered animation was picked with). */
+  packSig(): string { return this.packsOn().join('>') || 'drawn'; }
+  /** What JB2A's picks choose from: your own files and JB2A's (not BLFX's, which are picked by what they are). */
+  jb2aPool(): EffectFile[] {
+    // (kept until the list of files changes: asked for several times on every cast)
+    if (this.pool?.from !== this.files) this.pool = { from: this.files, files: this.files.filter((f) => f.pack !== 'blfx' && !this.isBlfx(f.path)) };
+    return this.pool.files;
+  }
+  private pool: { from: EffectFile[]; files: EffectFile[] } | null = null;
+  /** A spell's or ability's animation: the first pack in use that has one that fits, else one of your own named for it. */
+  spellFile(name: string, text: string | undefined, school: string | undefined, area: Area | null | undefined): EffectFile | null {
+    const dnd = this.systemOf().startsWith('builtin:dnd5e');
+    for (const k of this.packsOn()) {
+      const f = k === 'blfx' ? blfxSpell(name, text, area, this.files) : dnd ? fiveEFile(name, text, school, area ?? null, this.jb2aPool()) : null;
+      if (f) return f;
+    }
+    return defaultFor(name, area?.shape ?? null, this.jb2aPool(), hintsOf(text, name));
+  }
+  /** An attack's animation: the first pack in use that has one for that weapon (JB2A's: by what it is, else your default swing or shot). */
+  attackFileFor(name: string, text: string, ranged: boolean, bolt: Area): EffectFile | null {
+    for (const k of this.packsOn()) {
+      const f = k === 'blfx' ? blfxAttack(name, text, ranged, this.files)
+        : attackFile(name, text, this.jb2aPool(), { melee: MELEE_DEFAULTS[this.settings.attackMelee] ?? '', ranged: RANGED_DEFAULTS[this.settings.attackRanged] ?? '' }, (said) => fiveEFile(name, said, undefined, bolt, this.jb2aPool()), ranged);
+      if (f) return f;
+    }
+    return null;
   }
   folders(): string[] { return this.settings.folders.split(',').map((f) => f.trim().replace(/^\/+|\/+$/g, '')).filter(Boolean); }
   jb2aRoot(): string { return (this.settings.jb2aFolder || 'JB2A_DnD5e').trim().replace(/^\/+|\/+$/g, '') || 'JB2A_DnD5e'; }
+  blfxRoot(): string { return (this.settings.blfxFolder || 'BLFX').trim().replace(/^\/+|\/+$/g, '') || 'BLFX'; }
+  /** After an update, once: what changed since the version you last saw (as Atlas does for its own). */
+  whatsNewAfterUpdate(installed: boolean): void {
+    const v = this.manifest?.version, s = this.settings;
+    if (!v || !/^\d+(\.\d+)*$/.test(v)) return;
+    if (s.seenVersion && newer(v, s.seenVersion) <= 0) return;
+    // a new install, or turned off: noted as seen, nothing shown
+    if (!installed || !s.whatsNew) { s.seenVersion = v; void this.save(); return; }
+    this.showWhatsNew();
+  }
+  /** What's new: every version's changes, newest first; those since you last looked open. Seen once it's closed. */
+  showWhatsNew(): void {
+    const v = this.manifest?.version ?? '';
+    new WhatsNewModal(this.app, this, v, this.settings.seenVersion, () => {
+      if (v && (!this.settings.seenVersion || newer(v, this.settings.seenVersion) > 0)) { this.settings.seenVersion = v; void this.save(); }
+    }).open();
+  }
+
   indexVault(): void {
     const want = this.folders();
-    const root = this.jb2aRoot() + '/';
+    const root = this.jb2aRoot() + '/', broot = this.blfxRoot() + '/';
     const paths = this.app.vault.getFiles().map((f) => f.path).filter((p) => {
-      if (this.settings.noJb2a && this.isJb2a(p)) return false;
-      if (p.startsWith(root)) return true;
+      if (this.settings.noJb2a && this.isPack(p)) return false;
+      // (a pack switched off: its files neither offered nor picked; a spell saved with one still plays it)
+      if (!this.settings.jb2aOffer && this.isJb2a(p)) return false;
+      if (!this.settings.blfxOffer && this.isBlfx(p)) return false;
+      if (p.startsWith(root) || p.startsWith(broot)) return true;
       if (want.length) return want.some((w) => p === w || p.startsWith(w + '/'));
       return /(^|\/)[^/]*jb2a[^/]*\//i.test(p) || /(^|\/)spell effects\//i.test(p);
     });
@@ -1668,6 +1778,16 @@ export default class AtlasSpellEffects extends Plugin {
         files.push(f);
       }
     }
+    if (this.settings.blfxOffer && !this.settings.noJb2a) {
+      // every BLFX animation not in the vault yet: offered, fetched when it is first used
+      const have = new Set(paths);
+      for (const b of blfxFiles()) {
+        if (have.has(broot + b.rel)) continue;
+        const f = indexFile(broot + b.rel); if (!f) continue;
+        f.remote = b.rel; f.pack = 'blfx';
+        files.push(f);
+      }
+    }
     this.files = files;
   }
 
@@ -1676,13 +1796,15 @@ export default class AtlasSpellEffects extends Plugin {
     if (!path) return true;
     const f = this.files.find((x) => x.path === path);
     if (!f?.remote) return true;
-    const n = new Notice(`Combat+: getting ${f.name.replace(/_/g, ' ')} from JB2A…`, 0);
+    const from = f.pack === 'blfx' ? 'BLFX' : 'JB2A';
+    const n = new Notice(`Combat+: getting ${f.name.replace(/_/g, ' ')} from ${from}…`, 0);
     try {
-      await fetchJb2a(this.app, this.jb2aRoot(), f.remote);
+      if (f.pack === 'blfx') await fetchBlfx(this.app, this.blfxRoot(), f.remote);
+      else await fetchJb2a(this.app, this.jb2aRoot(), f.remote);
       delete f.remote;
       return true;
     } catch (e) {
-      new Notice('Combat+: could not get that animation from JB2A (' + (e instanceof Error ? e.message : String(e)) + '). Drawn instead.', 8000);
+      new Notice(`Combat+: could not get that animation from ${from} (` + (e instanceof Error ? e.message : String(e)) + '). Drawn instead.', 8000);
       return false;
     } finally { n.hide(); }
   }
@@ -1694,8 +1816,18 @@ export default class AtlasSpellEffects extends Plugin {
     const dl = this.dl;
     const tell = () => this.dlListener?.();
     try {
-      const r = await fetchAll(this.app, this.jb2aRoot(), (done, total, failed) => { dl.done = done; dl.total = total; dl.failed = failed; tell(); }, () => dl.stop);
-      new Notice(`Combat+: ${dl.stop ? 'stopped after' : 'downloaded'} ${r.done} JB2A animations${r.failed ? `, ${r.failed} failed (Download everything again to retry them)` : ''}.`, 10000);
+      const s = this.settings;
+      // BLFX's (small) first, then JB2A's
+      const bl = s.blfxOffer ? blfxMissing(this.app, this.blfxRoot()) : [];
+      let bdone = 0, bfail = 0;
+      if (bl.length) {
+        await writeBlfxCredit(this.app, this.blfxRoot());
+        dl.total = bl.length;
+        for (const f of bl) { if (dl.stop) break; try { await fetchBlfx(this.app, this.blfxRoot(), f.rel); bdone++; } catch { bfail++; } dl.done = bdone; dl.failed = bfail; tell(); }
+      }
+      const r = s.jb2aOffer && !dl.stop ? await fetchAll(this.app, this.jb2aRoot(), (done, total, failed) => { dl.done = bdone + done; dl.total = bl.length + total; dl.failed = bfail + failed; tell(); }, () => dl.stop) : { done: 0, failed: 0, total: 0 };
+      const failed = r.failed + bfail;
+      new Notice(`Combat+: ${dl.stop ? 'stopped after' : 'downloaded'} ${r.done + bdone} animations${failed ? `, ${failed} failed (Download everything again to retry them)` : ''}.`, 10000);
     } finally { this.dl = null; this.indexVault(); tell(); }
   }
 
@@ -1734,6 +1866,7 @@ export default class AtlasSpellEffects extends Plugin {
     const g = (t.store.getState()?.grid ?? {}) as { type?: string; enabled?: boolean };
     const gt = field(call(t.renderer, 'getGridOptions'), 'type') ?? g.type;
     this.hex = gt === 'hex-horizontal' ? 'flat' : gt === 'hex-vertical' ? 'pointy' : null;
+    this.squares = !this.hex && g.enabled !== false && gt !== 'none' && gt !== 'gridless';
     const d = m?.diagonalRule;
     this.diagonal = d === 'alternating' || d === 'euclidean' || d === 'manhattan' ? d : 'equidistant';
     return { cell, feetPerCell: per };
@@ -1743,6 +1876,8 @@ export default class AtlasSpellEffects extends Plugin {
   diagonal: 'equidistant' | 'alternating' | 'euclidean' | 'manhattan' = 'equidistant';
   /** The open map's hex grid ('flat': columns, Atlas's hex-horizontal; 'pointy': rows), or null for squares. */
   hex: 'flat' | 'pointy' | null = null;
+  /** A grid of squares (not hexes, not none): distances between creatures are counted square to square. */
+  squares = true;
   /** When an area catches a creature (Atlas's collection setting): half a square of its space covered, its middle, or any of it. */
   cellRule: 'half' | 'centre' | 'any' = 'half';
 
@@ -1969,9 +2104,19 @@ export default class AtlasSpellEffects extends Plugin {
    */
   feetApart(t: Tab, a: { x: number; y: number; r: number; h?: number }, b: { x: number; y: number; r: number; h?: number }, half = 0): number {
     const s = this.scaleOf(t); const ppf = pxPerFoot(s);
-    const pad = Math.max(a.r, half) + Math.max(b.r, half) - s.cell;
     // (one up in the air and one on the floor: the height between them counts too)
     const rise = Math.abs((a.h ?? 0) - (b.h ?? 0)) / square();
+    // two creatures on a square grid: from the nearest square one stands on to the nearest the other does, as
+    // Atlas's ruler counts it (next to a dragon is 5 ft wherever along its side, and however it was dragged)
+    if (this.squares && a.r > 0 && b.r > 0) {
+      const g = (t.store.getState()?.grid ?? {}) as { offsetX?: number; offsetY?: number };
+      const off = { x: g.offsetX ?? 0, y: g.offsetY ?? 0 };
+      const ca = cellsUnder(a, s.cell, off), cb = cellsUnder(b, s.cell, off);
+      let near = Infinity;
+      for (const p of ca) for (const q of cb) near = Math.min(near, this.ruleDist(t, Math.abs(q.x - p.x), Math.abs(q.y - p.y), s.cell, rise));
+      if (Number.isFinite(near)) return Math.max(square(), near / ppf);
+    }
+    const pad = Math.max(a.r, half) + Math.max(b.r, half) - s.cell;
     const d = this.ruleDist(t, Math.max(0, Math.abs(b.x - a.x) - pad), Math.max(0, Math.abs(b.y - a.y) - pad), s.cell, rise);
     return Math.max(square(), d / ppf);
   }
@@ -2481,7 +2626,16 @@ export default class AtlasSpellEffects extends Plugin {
    * The effects the add-on draws itself: not those Atlas draws (a spell that's only its area), and none in Atlas Online
    * view (online players see none of them: only Atlas's own areas, lights and tokens).
    */
-  drawnNow(): Effect[] { return this.settings.online ? [] : this.effects.filter((e) => !(e.draw === 'area' && e.measure)); }
+  drawnNow(): Effect[] { return this.settings.online ? [] : this.effects.filter((e) => !((e.draw === 'area' || this.atlasOnly(e)) && e.measure)); }
+  /**
+   * A spell none of the animation packs has an animation for, with Atlas Effects for the rest (Settings → Animation
+   * files): shown as Atlas's own area alone, as the Atlas Effects style shows it (a bolt, a spell on a creature or a
+   * wall too). Combat+ still draws one that Atlas has no area for.
+   */
+  atlasOnly(e: Effect): boolean {
+    const s = this.settings;
+    return !s.online && !s.noJb2a && s.animations && s.restLook === 'atlas' && !e.file && e.draw !== 'animation' && !e.id.startsWith('preview');
+  }
 
   /** Whether a map tab's Atlas keeps areas (0.15 on) and the add-on is to use them. */
   areasOn(t: Tab): boolean {
@@ -2533,7 +2687,7 @@ export default class AtlasSpellEffects extends Plugin {
         if (e.map !== map || e.id.startsWith('preview') || (e.draw === 'animation' && !this.settings.online)) continue;
         const tok = e.token ? this.tokenOf(t, e.token) : null;
         if (e.token && !tok) continue;
-        const want = atlasAreaOf(e, boxOf(e, sc, tok), this.settings.online, e.shape === 'wall' ? { points: wallPoints(e, tok), width: wallThickness(e, sc, false) } : undefined);
+        const want = atlasAreaOf(e, boxOf(e, sc, tok), this.settings.online || this.atlasOnly(e), e.shape === 'wall' ? { points: wallPoints(e, tok), width: wallThickness(e, sc, false) } : undefined);
         if (!want) continue;
         if (this.fitCone(e, t)) changed = true;
         // through walls, the GM's alone: as chosen in the cast window
@@ -2572,7 +2726,7 @@ export default class AtlasSpellEffects extends Plugin {
           const moved = e.shape === 'wall' ? (p0 && was && e.at ? { ...e, at: { x: e.at.x + p0.x - was.x, y: e.at.y + p0.y - was.y } } : null) : effectFromArea(e, m as unknown as AreaShape, ppf, sc.cell);
           if (moved) { Object.assign(e, moved); if (!moved.token) { delete e.token; delete e.offset; delete e.turn; } if (moved.dir === undefined) delete e.dir; }
           const tk2 = e.token ? this.tokenOf(t, e.token) : null;
-          const again = atlasAreaOf(e, boxOf(e, sc, tk2), this.settings.online, e.shape === 'wall' ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : undefined);
+          const again = atlasAreaOf(e, boxOf(e, sc, tk2), this.settings.online || this.atlasOnly(e), e.shape === 'wall' ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : undefined);
           this.areaSeen.set(e.id, { ...seen, shape: areaKey(again ?? m), at: (again ?? (m as unknown as AreaShape)).points?.[0] });
           // (a wall's own area put where the wall now is, its length and corners as they were)
           if (e.shape === 'wall' && again && areaKey(again) !== now) { this.untracked(t, () => opsOf(st).updateMeasure!(e.measure!, { points: again.points, width: again.width })); this.areaSeen.set(e.id, { ...seen, shape: areaKey(again), at: again.points[0] }); }
@@ -2775,7 +2929,10 @@ export default class AtlasSpellEffects extends Plugin {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
     // its Atlas area: Atlas's own count (its grid's rule, as far as walls let it), as Atlas rings them
     const counted = e.measure && e.shape !== 'wall' && !tilted(e) && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
-    if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && id !== e.caster && !(e.shape === 'emanation' && id === e.token));
+    // (a healing burst around its caster heals them too: Second Wind cast as an area, a healing aura)
+    const selfToo = e.roll?.kind === 'heal' && (e.shape === 'emanation' || e.shape === 'radius');
+    const leftOut = (id: string) => !selfToo && (id === e.caster || (e.shape === 'emanation' && id === e.token));
+    if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && !leftOut(id));
     if (e.on) { const own = e.token ? tokens[e.token] : undefined; return e.token && own && !own.offMap ? [e.token] : []; }
     const s = this.scaleOf(t);
     const follow = e.token ? this.tokenOf(t, e.token) : null;
@@ -2785,7 +2942,7 @@ export default class AtlasSpellEffects extends Plugin {
     const out: string[] = [];
     for (const [id, tok] of Object.entries(tokens)) {
       // a cone, a line or an aura from its caster: the others in it, not the caster
-      if (tok.offMap || id === e.caster || (e.shape === 'emanation' && id === e.token)) continue;
+      if (tok.offMap || leftOut(id)) continue;
       const at = this.tokenOf(t, id); if (!at) continue;
       // a cone aimed down from above: in three dimensions, each spot of the creature from its feet to its head
       // (as tall as its space is wide), and where it stands or flies
@@ -3370,7 +3527,7 @@ export default class AtlasSpellEffects extends Plugin {
     const map = this.mapOf(t);
     const targets = await Promise.all(ids.map((k) => this.rollTarget(t, k, c0, map)));
     const level = this.levelOf(t, by);
-    const roll = rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...(by ? { casterConds: this.condNames(t, by) } : {}) });
+    const roll = withThrower(this.throwerFor(t, by, name), () => rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...(by ? { casterConds: this.condNames(t, by) } : {}) }));
     const c: Caught = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...(by ? { by } : {}), level, edge, ...(slot ? { slot } : {}), ...(spec.kind === 'attack' && caster?.extras?.length ? { extras: caster.extras } : {}) };
     const at = this.settings.caught.findIndex((x) => x.id === id);
     if (at >= 0) this.settings.caught[at] = c; else this.settings.caught.push(c);
@@ -3380,6 +3537,24 @@ export default class AtlasSpellEffects extends Plugin {
     return roll;
   }
 
+  /**
+   * Atlas's own dice for a card's rolls (Settings → Rolling): thrown on the map with its 3D dice, into its dice log,
+   * each named for who rolls it and what for; null where the map has none (an older Atlas): rolled here.
+   */
+  throwerFor(t: Tab, by: string | undefined, name: string): Thrower | null {
+    if (!this.settings.atlasDice) return null;
+    const tool = call<unknown>(call(t.view.serviceManager, 'getToolController'), 'getDiceTool');
+    if (!tool || typeof field(tool, 'rollDice') !== 'function') return null;
+    const casterName = by ? this.tokenName(t, by) : undefined;
+    return (formula, whose, kind, edge) => {
+      const who = whose ?? (by ? { id: by, name: casterName ?? '' } : null);
+      const source = { type: 'statblock', ...(who?.id && !who.id.startsWith(INIT) ? { tokenId: who.id } : {}), ...(who?.name ? { tokenName: who.name } : {}), abilityName: `${name} (${kind})` };
+      const res = call<{ total?: unknown; rolls?: { value?: unknown; dropped?: boolean; rerolled?: boolean }[] }>(tool, 'rollDice', formula, source, undefined, edge && edge !== 'normal' ? { advantage: edge } : undefined);
+      if (!res || typeof res.total !== 'number' || !Number.isFinite(res.total)) return null;
+      const dice = Array.isArray(res.rolls) ? res.rolls.filter((d) => typeof d?.value === 'number') : [];
+      return { total: res.total, kept: dice.filter((d) => !d.dropped && !d.rerolled).map((d) => d.value as number), all: dice.filter((d) => !d.rerolled).map((d) => d.value as number) };
+    };
+  }
   /** A creature as a roll's target: its statblock, conditions, how far from the caster, whether it's hurt, whether its player rolls. */
   private async rollTarget(t: Tab, k: string, c0: TokenAt | null, map: string): Promise<import('./rolls').Target> {
       const tk = this.tokenOf(t, k);
@@ -3404,7 +3579,8 @@ export default class AtlasSpellEffects extends Plugin {
     const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (!t) return;
     const caster = await this.statsOfToken(t, c.by);
     const target = await this.rollTarget(t, k, c.by ? this.tokenOf(t, c.by) : null, c.map);
-    const more = rollAgainst(c.spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? 'normal', slot: c.slot ?? null, ...(c.by ? { casterConds: this.condNames(t, c.by) } : {}) });
+    const spec = c.spec;
+    const more = withThrower(this.throwerFor(t, c.by, c.name), () => rollAgainst(spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? 'normal', slot: c.slot ?? null, ...(c.by ? { casterConds: this.condNames(t, c.by) } : {}) }));
     const row = more.rows[0]; if (!row) return;
     c.roll.rows.push(row); c.tokens.push({ id: k, name: target.name });
     this.saveSoon(); this.wake();
@@ -4424,9 +4600,11 @@ export default class AtlasSpellEffects extends Plugin {
       const at = a.shape === 'radius' || a.shape === 'cube' ? inRange(this.snapPoint(tab, p, { altKey: alt })) : p;
       return { ...base, at };
     };
+    let lastAt: Point | null = null, keyShift = false;
     const move = (e: PointerEvent) => {
-      alt = e.altKey; level = e.shiftKey;
+      alt = e.altKey; level = e.shiftKey || keyShift;
       const p = toWorld(e); if (!p || !this.placing) return;
+      lastAt = p;
       this.placing.preview = effectAt(p, 'preview');
     };
     const down = (e: PointerEvent) => {
@@ -4434,7 +4612,7 @@ export default class AtlasSpellEffects extends Plugin {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
       if (e.button === 2) { this.placing.stop(); return; }
       if (e.button !== 0) return;
-      alt = e.altKey; level = e.shiftKey;
+      alt = e.altKey; level = e.shiftKey || keyShift;
       if (needsCaster && !this.placing.caster) {
         const tok = this.tokenAt(tab, p);
         const q = tok ? p : this.snapPoint(tab, p, e);                 // a spot on empty ground lands on a grid corner
@@ -4450,6 +4628,19 @@ export default class AtlasSpellEffects extends Plugin {
     };
     const swallow = (e: Event) => { const pe = e as PointerEvent; if (toWorld(pe)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); this.placing?.stop(); } };
+    // Shift (aim a flyer's cone level): as soon as it's pressed or let go, whichever window has the keys, the aim
+    // shown again where the pointer is
+    const shift = (e: KeyboardEvent) => {
+      if (e.key !== 'Shift') return;
+      const now = e.type === 'keydown';
+      keyShift = now;
+      if (now === level) return;
+      level = now;
+      if (lastAt && this.placing?.caster) { this.placing.preview = effectAt(lastAt, 'preview'); this.wake(); }
+    };
+    const unshift = () => { keyShift = false; if (level) { level = false; if (lastAt && this.placing?.caster) { this.placing.preview = effectAt(lastAt, 'preview'); this.wake(); } } };
+    const keyDocs = [...new Set([doc, typeof activeDocument !== 'undefined' ? activeDocument : doc, document])];
+    for (const d of keyDocs) { d.addEventListener('keydown', shift, true); d.addEventListener('keyup', shift, true); d.defaultView?.addEventListener('blur', unshift); }
     const opts = { capture: true } as AddEventListenerOptions;
     doc.addEventListener('pointermove', move, opts);
     doc.addEventListener('pointerdown', down, opts);
@@ -4458,6 +4649,7 @@ export default class AtlasSpellEffects extends Plugin {
     doc.addEventListener('contextmenu', swallow, opts);
     doc.addEventListener('keydown', key, opts);
     const stop = () => {
+      for (const d of keyDocs) { d.removeEventListener('keydown', shift, true); d.removeEventListener('keyup', shift, true); d.defaultView?.removeEventListener('blur', unshift); }
       doc.removeEventListener('pointermove', move, opts);
       doc.removeEventListener('pointerdown', down, opts);
       doc.removeEventListener('pointerup', swallow, opts);
@@ -4583,7 +4775,12 @@ export default class AtlasSpellEffects extends Plugin {
     };
     this.placing = { tab, pending, caster: null, preview: null, stop: () => { stop(); this.bars(); this.wake(); }, hint };
     // on the caster only, and the caster known (cast from their statblock): on them at once
-    if (a.self && ct) { const fx = effect(uid(), { x: ct.x, y: ct.y }); this.placing.stop(); if (fx) this.cast(fx); return; }
+    if (a.self && ct) {
+      const fx = effect(uid(), { x: ct.x, y: ct.y }); this.placing.stop();
+      // (rolled on them as a clicked target is: Second Wind's healing, a self-buff's save)
+      if (fx) { const st = step(null); this.castTarget(fx, st); this.afterTarget(tab, st, casterToken ?? null, caster, by); }
+      return;
+    }
     ring(ct);
     this.bars();
     say();
@@ -4612,7 +4809,7 @@ export default class AtlasSpellEffects extends Plugin {
   private castTarget(fx: Effect, pending: Pending): void {
     // a plain attack: only its roll (afterTarget), nothing on the map (unless attacks are animated)
     // (animated: an attack's swing or shot only, from the attacker; not a save at one creature)
-    if (pending.plain && !(this.settings.attackAnims && pending.area.target === 'bolt')) return;
+    if (pending.plain && pending.roll?.kind !== 'heal' && !(this.settings.attackAnims && pending.area.target === 'bolt')) return;
     if (fx.bolt && pending.file) {
       const want = nearestLength(pending.file, this.files, fx.size / Math.max(1e-6, fromFeet(1)));
       // (fetched from JB2A first if it isn't in the vault yet: a melee swing has one length, so it's the same file)
@@ -4680,13 +4877,15 @@ export default class AtlasSpellEffects extends Plugin {
     const ppf = pxPerFoot(this.scaleOf(t));
     const reach = c && pending.range && pending.range > 0 ? pending.range * ppf : Infinity;
     const out: { id: string; name: string; ft: number | null; tokenless?: boolean }[] = [];
+    // (a heal can be on the healer too: "a creature you touch")
+    const self = pending.roll?.kind === 'heal';
     for (const id of Object.keys(toks)) {
-      if (id === caster) continue;
+      if (id === caster && !self) continue;
       const k = this.tokenOf(t, id); if (!k) continue;
       // how far, as the rules count it: square to square, diagonals as the map counts them (next to it: 5 ft)
-      const ft = c ? this.feetApart(t, c, k) : 0;
+      const ft = id === caster ? 0 : c ? this.feetApart(t, c, k) : 0;
       if (ft * ppf > reach + 0.5 * ppf) continue;
-      out.push({ id, name: this.tokenName(t, id), ft: c ? Math.round(ft / square()) * square() : null });
+      out.push({ id, name: this.tokenName(t, id) + (id === caster ? ' (self)' : ''), ft: id === caster ? 0 : c ? Math.round(ft / square()) * square() : null });
     }
     out.sort((x, y) => (x.ft ?? 0) - (y.ft ?? 0) || x.name.localeCompare(y.name));
     // and those in the initiative tracker with no token on the map (players at the table): where they are isn't known,
@@ -4848,7 +5047,7 @@ export default class AtlasSpellEffects extends Plugin {
   }
 
   cast(e: Effect): void {
-    if (e.file && (!this.settings.animations || (this.settings.noJb2a && this.isJb2a(e.file)))) delete e.file;
+    if (e.file && (!this.settings.animations || (this.settings.noJb2a && this.isPack(e.file)))) delete e.file;
     this.fitCone(e, this.atlasTabs().find((x) => this.mapOf(x) === e.map) ?? null);
     window.setTimeout(() => this.bars(), 0);
     const before = this.snapshot();
@@ -5441,8 +5640,11 @@ class CastModal extends Modal {
         ...((r?.ring ?? a?.ring) ? { ring: r?.ring ?? a?.ring } : {}), ...(r?.round ? { round: true } : {}), ...((r?.blocks ?? a?.blocks) ? { blocks: r?.blocks ?? a?.blocks } : {}), ...((r ? r.target : a?.target) ? { target: (r ? r.target : a?.target)! } : {}), ...((r ? r.self : a?.self) ? { self: true } : {}), ...((r?.sticks ?? a?.sticks) ? { sticks: true } : {}) };
       if (this.area.target === 'on' && !r) this.area.size = a?.size ?? 0;
       // D&D 5e: the JB2A free pack's best fit for the spell (its own, else by what it is); other systems: by its name
-      const five = !r && P.systemOf().startsWith('builtin:dnd5e') ? fiveEFile(c.name, entry?.descFull ?? entry?.desc, entry?.school, this.area, P.files) : null;
-      this.file = entry?.plain ? undefined : r ? r.file : (five ?? defaultFor(c.name, this.area.shape, P.files, hintsOf(entry?.descFull, c.name)))?.path;
+      // the BLFX style: BLFX's animation where it has one that fits
+      // (a pack's animation remembered from casting it with the other of the JB2A and BLFX styles: picked again for
+      // this one; one saved by hand stays)
+      const stale = !preset && !!r?.file && P.isPack(r.file) && (r.styleWas ?? 'jb2a>blfx') !== P.packSig();
+      this.file = entry?.plain && entry.plain !== 'heal' ? undefined : r && !stale ? r.file : P.spellFile(c.name, entry?.descFull ?? entry?.desc, entry?.school, this.area)?.path;
       // a plain attack, animated (Settings → Animations for attacks): from the attacker to the target, its weapon's
       // swing or shot (a magical one, its damage type's bolt), else the default for melee or ranged
       // (one saved for it, Edit animation… then Save: that one, for every statblock's attack of this name)
@@ -5452,7 +5654,7 @@ class CastModal extends Modal {
         const ranged = !!spec && (!!spec.ranged || (spec.short !== undefined && spec.reach === undefined));
         this.area = { shape: 'line', size: squares(6), width: square(), from: 'caster', lasting: false, target: 'bolt' };
         const bolt = this.area;
-        this.file = r?.file ?? attackFile(c.name, text, P.files, { melee: MELEE_DEFAULTS[P.settings.attackMelee] ?? '', ranged: RANGED_DEFAULTS[P.settings.attackRanged] ?? '' }, (said) => fiveEFile(c.name, said, undefined, bolt, P.files), ranged)?.path;
+        this.file = r?.file ?? P.attackFileFor(c.name, text, ranged, bolt)?.path;
       }
       if (r?.colour) this.colour = r.colour;
       this.colour2 = r?.colour2; this.alpha = r?.alpha; this.motion = r?.motion;
@@ -5784,7 +5986,7 @@ class CastModal extends Modal {
 
   /** The choices made here, to be remembered. */
   memo(): Remembered {
-    return { unit: unitNow(), more: this.kept(), ...(this.motion ? { motion: this.motion } : {}), ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), shape: this.area.shape, size: this.area.size, ...(this.area.width ? { width: this.area.width } : {}), ...(this.area.angle ? { angle: this.area.angle } : {}), from: this.area.from, lasting: this.area.lasting, ...(this.area.sticks ? { sticks: true } : {}), light: this.light, ...(this.area.ring ? { ring: this.area.ring } : {}), ...(this.area.round ? { round: true } : {}), ...(this.area.blocks ? { blocks: this.area.blocks } : {}), ...(this.area.target ? { target: this.area.target } : {}), ...(this.area.self ? { self: true } : {}), conditions: [...this.conditions], teleport: this.teleport, ...(this.walkSet ? { walk: this.walk } : {}), look: this.look, atlas: { ...this.atlas } };
+    return { styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...(this.motion ? { motion: this.motion } : {}), ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), shape: this.area.shape, size: this.area.size, ...(this.area.width ? { width: this.area.width } : {}), ...(this.area.angle ? { angle: this.area.angle } : {}), from: this.area.from, lasting: this.area.lasting, ...(this.area.sticks ? { sticks: true } : {}), light: this.light, ...(this.area.ring ? { ring: this.area.ring } : {}), ...(this.area.round ? { round: true } : {}), ...(this.area.blocks ? { blocks: this.area.blocks } : {}), ...(this.area.target ? { target: this.area.target } : {}), ...(this.area.self ? { self: true } : {}), conditions: [...this.conditions], teleport: this.teleport, ...(this.walkSet ? { walk: this.walk } : {}), look: this.look, atlas: { ...this.atlas } };
   }
 
   /** What is set up now, ready to place (its animation fetched first; a spell's choices remembered). */
@@ -6054,16 +6256,55 @@ class EndModal extends Modal {
 }
 
 /** "Download everything": what it fetches, before it starts. */
+/** How two versions compare: above 0 when the first is newer. */
+export function newer(a: string, b: string): number {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; }
+  return 0;
+}
+
+/** What's new in Combat+: each version's release notes; the ones since you last looked open, the rest folded. */
+class WhatsNewModal extends Modal {
+  constructor(app: App, private readonly plugin: AtlasSpellEffects, private readonly version: string, private readonly seen: string, private readonly done: () => void) { super(app); }
+  onOpen(): void {
+    const P = this.plugin, el = this.contentEl;
+    this.modalEl.addClass('sfx-whatsnew');
+    this.titleEl.setText(`What’s new in Combat+${this.version ? ` ${this.version}` : ''}`);
+    const all = (CHANGES as { releases: { version: string; notes: string }[] }).releases
+      .filter((r) => !this.version || newer(r.version, this.version) <= 0);
+    const isNew = (r: { version: string }): boolean => this.seen ? newer(r.version, this.seen) > 0 : r.version === this.version;
+    const list = el.createDiv({ cls: 'sfx-whatsnew-list' });
+    all.forEach((r, i) => {
+      const d = list.createEl('details', { cls: 'sfx-release' });
+      if (isNew(r) || (i === 0 && !all.some(isNew))) d.open = true;
+      const sum = d.createEl('summary');
+      sum.createSpan({ text: r.version, cls: 'sfx-release-v' });
+      if (isNew(r)) sum.createSpan({ text: 'New', cls: 'sfx-release-new' });
+      // (its own "# Combat+ x.y.z" heading: the summary says it)
+      const body = d.createDiv({ cls: 'sfx-release-body' });
+      void MarkdownRenderer.render(this.app, r.notes.replace(/^#\s+Combat\+[^\n]*\n+/, ''), body, '', P);
+    });
+    const foot = el.createDiv({ cls: 'sfx-foot' });
+    const lab = foot.createEl('label', { cls: 'sfx-whatsnew-pref' });
+    const box = lab.createEl('input', { type: 'checkbox' }); box.checked = P.settings.whatsNew;
+    lab.appendText(' Show this after each update');
+    box.onchange = () => { P.settings.whatsNew = box.checked; void P.save(); };
+    foot.createEl('button', { text: 'Close', cls: 'mod-cta' }).onclick = () => this.close();
+  }
+  onClose(): void { this.contentEl.empty(); this.done(); }
+}
+
 class DownloadModal extends Modal {
   constructor(app: App, private readonly plugin: AtlasSpellEffects, private readonly done: () => void) { super(app); }
   onOpen(): void {
     const P = this.plugin;
     const left = P.files.filter((f) => f.remote).length;
-    this.titleEl.setText('Download every JB2A animation');
+    this.titleEl.setText('Download every animation');
     const el = this.contentEl;
-    el.createEl('p', { text: `This fetches the ${left} JB2A animations not in your vault yet, about 1.2 GB in all, from JB2A’s GitHub into “${P.jb2aRoot()}”. Ones you already have are skipped, so you can stop and carry on later.` });
+    const bl = P.files.filter((f) => f.remote && f.pack === 'blfx').length, jb = left - bl;
+    el.createEl('p', { text: `This fetches the ${left} animations not in your vault yet${jb ? `: ${jb} of JB2A’s (about 1.2 GB in all) from JB2A’s GitHub into “${P.jb2aRoot()}”` : ''}${bl ? `${jb ? ', and' : ':'} ${bl} of BLFX’s (about 70 MB) from Boss Loot’s GitHub into “${P.blfxRoot()}”` : ''}. Ones you already have are skipped, so you can stop and carry on later.` });
     el.createEl('p', { text: 'Without it, each animation is fetched the first time you use it. If your vault syncs (Obsidian Sync, iCloud, OneDrive…), the whole pack will sync too.' });
-    el.createEl('p', { text: 'JB2A’s free pack is by Jules, Ben, gazkhan and wassily, shared under CC BY-NC-SA 4.0; a credit and licence note is saved with it.' });
+    el.createEl('p', { text: 'JB2A’s free pack is by Jules, Ben, gazkhan and wassily, shared under CC BY-NC-SA 4.0; BLFX’s free pack is by the Boss Loot team, used with their permission. A credit and licence note is saved with each.' });
     const foot = el.createDiv({ cls: 'sfx-foot' });
     foot.createEl('button', { text: 'Cancel' }).onclick = () => this.close();
     const go = foot.createEl('button', { text: `Download ${left} animations`, cls: 'mod-cta' });
@@ -6111,11 +6352,178 @@ class EffectSettings extends PluginSettingTab {
   private sections(): { heading?: string; rows: { name: string; desc?: string | DocumentFragment; render: (st: Setting) => void }[] }[] {
     const p = this.plugin, s = p.settings;
     type Row = { name: string; desc?: string | DocumentFragment; render: (st: Setting) => void };
-    const main: Row[] = [], srd: Row[] = [], spells: Row[] = [], anims: Row[] = [], map: Row[] = [], game: Row[] = [], players: Row[] = [], rolls: Row[] = [];
+    const top: Row[] = [], anims: Row[] = [], map: Row[] = [], rolls: Row[] = [], game: Row[] = [], spells: Row[] = [], srd: Row[] = [];
+    const toggle = (name: string, desc: string, get: () => boolean, put: (v: boolean) => void): Row => ({
+      name, desc, render: (st) => { st.addToggle((t) => t.setValue(get()).onChange((v) => { void (async () => { const was = p.styleNow(); put(v); await p.save(); p.wake(); if (p.styleNow() !== was) this.redraw(); })(); })); },
+    });
+    const folder = (st: Setting, place: string, get: () => string, put: (v: string) => void, after?: () => void, many = false): void => {
+      st.addText((t) => {
+        const set = async (v: string): Promise<void> => { put(v.trim()); await p.save(); after?.(); };
+        t.setPlaceholder(place).setValue(get()).onChange((v) => { void set(v); });
+        new FolderSuggest(this.app, t.inputEl, set, many);
+      });
+    };
+
+    // ── at the top: what it looks like, whether it rolls ──
+    top.push({ name: 'Combat+ for Atlas VTT', desc: 'Spell effects, areas and D&D 5e rolls on your Atlas maps. Cast with ✨ in Atlas’s toolbar, or from a statblock.', render: (st) => {
+      st.addButton((b) => b.setButtonText('What’s new').onClick(() => p.showWhatsNew()));
+      st.addButton((b) => b.setButtonText('Set hotkeys').onClick(() => p.openHotkeys()));
+    } });
+    top.push({
+      name: 'Animation style',
+      desc: 'Atlas Effects: only Atlas’s own areas, as online players see them. Combat+: its own drawn animations, nothing to download. JB2A and BLFX: free animation packs, each animation fetched the first time it’s used. For another mix, set the packs under Animations.',
+      render: (st) => { st.addDropdown((d) => {
+        d.addOption('atlas', 'Atlas Effects (works with Online)').addOption('drawn', 'Combat+ (Smooth)').addOption('pixel', 'Combat+ (Pixel)').addOption('jb2a', 'JB2A').addOption('blfx', 'BLFX, then JB2A').addOption('blfxdrawn', 'BLFX, then Combat+’s own');
+        const now = p.styleNow(); if (now === 'custom') d.addOption('custom', 'Custom (set below)');
+        // (Combat+'s two looks: one style, drawn smooth or in pixels)
+        d.setValue(now === 'drawn' && s.drawnStyle === 'pixel' ? 'pixel' : now).onChange((v) => { if (v === 'custom') return; void (async () => {
+          if (v === 'pixel' || v === 'drawn') s.drawnStyle = v === 'pixel' ? 'pixel' : 'smooth';
+          await p.setStyle(v === 'pixel' ? 'drawn' : v as 'atlas' | 'drawn' | 'jb2a' | 'blfx' | 'blfxdrawn'); this.redraw();
+        })(); });
+      }); },
+    });
+    top.push(toggle('Spell effects', 'Off: no animations. Areas, rolls, conditions and pushes still work.', () => s.animations, (v) => { s.animations = v; }));
+    const notDnd = p.systemOf() && !p.systemOf().startsWith('builtin:dnd5e');
+    top.push({ name: 'Rolling', desc: `Rolls spells, abilities and attacks against the creatures they hit, from their statblocks, with results on a card. D&D 5e and 2024 only${notDnd ? ' (your open map isn’t D&D 5e)' : ''}.`, render: (st) => { st.addDropdown((d) => d.addOption('off', 'Off').addOption('npcs', 'NPCs only (players roll their own)').addOption('all', 'Everyone').setValue(!s.rolling ? 'off' : s.rollWho).onChange((v) => { void (async () => { s.rolling = v !== 'off'; if (v === 'npcs' || v === 'all') s.rollWho = v; await p.save(); p.wake(); p.rescanStatblocks(); this.redraw(); })(); })); } });
+
+    // ── animations: the packs in the order they're tried, then what shows where none has one ──
+    const remote = p.files.filter((f) => f.remote).length;
+    const order = (s.packOrder?.length ? [...s.packOrder] : ['jb2a', 'blfx']).filter((k, n, a) => (k === 'jb2a' || k === 'blfx') && a.indexOf(k) === n) as ('jb2a' | 'blfx')[];
+    for (const k of ['jb2a', 'blfx'] as const) if (!order.includes(k)) order.push(k);
+    const jbLeft = p.files.filter((f) => f.remote && f.pack !== 'blfx').length, blLeft = p.files.filter((f) => f.remote && f.pack === 'blfx').length;
+    const PACKS = {
+      jb2a: { name: 'JB2A', desc: `About 2,100 animations, nearly every spell${jbLeft ? ` (${jbLeft} not downloaded yet)` : ''}.`, get: () => s.jb2aOffer, put: (v: boolean) => { s.jb2aOffer = v; } },
+      blfx: { name: 'BLFX', desc: `Boss Loot’s 100 animations: Fireball, rays, breaths, heals, weapons…${blLeft ? ` (${blLeft} not downloaded yet)` : ''} Used with their permission.`, get: () => s.blfxOffer, put: (v: boolean) => { s.blfxOffer = v; } },
+    };
+    order.forEach((k, n) => {
+      const pk = PACKS[k];
+      anims.push({
+        name: `${n + 1}. ${pk.name}`,
+        desc: `${pk.desc} ${n === 0 ? 'Tried first.' : 'Tried next.'}`,
+        render: (st) => {
+          if (n > 0) st.addExtraButton((b) => b.setIcon('arrow-up').setTooltip(`Try ${pk.name} first`).onClick(() => { void (async () => { await p.movePack(k); this.redraw(); })(); }));
+          st.addToggle((t) => t.setValue(pk.get()).onChange((v) => { void (async () => { pk.put(v); await p.save(); p.indexVault(); this.redraw(); })(); }));
+        },
+      });
+    });
+    anims.push({
+      name: 'Where none of them has one',
+      desc: 'Combat+ draws it (Smooth, or Pixel like an old game), or Atlas Effects shows just Atlas’s own area. A spell saved with an animation always plays that one.',
+      render: (st) => { st.addDropdown((d) => d.addOption('smooth', 'Combat+ (Smooth)').addOption('pixel', 'Combat+ (Pixel)').addOption('atlas', 'Atlas Effects').setValue(s.restLook === 'atlas' ? 'atlas' : s.drawnStyle).onChange((v) => { void (async () => {
+        if (v === 'atlas') s.restLook = 'atlas'; else { s.restLook = 'drawn'; s.drawnStyle = v === 'pixel' ? 'pixel' : 'smooth'; }
+        await p.save(); p.wake(); this.redraw();
+      })(); })); },
+    });
+    if (s.drawnStyle === 'pixel') anims.push({
+      name: 'Pixels to a square',
+      desc: 'Fewer is chunkier.',
+      render: (st) => { st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).onChange((v) => { void (async () => { s.pixelsPerSquare = v; await p.save(); p.wake(); })(); })); },
+    });
+    anims.push({ name: 'Animations for attacks', desc: 'Attacks play their weapon’s swing or shot, or a bolt of their damage type.', render: (st) => {
+      if (s.attackAnims) {
+        st.addDropdown((d) => { for (const [k, v] of Object.entries(MELEE_NAMES)) d.addOption(k, v); d.setValue(s.attackMelee).onChange((v) => { void (async () => { s.attackMelee = v; await p.save(); })(); }); d.selectEl.title = 'For a melee attack whose weapon isn’t named'; });
+        st.addDropdown((d) => { for (const [k, v] of Object.entries(RANGED_NAMES)) d.addOption(k, v); d.setValue(s.attackRanged).onChange((v) => { void (async () => { s.attackRanged = v; await p.save(); })(); }); d.selectEl.title = 'For a ranged attack whose weapon isn’t named'; });
+      }
+      st.addToggle((t) => t.setValue(s.attackAnims).onChange((v) => { void (async () => { s.attackAnims = v; await p.save(); this.redraw(); })(); }));
+    } });
+    anims.push({
+      name: 'Download everything',
+      desc: 'JB2A by Jules, Ben, gazkhan and wassily (CC BY-NC-SA 4.0); BLFX by the Boss Loot team. Support them on Patreon for their full packs.',
+      render: (dls) => {
+        const credit = 'JB2A by Jules, Ben, gazkhan and wassily (CC BY-NC-SA 4.0); BLFX by the Boss Loot team. Support them on Patreon for their full packs.';
+        const show = () => {
+          const d = p.dl;
+          dls.setDesc((d ? `Downloading… ${d.done} of ${d.total || '…'}${d.failed ? `, ${d.failed} failed` : ''}. You can close this; it carries on.` : remote ? `Get all ${remote} animations you don’t have yet (JB2A about 1.2 GB, BLFX about 70 MB) to work offline.` : 'Every animation is in your vault.') + ' ' + credit);
+        };
+        show();
+        dls.addButton((b) => {
+          const set = () => { b.setButtonText(p.dl ? 'Stop' : 'Download everything'); b.setDisabled(!p.dl && !remote); };
+          set();
+          b.onClick(() => { if (p.dl) { p.dl.stop = true; return; } new DownloadModal(this.app, p, () => { set(); show(); }).open(); });
+          p.dlListener = () => { show(); set(); };
+        });
+      },
+    });
+    anims.push({
+      name: 'Animation folders',
+      desc: `JB2A’s, BLFX’s, then any of your own (comma-separated). Found: ${p.files.length - remote} files.`,
+      render: (st) => {
+        folder(st, 'JB2A_DnD5e', () => s.jb2aFolder, (v) => { s.jb2aFolder = v || 'JB2A_DnD5e'; }, () => p.indexVault());
+        folder(st, 'BLFX', () => s.blfxFolder, (v) => { s.blfxFolder = v || 'BLFX'; }, () => p.indexVault());
+        folder(st, 'Spell Effects', () => s.folders, (v) => { s.folders = v; }, () => p.indexVault(), true);
+        st.addExtraButton((b) => b.setIcon('refresh-cw').setTooltip('Look again').onClick(() => { p.indexVault(); this.redraw(); }));
+      },
+    });
+
+    // ── on the map ──
+    map.push(toggle('Spells as Atlas areas', 'Each spell is also an Atlas area: lit, saved with the scene, stopped by walls, seen online. Move or delete it in Atlas and the spell follows.', () => s.atlasAreas, (v) => { s.atlasAreas = v; }));
+    map.push({ name: 'Spells over tokens', desc: 'Token bars and names stay on top either way.', render: (st) => { st.addDropdown((d) => d.addOption('none', 'Under the tokens').addOption('instant', 'Instant spells and bolts over them').addOption('all', 'All over them').setValue(s.above).onChange((v) => { void (async () => { s.above = v === 'all' || v === 'instant' ? v : 'none'; await p.save(); p.wake(); })(); })); } });
+    map.push(toggle('Areas go through walls', 'Off: areas stop at walls (each spell can still go through, in its cast window).', () => s.throughWalls, (v) => { s.throughWalls = v; }));
+    map.push(toggle('Mark creatures in spells', 'Creatures in a lasting spell get an “In a spell” condition, plus any it gives (Silence: Deafened).', () => s.markCreatures, (v) => { s.markCreatures = v; }));
+    map.push({
+      name: 'Show players where you aim',
+      desc: 'On the player window, before you cast. Also in the ✨ menu.',
+      render: (st) => { st.addDropdown((d) => d.addOptions({ off: 'Off', outline: 'Outline', filled: 'Filled', animation: 'Animation' }).setValue(s.showAim ? s.aimLook : 'off').onChange((v) => { void (async () => {
+        s.showAim = v !== 'off'; if (v !== 'off') s.aimLook = v === 'filled' || v === 'animation' ? v : 'outline';
+        await p.save(); p.wake();
+      })(); })); },
+    });
+
+    // ── rolling (when it's on) ──
+    if (s.rolling) {
+      rolls.push(toggle('Roll with Atlas’s dice', 'Atlas’s 3D dice, on the map and in its dice log. Off: Combat+ rolls quietly.', () => s.atlasDice, (v) => { s.atlasDice = v; }));
+      rolls.push(toggle('Post rolls to the table log', 'When an online table is running.', () => s.rollPost, (v) => { s.rollPost = v; }));
+      rolls.push(toggle('Close cards once applied', 'A few seconds after their damage is applied.', () => s.autoClose, (v) => { s.autoClose = v; }));
+      rolls.push({ name: 'Temporary HP resource', desc: 'The Atlas resource temporary HP goes in. Add one by this name in Atlas to see it as a bar.', render: (st) => { st.addText((t) => t.setPlaceholder('Temp HP').setValue(s.tempResource).onChange((v) => { void (async () => { s.tempResource = v.trim() || 'Temp HP'; await p.save(); })(); })); } });
+    }
+
+    // ── your game ──
+    const sys = p.atlasSystem;
+    game.push({
+      name: 'Your game system',
+      desc: sys
+        ? `From Atlas: ${sys.perSquare} ${sys.unit} to a square, ${Math.round(sys.cone * 100) / 100}° cones${sys.bands.length ? `, range bands ${sys.bands.join(', ')}` : ''}. Change it in the collection’s settings.`
+        : 'Read from Atlas once a map is open.',
+      render: (st) => { void p.systemName().then((n) => { if (n) st.setName(`Your game system: ${n}`); }); },
+    });
+    game.push({
+      name: 'Cone angle',
+      desc: 'Empty: your game system’s.',
+      render: (st) => { st.addText((t) => {
+        t.setPlaceholder(`${Math.round(p.coneAngle(true) * 100) / 100} (from Atlas)`);
+        t.setValue(s.coneAngle > 0 ? String(Math.round(s.coneAngle * 100) / 100) : '');
+        t.inputEl.type = 'number'; t.inputEl.min = '1'; t.inputEl.max = '170';
+        t.onChange((v) => { void (async () => { const n = Number(v); if (!v.trim()) s.coneAngle = 0; else if (n >= 1 && n <= 170) s.coneAngle = n; else return; await p.save(); })(); });
+      }); },
+    });
+    game.push({ name: 'Snap to grid', desc: 'Areas land on grid corners. Hold Alt to do the opposite once.', render: (st) => { st.addToggle((t) => t.setValue(s.snap).onChange((v) => { void (async () => { s.snap = v; await p.save(); })(); })); } });
+    // a round's length: the game system's, as you set it (game systems differ; some have none)
+    const sid = p.systemOf();
+    const own = ROUND_SECS[sid];
+    game.push({
+      name: 'Count rounds on lasting spells',
+      desc: sid ? `Shows “Round 3” on each, on your screen only. The box: a round’s length (“6 seconds”); empty for rounds only.${own ? ` The game’s own: ${timeOf(own)}.` : ''}` : 'Shows “Round 3” on each, on your screen only. Open an Atlas map to set a round’s length.',
+      render: (len) => {
+        let box: TextComponent | null = null;
+        if (s.showRounds) {
+          len.addText((t) => {
+            box = t;
+            t.setPlaceholder('Rounds only');
+            const cur = p.roundSecs(); t.setValue(cur ? timeOf(cur) : '');
+            t.setDisabled(!sid);
+            // emptied: rounds only (even where the game has a length of its own)
+            t.onChange((v) => { void (async () => { const n = secondsOf(v); s.roundSecs[sid] = n > 0 ? n : 0; await p.save(); p.wake(); })(); });
+          });
+          if (sid && own) len.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip(`Back to the game’s own (${timeOf(own)})`).onClick(() => { void (async () => { delete s.roundSecs[sid]; box?.setValue(timeOf(own)); await p.save(); p.wake(); })(); }));
+        }
+        len.addToggle((t) => t.setValue(s.showRounds).onChange((v) => { void (async () => { s.showRounds = v; await p.save(); p.wake(); this.redraw(); })(); }));
+      },
+    });
+
     // ── spells ──
     spells.push({
       name: 'Spell bases',
-      desc: basesReady() ? `Every note these Bases show is a spell: its area, light and walls are read from its text. Notes of creatures and magic items are left out. In the cast window now: ${p.noteChoices.length} spell notes.` : 'Bases needs Obsidian 1.10 or later with the Bases core plugin on. Until then, spell notes are found by their properties (below).',
+      desc: basesReady() ? `Every note these Bases show is a spell. In the cast window now: ${p.noteChoices.length} spell notes.` : 'Needs Obsidian 1.10 or later with the Bases core plugin on.',
       render: (st) => {
         // the Bases chosen, each with its count, and a box to add one
         const list = st.settingEl.createDiv({ cls: 'sfx-baselist' });
@@ -6133,186 +6541,19 @@ class EffectSettings extends PluginSettingTab {
       },
     });
     spells.push({
-      name: 'Folder for your saved effects',
-      desc: `Effects you save that aren’t spell notes (“Save as new…”) are notes in this folder. You have ${p.stored.length}.`,
-      render: (st) => { st.addText((t) => {
-        t.setPlaceholder('Spell Storage').setValue(s.storage).onChange((v) => { void (async () => { s.storage = v.trim() || 'Spell Storage'; await p.save(); })(); });
-        new FolderSuggest(this.app, t.inputEl, async (v) => { s.storage = v.trim() || 'Spell Storage'; await p.save(); });
-      }); },
-    });
-    spells.push({
       name: 'Also find spell notes anywhere',
-      desc: 'Also count notes outside your Bases as spells when their properties have a school and a level, or they have a “spell” tag.',
+      desc: 'Notes outside your Bases with a school and level, or a “spell” tag.',
       render: (st) => { st.addToggle((t) => t.setValue(s.noteSpells).onChange((v) => { void (async () => { s.noteSpells = v; await p.save(); p.indexSpells(); this.redraw(); })(); })); },
     });
-
-    // ── the SRD ──
-    const SRD_ATTR = 'Spells and creatures from the System Reference Documents 5.2.1 and 5.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).';
-    srd.push({
-      name: 'Built-in SRD spells',
-      desc: `Every SRD spell can be cast, from the cast window and from statblocks, with no spell note of its own. A note or saved spell of yours with the same name is used instead. ${SRD_ATTR}`,
-      render: (st) => { st.addToggle((t) => t.setValue(s.srdSpells).onChange((v) => { void (async () => { s.srdSpells = v; await p.save(); await p.readSrd(); this.redraw(); })(); })); },
-    });
-    srd.push({
-      name: 'SRD edition',
-      desc: 'Which rules the built-in spells and creatures follow.',
-      render: (st) => { st.addDropdown((d) => d.addOption('2024', 'D&D 2024 (SRD 5.2.1)').addOption('2014', 'D&D 2014 (SRD 5.1)').setValue(s.srdEdition).onChange((v) => { void (async () => { s.srdEdition = v === '2014' ? '2014' : '2024'; await p.save(); await p.readSrd(); })(); })); },
-    });
-    srd.push({
-      name: 'Add SRD notes to your vault',
-      desc: 'Writes the SRD’s creatures as Atlas statblock notes (link a token to one), or its spells as spell notes you can edit, into the folder below. Notes already there are left alone.',
-      render: (st) => {
-        st.addButton((b) => b.setButtonText('Creatures…').onClick(() => { void p.pickSrdCreatures(); }));
-        st.addButton((b) => b.setButtonText('All spells').onClick(() => { void p.writeSrd('spells').then((n) => new Notice(`Combat+: ${n} SRD spell notes added.`)); }));
-      },
-    });
-    srd.push({
-      name: 'SRD folder',
-      desc: 'Where SRD notes are written.',
-      render: (st) => { st.addText((t) => {
-        t.setPlaceholder('Combat+ SRD').setValue(s.srdFolder).onChange((v) => { void (async () => { s.srdFolder = v.trim() || 'Combat+ SRD'; await p.save(); })(); });
-        new FolderSuggest(this.app, t.inputEl, async (v) => { s.srdFolder = v.trim() || 'Combat+ SRD'; await p.save(); });
-      }); },
-    });
-
-    // ── animations ──
-    if (s.drawnStyle === 'pixel') anims.push({
-      name: 'Pixels to a square',
-      desc: 'How chunky Combat+ (Pixel) is: fewer is chunkier.',
-      render: (st) => { st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).onChange((v) => { void (async () => { s.pixelsPerSquare = v; await p.save(); p.wake(); })(); })); },
-    });
-    const remote = p.files.filter((f) => f.remote).length;
-    anims.push({
-      name: 'Offer every JB2A animation',
-      desc: `Show all of JB2A’s free animations in the cast window${remote ? ` (${remote} not downloaded yet: each is fetched the first time you use it)` : ''}.`,
-      render: (st) => { st.addToggle((t) => t.setValue(s.jb2aOffer).onChange((v) => { void (async () => { s.jb2aOffer = v; await p.save(); p.indexVault(); this.redraw(); })(); })); },
-    });
-    anims.push({
-      name: 'JB2A folder',
-      desc: 'Where JB2A animations are kept in your vault.',
-      render: (st) => { st.addText((t) => {
-        t.setPlaceholder('JB2A_DnD5e').setValue(s.jb2aFolder).onChange((v) => { void (async () => { s.jb2aFolder = v.trim() || 'JB2A_DnD5e'; await p.save(); p.indexVault(); })(); });
-        new FolderSuggest(this.app, t.inputEl, async (v) => { s.jb2aFolder = v.trim() || 'JB2A_DnD5e'; await p.save(); p.indexVault(); });
-      }); },
-    });
-    anims.push({
-      name: 'Download everything',
-      desc: 'JB2A — Jules & Ben’s Animated Assets (free pack) by Jules, Ben, gazkhan and wassily, under CC BY-NC-SA 4.0. Support them on Patreon for the full pack.',
-      render: (dls) => {
-        const credit = 'JB2A — Jules & Ben’s Animated Assets (free pack) by Jules, Ben, gazkhan and wassily, under CC BY-NC-SA 4.0. Support them on Patreon for the full pack.';
-        const show = () => {
-          const d = p.dl;
-          dls.setDesc((d ? `Downloading… ${d.done} of ${d.total || '…'}${d.failed ? `, ${d.failed} failed` : ''}. You can close this; it carries on.` : remote ? `Fetch all ${remote} JB2A animations you don’t have yet (about 1.2 GB), so every one works offline.` : 'Every JB2A animation is in your vault.') + ' ' + credit);
-        };
-        show();
-        dls.addButton((b) => {
-          const set = () => { b.setButtonText(p.dl ? 'Stop' : 'Download everything'); b.setDisabled(!p.dl && !remote); };
-          set();
-          b.onClick(() => { if (p.dl) { p.dl.stop = true; return; } new DownloadModal(this.app, p, () => { set(); show(); }).open(); });
-          p.dlListener = () => { show(); set(); };
-        });
-      },
-    });
-    anims.push({
-      name: 'Your own effect folders',
-      desc: `Other folders with animations (.webm, .gif, .png…), separated by commas. Empty: any folder with “JB2A” in its name, or called “Spell Effects”. Found: ${p.files.length - remote} files.`,
-      render: (st) => { st
-        .addText((t) => {
-          t.setPlaceholder('Spell Effects').setValue(s.folders).onChange((v) => { void (async () => { s.folders = v; await p.save(); p.indexVault(); })(); });
-          new FolderSuggest(this.app, t.inputEl, async (v) => { s.folders = v; await p.save(); p.indexVault(); }, true);
-        })
-        .addButton((b) => b.setButtonText('Look again').onClick(() => { p.indexVault(); this.redraw(); })); },
-    });
-
-    // ── on the map ──
-    const toggle = (name: string, desc: string, get: () => boolean, put: (v: boolean) => void): Row => ({
-      name, desc, render: (st) => { st.addToggle((t) => t.setValue(get()).onChange((v) => { void (async () => { const was = p.styleNow(); put(v); await p.save(); p.wake(); if (p.styleNow() !== was) this.redraw(); })(); })); },
-    });
-    game.push({ name: 'Snap to grid', desc: 'Areas land on the nearest grid corner, as the rules place them. Hold Alt to do the opposite once.', render: (st) => { st.addToggle((t) => t.setValue(s.snap).onChange((v) => { void (async () => { s.snap = v; await p.save(); })(); })); } });
-    players.push(toggle('Show players the area while you aim', 'The player window shows where a spell will land before you cast it. Also in the ✨ button’s menu.', () => s.showAim, (v) => { s.showAim = v; }));
-    map.push({ name: 'Animations for attacks', desc: 'Plain attacks play an animation from the attacker to the target: the weapon its name says (a greatsword’s swing, a longbow’s arrow, a bite’s claw strike), or for a magical one (a mage’s Arcane Burst) the bolt of its damage type. Change one for good in its cast window (Shift-click its button) and Save.', render: (st) => { st.addToggle((t) => t.setValue(s.attackAnims).onChange((v) => { void (async () => { s.attackAnims = v; await p.save(); this.redraw(); })(); })); } });
-    if (s.attackAnims) {
-      map.push({ name: 'Default melee attack animation', desc: 'For a melee attack whose weapon isn’t named.', render: (st) => { st.addDropdown((d) => { for (const [k, v] of Object.entries(MELEE_NAMES)) d.addOption(k, v); d.setValue(s.attackMelee).onChange((v) => { void (async () => { s.attackMelee = v; await p.save(); })(); }); }); } });
-      map.push({ name: 'Default ranged attack animation', desc: 'For a ranged attack whose weapon isn’t named.', render: (st) => { st.addDropdown((d) => { for (const [k, v] of Object.entries(RANGED_NAMES)) d.addOption(k, v); d.setValue(s.attackRanged).onChange((v) => { void (async () => { s.attackRanged = v; await p.save(); })(); }); }); } });
-    }
-    map.push(toggle('Spells as Atlas areas', 'Each spell is also one of Atlas’s own areas: lit, saved with the scene, stopped by walls and seen by online players. Move or delete it in Atlas and the spell follows.', () => s.atlasAreas, (v) => { s.atlasAreas = v; }));
-    map.push({ name: 'Spells over tokens', desc: 'Draw spells under the tokens, or on top of them. Tokens can still be moved, and their bars and names stay on top either way.', render: (st) => { st.addDropdown((d) => d.addOption('none', 'Under the tokens').addOption('instant', 'Instant spells and bolts over them').addOption('all', 'All over them').setValue(s.above).onChange((v) => { void (async () => { s.above = v === 'all' || v === 'instant' ? v : 'none'; await p.save(); p.wake(); })(); })); } });
-    // (a row, so it shows however Obsidian draws the tab: from its definitions, or by display())
-    main.push({ name: 'Combat+ for Atlas VTT', desc: 'Spell effects and areas on your Atlas maps (your screen and the player window), and D&D 5e rolls for spells, abilities and attacks. Cast with ✨ in Atlas’s toolbar, or from a statblock.', render: () => { /* words only */ } });
-    main.push({ name: 'Hotkeys', desc: 'Every Combat+ command can have a key: apply the latest damage, reroll, close cards, mark a player’s save, end effects, cast again, switch rolling or effects on and off, and more.', render: (st) => { st.addButton((b) => b.setButtonText('Set hotkeys').onClick(() => p.openHotkeys())); } });
-    main.push({
-      name: 'Animation style',
-      desc: 'Atlas Effects: just Atlas’s own areas (Fire, Frost… looks), lights and conditions, so you see what online players see. Combat+ (Smooth): Combat+’s own soft, glowing animations on top of Atlas’s areas (no downloads). Combat+ (Pixel): the same, in chunky pixels and little pixel sprites, like an old game. JB2A: JB2A’s animated spells and attacks (fetched the first time each is used), on top of Atlas’s areas.',
-      render: (st) => { st.addDropdown((d) => {
-        d.addOption('atlas', 'Atlas Effects (works with Online)').addOption('drawn', 'Combat+ (Smooth)').addOption('pixel', 'Combat+ (Pixel)').addOption('jb2a', 'JB2A');
-        const now = p.styleNow(); if (now === 'custom') d.addOption('custom', 'Custom (set below)');
-        // (Combat+'s two looks: one style, drawn smooth or in pixels)
-        d.setValue(now === 'drawn' && s.drawnStyle === 'pixel' ? 'pixel' : now).onChange((v) => { if (v === 'custom') return; void (async () => {
-          if (v === 'pixel' || v === 'drawn') s.drawnStyle = v === 'pixel' ? 'pixel' : 'smooth';
-          await p.setStyle(v === 'pixel' ? 'drawn' : v as 'atlas' | 'drawn' | 'jb2a'); this.redraw();
-        })(); });
-      }); },
-    });
-    main.push(toggle('Atlas Online view', 'Show only what online players see: Atlas’s own areas (with their Fire, Frost… looks), lights, conditions, terrain and summoned tokens. Animations and the add-on’s drawn shapes are hidden here and on the player window, since they never reach Atlas Online. Spells are made as Atlas areas while it’s on. You still see where you aim.', () => s.online, (v) => { s.online = v; }));
-    main.push(toggle('Spell effects', 'Play animations for spells and abilities. Off: casting still places the area so you can see who it catches, and rolling, conditions and pushes still work.', () => s.animations, (v) => { s.animations = v; }));
-    main.push({ name: 'Rolling (D&D 5e and 2024 only)', desc: `For D&D 5e (2014) and D&D 2024 only: other game systems aren’t supported yet.${p.systemOf() && !p.systemOf().startsWith('builtin:dnd5e') ? ' Your open map isn’t D&D 5e, so rolls there may be wrong.' : ''} Rolls spells, abilities and weapon attacks against the creatures they hit, using their statblocks, with the results on a card. Apply damage takes it off their HP (Ctrl+Z undoes it). Turns on Attack buttons in statblocks. NPCs only: player characters’ own attacks, spells and saves are left to their players (their saves get Saved and Failed buttons on the card).`, render: (st) => { st.addDropdown((d) => d.addOption('off', 'Off').addOption('npcs', 'NPCs only (players roll their own)').addOption('all', 'Everyone').setValue(!s.rolling ? 'off' : s.rollWho).onChange((v) => { void (async () => { s.rolling = v !== 'off'; if (v === 'npcs' || v === 'all') s.rollWho = v; await p.save(); p.wake(); p.rescanStatblocks(); this.redraw(); })(); })); } });
-    if (s.rolling) {
-    rolls.push({ name: 'Temporary HP resource', desc: 'Temporary HP is kept in the Atlas resource with this name. Add a resource called this in Atlas to see it as a bar on tokens.', render: (st) => { st.addText((t) => t.setPlaceholder('Temp HP').setValue(s.tempResource).onChange((v) => { void (async () => { s.tempResource = v.trim() || 'Temp HP'; await p.save(); })(); })); } });
-    rolls.push(toggle('Close cards once applied', 'A card closes itself a few seconds after its damage is applied, once the pointer’s off it. To apply the newest card’s damage from the keyboard, give “Apply damage from the latest card” a hotkey (Settings → Hotkeys).', () => s.autoClose, (v) => { s.autoClose = v; }));
-    rolls.push(toggle('Post rolls to the table log', 'Also send each card’s rolls to Atlas’s table log when an online table is running.', () => s.rollPost, (v) => { s.rollPost = v; }));
-    }
-    map.push(toggle('Areas go through walls', 'Every area ignores walls and catches the creatures behind them. Off: areas stop at walls, unless you turn that off for one spell in the cast window.', () => s.throughWalls, (v) => { s.throughWalls = v; }));
-    map.push(toggle('Mark creatures in spells', 'Creatures inside a lasting spell get an “In a spell” condition, plus any the spell gives (Silence: Deafened). Creatures hit by an instant spell are listed on a card beside the map.', () => s.markCreatures, (v) => { s.markCreatures = v; }));
-    game.push(toggle('Count rounds on lasting spells', 'In a fight, each lasting spell shows how long it has been up (“Round 3”), on your screen only. Spells never end on their own.', () => s.showRounds, (v) => { s.showRounds = v; }));
-    // a round's length: the game system's, as you set it (game systems differ; some have none)
-    const sid = p.systemOf();
-    const own = ROUND_SECS[sid];
-    game.push({
-      name: 'Round length',
-      desc: sid
-        ? `For the round counter (“Round 3 · 12 s”): “6 seconds”, “1 minute”… Empty: rounds only.${own ? ` The game’s own: ${timeOf(own)}.` : ''}`
-        : 'Open an Atlas map first: it’s set for each game system.',
-      render: (len) => {
-        let box: TextComponent | null = null;
-        len.addText((t) => {
-          box = t;
-          t.setPlaceholder('Rounds only');
-          const cur = p.roundSecs(); t.setValue(cur ? timeOf(cur) : '');
-          t.setDisabled(!sid);
-          // emptied: rounds only (even where the game has a length of its own)
-          t.onChange((v) => { void (async () => { const n = secondsOf(v); s.roundSecs[sid] = n > 0 ? n : 0; await p.save(); p.wake(); })(); });
-        });
-        if (sid && own) len.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip(`Back to the game’s own (${timeOf(own)})`).onClick(() => { void (async () => { delete s.roundSecs[sid]; box?.setValue(timeOf(own)); await p.save(); p.wake(); })(); }));
-        void p.systemName().then((n) => { if (n && sid) len.setName(`Round length in ${n}`); });
-      },
-    });
-    players.push({
-      name: 'Preview style',
-      desc: 'What players see while you aim: an outline, a filled area, or the spell’s animation, see-through.',
-      render: (st) => { st.addDropdown((d) => d.addOptions({ outline: 'Outline', filled: 'Filled', animation: 'Animation' }).setValue(s.aimLook).onChange((v) => { void (async () => { s.aimLook = v === 'filled' || v === 'animation' ? v : 'outline'; await p.save(); p.wake(); })(); })); },
-    });
-    const sys = p.atlasSystem;
-    game.unshift({
-      name: 'Your game system',
-      desc: sys
-        ? `From Atlas: ${sys.perSquare} ${sys.unit} to a square, ${Math.round(sys.cone * 100) / 100}° cones${sys.bands.length ? `, range bands ${sys.bands.join(', ')}` : ''}. Change it in Atlas, in the collection’s settings.`
-        : 'Read from Atlas once a map is open.',
-      render: (st) => { void p.systemName().then((n) => { if (n) st.setName(`Your game system: ${n}`); }); },
-    });
-    game.splice(1, 0, {
-      name: 'Cone angle',
-      desc: 'Empty: your game system’s (53° in D&D 5e). Each spell can still have its own in the cast window.',
-      render: (st) => { st.addText((t) => {
-        t.setPlaceholder(`${Math.round(p.coneAngle(true) * 100) / 100} (from Atlas)`);
-        t.setValue(s.coneAngle > 0 ? String(Math.round(s.coneAngle * 100) / 100) : '');
-        t.inputEl.type = 'number'; t.inputEl.min = '1'; t.inputEl.max = '170';
-        t.onChange((v) => { void (async () => { const n = Number(v); if (!v.trim()) s.coneAngle = 0; else if (n >= 1 && n <= 170) s.coneAngle = n; else return; await p.save(); })(); });
-      }); },
-    });
-    // ── buttons taken away by hand (right-click a button: Take its button away) ──
     spells.push({
+      name: 'Folder for your saved effects',
+      desc: `Where “Save as new…” puts them. You have ${p.stored.length}.`,
+      render: (st) => { folder(st, 'Spell Storage', () => s.storage, (v) => { s.storage = v || 'Spell Storage'; }); },
+    });
+    // buttons taken away by hand (right-click a button: Take its button away)
+    if (s.noButton.length) spells.push({
       name: 'Buttons taken away',
-      desc: s.noButton.length ? 'Spells and abilities you took the button off (right-clicked: Take its button away). Put one back here, or right-click an ability’s name in a statblock.' : 'None. Right-click any Cast, Use or Attack button in a statblock to change it or take it away.',
+      desc: 'Click one to put its button back in statblocks.',
       render: (st) => {
         for (const key of s.noButton) {
           const name = key.replace(/^(spell|ability):/, '');
@@ -6320,6 +6561,25 @@ class EffectSettings extends PluginSettingTab {
         }
       },
     });
-    return ([{ rows: main }, { heading: 'Spells', rows: spells }, { heading: 'On the map', rows: map }, { heading: 'Players', rows: players }, { heading: 'Your game', rows: game }, { heading: 'Rolling', rows: rolls }, { heading: 'Built-in SRD (D&D 5e)', rows: srd }, { heading: 'Animation files', rows: anims }] as { heading?: string; rows: Row[] }[]).filter((x) => x.rows.length);
+
+    // ── the SRD ──
+    srd.push({
+      name: 'Built-in SRD spells',
+      desc: 'Cast any SRD spell with no note of its own (yours win if they share a name). From the SRD 5.2.1 and 5.1 by Wizards of the Coast LLC, under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).',
+      render: (st) => {
+        st.addDropdown((d) => d.addOption('2024', 'D&D 2024 (SRD 5.2.1)').addOption('2014', 'D&D 2014 (SRD 5.1)').setValue(s.srdEdition).onChange((v) => { void (async () => { s.srdEdition = v === '2014' ? '2014' : '2024'; await p.save(); await p.readSrd(); })(); }));
+        st.addToggle((t) => t.setValue(s.srdSpells).onChange((v) => { void (async () => { s.srdSpells = v; await p.save(); await p.readSrd(); this.redraw(); })(); }));
+      },
+    });
+    srd.push({
+      name: 'Add SRD notes to your vault',
+      desc: 'Its creatures as Atlas statblocks, or its spells as notes you can edit, in this folder. Notes already there are kept.',
+      render: (st) => {
+        folder(st, 'Combat+ SRD', () => s.srdFolder, (v) => { s.srdFolder = v || 'Combat+ SRD'; });
+        st.addButton((b) => b.setButtonText('Creatures…').onClick(() => { void p.pickSrdCreatures(); }));
+        st.addButton((b) => b.setButtonText('All spells').onClick(() => { void p.writeSrd('spells').then((n) => new Notice(`Combat+: ${n} SRD spell notes added.`)); }));
+      },
+    });
+    return ([{ rows: top }, { heading: 'Animations', rows: anims }, { heading: 'On the map', rows: map }, { heading: 'Rolling', rows: rolls }, { heading: 'Your game', rows: game }, { heading: 'Spells', rows: spells }, { heading: 'Built-in SRD (D&D 5e)', rows: srd }] as { heading?: string; rows: Row[] }[]).filter((x) => x.rows.length);
   }
 }

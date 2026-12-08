@@ -12,7 +12,7 @@ import { spellStyle, STYLE_COLOURS } from './looks';
 export type Element = 'fire' | 'cold' | 'lightning' | 'acid' | 'poison' | 'radiant' | 'necrotic' | 'thunder' | 'psychic' | 'force';
 
 /** A kind of damage as a system names it ("electricity damage"): which element it is. */
-const KINDS: Record<string, Element> = {
+export const KINDS: Record<string, Element> = {
   fire: 'fire', cold: 'cold', lightning: 'lightning', electricity: 'lightning', electric: 'lightning', electrical: 'lightning',
   acid: 'acid', poison: 'poison', radiant: 'radiant', holy: 'radiant', vitality: 'radiant', positive: 'radiant', spirit: 'radiant',
   necrotic: 'necrotic', void: 'necrotic', negative: 'necrotic', corruption: 'necrotic', unholy: 'necrotic',

@@ -147,7 +147,18 @@ const hull = (pts: Point[]): Point[] => {
  * across): a circle straight down, an oval leaning, longer the flatter it's aimed. One that doesn't reach the
  * floor: its shadow on it (`ground` false), where it passes overhead.
  */
-export function footprint(e: ConeIn): { pts: Point[]; x0: number; x1: number; y1: number; ground: boolean } | null {
+type Foot = { pts: Point[]; x0: number; x1: number; y1: number; ground: boolean };
+const feet = new Map<string, Foot | null>();
+export function footprint(e: ConeIn): Foot | null {
+  // (worked out once for each cone: it's asked for every frame it's drawn)
+  const key = `${e.tilt ?? 0}|${e.rise ?? 0}|${e.size ?? 0}|${e.angle ?? ''}|${e.coneRound ? 1 : 0}`;
+  if (feet.has(key)) return feet.get(key) ?? null;
+  const f = footprintOf(e);
+  if (feet.size > 200) feet.clear();
+  feet.set(key, f);
+  return f;
+}
+function footprintOf(e: ConeIn): Foot | null {
   const th = e.tilt ?? 0, h = e.rise ?? 0, L = e.size ?? 0;
   if (!(L > 0) || !(h > 0)) return null;
   const al = halfAngle(e.angle), t = Math.tan(al), eps = 1e-6 * Math.max(1, L);

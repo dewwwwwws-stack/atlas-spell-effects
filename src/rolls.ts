@@ -35,6 +35,8 @@ export interface RollSpec {
   weapon?: boolean;
   /** Healing (Cure Wounds): `damage[0]` is the dice healed (no type), plus the caster's spellcasting modifier. */
   healMod?: boolean;
+  /** Healing plus the healer's level ("1d10 + your Fighter level", Second Wind): the creature's level, from its statblock. */
+  healLevel?: boolean;
   /** An attack roll (and its bonus, where the text gives it: "Ranged Attack Roll: +10"), or a saving throw (and its DC). */
   kind: 'attack' | 'save' | 'damage' | 'heal';
   save?: Ability;
@@ -271,7 +273,17 @@ export function rollSpecOf(text: string | undefined): RollSpec | null {
   if (spec.kind === 'damage' && !damage.length && !spec.temp) {
     const h = new RegExp(String.raw`\bregains? (?:a number of )?Hit Points equal to ` + DICE + String.raw`(\s*(?:\+|plus)\s*your spellcasting (?:ability )?modifier)?`, 'i').exec(t)
       ?? new RegExp(String.raw`\bregains? ` + DICE + String.raw`(\s*(?:\+|plus)\s*your spellcasting (?:ability )?modifier)? Hit Points`, 'i').exec(t);
-    if (h) { spec.kind = 'heal'; damage.push({ dice: clean(h[1]), type: '' }); if (h[2]) spec.healMod = true; return spec; }
+    if (h) {
+      spec.kind = 'heal'; damage.push({ dice: clean(h[1]), type: '' }); if (h[2]) spec.healMod = true;
+      // "+ your Fighter level", "plus your level": the healer's level added
+      if (new RegExp(String.raw`(?:\+|plus)\s*(?:your|its|their)\s+(?:[A-Za-z]+\s+)?level\b`, 'i').test(t.slice(h.index, h.index + h[0].length + 40))) spec.healLevel = true;
+      return spec;
+    }
+    // a statblock's ("regains 10 (3d6) hit points"), or a set number ("The troll regains 15 Hit Points")
+    const sb = /\bregains? (?:a number of )?(?:Hit Points equal to )?(\d+)\s*\(\s*(\d+d\d+(?:\s*[+−–-]\s*\d+)?)\s*\)(?: Hit Points)?/i.exec(t);
+    if (sb) { spec.kind = 'heal'; damage.push({ dice: clean(sb[2]), type: '' }); return spec; }
+    const flat = /\bregains? (\d+) Hit Points?\b/i.exec(t);
+    if (flat && Number(flat[1]) > 0) { spec.kind = 'heal'; damage.push({ dice: flat[1], type: '' }); return spec; }
   }
   if (spec.kind === 'damage' && !damage.length && !spec.temp) return null;
   return spec;
@@ -312,6 +324,18 @@ export function damageAt(spec: RollSpec, level: number | null | undefined, slot?
 // ── dice ──
 
 /** A whole number from 1 to `sides`, fairly (the browser's own random source). */
+/**
+ * Atlas's own dice, to throw a roll with (its 3D dice, its dice log, the players see it): what it came to and each
+ * die's face (`kept`: those that count, not those advantage dropped), or null (no dice there: rolled here).
+ * `whose`: the creature rolling (a save's target), else the caster.
+ */
+export type Thrower = (formula: string, whose: { id: string; name: string } | null, kind: string, edge?: Edge) => { total: number; kept: number[]; all: number[] } | null;
+let thrower: Thrower | null = null;
+/** Rolls made while `run` runs thrown with `f` (Atlas's dice), where there's no `random` of the caller's own. */
+export function withThrower<T>(f: Thrower | null, run: () => T): T {
+  const was = thrower; thrower = f;
+  try { return run(); } finally { thrower = was; }
+}
 export function die(sides: number, random: () => number = defaultRandom): number {
   return Math.min(sides, Math.floor(random() * sides) + 1);
 }
@@ -323,10 +347,16 @@ function defaultRandom(): number {
 
 export interface Rolled { total: number; dice: number[]; text: string }
 /** "2d6+3" rolled (a crit: its dice twice). */
-export function rollDice(formula: string, crit = false, random?: () => number): Rolled {
+export function rollDice(formula: string, crit = false, random?: () => number, kind = 'damage'): Rolled {
   const m = /^(\d+)d(\d+)([+-]\d+)?$/.exec(clean(formula));
   if (!m) { const n = Number(formula) || 0; return { total: n, dice: [], text: String(n) }; }
   const count = Number(m[1]) * (crit ? 2 : 1), sides = Number(m[2]), plus = Number(m[3] ?? 0);
+  // thrown with Atlas's dice (a critical's dice doubled, as here)
+  if (thrower && !random) {
+    const text = `${count}d${sides}${plus ? (plus > 0 ? '+' : '') + plus : ''}`;
+    const t = thrower(text, null, kind);
+    if (t) return { total: Math.max(0, t.total), dice: t.kept, text };
+  }
   const dice = Array.from({ length: Math.min(count, 100) }, () => die(sides, random));
   const total = Math.max(0, dice.reduce((a, b) => a + b, 0) + plus);
   return { total, dice, text: `${count}d${sides}${plus ? (plus > 0 ? '+' : '') + plus : ''}` };
@@ -576,7 +606,16 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
   const hurtParts = spec.hurt && parts.length ? [{ dice: parts[0].dice.replace(/d\d+/, `d${/d(\d+)/.exec(spec.hurt.dice)?.[1] ?? '12'}`), type: spec.hurt.type }, ...parts.slice(1)] : null;
   const partsOf = (t: Target) => (t.hurt && hurtParts ? hurtParts : parts);
   const base = opts.edge ?? 'normal';
-  const throwD20 = (edge: Edge): { r: number[]; k: number } => {
+  const throwD20 = (edge: Edge, whose: { id: string; name: string } | null = null, kind = 'attack'): { r: number[]; k: number } => {
+    // thrown with Atlas's dice: advantage as its dice do it (two, one dropped); one that threw only one: a second
+    if (thrower && !opts.random) {
+      const a = thrower('1d20', whose, kind, edge);
+      if (a && a.kept.length) {
+        const two = edge !== 'normal' && a.all.length < 2 ? thrower('1d20', whose, kind) : null;
+        const r = two ? [a.kept[0], two.kept[0] ?? a.kept[0]] : a.all.length ? a.all : a.kept;
+        return { r, k: edge === 'advantage' ? Math.max(...r) : edge === 'disadvantage' ? Math.min(...r) : a.kept[0] };
+      }
+    }
     const r = edge !== 'normal' ? [die(20, opts.random), die(20, opts.random)] : [die(20, opts.random)];
     return { r, k: edge === 'advantage' ? Math.max(...r) : edge === 'disadvantage' ? Math.min(...r) : r[0] };
   };
@@ -635,7 +674,7 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
       if (ab === 'dex' && has(t.conds, 'restrained')) dis.push('restrained');
       const autoFail = (ab === 'str' || ab === 'dex') && has(t.conds, 'paralyz', 'stunned', 'unconscious', 'petrified');
       const e = edgeOf(base, adv, dis);
-      const { r, k } = throwD20(e.edge);
+      const { r, k } = throwD20(e.edge, { id: t.id, name: t.name }, 'save');
       const bonus = t.stats ? t.stats.saves[ab] ?? t.stats.mods[ab] : undefined;
       const outcome: Outcome | 'unknown' = autoFail ? 'failed' : bonus === undefined || dc === undefined ? 'unknown' : k + bonus >= dc ? 'saved' : 'failed';
       // Evasion: a Dexterity save for half takes none on a success, half on a failure
@@ -654,11 +693,12 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
   if (spec.kind === 'heal') {
     // healing: its dice (one roll for all), plus the caster's spellcasting modifier where it says so
     const mod = spec.healMod ? (caster?.hit !== undefined && caster.prof !== undefined ? caster.hit - caster.prof : caster ? Math.max(caster.mods.int ?? -5, caster.mods.wis ?? -5, caster.mods.cha ?? -5) : undefined) : 0;
-    const r = parts[0] ? rollDice(parts[0].dice, false, opts.random) : { total: 0, text: '' };
-    const total = Math.max(0, r.total + (mod ?? 0));
+    const r = parts[0] ? rollDice(parts[0].dice, false, opts.random, 'healing') : { total: 0, text: '' };
+    const lv = spec.healLevel ? (opts.level ?? undefined) : 0;
+    const total = Math.max(0, r.total + (mod ?? 0) + (lv ?? 0));
     return {
-      header: head(spec.healMod && mod === undefined ? 'Healing (+ modifier ?)' : 'Healing'),
-      damageText: `${r.text}${spec.healMod ? ` + ${mod ?? '?'}` : ''}: ${total}`,
+      header: head(spec.healMod && mod === undefined ? 'Healing (+ modifier ?)' : spec.healLevel && lv === undefined ? 'Healing (+ level ?)' : 'Healing'),
+      damageText: `${r.text}${spec.healMod ? ` + ${mod ?? '?'}` : ''}${spec.healLevel ? ` + ${lv ?? '?'} (level)` : ''}: ${total}`,
       rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: 'heal' as const, rolled: total, damage: total })),
       ...(slot ? { slot } : {}),
     };

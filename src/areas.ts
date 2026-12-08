@@ -39,7 +39,7 @@ export interface Area {
   sticks?: boolean;
 }
 
-export interface SpellEntry { key: string; name: string; range?: string; duration?: string; descFull?: string; desc?: string; level?: number; school?: string; /** A creature's ability read from its statblock (Fire Breath), not a spell. */ ability?: boolean; /** A plain attack (a sword, a bite) or a save at one creature (Stunning Strike): rolled at a creature, with no area and no animation. */ plain?: 'attack' | 'save' | 'damage' }
+export interface SpellEntry { key: string; name: string; range?: string; duration?: string; descFull?: string; desc?: string; level?: number; school?: string; /** A creature's ability read from its statblock (Fire Breath), not a spell. */ ability?: boolean; /** A plain attack (a sword, a bite) or a save at one creature (Stunning Strike): rolled at a creature, with no area and no animation. */ plain?: 'attack' | 'save' | 'damage' | 'heal'; /** A healing ability that heals only the creature itself (Second Wind, Regeneration). */ selfOnly?: boolean }
 
 export const num = (s: string | undefined): number => { const n = Number(s); return Number.isFinite(n) && n > 0 ? n : 0; };
 
@@ -394,7 +394,7 @@ export function targetOf(spell: SpellEntry): Area | null {
   const text = String(spell.descFull ?? spell.desc ?? '');
   const range = String(spell.range ?? '').trim();
   if (!text) return null;
-  if (spell.plain) return { shape: 'emanation', size: 0, from: 'caster', lasting: false, target: 'on' };
+  if (spell.plain) return { shape: 'emanation', size: 0, from: 'caster', lasting: false, target: 'on', ...(spell.selfOnly ? { self: true } : {}) };
   const last = lasting(spell);
   const touchOrSelf = /^(touch|self)/i.test(range);
   if (!touchOrSelf && /ranged spell attack|\b(darts?|bolts?|beams?|rays?|missiles?|motes?)\b[^.]*\b(hits?|strikes?|streaks?|flies|fly|leaps?)|\b(launch|hurl|fire|shoot)(es|s)?\b[^.]*\b(ray|beam|bolt|dart|mote|orb)s?\b/i.test(text))
@@ -487,6 +487,14 @@ export function abilityEntry(name: string, text: string): SpellEntry | null {
     }
     // or it moves (or teleports) itself: "the gnoll moves up to half its Speed, and it makes one Rend attack"
     if (!attack && !save && !dealt && !/spellcasting/i.test(nm) && (walkOf(t) || teleportOf({ ...e, ability: true, descFull: t }))) { e.key = `ability:${nm.toLowerCase()}:move`; return e; }
+    // or healing ("You regain Hit Points equal to 1d10 + 1", "The troll regains 15 Hit Points", a potion's): itself,
+    // unless it heals another ("a creature you touch regains")
+    if (!attack && !save && !dealt && r?.kind === 'heal') {
+      e.plain = 'heal'; e.key = `ability:${nm.toLowerCase()}:heal`;
+      if (!/\b(?:a|one|another|each|any) (?:willing )?(?:creature|ally|target|humanoid|beast)\b[^.]{0,40}\bregains?\b|\bcreature (?:you|it|they) touch(?:es)?\b|\btouch(?:es)? (?:a|one) (?:creature|ally)\b/i.test(t)) e.selfOnly = true;
+      else if (within) e.range = `${within[1]} ${within[2]}`;
+      return e;
+    }
     if (!attack && !save && !dealt) return null;
     e.plain = attack ? 'attack' : save ? 'save' : 'damage'; e.key = `ability:${nm.toLowerCase()}:${e.plain}`;
     // how far it can go: the farthest of its reach and its ranges ("reach 5 ft. or range 150 ft.": 150;

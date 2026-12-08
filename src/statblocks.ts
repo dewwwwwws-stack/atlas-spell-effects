@@ -621,7 +621,7 @@ export class StatblockLinker {
         }
         const ae = abilityEntry(u.name, u.text) ?? (this.own(u.name) ? { plain: undefined } : null);
         if (!ae) { why.push(`${u.name}: no button (no attack, save, damage or area found in its text: right-click its name to give it one)`); continue; }
-        if (ae.plain && !attacksOn) { why.push(`${u.name}: no button (an attack, and attack buttons are off for this creature: rolling is off, or it's a player's and rolling is for NPCs only; and animations for attacks are off)`); continue; }
+        if (ae.plain && ae.plain !== 'heal' && !attacksOn) { why.push(`${u.name}: no button (an attack, and attack buttons are off for this creature: rolling is off, or it's a player's and rolling is for NPCs only; and animations for attacks are off)`); continue; }
         const link: SpellLink = { key: 'ability:' + norm(u.name), name: u.name, ability: u.text, ...(ae.plain === 'attack' ? { attack: true } : {}) };
         const prev = u.anchor.previousSibling;
         if (prev?.instanceOf(Element) && prev.classList.contains(CAST_BTN)) {

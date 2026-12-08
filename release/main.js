@@ -4,9 +4,9 @@ var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __export = (target, all2) => {
-  for (var name in all2)
-    __defProp(target, name, { get: all2[name], enumerable: true });
+var __export = (target, all3) => {
+  for (var name in all3)
+    __defProp(target, name, { get: all3[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -22,11 +22,13 @@ var __toCommonJS = (mod2) => __copyProps(__defProp({}, "__esModule", { value: tr
 var main_exports = {};
 __export(main_exports, {
   cellsAcross: () => cellsAcross,
+  cellsUnder: () => cellsUnder,
   default: () => AtlasSpellEffects,
+  newer: () => newer,
   storeMatters: () => storeMatters
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian4 = require("obsidian");
+var import_obsidian5 = require("obsidian");
 
 // src/bases.ts
 var import_obsidian = require("obsidian");
@@ -118,6 +120,388 @@ var BaseReader = class {
   }
 };
 
+// src/changelog.json
+var changelog_default = { releases: [{ version: "1.14.3", notes: `# Combat+ 1.14.3
+
+- **Fixed: Shift sometimes missed when aiming a breath from a flying creature.** Holding Shift aims a flyer's cone level instead of down at the ground, but Combat+ only noticed Shift when the mouse moved, and only on the map's own window. When it missed it, the breath stayed aimed down, and its footprint looked like a cone with a rounded end. Now Shift takes effect the moment you press or release it, without moving the mouse, even when the keyboard is focused on another pane or a pop-out window.
+- **Fixed: healing yourself didn't roll.** A heal cast on its own caster (a Second Wind spell note, "Cast on <caster>") played its animation but rolled nothing. Now it rolls, shows its card and heals. A healing area around the caster heals the caster too. Damaging areas still leave the caster out.
+- **Healing abilities in statblocks get a Use button.** "You regain Hit Points equal to 1d10 + 1", a troll's "regains 15 Hit Points", "regains 10 (3d6) Hit Points", a potion's "regain 2d4 + 2 Hit Points": a **Use** button rolls the healing and applies it to the creature itself. One that heals another ("a creature you touch regains\u2026") asks who, and the healer can pick themselves. "+ your Fighter level" adds the creature's level.
+- **Fixed: melee reach to big creatures.** Distances between creatures are now counted square to square, as Atlas's own ruler counts them. Standing next to a dragon is 5 ft wherever along its side you are, even if its token was dragged slightly off the grid.
+- **Rolls thrown with Atlas's 3D dice.** Combat+'s rolls are now thrown with Atlas's own dice, on the map and into its dice log, so everyone sees them land. Each throw is labelled with who rolls it and what for: a Fireball's saves under each creature caught, its damage under the caster. The card uses the numbers Atlas's dice came to, and advantage and disadvantage follow Atlas's dice rules. Settings \u2192 Rolling \u2192 **Roll with Atlas's dice** turns it off. With no Atlas dice available (an older Atlas), Combat+ rolls as before.
+- **The README has a Quick start** and a short "Something not working?" list.
+- **New: Boss Loot's BLFX animations.** Boss Loot's free BLFX pack (100 animations, about 70 MB) is built in alongside JB2A's, used with the Boss Loot team's permission.
+  - Every BLFX animation is in the cast window. Each is fetched from Boss Loot's GitHub the first time it's used, into a **BLFX** folder in your vault, with a credit and licence note beside it.
+  - A new animation style, **BLFX (JB2A for the rest)**: a spell or attack BLFX has an animation for gets it, and JB2A's covers everything else. That means Fireball, Wall of Fire, Scorching Ray, Fire Bolt, fire breaths and cones, Cure Wounds and other heals, Hypnotic Pattern, Thunderwave, Earthquake, lightning bursts, and bows, spears, greatswords, greataxes, halberds, flails, clubs and rapiers.
+  - Switching between the JB2A and BLFX styles re-picks the animation for spells you've cast before. Spells you've **Saved** keep theirs.
+  - **Download everything** fetches BLFX's too. Switching **BLFX** off (Settings \u2192 Animations) stops it.
+- **Animation packs in your own order.** Settings \u2192 Animations now lists the packs (JB2A, BLFX) in the order they're tried. Each can be on or off, and an arrow moves it up. For each spell or attack, Combat+ uses the first pack with an animation that fits. For spells none of the packs covers, **Where none of them has one** chooses Combat+ (Smooth), Combat+ (Pixel) or **Atlas Effects**. Atlas Effects shows the spell only as Atlas's own area, in its Fire, Frost and other looks, as online players see it (bolts, spells on a creature and walls too). If Atlas can't show an area for it, Combat+ still draws it. The Animation style list has quick presets: JB2A, **BLFX, then JB2A**, **BLFX, then Combat+'s own** (no JB2A at all). Any other mix shows as Custom. Switching a pack off stops its animations being offered or picked. A spell you've Saved with one still plays it.
+- **BLFX matched across whole spell lists.** BLFX animations are matched by what a spell actually deals, with Pathfinder's damage types too (electricity, sonic, mental, vitality, void, spirit, persistent bleed), and by what it does:
+  - fire bursts, rings, burning zones, cones, rays and walls;
+  - lightning, thunder, force, psychic and radiant bursts and shots;
+  - heals, charms and trances, laughter and madness;
+  - pulls and gravity, force pushes, pits, quakes and fissures, bleeding, binding chains and wind blasts.
+
+  Damage a spell only mentions doesn't count: extra damage on a hit, a teleport's mishap, something that only burns if set alight, or "can't be charmed".
+- **What's new pops up after an update.** Like Atlas's own, a window shows what changed since the version you last used, with the newest open and older versions folded below. Untick *Show this after each update* to stop it. Reopen it any time with the command *What's new in Combat+* or the button at the top of the settings.
+- **Tidier settings.** Fewer rows with shorter descriptions: the animation packs, fallback look, attack animations and folders are together under **Animations**. *Show players the area while you aim* and *Preview style* are now one list, **Show players where you aim** (Off, Outline, Filled, Animation). The round length sits beside *Count rounds on lasting spells*. Each SRD setting is now one row. *Atlas Online view* is the **Atlas Effects** style, or its command.
+- **A shorter README**, regrouped into Animations, Casting, On the map, Statblocks, Rolling and Your spells.
+- **Faster.** Breaths aimed down from above work out their footprint once instead of every frame. Choosing animations reuses the JB2A file list instead of rebuilding it several times a cast.
+` }, { version: "1.14.2", notes: `# Combat+ 1.14.2
+
+- **Height counts in ranges.** A token's height (set from its right-click menu in Atlas, under **Height**) now counts wherever Combat+ measures between creatures, the same way Atlas's own ruler counts it. A dragon 30 ft up is out of a 20 ft range even when it's in the next square.
+  - Picking targets in range, "within 5 ft" choices and spells that jump to nearby creatures all follow it.
+  - A caster up in the air gets a smaller range ring on the ground, and can't place an area beyond it.
+- **Breath from above.** A cone cast by a creature up in the air (Atlas's **Height** on its token) can now be aimed down at the ground. Point at a spot on the ground and it breathes down at it. Point right under the creature and it breathes straight down. Hold **Shift** to aim level as before.
+  - What's drawn is where the cone meets the floor: a circle straight down, an oval at an angle. A dragon 80 ft up breathing an 80 ft cone straight down covers an 80 ft circle, since a cone is as wide as it is long. From 40 ft up it's a 40 ft circle, because the rest goes into the ground.
+  - Who's caught is worked out in three dimensions, from each creature's feet to the top of its space. A creature flying under the dragon is caught only where the cone is wide enough at its height.
+  - It follows Atlas's flat or round cone ends. Flat ends (as the rules have it) reach the full circle. A round end only reaches the floor straight below its full length.
+  - With Combat+ (Smooth) or (Pixel), the exact shape is drawn. With Atlas Effects, Atlas's nearest shape is used: a circle, or a band for a long oval. With JB2A, a breath straight down plays the same element's burst instead of a cone.
+- **Passes Obsidian's automatic review again.** The issues its scan found are fixed. Nothing looks or works differently.
+` }, { version: "1.14.1", notes: `# Combat+ 1.14.1
+
+- **The Pixel look is now its own animation style.** The **Animation style** list at the top of Combat+'s settings now reads **Atlas Effects (works with Online)**, **Combat+ (Smooth)**, **Combat+ (Pixel)** and **JB2A**, so you pick Pixel in the same place as the others. The separate "Combat+ look" setting is gone. **Pixels to a square** is still under animation files when Pixel is on.
+- Each style has its own command ("Animation style: Combat+ (Pixel)" and so on), so you can give any of them a hotkey.
+- **Slightly lighter drawing for Combat+ (Smooth).** The parts of a smooth look that have faded out are no longer drawn at all. Nothing looks different.
+` }, { version: "1.14.0", notes: `# Combat+ 1.14.0
+
+- **New drawn looks.** Spells drawn by Combat+ itself (the "Drawn" choice, used when there's no animation file) now look like what they're made of, and they move:
+  - **Fire** flickers with flames and drifting embers. **Frost** has frost cracks, ice crystals, falling snowflakes and glints. **Lightning** crackles with forking bolts and sparks. **Thunder** sends out shock rings.
+  - **Acid** bubbles, **poison** and **mist** roll as clouds, **necrotic** swirls inward, and **darkness** is deep and inky, with faint wisps.
+  - **Radiant** shines with rays and rising motes. **Force** shows a shimmering hex ward, **psychic** spirals, and **water**, **nature** (vines and leaves) and **arcane** (a ring of runes) each have their own look.
+    - Ten more looks for spells that deal no damage: **healing** (soft glow and glints), **ward** (a ring of runes, for abjurations like Silence or Magic Circle), **illusion** (shimmering), **prismatic** (rainbow bands), **portal** (a swirling vortex, for teleports and summons), **time** (a dial, for Haste and Slow), **web** (threads and dew), **wind** (rushing streaks), **earth** (cracks and rubble) and **swarm** (buzzing insects).
+- **Every spell in the 2024 SRD (5.2.1) has its own look and colours**, all 339 of them: Spirit Guardians is radiant, Web is white threads (not fire, even though fire burns it), Insect Plague is a swarm, Teleportation Circle is a portal, and so on. Other spells and creature abilities are matched by their damage type, then their Atlas look, then their name, then their colour. You can still pick your own colours.
+- **Auras and zones are see-through.** Lasting areas that don't block sight (Spirit Guardians, Silence, Magic Circle, a ward or a healing aura) now show the floor and the creatures in them. Clouds, darkness and swarms stay solid, since they block sight.
+- **Spells going off** burst out from where they start, with sparks flung outward, then fade. Fireball grows from its centre. Cones and lines keep their shape and sweep out smoothly from their point, rather than stretching.
+- **Cones follow Atlas's cone setting everywhere.** If your game system makes cones round-ended (Atlas's default) or flat-ended, Combat+'s own cones now match it too, not only those that are Atlas areas. That includes the aiming preview and the cast window's tile, and it changes who a cone catches in the same way it does in Atlas.
+- **Lasting spells** keep moving gently for as long as they last: pictures slowly fading one into the next, and motes drifting, without any jumps.
+- **Walls** drawn with corners get the same looks along every stretch.
+- **Effects on a creature** (Shield, Bless and the like) are drawn more lightly, so the token still shows through.
+- The cast window's **Drawn** tile now shows the look as it will appear on the map.
+- **New: a Pixel look.** In Combat+'s settings, under animations, **Combat+ look** offers **Smooth** (the glowing looks above) or **Pixel**. Pixel draws spells in chunky pixels that flicker about ten times a second, like an old game:
+  - Fireballs burst hot at the heart and ragged at the edge, and cones and lines sweep out.
+  - Clouds and darkness are solid. Auras like Spirit Guardians or Silence are just a ring of pixels and a sprinkle inside.
+  - Webs are threads, and motes become pixel sprites: embers, snowflakes, sparks, bubbles and leaves.
+  - Spells that stay on a creature show a little pixel sign rising over its token: **+** for healing, **z z Z** for Sleep, hearts for charms, an hourglass for Slow, chevrons for Haste, a **!** for fear, a skull for necrotic, a shield for wards.
+  - **Pixels to a square** (4\u201316) sets how chunky it is. A command, "Combat+ look: Pixel or Smooth", switches between the two.
+  - It only changes Combat+'s own drawn looks: JB2A animations and Atlas's areas are drawn as before.
+- **Spells whose area only picks who they affect.** For Slow, Fear, Hypnotic Pattern, Sleep, Confusion, Calm Emotions, Weird and Faerie Fire, the area is there only while you cast: it shows who's caught, then it's gone. The spell then stays on each creature that failed its save, as a soft ring in the spell's look, until you end it on that creature (when it saves, or the spell ends). Without rolling, it goes on every creature caught. Other spells are read the same way from their own text: if the creatures in its area save or are left with something that lasts ("for the duration", "until the spell ends", "until the end of its next turn"), and nothing says the area itself stays (no creature entering it or ending its turn there, no terrain, light, darkness or cloud in it, no moving it), the spell stays on those creatures instead. You can always tick or untick **Stays on those it affects** in the cast window.
+- **Better looks for spells with nothing else to go by.** A spell with no damage type, no Atlas look and no telling name used to be guessed from its school's colour, so conjurations came out as fire and abjurations as lightning. Each school now has its own look: abjuration a ward, conjuration a portal, divination and transmutation arcane runes, enchantment psychic, illusion shimmering, necromancy necrotic. Healing spells get the healing look, and summoning spells get a portal.
+- **Spells that stay on creatures, in every style.** With Combat+'s drawn looks, each affected creature gets a soft ring in the spell's look. With JB2A animations, each gets JB2A's animation for a creature, picked for that spell. With Atlas areas only, each gets an Atlas area following its token.
+- **The Atlas look follows the spell's own look.** For SRD spells, the Atlas look (fire, frost, lightning, mist, radiance, shadow) now matches the drawn look. Web no longer gets fire, Fire Shield gets fire rather than frost, and spells Atlas has no look for get none.
+- **Fixed: a light radius read as the spell's area.** A spell cast on one creature that makes it glow (Starry Wisp, and similar spells that set a creature alight or outline it in light) was drawn as a big circle the size of its light. It's now cast at the creature: a bolt for an attack, or on the creature.
+- **Fixed: breaths and beams used again left on the map.** For spells whose cone or line is used again with an action on later turns (Dragon's Breath, and similar breath, beam and wave spells), the area now goes off each time, like a Fireball, instead of staying on the map for the whole duration. Cast it again for each use.
+- **Fixed: pushed even after a successful save.** When Combat+ rolls the saves, a spell that pushes or pulls (Thunderwave, Gust of Wind and the like) now waits for the rolls. Only creatures that failed their save, or were hit, are moved. A player rolling their own save is left in place until you mark it failed on the card. A failed save turned by Legendary Resistance puts the creature back. Without rolling, Combat+ can't know who saved, so everyone in the area is still moved, and Ctrl+Z puts them back.
+- **Better JB2A animations for spells that do no damage.** Areas that used to get their school's plain circle now get the nearest animation in the free pack, by what the spell does, for any spell list:
+  - Illusions over an area shimmer, and wards and blessing auras glow a soft blue.
+  - A hush or antimagic zone is a dome, and a warning spell like Alarm sweeps like radar. A trap gets chains, and a light gets a glowing orb.
+  - Songs get music notes, and charms over an area get hearts. Plants that grow get plant growth, walls of stone get falling rocks, and spells that move the ground crack it.
+  - Gust of Wind now uses its own animation, and a healing aura of 1 hit point is shown as healing.
+  - Cones and glyphs or circles drawn on the ground (Magic Circle, Hallow, Glyph of Warding) are as before, because the pack has nothing closer.
+` }, { version: "1.13.20", notes: "# Combat+ 1.13.20\n\n- **Works with Atlas 0.22.** Atlas 0.22 moved the part that says what the player window is showing, so spells stopped appearing on the players' screen (the TV or player window). Combat+ now finds it in either place, so spells show for players again on Atlas 0.22, and older Atlas works as before. Everything else Combat+ uses in Atlas (areas, walls, lights, tokens, initiative, the dice log, statblocks, the drag ruler and the map's layers) was checked against Atlas 0.22 and is unchanged.\n" }, { version: "1.13.19", notes: "# Combat+ 1.13.19\n\n- **Fixed: animations stuck as still pictures on newer Atlas.** Since Atlas 0.20, Atlas only redraws its map when it sees something change, and a video moving on to its next frame isn't something it notices by itself. Combat+ now asks Atlas to redraw on every new frame, so spells animate again: Fireball, Fire Breath and other cones, Wall of Fire and other walls, lasting spheres like Darkness, and everything else. Older Atlas works as before.\n\n- **Fixed: a wall drawn with corners became one straight Atlas area.** With Atlas areas only (Atlas Online view), a wall you zigzag now gets an Atlas line along every stretch, with the wall's look on each. Dragging the wall's area in Atlas moves the whole wall, corners and all; deleting any of its lines ends the spell, as with any area. Creatures are counted along the wall itself, not along its one longest stretch (and a ring wall catches only the ring, not everyone inside it).\n" }, { version: "1.13.18", notes: "# Combat+ 1.13.18\n\n- **Fixed: Atlas areas, and more, with Atlas 0.21.** Atlas 0.21 changed how add-ons add, change and remove things on a map, and Combat+ was still using the old way. Combat+ now works with both, so it's fixed on 0.21 and still works on older Atlas. On Atlas 0.21, these had stopped working and now work again:\n  - **Spells as Atlas areas:** no area was made at all.\n  - **Spells' Atlas lights:** Darkness, Light, Daylight and others.\n  - **Wall spells' walls:** Wall of Stone and others.\n  - **Spells' difficult terrain:** Spike Growth and others, moved or ended with the spell.\n  - **Summoned tokens.**\n\n- **Temp HP from a roll.** Right-click a roll in Atlas's dice (its card, the dice log, or the table's log) and choose **Temp HP**: click creatures on the map, or give them to the tokens you have selected. Its card's **Give temp HP** gives them as a spell would: they don't add up, so a creature keeps whichever is higher, what it has or these.\n" }, { version: "1.13.17", notes: `# Combat+ 1.13.17
+
+**Combatants with no token on the map**
+
+- Combatants in Atlas's initiative tracker who have no token on the map (players at the table, enemies added by name) are now in a spell's list of targets. They come after those on the map, marked "in initiative, no token".
+- Cast on one, and its rolls go on a card as usual. A player character rolls their own save, if you roll for NPCs only.
+- Applying the card tells you what to tell them ("Ari: 14 damage"), as Atlas keeps no hit points for them.
+- Conditions given from the card go on their initiative entry.
+- **Caught in an area:** a spell's card (Fireball) has **Add from initiative\u2026**. Pick one there (a player at the table with no token, or a creature the area missed) and they're rolled for like the rest. Everyone already on the card keeps their roll.
+- They're always listed, however many creatures are on the map. Only those on the map are cut to the nearest 12.
+- A ranged spell from a caster with no token can still be cast at them.
+
+**Applying a player's roll**
+
+- **Right-click a roll** in Atlas's dice to apply its total to creatures. This works on a roll's card, an entry in the dice log, or a roll in the table's log on Atlas Online. Choose:
+  - **Damage**, **Half damage** (a save) or **Healing**, then click creatures on the map.
+  - Or the same to the tokens you have selected.
+  - Or **Damage to** one of those in the initiative tracker with no token on the map (an enemy added by name, a player at the table), straight from the menu.
+- **Middle-click a roll** to go straight to clicking creatures, for its full damage.
+- While clicking creatures, Shift+click one for half. Click one again to take it off. Press Enter, Esc or right-click when done.
+- The roll gets a card like any other:
+  - Each creature's damage can be changed.
+  - **Saved: half** halves it.
+  - **Add: click creatures** and **Add from initiative\u2026** (combatants with no token too) put more on it.
+  - **Apply** takes it off their hit points: temporary hit points first, as always, and hit points that fill (Daggerheart) fill.
+- It doesn't check whether it hit. That's yours to judge.
+` }, { version: "1.13.16", notes: `# Combat+ 1.13.16
+
+Combat+ now follows more of your collection's and scene's Atlas settings:
+
+- **Grid off:** on a map with Atlas's grid turned off, nothing snaps.
+- **Snap to grid:** a creature that moves, teleports or is pushed lands where Atlas would put it down. With Atlas's **Snap to grid** off, it lands where you click (Alt for the other way). Areas still snap as Combat+'s own snap setting says.
+- **Hex grids:** areas and tokens snap to a hex's middle, and distances (moves, teleports, ranges, reach, pushes) count hex steps, as Atlas's ruler does.
+- **When an area catches a creature** (Grid and measurement \u2192 an area covers a cell when): half of a square covered (Atlas's default, and the 2024 rule), its middle, or any of it. This is for areas Combat+ draws itself; Atlas's own areas already used it.
+- **Custom units:** a custom unit shows its own name ("mi", "ly"), the scene's where it sets one.
+- **Hit points:** damage and healing go to the collection's own hit point resource, whatever it's called. Hit points that fill as they're marked (as Daggerheart's do) go up with damage and down with healing.
+- **A creature with no speed:** a creature whose statblock states no speed moves as far as the collection's movement rules give such creatures.
+
+**Difficult terrain on the way:**
+
+- A creature whose ability moves it ("moves up to half its Speed") now pays for difficult terrain on the way, as Atlas's movement ruler counts it: each square of rubble or Spike Growth costs double. Atlas's own difficult terrain counts where the collection's rules price it (Grid and measurement \u2192 Difficult terrain).
+- **Spells that cost more than double** are read from their text: Plant Growth and Transmute Rock (each foot costs 4), Wall of Sand (3), Druid Grove's fog ("2 extra feet": 3), and Pathfinder's greater difficult terrain (3). Where terrains overlap, the dearest counts. A teleport pays nothing.
+- **Who ignores it:**
+  - **Flying:** a flying move (or a token raised above the floor, or airborne) ("fly up to half its flying speed") passes over difficult terrain on the ground (rubble, Spike Growth, Plant Growth, Grease), but still pays for terrain that fills the air (Web, Insect Plague, fog, wind, a wall). Which one a spell makes is read from its text, and can be changed in the cast window (**Fills the air**).
+  - **The creature's statblock:** a creature whose statblock or note says it ignores difficult terrain ("ignores difficult terrain", "isn't slowed by difficult terrain", Land's Stride) pays nothing. "The target ignores difficult terrain" doesn't count: that's another creature.
+  - **Spider Climb and Web Walker:** webs cost nothing; other terrain still does.
+  - **Freedom of Movement:** with it on the creature, nothing.
+  - **By hand:** the cast window's Movement section has **How it moves** (on foot, flies, swims, climbs, burrows) and **Ignores difficult terrain**.
+- The hint says when difficult terrain is costing more. The outline round the creature still shows its full reach.
+- In the cast window, **Difficult terrain** (under Also) now has a choice of how much each foot costs: 2, 3 or 4.
+- **Dragging a token by hand:** Atlas's movement ruler now counts the same way. Plant Growth costs 4 a foot there too, and a token that's flying pays nothing for terrain on the ground. A token counts as flying when it's raised above the floor (its height) or has a condition that makes it airborne. A creature whose statblock ignores difficult terrain, a spider in webs and Freedom of Movement count too. Combat+ only adds the difference to what Atlas counts, so the ruler's label, its movement colours and the distance counted for the turn all agree. (A player dragging over Atlas Online sees Atlas's own count.)
+- A spell that says something "doesn't count as difficult terrain" (Kinetic Jaunt) or turns it "into ordinary terrain" (Speak with Plants) no longer makes difficult terrain.
+` }, { version: "1.13.15", notes: "# Combat+ 1.13.15\n\n- **Right-click any button to change it or take it away.** Right-click a Cast, Use or Attack button in a statblock (or the name it stands in front of) for its menu:\n  - **Edit\u2026** opens it in the cast window: its shape, size, range, animation, colours and the rest. Save there and it looks that way in every statblock that has it.\n  - **Undo my changes** (once you've saved some) reads it from its text again.\n  - **Take its button away** removes the button from every statblock that has it. The name stays as it is.\n- **Putting a button back:** right-click the ability's name and pick **Put its button back**, or press it in Combat+'s settings under **Spells \u2192 Buttons taken away**, which lists every one you've taken away (spells too).\n" }, { version: "1.13.14", notes: `# Combat+ 1.13.14
+
+- **Distances follow your map's diagonal rule.** How far a creature can move or teleport (Misty Step, a gnoll's half Speed), a spell's range, who's in reach, how far apart two creatures are (melee or ranged for a Multiattack), how far a push or pull goes (Thunderwave, Thorn Whip) and how far a spell leaps on (Chain Lightning) now count diagonals the way your collection's **Grid and measurement \u2192 Diagonals** setting says, as Atlas's own ruler does. D&D's default (every diagonal 5 ft) lets 15 ft reach 3 squares diagonally, and the reach shows as a square. "Alternate 1 and 2 (5/10/5)", the optional rule in the 2024 DMG and Pathfinder's rule, counts every second diagonal as 10 ft. "Every diagonal counts 2" shows a diamond and "Exact distance" a circle. Hex grids count straight across.
+` }, { version: "1.13.13", notes: `# Combat+ 1.13.13
+
+- **Abilities that move the creature get a Use button.** "The gnoll moves up to half its Speed, and it makes one Rend attack", "the wolf moves up to 30 feet", "the spirit magically teleports up to 30 feet", Pathfinder's "Strides twice", Draw Steel's "shifts up to 2 squares", Daggerheart's "moves anywhere within Far range". How far it can go shows round the creature (half its Speed reads its statblock's Speed, and its flying speed for "fly up to half its flying speed"). Click where it goes and its token moves there; Ctrl+Z puts it back, Esc skips the move.
+- **Whatever else the ability does follows in its order:**
+  - an attack after the move or teleport ("\u2026and it makes one Rend attack", "then makes two Tusk attacks") starts as soon as it lands: click who it hits;
+  - an area or a save after the move (a shock wave "at the end of this movement", "each creature whose space it enters") is placed from where it lands;
+  - an area or a save before it (a dragon's Wing Attack, "\u2026can then fly up to half its flying speed") is placed first, then the move.
+- A pushed target, an ally moving, or something the creature makes ("the ooze moves 10 feet") isn't read as the creature's own move.
+- **A tidier cast window.** Settings are grouped into cards: Area and Look are always open; Movement, Light, Conditions, Also and Atlas area fold away and show what each is set to, so you can see everything at a glance and open only what you need. The colour sits with the animation, the animation list no longer takes over the window, and a line at the top sums up what will be placed. For an ability that only moves the creature, Movement comes first. Movement can also be set by hand: how far (half, its or twice its Speed, or a set distance) and whether it moves before or after the rest.
+` }, { version: "1.13.12", notes: `# Combat+ 1.13.12
+
+- **Give any ability a Use button.** An ability whose text names nothing Combat+ can read had no button and no way to get one. Now right-click its name in the statblock and pick **Give \u2026 a Use button**. The cast window opens: choose its shape, size, range and look, then **Save its button**. Every statblock with an ability of that name then has a **Use** button for it. Right-click its name again to change it or take the button away.
+- **Daggerheart features read better.** Besides "all targets within Close range" (an area round the adversary), Combat+ now reads:
+  - "in front of it within Close range" as a cone;
+  - "in a line within Far range" as a line;
+  - "a point within Far range \u2026 all targets within Very Close range of that point" as a circle placed up to Far away;
+  - "make an attack against a target within Close range" as cast on the creature you click, within that range;
+  - a *Passive* feature with an area as an aura that stays on the map.
+- **Every game system Atlas has, read better.** A sweep of how each system's statblocks word their areas:
+  - *Pathfinder 2e*: auras ("(aura, olfactory) 30 feet", always on) and a burst's range ("10-foot burst within 60 feet");
+  - *Old-School Essentials*: "Cone 90' long", "Line 100' long, 5' wide", "Cloud 50' \xD7 40' \xD7 20'" and "All within 30'";
+  - *Cairn*: "in a cone" with no size (three squares) and "all adjacent targets";
+  - *Call of Cthulhu*: "everyone within 3 yards" and "a gas cloud with a radius of 5 yards";
+  - *Cyberpunk RED*: "a 3m wide cone, 8m long" and "a 10m/yds x 10m/yds square area";
+  - *Shadowdark*: "One target within far range", "creatures within close range of it", "a line, near length";
+  - *Draw Steel*: "2 aura" (always on), "10 wall within 10", and strikes ("Distance Melee 1 / Ranged 10, Target One creature"; "Melee 1 or ranged 5" reaches 5), cast on the creature you click.
+  - in any game: "anyone meeting its gaze within 30'" is round the creature, and "out to a radius of 30 feet" round itself (or round the point it names).
+  In D&D, a few monsters' abilities read better too: wails and howls on "each creature within 30 feet" are now an area round the creature, "a 5-foot-wide line that is 60 feet long" a line, and "pollen out to a radius of 30 feet" a circle round it. Storm of Vengeance is now its 300-foot circle.
+` }, { version: "1.13.11", notes: "# Combat+ 1.13.11\n\n- **Less work when a note changes.** When a note changes and no creature's statblock did, the list of creatures' abilities is no longer sorted all over again (with a big bestiary that is thousands of names), and names are put in order faster when it is.\n- **Smoother with effects on the map.** To show a move cursor over an effect, Combat+ asked the browser what was under the pointer once a frame. That made the browser lay out the whole window again every frame, even while a token was being dragged. It now uses what the browser already knows about the pointer, and doesn't look at all while a button is held.\n" }, { version: "1.13.10", notes: "# Combat+ 1.13.10\n\n- **No more long freezes when a note changes.** Whenever any note in the vault changed (Atlas saving, a character synced, a pip pressed), Combat+ read every spell note and every creature's statblock again. With a big bestiary that could freeze Atlas for a second or more, over and over while you played. It now reads again only the notes that changed, and leaves the open statblocks alone unless what can be cast changed.\n- **Find what slows Atlas down, more telling.** It now counts every change of Atlas's map (it missed most before) and how many notes changed in the vault while it measured, and it times Combat+'s reading of notes too.\n" }, { version: "1.13.9", notes: "# Combat+ 1.13.9\n\n- **Smoother token dragging.** With no spell effects on the map, Combat+ did its upkeep (areas, lights, conditions, cards) on every mouse movement while a button was held. A fast mouse sends up to a thousand of those a second, so dragging a token could make it run many times a frame. It now runs once a frame at most.\n- **New command: Find what slows Atlas down.** Run it, then drag tokens around for 15 seconds as you would when it lags. A window then shows how smooth Atlas was, how often the map changed and how long that took, and how much of the time was Combat+'s own, part by part. Copy it and send it on. It changes nothing.\n" }, { version: "1.13.8", notes: `# Combat+ 1.13.8
+
+- **Spell notes from a template.** An \`effect-\u2026\` property left blank, as in a note made from a spell template, now counts as not said, and Combat+ works it out from the spell's text. Before, a blank push, count, chain, teleport or conditions was read as "none", which could switch off what the text says the spell does.
+- **Spells on a player's Spells tab castable again.** A statblock with tabs (Actions, Spells, Features\u2026) keeps its other tabs hidden, and Combat+ only adds buttons to what's showing. It no longer noticed when you opened the Spells tab, so those spells got no Cast buttons. It now does.
+- **Better wiring for a big bestiary.** Every action, trait and reaction in about 4,500 statblocks and every one of about 700 spells was checked:
+  - *Multiattack:* far more are followed. That includes plain wording ("makes two melee attacks", "makes three melee attacks or two ranged attacks", "attacks twice, with its longsword or dagger", "uses Fire Ray twice"), weapons named loosely ("two longsword attacks" for a Frost Longsword, a Shortsword +2), "any combination of three Bite, Claw, or Spear attacks", and a summoned creature's "a number of attacks equal to half this spell's level" (up to four; press Esc when done). Of about 370 that weren't followed, about 20 are left, mostly Eye Rays, which aren't attacks.
+  - *Summoned creatures* (spirits, familiars, companions): attacks written "Bonus equals your spell attack modifier" or "+3 plus PB to hit" now get an Attack button. The card asks for the bonus, and "+ the spell's level" or "plus PB" can be added on it.
+  - *Damage dealt straight to a creature* ("\u2026deals 9 (2d8) force damage to that creature") now gets a Use button that rolls it. Extra damage that rides on another attack is still left alone.
+  - *An attack followed by a save in the same sentence* ("\u2026piercing damage and the target must succeed on\u2026") has its damage read again.
+  - *Spell names with a slash:* "Enlarge/Reduce" or "Blindness/Deafness" in a statblock now matches your note "Enlarge-Reduce" (a note's name can't have a slash).
+  - *More attack animations by name:* spines, thorns and barbs fly as darts; serrated and lancing bolts are crossbow bolts; orbs and jets fly as magic missiles; a few more bites and claws by name.
+- **For Atlas Table Touch's combat panel.** Combat+ now gives other add-ons a creature's attacks and abilities (its Multiattack too), worked out just as its statblock buttons are, so players can attack from the player window as well as cast. Nothing changes in Combat+ itself.
+` }, { version: "1.13.7", notes: `# Combat+ 1.13.7
+
+- **Faster again.** Combat+ was still making Atlas sluggish:
+  - With any spell on the map, every movement of the mouse anywhere in Obsidian made it redraw, so it redrew constantly while you worked. Now only dragging something does.
+  - Atlas updates its data all the time for things Combat+ doesn't use (fog, the player window, dice, its own panels). Combat+ was redrawing for every one of those; now it only redraws for changes to tokens, areas, lights, walls, the grid, selection and the like.
+  - It was rechecking statblocks for buttons whenever anything on the page changed. Now it only does so when a statblock changes.
+  - Pointing at the map no longer makes the browser work out the whole page layout on every mouse move, and the hit cards remember where the map is.
+- **Breath weapons and other big areas drawn at their full size.** With *Combat+ animations*, an instant area's burst could shrink to a small wedge in the middle of the area, most noticeably on a big cone (a dragon's 90 ft breath) on a map with large grid squares. The burst's grow-in replaced the scaling that fits the picture to the area instead of adding to it. It's now drawn at its full size.
+- **Monster abilities matched up for all three animation styles.** Every area ability in the SRD (2014 and 2024) and the bestiary was checked, about 2,500 of them, for its JB2A animation, Combat+'s own colours, and Atlas's area look:
+  - *JB2A:* Wing Attack makes a gust of air instead of a volley of arrows. Death Burst and Death Throes explode in their own element (frost, poison, lightning, necrotic\u2026) instead of always fire. A one-off burst round a creature plays as a burst, while auras (Fire Aura, Cold Aura) keep their ring. Auras that deal a set amount of damage ("takes 10 necrotic damage") now get their element's animation.
+  - *Combat+ colours:* a Darkness Aura is dark, not lamp-yellow. Antimagic, time, wind, plants, blood and rallying auras get their own colours instead of the default.
+  - *Atlas looks (what Atlas areas only shows):* poison, sleep, slowing, weakening, paralysing and repulsion breaths, stenches and spores get Mist. Illumination gets Radiance. Something that only mentions fire without dealing it (a Harpy's Luring Song) gets no Fire look.
+  - *Attacks:* a Purple Worm's or Kraken's Bite is now an attack again. It had been read as an area because of what it says about a creature "within 10 feet" after being swallowed.
+- **Choosing a Multiattack's attack.** Where a Multiattack can use more than one attack, buttons appear under the hint: *By distance*, then each attack. Click one, press its number key (**0** for by distance), or press **Tab** to step through them. While it's going by distance, the first button shows which attack the creature under the pointer would get.
+` }, { version: "1.13.6", notes: `# Combat+ 1.13.6
+
+- **Faster.** Combat+ was making Atlas sluggish on busy maps, worst with lasting spells up and tokens being dragged. It kept asking the browser to lay the whole page out again mid-frame, and rechecked who was standing in each spell on every frame. Now it remembers the map's size, checks spells at most five times a second while tokens move, and its drawing loop goes back to sleep sooner. In testing with 120 tokens and four lasting spells, its work while dragging went down to about a third, and while idle to about an eighth.
+- **Big creatures' reach.** A Huge or Gargantuan creature's reach and range now count from the edge of its space, the way Atlas measures. Combat+ had read Atlas's token size as a number of squares, so a Gargantuan dragon was treated as 2\xBD squares across instead of 4. A Multiattack now picks the melee attack for a creature standing next to a big token's edge.
+- **Animation style, in one place.** Settings \u2192 **Animation style** has three choices: *Atlas areas only* (just what Atlas Online players see), *Combat+ animations, with Atlas areas* (its own drawn animations, no JB2A), or *JB2A animations, with Atlas areas*. There are commands for each too.
+- **Quicker casting from statblocks.** Clicking the top line of a statblock button's menu ("Attack: Multiattack", "Cast: Fireball") casts straight away, like clicking the button twice. **Shift+click** the button to skip the menu entirely.
+` }, { version: "1.13.5", notes: `## Fixes
+
+- **Statblocks from Fantasy Statblocks notes now get their buttons** (the Warrior Commander, the Warrior Veteran). Atlas puts a hidden "Edit" label on each name and text of such a statblock, and sets the name right against its text, so Combat+ read "GreatswordEdit trait name" and found no attack. It now reads the text as it shows on screen.
+- **Edit an attack's animation.** With animations for attacks on, an attack's button menu now has **Edit animation\u2026**: pick the animation in the cast window and Save. It's used for every attack of that name from then on, Multiattacks included. Before, there was no way to open it, and a saved one was ignored.
+- **Attack animations picked by name, much more often.** Every attack in the SRD (2014 and 2024) and the full bestiary was checked: about 9,000 attacks. Bites now get a bite, slams and tails a heavy blow, crab pincers a pincer, flails and morningstars a flail, sickles and hooks a sickle, battleaxes a battleaxe, whips, vines and tongues a lash, touches an unarmed strike, branches and lutes a club, and so on. Only about 1 in 100 attacks still falls back to your default (nets, garrotes and the odd one-off).
+- **Players' weapons get the right animation too.** Every SRD and PHB weapon on the character sheet was checked, plus magic weapons and your players' own gear. A magic weapon with its own name (Blade of the Chosen, Dwarven Thrower, Focus Breaker) now plays its base weapon's animation, because the updated character sheet says what it is ("*Greatsword \xB7 Melee:*"). Unarmed Strikes get a plain punch (a glowing one only if it deals magic damage), laser and antimatter guns a laser, and the hoopak's ranged attack a sling stone. Magic weapons like a Lightning Launcher now fire the bolt of their damage type.
+` }, { version: "1.13.4", notes: "## New\n\n- **Explain the buttons on open statblocks** (a command). Lists every open statblock's entries, whether each got a Cast, Attack or Use button, and if not, why: rolling off, attack animations off, no attack found in its text, and so on. Copy it to send with a bug report.\n\n## Fixes\n\n- **Attack animations now download before they play.** A melee attack's JB2A animation (a spear's thrust, a greatsword's swing) that wasn't in the vault yet played as a plain coloured square. It's now fetched from JB2A first.\n- **Statblocks on Atlas's DM screen** find their own creature by their note. Before, with rolling set to NPCs only, a statblock there could be taken for whichever token was selected (a player's), and its attacks got no buttons.\n- **One awkward entry no longer stops a statblock's other buttons.** If something goes wrong reading one entry, the rest still get their buttons, and the problem is shown in the console and in the Explain command.\n" }, { version: "1.13.3", notes: `## New
+
+- **Elemental Affinity asks for its damage type.** When a Draconic Sorcerer's statblock only says "Elemental Affinity", you're asked which type (Acid, Cold, Fire, Lightning or Poison) the first time they cast a spell it could apply to, and it's remembered for that character. If they resist exactly one of those types, that's used without asking. The command *Forget chosen damage types* clears the answers.
+- **Spell notes stay with their spell.** In a statblock's spell list, a note in brackets after a spell, like *(ritual)* or *(1/day, Magic Initiate)*, now stays on that spell's line instead of getting a line of its own.
+- **A friendlier README**, with paragraphs that no longer break oddly in Obsidian's plugin browser.
+` }, { version: "1.13.2", notes: `## New
+
+- **Multiattacks with a choice** ("three attacks, using Greatsword or Longbow in any combination"): each attack is picked by how far the target is. Within reach it's the melee one, further off the ranged one. Press **Tab** while aiming to choose the next one yourself; the hint says which attack is next. With animations for attacks on, each attack plays its own weapon's animation.
+- **Bonuses to spell damage, added for you:** Agonizing Blast (Charisma to Eldritch Blast), Empowered Evocation (Intelligence to Evocation spells), Elemental Affinity (Charisma to spells of the dragon's damage type) and Potent Spellcasting (Wisdom to cantrips), when the caster's statblock names them. The card shows each one, for example *8d6 fire + 4 (Empowered Evocation)*.
+- **Genie's Wrath:** a Genie warlock's attack cards get a button for it (proficiency bonus, in the patron's damage type).
+
+## Fixes
+
+- **Attack buttons now show with only animations for attacks on.** Before, statblock attacks only got buttons with rolling on.
+` }, { version: "1.13.1", notes: `## New
+
+- **Apply all.** When two or more cards have damage waiting (a Multiattack, or a whole turn's attacks), an **Apply all** button at the top of the cards applies every one at once, with each creature's total shown. It has a hotkey command too: *Apply damage from every card (the whole turn)*.
+- **Casting from Atlas's DM screen.** A statblock's Cast, Use or Attack button on the DM screen knows its creature, puts the DM screen away so you can see the map, and brings it back once you've finished aiming and applied the damage.
+- **The Cast, Use or Attack menu now says what it's for** at the top (for example *Cast: Eldritch Blast*, then *By Archmage*), so you can tell even if the statblock has closed.
+
+## Fixes
+
+- **"In a spell" no longer gets stuck.** Only lasting spells (Darkness, Spirit Guardians\u2026) put it on creatures. Instant spells and attacks no longer do, and any left over from before are taken off.
+- **A bolt cast from the cast window** (Eldritch Blast, Fire Bolt) now rolls as the caster you click first: their attack bonus, and their level for extra beams. Before, it rolled with no caster.
+- **A roll that fails now says so.** If a cast can't be rolled, a message says why instead of nothing happening. If a player character's cast isn't rolled because rolling is set to NPCs only, you're told once.
+- **Player character sheets in Atlas:** a save attack written as "Failed save: 2d6 Psychic" now rolls its damage, and the sheet's Defences count as resistances.
+- **Built-in SRD creature notes** now list saving throws by the ability's full name (dexterity, not dex), so Atlas's own 5E statblock shows them. Notes already written keep the old names until you write them again from the SRD.
+` }, { version: "1.13.0", notes: `## New
+
+- **Animations for attacks (optional).** Turn on *Animations for attacks* (Settings \u2192 On the map) and plain attacks play an animation from the attacker to the target, picked by the weapon's name: a greatsword's swing, a longbow's arrow, a crossbow bolt, a thrown rock, a bite or claw strike, a punch. Magical attacks, like a mage's Arcane Burst, get the bolt of their damage type (Force, Fire\u2026). Attacks with no named weapon use a default you choose for melee and for ranged, and any attack's animation can be changed and saved in its cast window. Every attack in the SRD was checked: all but 7 get their own weapon's animation.
+- **What a save does besides damage** is shown on the card. A gold dragon's Weakening Breath, a medusa's gaze or Hold Person shows "Failed: \u2026" (and "Saved: \u2026" where it says) in the ability's own words. **Give** buttons still appear where a condition is named.
+- **Atlas Online view.** A new switch at the top of the settings shows only what online players see: Atlas's own areas (with their Fire, Frost\u2026 looks), lights, conditions, terrain and summoned tokens. Animations and drawn shapes are hidden on your screen and the player window, since they never reach Atlas Online. While it's on, spells are made as Atlas areas. You still see where you're aiming. It has a hotkey command too.
+  - **More shows up online:** in this view, spells on a creature (Bless, Hold Person) get an Atlas circle that follows it, bolts (Fire Bolt) get an Atlas line from caster to target, and walls (Wall of Fire) get an Atlas line along them, or a circle for a ring.
+- **The built-in SRD's creature abilities.** With the built-in SRD on, every SRD creature's breath weapons, auras and bursts are listed in the cast window's Creature abilities, with no notes needed. Your own creature notes still come first.
+
+## Fixes
+
+- **The Set hotkeys button** now filters Obsidian's hotkeys list to Combat+'s commands (it filled in the search but didn't apply it).
+- **In Atlas Online view,** spells set to show their animation only now get an Atlas area too, so online players still see them.
+- **With animations for attacks on,** saves at one creature (Stunning Strike and the like) no longer draw a shape on the target; only attacks animate.
+- **A spell's drawn colour** comes from its name and school, not from words its text uses in passing (like "dim light").
+
+- **Every SRD creature ability now has a colour of its own** when drawn without JB2A: sleeping and slowing breaths, petrifying gazes, glows, darkness, stenches, fear auras, songs, dust and wing buffets no longer fall back to orange.
+- **"Damage of the type chosen"** (a half-dragon's breath) is now rolled.
+
+- **The introduction at the top of the settings** now shows as soon as they open, not only after you change something.
+` }, { version: "1.12.1", notes: "## Improvements\n\n- **Cards close themselves.** Once a card's damage is applied, it closes a few seconds later, after the pointer has moved off it. A card with nothing to apply (everyone missed or saved) closes too, a little later so there's time to read it. You can turn this off in Settings \u2192 Rolling.\n- **Apply damage from the keyboard.** A new command, *Apply damage from the latest card*, applies the newest card's damage. Give it a hotkey in Settings \u2192 Hotkeys.\n- **Lots more hotkeys**, with a **Set hotkeys** button at the top of the settings that opens Obsidian's hotkeys showing only Combat+'s commands. Commands you can give a key to:\n  - **Cards:** apply the latest damage, close the latest card or every card, reroll the latest card (normally, with advantage or with disadvantage), mark the next player's save as saved or failed, and use Legendary Resistance.\n  - **Effects:** end the newest lasting effect (as well as cast again, end every lasting effect and the others already there).\n  - **Switches:** rolling on or off, rolling for everyone or NPCs only, spell effects, the players' area preview, areas through walls, spells over tokens, cards closing themselves, and the built-in SRD spells.\n- **Middle-click to cast straight away.** Middle-click a statblock's Cast, Use or Attack button to go straight to clicking a token on the map, without the menu.\n- **Hit and miss colours swapped:** a hit, a crit or a failed save is green, and a miss or a successful save is red, as seen by whoever's attacking.\n- **Matching colours without JB2A.** A spell with no animation (JB2A's turned off, or none fits) is now drawn in colours that suit it, by damage type or school, with a fitting motion (fire flickers, frost shimmers), instead of always orange.\n- **Animations for more creature abilities.** Abilities that do no damage (a stench, an ink cloud, a fear aura, a roar, a song, a glow) now get a fitting JB2A animation. A few SRD spells get better ones too (summons, wards, Wish, Power Word Kill, Incendiary Cloud).\n\n## Fixes\n\n- **Notes imported from 5e.tools** (or with Fantasy Statblocks' tags) are read properly. Damage like `{@damage 8d6}`, DCs like `{@dc 14}`, attack bonuses like `{@hit 6}` and higher-slot damage are now picked up, so spells like Fireball roll their damage. So are the Dice Roller plugin's inline dice (`` `dice: 8d6` ``) and dice in bold.\n- **The built-in SRD's 2024 Mule** no longer has the Octopus's traits and attacks, which were copied onto it by mistake in the source data.\n" }, { version: "1.12.0", notes: `## New
+
+- **Choose who rolling is for:** Off, NPCs only, or Everyone (Settings \u2192 Rolling). With **NPCs only**, player characters' own attacks and spells aren't rolled, since their players roll them. Their saves wait on the card for **Saved** or **Failed**, with the right damage either way. A token counts as a player character when it's marked as one in Atlas's token library.
+- **Multiattack.** With rolling on, a statblock's Multiattack gets a **Use** button. Click it, then click a target for each attack in turn ("one Bite attack and two Claw attacks": a Bite card, then two Claw cards). Where it offers a choice ("two Greatsword or Heavy Crossbow attacks"), the first is used; use the other attack's own button instead if you like.
+- **Built-in SRD (optional).** Every spell in the D&D System Reference Document is built in, so spells in a statblock's list can be cast and rolled with no spell notes in your vault. Choose D&D 2024 (SRD 5.2.1) or D&D 2014 (SRD 5.1) in the settings. It's off by default: turn on **Built-in SRD spells** in the settings. Your own notes always win.
+- **Add SRD creatures and spells to your vault.** Write any SRD creature (or all of them) as an Atlas statblock note, ready to link to a token, or every SRD spell as a note you can edit. Settings \u2192 Built-in SRD, or the commands.
+- **A guide to how statblocks and spells are read**, in the README, for writing your own.
+- **Attacks that only grapple or restrain** (a spider's web, a roper's tendril) get an Attack button too.
+- **Better default animations for SRD spells.** Every SRD spell was checked against JB2A's free pack: each spell with its own JB2A animation uses it, and summons, wards, Wish, Power Word Kill and a few others now get a fitting one instead of a generic or wrong one.
+
+## Fixes
+
+- **Cantrips cast by creatures without levels now scale.** A monster's Eldritch Blast gets its extra beams, and its cantrip damage grows, using "a 9th-level spellcaster" from its statblock, or else its challenge rating.
+` }, { version: "1.11.3", notes: `## New
+
+- **Healing is rolled.** Cure Wounds, Healing Word, Mass Cure Wounds, Prayer of Healing and others roll their healing, plus the caster's spellcasting modifier where the spell says so, with more for a higher slot. **Apply healing** raises each creature's hit points, never past their maximum.
+
+## Fixes
+
+- **Ice Knife is an attack again, then a save.** Its attack roll is made against the target (1d10 Piercing). Hit or miss, a second card rolls the Dexterity save for the target and every creature within 5 feet (2d6 Cold, more with a higher slot). The same goes for attacks with a damaging rider, like a giant spider's bite: its poison save is rolled on a hit only.
+- **Attacks with a rider save stay attacks.** A bite that "must succeed on a Strength saving throw or have the Prone condition" is rolled as an attack, with **Give Prone** on its card, instead of as a save.
+- **Attacks with more than one range use the farthest.** "Reach 5 ft. or range 150 ft." reaches 150 feet, not 5, so creatures further away show up in its menu.
+- **Normal and long range.** A longbow (range 150/600) has disadvantage past 150 feet and is marked out of range past 600. An attack with one range (*range 150 ft.*) is marked out of range past it. A ranged attack at a creature next to the attacker has disadvantage, unless that creature can't act.
+- **Distances are counted as D&D counts them.** A creature next to you is 5 ft away (it showed 0 ft before), diagonals count the same as straight lines, and "within 5 feet" no longer takes in a creature one square further.
+- **Damage that comes later isn't added to the first hit.** Moonfire, Vitriolic Sphere, Melf's Acid Arrow, Enervation and others roll only what lands now, not what lands at the end of the target's next turn. Half on a save is read from "half the initial damage" too.
+- **One damage type, not both, where you choose.** Spirit Guardians (Radiant *or* Necrotic) and Fire Shield (warm *or* chill) roll one type, not both added together.
+- **Toll the Dead** rolls d12s instead of d8s on a creature missing any hit points.
+- **Booming Blade and Green-Flame Blade** roll the weapon attack. Type your weapon's damage in the card's extra damage box; the 1d8 for moving isn't added on the hit.
+- **Smites** (Divine, Searing, Thunderous\u2026) deal their damage when cast, with no save of their own.
+- **Hex, Hunter's Mark and Divine Favor** don't roll anything when cast. Add their dice to your hits with the extra damage box.
+- **Higher slots grow the right damage.** Throw Glaive's Fire damage grows, not its Slashing. Wordings like "the damage increases by 1d8, for each slot level above 1st" (Catapult) are read now.
+- **A type you choose** ("6d6 damage of the chosen type") is rolled, with no resistance applied.
+` }, { version: "1.11.2", notes: "## New name: Combat+ for Atlas VTT\n\n**Spell Effects for AtlasVTT is now Combat+ for Atlas VTT**, since it now does attacks and rolling as well as spell effects. It's the same plugin: you don't need to reinstall, and your settings, saved spells and folders stay as they are.\n\n- The settings page, messages and README use the new name.\n- The plugin's description now mentions the optional D&D 5e rolls.\n" }, { version: "1.11.1", notes: "## New\n\n- **Weapon attacks and one-target abilities can be rolled.** With rolling on, a statblock's attacks get an **Attack** button: a monster's *Bite*, a player's *Longsword*, a magic weapon. Abilities that make one creature save, like *Stunning Strike* or a mummy's *Dreadful Glare*, get a **Use** button. Click it, then click the target (or pick one from its menu). The hit or save is rolled against the target's statblock, with damage and crits, and shown on the card. Nothing is drawn on the map.\n- **Conditions from a hit or a failed save.** When an attack or ability gives a condition (*Stunned*, *Grappled*, *Prone*), its row on the card gets a **Give** button that puts it on the token. You take it off yourself.\n- **Extra damage on a hit:** an attack's card has a box for extra damage, like Sneak Attack (`3d6`) or Divine Smite (`2d8 radiant`). It's rolled for each creature hit, doubled on a crit.\n- **Sneak Attack and similar, from the statblock.** If the attacker's statblock has Sneak Attack, Martial Advantage or another \"extra damage when it hits\" trait, its attack card gets a button like **Sneak Attack +3d6**. Press it when the rules are met. A player's Sneak Attack goes up with their Rogue level.\n- **Magic weapons:** extra damage dice and types are all rolled (*2d6+6 Slashing plus 1d8 Cold*), and a magic weapon's hit gets past resistance to nonmagical attacks.\n- **Effects and rolling are separate switches**, at the top of the settings. Turn **Spell effects** off and you can still cast spells, make attacks and use breath weapons with rolling. Or turn **Rolling** off and just use the effects.\n- **Rolling is for D&D 5e (2014) and D&D 2024 only.** The settings now say so, and warn you if the open map uses another game system.\n\n## Fixes\n\n- **Creatures' statblocks no longer show up as spells** in the cast window. Their abilities with an area are listed in their own **Creature abilities** group instead, each under its own name (*Fire Breath*, not *Adult Brass Dragon*), with the creature beside it. Search finds them by either.\n- **Magic items and weapons are never treated as spells**, even if they're in a spell Base.\n- **Words inside an ability's name no longer get a Cast button.** *Magic Resistance* isn't the *Resistance* cantrip; a spell that starts a name (*Misty Step (3/Day)*) still counts.\n- **The hit card no longer stays on screen when you switch to another tab.** It hides while its map isn't showing and comes back with it.\n\n## Settings\n\n- **Tidied up:** grouped into Spells, On the map, Players, Your game, Rolling and Animation files, with shorter descriptions.\n- The **Spell bases** list now sits under its description at full width, instead of being squashed into a narrow column.\n- **Temporary HP resource** and **Post rolls to the table log** only show when rolling is on.\n" }, { version: "1.11.0", notes: "## New\n\n- **Rolling attacks, saves and damage (D&D 5e).** Turn it on in the settings. Each cast rolls an attack against every target's AC, or every creature's save against the DC, and its damage. Read from the spell's text and the statblocks. Edit any damage on the card, then **Apply damage** takes it off their hit points in Atlas. Reroll, with advantage or disadvantage if you like.\n- **D&D's rules built in:** crits (and automatic crits on Paralyzed or Unconscious creatures within 5 ft), advantage and disadvantage from conditions, automatic failed saves, Magic Resistance, Evasion, Legendary Resistance (a button on the card), resistances, immunities and vulnerabilities, upcasting (a slot picker on the card), and temporary hit points, kept on each token as a **Temp HP** resource (add one in Atlas to see it as a bar).\n- **Better default animations for D&D 5e spells.** Spells with no animation saved now get the JB2A free pack's best fit (by name, what they do, their damage type, shape and school) instead of a generic circle.\n- **Spells over tokens** (a setting): draw instant spells and bolts, or every spell, on top of the creatures instead of under them.\n- **Post rolls to the table log**, when an online table is running.\n- **Animations can be turned off**, keeping everything else.\n" }, { version: "1.10.1", notes: "## Fixes\n\n- Cast and Use buttons, and the map itself, are recognised properly in popped-out windows (the type checks flagged by Obsidian's plugin review).\n- The cone in the hover preview is drawn in a way every supported Obsidian version shows (the styles flagged by the review).\n- A cone's animation is cut to the cone's real angle (it was cut at D&D's angle whatever the game system).\n" }, { version: "1.10.0", notes: "## New\n\n- **Pushes and pulls.** Thunderwave, Thorn Whip and the like move the creatures they catch (or their target) away from or towards the caster. Ctrl+Z puts each back.\n- **How many.** Magic Missile's three darts, Scorching Ray's three rays: click that many targets and it stops by itself. Meteor Swarm's areas are placed one after another.\n- **More with the caster's level.** Eldritch Blast makes two beams at level 5, three at 11, four at 17, when cast from a statblock whose note gives a level.\n- **Chain spells.** Chain Lightning's bolt leaps on from its target to the nearest others in reach.\n- **Summoned things.** Spiritual Weapon, Flaming Sphere, Mage Hand: a token of its own with the spell's animation on it, to drag like any token. Ending the spell takes it away.\n- **Difficult terrain.** Spike Growth, Entangle, Web, Grease: while the spell lasts its area is difficult terrain in Atlas, counted by the movement ruler.\n- **Motion for drawn areas.** A drawn area (no animation) can be still, breathing, pulsing, shimmering or flickering, slow to fast.\n\nAll of these are read from the spell's own text and can be changed and saved under **Also** in the cast window.\n" }, { version: "1.9.1", notes: "## New\n\n- **Areas go through walls** (Settings \u2192 Spell Effects). Turn it on and every spell's and ability's area ignores walls: drawn at its full size, counting the creatures behind them. Off (as before), an area stops at walls unless *Stops at walls* is turned off for that spell in the cast window.\n\n- **Press a Cast or Use button twice to cast straight away.** The first press opens its menu as before; a second press casts it the usual way (a breath to aim from the dragon, a blast to click where it goes).\n- **Edit look\u2026** in the button's menu opens the cast window to change the animation and colours (it replaces *Open in the cast window\u2026*).\n- **Point at a Cast or Use button to see what it will look like:** a small card with its animation, its area and its look.\n\n## Fixes\n\n- **Cones and lines no longer all start with Cone of Cold (or a lightning bolt).** A spell or ability with no animation named after it now starts with one that fits it: Fire Breath gets the fire breath, as a cone or a line to match. One with nothing to go by (Sleep Breath) starts with no animation, just its area; you can still pick one in the cast window.\n- **Looks and animations are picked for every game system Atlas supports,** not just D&D. Pathfinder's electricity, sonic, vitality and void, and Draw Steel's holy and corruption, are read as lightning, thunder, radiant and necrotic. In systems where damage has no kind (Old-School Essentials, Shadowdark, Cairn, Cyberpunk RED, Daggerheart, Call of Cthulhu), the words round it are read: *a cone of fire*, *a cloud of chlorine gas*, *Frost Breath*.\n" }, { version: "1.9.0", notes: "## New\n\n- **Use buttons for abilities that aren't spells.** Any ability in a statblock whose text names an area (a dragon's Fire Breath, a beholder's Antimagic Cone, an aura, a blast at a point) gets a **Use** button. It works like Cast: aim or place it from the creature's token, or open it in the cast window. Its shape, size, range, look and whether it lasts are read from the ability's own text.\n- An ability that lists several effects (*1: Clinging Flames\u2026 2: Freezing Waves\u2026*) gets a button for each.\n- **Save an ability's look.** Open an ability in the cast window and press **Save**. It's kept as an ability, not a spell: no spell note, and it isn't in your spell lists. Every statblock with an ability of that name then uses what you saved, each with its own shape and size.\n\n## Fixes\n\n- **Dragging a token with an aura no longer grabs the aura's light.** The light's marker sat on top of the token and took the click. The token is now what you pick up. In Atlas's lighting tool the light can still be clicked as usual.\n- A spell's look now comes from its first damage type that has one (*Bludgeoning plus Cold*: Frost).\n" }, { version: "1.8.4", notes: "## Fixes\n\n- **Fireball (and other bursts) fill their circle.** JB2A's explosions leave empty room round the blast, so it stopped short of the area's edge. The animation is now grown until the blast itself reaches the edge (stray sparks may go a little past it).\n" }, { version: "1.8.3", notes: `## Fixes
+
+- **The \xD7 on the "hit" card closes it.** Once the spell had finished playing, the add-on went to sleep and never redrew the card, so \xD7 seemed to do nothing. It now redraws straight away.
+- **Spell Effects' buttons in Atlas's area window show up with no spell on the map** (*Animate\u2026* on an area of your own), for the same reason.
+` }, { version: "1.8.2", notes: "## Fixes\n\n- **The \xD7 on the \"hit\" card really closes it now.** After an update, the old copy of the add-on left its card behind with a \xD7 that did nothing, sitting under the new one. Old cards are cleared, and \xD7 also answers a plain click.\n- **Cones match Atlas's.** The cone you aim is now the shape Atlas draws: your game's cone angle, rounded at the end (or flat, if your game's rules say so). Circles, squares and lines already matched.\n- The same spell can no longer show up on the \"hit\" card twice.\n- Tidied the code flagged by Obsidian's plugin review (no change to how anything works).\n- Releases now come with GitHub's build attestations, so anyone can check `main.js` and `styles.css` were built from this repo.\n- The README now says plainly what the add-on looks through in your vault, and why.\n" }, { version: "1.8.1", notes: `## New
+
+- **Pick a target from the Cast menu.** Spells cast at creatures (Fire Bolt, Hold Person\u2026) now list every creature in range, nearest first, with the distance. Pick one and it's cast straight away.
+- **Spell Effects inside Atlas's own area window.** Click an area's handle: a spell's area has **Edit spell\u2026** and **End spell**; one of your own areas has **Animate\u2026**. This replaces \u2728 \u2192 *Animate one of Atlas's areas\u2026*.
+
+## Fixes
+
+- **The \xD7 on the "hit" card closes it now.** Atlas's map was swallowing the click.
+- **Cone of Cold (and other spells with a look) show in the look's colour.** Frost is pale blue, not the spell's orange. A colour you set in Atlas is still kept.
+- Settings show up in Obsidian's settings search (Obsidian 1.13 and later).
+- Tidied the code and styles flagged by Obsidian's plugin review.
+` }, { version: "1.8.0", notes: `## What's new: works with Atlas 0.15's own spell areas
+
+- **Every spell is one of Atlas's own areas too**, with the animation on top. Atlas draws it, saves it with the scene, and **online players see it**.
+- **Atlas's looks:** Fire, Frost, Lightning, Mist, Radiance or Shadow, picked from the spell's damage or name. Change it in the cast window.
+- **Atlas lights it:** a spell's light or magical darkness is now the area's own.
+- **Both ways:** move, resize or recolour the area in Atlas and the spell follows; delete it and the spell ends.
+- **Animate Atlas's own areas:** \u2728 \u2192 *Animate one of Atlas's areas\u2026*, click an area you kept with the Measure tool, and pick a spell.
+- **Who's in a spell** is now Atlas's own count, so walls stop spells for conditions and the "hit" card.
+- **Atlas's own area choices in the cast window:** draw it as the animation over Atlas's area, Atlas's area only, or the animation only (the add-on's own way); its look, its light (the spell's, or Atlas's for its look), whether walls stop it and whether players see it. Saved spells keep them.
+- **Place with Atlas's Measure tool:** draw the spell's area with Atlas's own tool (its snapping and cone), and the spell goes on it.
+
+Older Atlas versions work as before. Turn it off with **Spells as Atlas areas** in the settings.
+` }, { version: "1.7.2", notes: `## What's new
+
+- **Teleporting.** Misty Step, Far Step, Dimension Door and Thunder Step move the caster's token. Click where they go (their reach shows round them); the animation plays where they leave and arrive. Ctrl+Z puts them back.
+- **Spell lists, one spell a line,** each with its Cast button, like a character sheet.
+- **Spell names written as your notes write them:** "fire bolt" in a statblock reads "Fire Bolt".
+- **Attack cantrips get Cast buttons too** (Fire Bolt in a player's Attacks), and the hover tip no longer gets a button of its own.
+
+## Fixes
+
+- **The "hit" card is simpler:** just who an instant spell hit, no Failed/Saved buttons. Its \xD7 now closes it (the map was taking the click).
+- **The players' aim preview no longer looks like light** on a dark map (its faint fill is gone; the dashed outline stays).
+` }, { version: "1.7.1", notes: `## Fixes
+
+- **Casting from a token's statblock knows the caster again.** A statblock window opened from a token no longer says "No caster on the map" when you press Cast a while after opening it. "Edit statblock" from a token's menu finds its token too.
+- **The caster isn't caught in their own spell.** Lightning Bolt, Burning Hands and other lines, cones and auras from a caster no longer list or mark the caster.
+- **No Cast button on the "to resolve" card.** The card's spell name was being mistaken for a statblock.
+` }, { version: "1.7.0", notes: `## What's new
+
+- **Creatures in spells are marked.** A creature inside a lasting spell gets Atlas's **In a spell** condition, plus the spell's own conditions (Silence: Deafened, Darkness: Blinded, Web: Restrained\u2026), while it's inside. They come off when it leaves or the spell ends. Take a condition off a creature that saves and it stays off.
+- **Instant spells to resolve.** Creatures caught in Fireball and the like are listed on a small card beside the map (yours only). Press **Failed** to give them the spell's conditions, or **Saved**.
+- **Choose a spell's conditions** in the cast window's new **Conditions** row. They're read from the spell's text to start with.
+- **Spell turn tracker.** During a fight, each lasting spell shows how many rounds it has been up (*Round 3*) beside it, on your screen only. Nothing ends on its own. Where the game system's round has a length (D&D and Pathfinder 6 seconds, Old-School Essentials and Cairn 10, Cyberpunk RED 3) it shows the time too (*Round 3 \xB7 12 s*). Set or change it for any system with **Round length** in the settings.
+- **Recent spells** at the top of \u2728's menu and the cast window.
+- **Cast with no target** in a statblock's Cast menu plays the animation on the caster.
+- **Saved spells keep their range** (so "Save as new\u2026" spells show their range ring), and their sizes follow your game system's units if it changes.
+` }, { version: "1.6.0", notes: "## What's new\n\n- **Cast buttons in statblocks.** Every spell the add-on knows in an Atlas statblock now has a small **Cast** button in front of its name, instead of being underlined. It opens a menu showing who's casting and the spell's range, how it's cast (*Click where it goes on the map*, *Aim it on the map*, *Click a token on the map*, *Cast on Archmage*\u2026), and *Open in the cast window\u2026* to change it first.\n- **Fewer spells missed, in player statblocks especially.** Spells are now also found under any heading, label or tab about spells (*Spells*, *Cantrips*, *Prepared*\u2026), as chips or entries of their own, in a feat or feature that lists them (*Magic Initiate: Fire Bolt, Mage Hand, Shield*), and, for names of two words or more (*Misty Step*), anywhere in a statblock that has spells. Things under *Equipment*, *Inventory* or *Magic Items* are left alone, so a shield stays a shield.\n" }, { version: "1.5.3", notes: "## What's new\n\n- **Animations no longer look crunchy or glitchy on some computers.** On some machines, animated spells showed up washed-out white, with coloured specks and jagged, blocky edges. The add-on now checks how your computer hands over each animation's see-through edges, instead of trusting a guess that was sometimes wrong, so animations look as JB2A made them.\n" }, { version: "1.5.2", notes: `## What's new
+
+- **Bolts and rays hit their target.** Guiding Bolt, Scorching Ray, Eldritch Blast, Fire Bolt, Ray of Frost, Magic Missile and the like are now laid out the way JB2A makes them (and Foundry's Sequencer plays them): the shot leaves the caster's middle and its impact lands on the target's middle, scaled evenly, so it's no longer squashed or stopping short.
+- **The right length for the distance.** JB2A makes each bolt for 5, 15, 30, 60 and 90 ft; the one nearest the distance is used (fetched from JB2A the first time).
+- **Cones stay cone-shaped.** An animation that isn't cone-shaped itself (fog, mist, darkness\u2026) is now trimmed to the cone, with soft edges.
+- **The cast window's list is A to Z**, and a long note ("bolts", "on creatures") no longer pushes a saved spell's name out of sight.
+` }, { version: "1.5.1", notes: "## What's new\n\n- **Spells sit behind the tokens again.** Every token, whatever its size, stands on top of every spell, with nothing cut out of the spell around it. That also fixes the players seeing where a token was standing in darkness: a token the players can't see (hidden, or in darkness) leaves no trace.\n- Spells are lit by Atlas's scene lighting, like the floor, as before.\n- Effects on a creature (Shield, Bless) sit just over their token, and only show to the players when they can see that creature.\n" }, { version: "1.5.0", notes: `## What's new
+
+- **"On a creature" in the Area row.** Shield, Bless, Hold Person and the like play on the creature, round its token and over it, so they're always seen (before, an effect the size of a token hid under it). Choose **The caster** or **Each creature you click**. A spell with a range of Self and no area (Shield) is on the caster: from a statblock it lands at once, otherwise one click on the caster.
+- **Deleting a saved spell asks "Are you sure?" in a pop-up**, and nothing moves around.
+- **A tidier cast window, more like Atlas's own:** the star (\u2728 menu) and the bin (Delete) sit at the top beside the name; Area, Light and Animation are set apart by dividers; Snap to grid is with the area; the buttons fit on one row.
+- **"Spell AoE player preview"** is the new name for showing players where you're aiming (and *Player preview style* for how it looks).
+- **The settings name your game system** as Atlas has it ("D&D 5e", "Daggerheart", or your own).
+` }, { version: "1.4.0", notes: `## What's new
+
+- **Saved spells: one thing instead of presets and defaults.** Set a spell up as you like it, then:
+  - **Save**: that spell is cast like this from now on (written onto its own note);
+  - **Save as new\u2026**: a second version under its own name ("Big blue Fireball");
+  - **In \u2728 menu**: cast it in one click from the map's \u2728 button;
+  - **Delete** a spell of your own, or **Forget saved** on one of your spell pages (its note is kept, only the effect settings come off).
+
+  Your presets become saved spells automatically, still in \u2728's menu.
+- **Players see where you aim** (optional, in \u2728's menu or the settings): while you place a spell, the players' screen shows its area, so they can see what it will cover before you cast.
+- **Spells stay visible in the dark.** They're drawn above Atlas's scene lighting, so Darkness, and any spell in a dim room, shows at full strength. Tokens, their bars and handles stay on top.
+- **Magical darkness blocks sight.** Darkness puts up a ring of sight-blocking Atlas walls round its edge: no one sees into, out of or through it, and light doesn't pass through. Tokens can still walk in. The walls move with it and go when it ends.
+- **A step-by-step guide to setting up spell Bases** in the README.
+- **Range when casting from a statblock.** A spell cast at a point (Fireball) shows its range as a dashed ring round the caster and can't be placed beyond it. A cone or line (Lightning Bolt) always starts from the caster. The caster is found from the statblock: the token it was opened from, the token selected on the map, or the one token linked to a statblock note open in a tab. If it can't tell, it asks you to click the caster first.
+- **Choose what the players see while you aim:** an outline (the default), filled, or the spell's own animation.
+- **Every game system built into Atlas.** Units, cone angle and range bands come from the map's collection in Atlas. Sizes and ranges are in your game's own unit, as Atlas's lights and rulers are: feet, yards (Call of Cthulhu), metres (Cyberpunk RED) or squares (Draw Steel). Spell text in each game's wording is read too: "20-foot burst", "6 m radius", "20' radius", "10 yards", "3 burst", "within Very Close range", "a Near-sized cube". Size steps are one square. The cone angle setting is now only an override.
+- **A statblock template with spells** (\`examples/\` on GitHub), and a guide to where to get statblocks with spells.
+- **Every spell in a statblock can be cast**, including ones with no area (Shield lands on its caster; Mage Hand on a square in range). Spells are found in 2024 Spellcasting actions, Pathfinder's spell lines, Fantasy Statblocks' layout, Atlas's spell tabs, actions named after a spell, and links to spell notes, and by their other names (a note's aliases, "Hideous Laughter" for "Tasha's Hideous Laughter").
+` }, { version: "1.3.0", notes: `## What's new
+
+- **Tokens always on top.** Spells are now drawn inside Atlas's own map, just under the tokens: tokens, HP bars, nameplates, rotate and resize handles all stay on top at any zoom, with nothing cut out of the animations. The players' screen gets spells straight from Atlas's map too, under its fog of war.
+- **A spell's light fills its area.** A lit sphere is bright to its edge; a lit cone is bright right to its far corners, at the cone's own angle.
+- **Ranges set in Atlas's light editor stay**, along with everything else set there.
+- **More statblock spells are found:** spells named inside an action or reaction's text (Dispel Magic, Counterspell, Fireball in "Evocation Barrage"\u2026), not only in spell lists.
+- Behind the scenes: typed throughout, so Obsidian's review has (almost) nothing left to warn about.
+
+Note: spells now sit under Atlas's scene lighting like the floor does, so in a dark room a spell without its own light looks dim.
+` }, { version: "1.2.3", notes: "## What's new\n\n- **Tokens' bars, nameplates and handles show through lasting spells** (not only the token itself), with soft edges.\n- **More light settings\u2026** in a spell's edit window opens Atlas's own light editor on the spell's light: colour, beam, intensity, softness, flicker and the rest. What you set there stays with the spell (also when you move it), and **Reset** puts it back.\n- A spell's light can no longer drift away from the spell: if it's moved apart, it's put back.\n" }, { version: "1.2.2", notes: `## What's new
+
+- **Much less lag with lit spells and walls**: the add-on could end up redrawing the map thousands of times a second while a lit effect moved. It now draws once per screen refresh.
+- **Cast window redesign**, in Atlas's own style: the spell list fills the left side, and the colour, opacity and buttons always stay in view at the bottom.
+- **Drawn effects come first** in the animations, with a live preview of the shape in your colours, and an "Outer matches inner" option.
+- **Cone angle**: set any cone's angle (53\xB0 for D&D 5e, 90\xB0 for Pathfinder\u2026), with a default in the settings.
+- **Drawn cones use both colours**: inner at the point, outer at the far end and edges.
+- **Ending effects**: effects with the same name are numbered and say where they are and when they were cast; pointing at one outlines it on the map.
+- **JB2A cones and rays reach their full length**: the empty space around each animation is measured once and trimmed away.
+- **Tokens show through lasting effects** (players see only their own tokens through them).
+- **Lighting**: darkness follows as you drag it; walls of light are lit by point lights along them (much lighter for Atlas); spell lights no longer show Atlas's light markers.
+- Needs Obsidian 1.10 or later.
+` }] };
+
 // src/jb2a.ts
 var import_obsidian2 = require("obsidian");
 
@@ -154,7 +538,16 @@ var hull = (pts) => {
   }
   return [...lo.slice(0, -1), ...hi.slice(0, -1)];
 };
+var feet = /* @__PURE__ */ new Map();
 function footprint(e) {
+  const key = `${e.tilt ?? 0}|${e.rise ?? 0}|${e.size ?? 0}|${e.angle ?? ""}|${e.coneRound ? 1 : 0}`;
+  if (feet.has(key)) return feet.get(key) ?? null;
+  const f = footprintOf(e);
+  if (feet.size > 200) feet.clear();
+  feet.set(key, f);
+  return f;
+}
+function footprintOf(e) {
   const th = e.tilt ?? 0, h = e.rise ?? 0, L = e.size ?? 0;
   if (!(L > 0) || !(h > 0)) return null;
   const al = halfAngle(e.angle), t = Math.tan(al), eps = 1e-6 * Math.max(1, L);
@@ -263,34 +656,34 @@ var onCreature = (e) => !!e.token && e.shape === "emanation" && (!!e.on || !(e.s
 function boxOf(e, s, tokenAt, art) {
   const ppf = pxPerFoot(s);
   const place = placeOf(e, tokenAt);
-  const at = place.at;
+  const at2 = place.at;
   const dir = place.dir ?? 0;
   const spin = (e.spin ?? 0) + (e.token && e.turn ? tokenAt?.rot ?? 0 : 0);
   switch (e.shape) {
     case "radius": {
       const d = 2 * e.size * ppf;
-      return { cx: at.x, cy: at.y, w: d, h: d, rot: spin };
+      return { cx: at2.x, cy: at2.y, w: d, h: d, rot: spin };
     }
     case "emanation": {
       const r = tokenAt?.r ?? s.cell / 2;
       const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
-      return { cx: at.x, cy: at.y, w: d, h: d, rot: spin };
+      return { cx: at2.x, cy: at2.y, w: d, h: d, rot: spin };
     }
     case "cube": {
       const side = e.size * ppf;
-      if (e.dir === void 0) return { cx: at.x, cy: at.y, w: side, h: side, rot: spin };
+      if (e.dir === void 0) return { cx: at2.x, cy: at2.y, w: side, h: side, rot: spin };
       const r = tokenAt?.r ?? s.cell / 2;
       const off = r + side / 2;
-      return { cx: at.x + Math.cos(dir) * off, cy: at.y + Math.sin(dir) * off, w: side, h: side, rot: dir };
+      return { cx: at2.x + Math.cos(dir) * off, cy: at2.y + Math.sin(dir) * off, w: side, h: side, rot: dir };
     }
     case "cone": {
       const f = tilted(e) ? footprint(e) : null;
       if (f) {
         const mid = (f.x0 + f.x1) / 2 * ppf;
-        return { cx: at.x + Math.cos(dir) * mid, cy: at.y + Math.sin(dir) * mid, w: Math.max(1, (f.x1 - f.x0) * ppf), h: Math.max(1, 2 * f.y1 * ppf), rot: dir };
+        return { cx: at2.x + Math.cos(dir) * mid, cy: at2.y + Math.sin(dir) * mid, w: Math.max(1, (f.x1 - f.x0) * ppf), h: Math.max(1, 2 * f.y1 * ppf), rot: dir };
       }
       const len = e.size * ppf;
-      return { cx: at.x + Math.cos(dir) * len / 2, cy: at.y + Math.sin(dir) * len / 2, w: len, h: e.coneRound ? roundConeWidth(len, e.angle) : coneWidth(len, e.angle), rot: dir };
+      return { cx: at2.x + Math.cos(dir) * len / 2, cy: at2.y + Math.sin(dir) * len / 2, w: len, h: e.coneRound ? roundConeWidth(len, e.angle) : coneWidth(len, e.angle), rot: dir };
     }
     case "wall": {
       const pts = wallPoints(e, tokenAt);
@@ -306,16 +699,16 @@ function boxOf(e, s, tokenAt, art) {
         const madeFor = art.feet > 0 ? art.feet : e.size;
         h = madeFor / art.aspect * ppf;
       }
-      return { cx: at.x + Math.cos(dir) * len / 2, cy: at.y + Math.sin(dir) * len / 2, w: len, h, rot: dir };
+      return { cx: at2.x + Math.cos(dir) * len / 2, cy: at2.y + Math.sin(dir) * len / 2, w: len, h, rot: dir };
     }
   }
 }
 function wallPoints(e, tokenAt) {
-  const at = placeOf(e, tokenAt).at;
+  const at2 = placeOf(e, tokenAt).at;
   const rot = e.token && e.turn ? tokenAt?.rot ?? 0 : 0;
   return (e.points?.length ? e.points : [{ x: 0, y: 0 }]).map((p) => {
     const q = turnBy(p, rot);
-    return { x: at.x + q.x, y: at.y + q.y };
+    return { x: at2.x + q.x, y: at2.y + q.y };
   });
 }
 function wallThickness(e, s, art) {
@@ -351,7 +744,7 @@ function within(pts, next, max) {
 var aims = (e) => e.dir !== void 0 && (e.shape === "cone" || e.shape === "line" || e.shape === "cube");
 function controlsOf(e, s, tokenAt, b, px) {
   const c = Math.cos(b.rot), si = Math.sin(b.rot);
-  const at = (lx, ly) => ({ x: b.cx + lx * c - ly * si, y: b.cy + lx * si + ly * c });
+  const at2 = (lx, ly) => ({ x: b.cx + lx * c - ly * si, y: b.cy + lx * si + ly * c });
   const hw = b.w / 2, hh = b.h / 2;
   const h = [];
   const put = (id, p, cursor) => h.push({ id, x: p.x, y: p.y, cursor });
@@ -369,13 +762,13 @@ function controlsOf(e, s, tokenAt, b, px) {
     return { outline: { circle: { cx: b.cx, cy: b.cy, r } }, handles: h, badge: { x: b.cx + r + 50 * px, y: b.cy, text: size(e.size) } };
   }
   if (aims(e)) {
-    const poly2 = e.shape === "cone" ? coneLocal(e, b.w, b.h).map((q) => at(q.x, q.y)) : [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)];
-    put("len", at(hw + 14 * px, 0), "ew-resize");
-    put("turn", at(hw + 46 * px, 0), "grab");
-    const side = at(hw + 14 * px, hh + 30 * px);
+    const poly2 = e.shape === "cone" ? coneLocal(e, b.w, b.h).map((q) => at2(q.x, q.y)) : [at2(-hw, -hh), at2(hw, -hh), at2(hw, hh), at2(-hw, hh)];
+    put("len", at2(hw + 14 * px, 0), "ew-resize");
+    put("turn", at2(hw + 46 * px, 0), "grab");
+    const side = at2(hw + 14 * px, hh + 30 * px);
     return { outline: { poly: poly2, closed: true }, handles: h, badge: { x: side.x, y: side.y, text: size(e.size) } };
   }
-  const poly = [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)];
+  const poly = [at2(-hw, -hh), at2(hw, -hh), at2(hw, hh), at2(-hw, hh)];
   const xs = poly.map((p) => p.x), ys = poly.map((p) => p.y);
   const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys);
   put("turn", { x: b.cx, y: top - 24 * px }, "grab");
@@ -391,7 +784,7 @@ function stepSize(e, by, step = 5) {
 function dragHandle(e, id, p, s, tokenAt, b, snap, corner, px = 0) {
   const ppf = pxPerFoot(s);
   const sq = s.feetPerCell > 0 ? s.feetPerCell : 5;
-  const feet = (px2) => {
+  const feet2 = (px2) => {
     const f = px2 / ppf;
     return Math.max(snap ? sq : sq / 5, snap ? Math.round(f / sq) * sq : Math.round(f * 10 / sq) * sq / 10);
   };
@@ -416,34 +809,34 @@ function dragHandle(e, id, p, s, tokenAt, b, snap, corner, px = 0) {
   }
   if (id === "far" && aims(e)) {
     const r = e.shape === "cube" ? tokenAt?.r ?? s.cell / 2 : 0;
-    e.size = feet(Math.hypot(p.x - place.at.x, p.y - place.at.y) - r);
+    e.size = feet2(Math.hypot(p.x - place.at.x, p.y - place.at.y) - r);
     e.dir = turnStep(dirTo(place.at, p)) - tokRot;
     return;
   }
   if ((id === "n" || id === "s") && e.shape === "line") {
-    e.width = feet(2 * Math.abs(ly));
+    e.width = feet2(2 * Math.abs(ly));
     return;
   }
   if (id === "chev-l" || id === "chev-r") {
     const half2 = Math.abs(p.x - b.cx) - 14 * px;
-    if (e.shape === "cube") e.size = feet(2 * half2);
+    if (e.shape === "cube") e.size = feet2(2 * half2);
     else if (e.shape === "emanation") {
       const f = (half2 - (tokenAt?.r ?? s.cell / 2)) / ppf;
       e.size = Math.max(0, snap ? Math.round(f / sq) * sq : Math.round(f * 10 / sq) * sq / 10);
-    } else e.size = feet(half2);
+    } else e.size = feet2(half2);
     return;
   }
   if (id === "len" && aims(e)) {
     const d = place.dir ?? 0;
     const along = (p.x - place.at.x) * Math.cos(d) + (p.y - place.at.y) * Math.sin(d) - 14 * px;
     const r = e.shape === "cube" ? tokenAt?.r ?? s.cell / 2 : 0;
-    e.size = feet(along - r);
+    e.size = feet2(along - r);
     return;
   }
   const half = id.length === 2 ? Math.max(Math.abs(lx), Math.abs(ly)) : id === "n" || id === "s" ? Math.abs(ly) : Math.abs(lx);
-  if (e.shape === "cube") e.size = feet(2 * half);
-  else if (e.shape === "emanation") e.size = feet(half - (tokenAt?.r ?? s.cell / 2));
-  else e.size = feet(half);
+  if (e.shape === "cube") e.size = feet2(2 * half);
+  else if (e.shape === "emanation") e.size = feet2(half - (tokenAt?.r ?? s.cell / 2));
+  else e.size = feet2(half);
 }
 var dirTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 function snapCorner(p, cell, offset = { x: 0, y: 0 }) {
@@ -816,7 +1209,7 @@ function wallGeo(pts, thick, closed) {
     if (len > 0) segs.push({ a, b, len });
   }
   const total = segs.reduce((t, s) => t + s.len, 0) || 1;
-  const at = (rng) => {
+  const at2 = (rng) => {
     let d = rng() * total;
     for (const s of segs) {
       if (d <= s.len) {
@@ -843,7 +1236,7 @@ function wallGeo(pts, thick, closed) {
       ps.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
     },
     spawn: (rng) => {
-      const { p, n } = at(rng);
+      const { p, n } = at2(rng);
       const off = (rng() - 0.5) * thick * 0.8;
       return { x: p.x + n.x * off, y: p.y + n.y * off };
     },
@@ -2087,10 +2480,10 @@ function matchesFor(spellName, shape, files, limit = 40) {
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const scored = files.map((f) => {
-    const all2 = /* @__PURE__ */ new Set([...f.words, ...f.folderWords]);
+    const all3 = /* @__PURE__ */ new Set([...f.words, ...f.folderWords]);
     const own = new Set(f.words);
     let score = -1, why = "name";
-    if (want.length && want.every((w) => all2.has(w))) {
+    if (want.length && want.every((w) => all3.has(w))) {
       score = 100 + want.filter((w) => own.has(w)).length * 10 - Math.max(0, f.words.length - want.length);
       if (f.video) score += 3;
       if (shape) score += f.words.filter((w) => SHAPE_WORDS[shape].includes(w)).length * 8;
@@ -2131,13 +2524,13 @@ function hintsOf(text, name) {
   return out;
 }
 function defaultFor(name, shape, files, hints = []) {
-  const all2 = matchesFor(name, shape, files, 400);
-  if (all2[0]?.why === "name") return all2[0].file;
+  const all3 = matchesFor(name, shape, files, 400);
+  if (all3[0]?.why === "name") return all3[0].file;
   if (!shape) return null;
   const mine = keyWords(name).filter((w) => w.length >= 3 && !SHAPE_WORDS[shape].includes(w));
   const other = shape === "cone" ? ["line"] : shape === "line" ? ["cone"] : [];
   let best = null, top = 0;
-  for (const m of all2) {
+  for (const m of all3) {
     const words2 = [...m.file.words, ...m.file.folderWords];
     if (other.some((o) => m.file.words.includes(o))) continue;
     const has2 = (h) => words2.some((w) => w.startsWith(h));
@@ -2148,25 +2541,25 @@ function defaultFor(name, shape, files, hints = []) {
     }
   }
   if (best) return best;
-  return shape === "cone" || shape === "line" ? null : all2[0]?.file ?? null;
+  return shape === "cone" || shape === "line" ? null : all3[0]?.file ?? null;
 }
-function coloursOf(file, files, feet = 0) {
+function coloursOf(file, files, feet2 = 0) {
   const byColour = /* @__PURE__ */ new Map();
   for (const f of files) {
     if (f.family !== file.family) continue;
     const c = f.colour || "as made";
     const have = byColour.get(c);
-    if (!have || feet && f.feet && Math.abs(f.feet - feet) < Math.abs((have.feet || 1e9) - feet)) byColour.set(c, f);
+    if (!have || feet2 && f.feet && Math.abs(f.feet - feet2) < Math.abs((have.feet || 1e9) - feet2)) byColour.set(c, f);
   }
   return [...byColour].map(([colour, f]) => ({ colour, file: f })).sort((a, b) => a.colour.localeCompare(b.colour));
 }
-function nearestLength(path, files, feet) {
+function nearestLength(path, files, feet2) {
   const me = files.find((f) => f.path === path);
-  if (!me || !me.feet || !(feet > 0)) return path;
+  if (!me || !me.feet || !(feet2 > 0)) return path;
   let best = me;
   for (const f of files) {
     if (f.family !== me.family || f.colour !== me.colour || !f.feet || f.ext !== me.ext) continue;
-    if (Math.abs(Math.log(f.feet / feet)) < Math.abs(Math.log(best.feet / feet))) best = f;
+    if (Math.abs(Math.log(f.feet / feet2)) < Math.abs(Math.log(best.feet / feet2))) best = f;
   }
   return best.path;
 }
@@ -2176,8 +2569,8 @@ function search(text, files, limit = 60) {
   const seen = /* @__PURE__ */ new Set();
   const out = [];
   for (const f of files) {
-    const all2 = [...f.words, ...f.folderWords, ...f.colour.split(" ")];
-    if (!want.every((w) => all2.some((a) => a.startsWith(w)))) continue;
+    const all3 = [...f.words, ...f.folderWords, ...f.colour.split(" ")];
+    if (!want.every((w) => all3.some((a) => a.startsWith(w)))) continue;
     if (seen.has(f.family)) continue;
     seen.add(f.family);
     out.push(f);
@@ -2268,6 +2661,212 @@ async function fetchAll(app, root, progress, stopped) {
   return { done, failed, total };
 }
 
+// src/blfx.ts
+var import_obsidian3 = require("obsidian");
+
+// src/blfx-list.json
+var blfx_list_default = { sha: "ce4f413b4ee62e019433005b29bd860c7e77a678", files: [["artwork/01-weapon/arrow/Blood_Arrow_1_05ft_600x400.webm", 32631], ["artwork/01-weapon/arrow/Blood_Arrow_1_15ft_1000x400.webm", 42215], ["artwork/01-weapon/arrow/Blood_Arrow_1_30ft_1600x400.webm", 54519], ["artwork/01-weapon/arrow/Blood_Arrow_1_60ft_2800x400.webm", 80006], ["artwork/01-weapon/arrow/Blood_Arrow_1_90ft_4000x400.webm", 103117], ["artwork/01-weapon/arrow/Vortex_Arrow_1_05ft_600x400.webm", 89459], ["artwork/01-weapon/arrow/Vortex_Arrow_1_15ft_1000x400.webm", 108346], ["artwork/01-weapon/arrow/Vortex_Arrow_1_30ft_1600x400.webm", 151151], ["artwork/01-weapon/arrow/Vortex_Arrow_1_60ft_2800x400.webm", 208157], ["artwork/01-weapon/arrow/Vortex_Arrow_1_90ft_4000x400.webm", 250436], ["artwork/01-weapon/bow/Bloodseekers_Vengence_Drawing_1_1500x1200.webm", 1612838], ["artwork/01-weapon/bow/Void_Vortex_Drawing_1_1500x1200.webm", 1183564], ["artwork/01-weapon/bow/Void_Vortex_Drawing_2_1500x1200.webm", 718647], ["artwork/01-weapon/flail/toyama-madness-attack.webm", 929876], ["artwork/01-weapon/greataxe/Colossus_Cleaver_1_ATTACK_1_5ft_1200x1200.webm", 993296], ["artwork/01-weapon/greatclub/Greatclub_1_ATTACK_1_TRAIL_1_1200x1200_5ft.webm", 530723], ["artwork/01-weapon/greatsword/Queens_Burden_ATTACK_1_TRAIL_1_1200x1200.webm", 851651], ["artwork/01-weapon/halberd/Yarte_Pora_ATTACK_1_TRAIL_1_1200x1200.webm", 882258], ["artwork/01-weapon/rapier/Silent_Weaver_ATTACK_1_TRAIL_1_2400x1600.webm", 626248], ["artwork/01-weapon/spear/Flintfang_Spear_ATTACK_1_5ft_1200x1200.webm", 323719], ["artwork/01-weapon/spear/Flintfang_Spear_RANGE_15ft_1000x400.webm", 471977], ["artwork/01-weapon/spear/Flintfang_Spear_RANGE_20ft_1400x400.webm", 447392], ["artwork/01-weapon/spear/Flintfang_Spear_RANGE_30ft_1600x400.webm", 428569], ["artwork/01-weapon/spear/Flintfang_Spear_RANGE_60ft_2800x400.webm", 450220], ["artwork/01-weapon/spear/Flintfang_Spear_RANGE_90ft_4000x400.webm", 492589], ["artwork/02-equipment/chain/Chain_1_Line_1_METAL_1200x100.webm", 605832], ["artwork/02-equipment/chain/Chain_3_Round_1_METAL_1200x1200.webm", 1261871], ["artwork/02-equipment/coin/Coin_1_Flip_Front_GOLD_1200x1200.webm", 1047478], ["artwork/02-equipment/glove/Glove_of_Healing_Slap_Trail_ATTACK_1_800x800.webm", 1785520], ["artwork/02-equipment/helm/Pyro_Head_Rotate_45degrees_1200x1200.webm", 1335562], ["artwork/05-spell/homebrew/air/Dust_1_Burst_1_Snipe_1_WHITE_RANGE_05ft_600x400.webm", 522699], ["artwork/05-spell/homebrew/air/Dust_1_Burst_1_Snipe_1_WHITE_RANGE_15ft_1000x400.webm", 861159], ["artwork/05-spell/homebrew/air/Dust_1_Burst_1_Snipe_1_WHITE_RANGE_30ft_1600x400.webm", 785640], ["artwork/05-spell/homebrew/air/Dust_1_Burst_1_Snipe_1_WHITE_RANGE_60ft_2800x400.webm", 751040], ["artwork/05-spell/homebrew/air/Dust_1_Burst_1_Snipe_1_WHITE_RANGE_90ft_4000x400.webm", 688231], ["artwork/05-spell/homebrew/air/Vortex_Hole_1_BLUE_PURPLE_1200x1200.webm", 1975085], ["artwork/05-spell/homebrew/arcane/arm/Hand_1_Push_1_BLUE_1200x1200.webm", 386812], ["artwork/05-spell/homebrew/arcane/arrow/Arrow_Arcane_Shot_Blue_1_05ft_600x400.webm", 77687], ["artwork/05-spell/homebrew/arcane/arrow/Arrow_Arcane_Shot_Blue_1_15ft_1000x400.webm", 78569], ["artwork/05-spell/homebrew/arcane/arrow/Arrow_Arcane_Shot_Blue_1_30ft_1600x400.webm", 95845], ["artwork/05-spell/homebrew/arcane/arrow/Arrow_Arcane_Shot_Blue_1_60ft_2800x400.webm", 124381], ["artwork/05-spell/homebrew/arcane/arrow/Arrow_Arcane_Shot_Blue_1_90ft_4000x400.webm", 141080], ["artwork/05-spell/homebrew/arcane/bow/Bow_Arrow_Drawing_Blue_1_1500x1200.webm", 844846], ["artwork/05-spell/homebrew/arcane/sword/Mindflame_Incision_ATTACK_1_1200x1200.webm", 1317370], ["artwork/05-spell/homebrew/cast/Bubble_1_Fire_Explosion_Front_RED_ORANGE_1200x1200.webm", 331572], ["artwork/05-spell/homebrew/cast/Bubble_1_Fire_Explosion_Under_RED_ORANGE_1200x1200.webm", 57574], ["artwork/05-spell/homebrew/cast/Energy_1_Wipe_1_Radial_1_Smoke_1_ORANGE_1200x1200.webm", 250189], ["artwork/05-spell/homebrew/cast/Spell_Cast_1_CIRCLES_1_BLUE_1_1200x1200.webm", 246469], ["artwork/05-spell/homebrew/cast/Spell_Cast_2_Fire_1_ORANGE_1200x1200.webm", 952167], ["artwork/05-spell/homebrew/fire/Beam_1_YELLOW_RANGE_05ft_600x400.webm", 436639], ["artwork/05-spell/homebrew/fire/Beam_1_YELLOW_RANGE_15ft_1000x400.webm", 437146], ["artwork/05-spell/homebrew/fire/Beam_1_YELLOW_RANGE_30ft_1600x400.webm", 425110], ["artwork/05-spell/homebrew/fire/Beam_1_YELLOW_RANGE_60ft_2800x400.webm", 415489], ["artwork/05-spell/homebrew/fire/Beam_1_YELLOW_RANGE_90ft_4000x400.webm", 401561], ["artwork/05-spell/homebrew/fire/Breath_Weapon_1_Fire_CARTOON_ORANGE_1200x1200.webm", 200971], ["artwork/05-spell/homebrew/fire/EmberGaze_Ray_1_YELLOW_RANGE_05ft_600x400.webm", 213312], ["artwork/05-spell/homebrew/fire/EmberGaze_Ray_1_YELLOW_RANGE_15ft_1000x400.webm", 251714], ["artwork/05-spell/homebrew/fire/EmberGaze_Ray_1_YELLOW_RANGE_30ft_1600x400.webm", 301390], ["artwork/05-spell/homebrew/fire/EmberGaze_Ray_1_YELLOW_RANGE_60ft_2800x400.webm", 418480], ["artwork/05-spell/homebrew/fire/EmberGaze_Ray_1_YELLOW_RANGE_90ft_4000x400.webm", 512041], ["artwork/05-spell/homebrew/fire/FlameShield_1_ORANGE_LOOP_1200x1200.webm", 351737], ["artwork/05-spell/homebrew/fire/GroundFlames_1_ORANGE_LOOP_1200x1200.webm", 1328261], ["artwork/05-spell/homebrew/fire/Pyrobast_1_ORANGE_RANGE_05ft_600x400.webm", 341211], ["artwork/05-spell/homebrew/fire/Pyrobast_1_ORANGE_RANGE_15ft_1000x400.webm", 376838], ["artwork/05-spell/homebrew/fire/Pyrobast_1_ORANGE_RANGE_30ft_1600x400.webm", 354838], ["artwork/05-spell/homebrew/fire/Pyrobast_1_ORANGE_RANGE_60ft_2800x400.webm", 386175], ["artwork/05-spell/homebrew/fire/Pyrobast_1_ORANGE_RANGE_90ft_4000x400.webm", 409470], ["artwork/05-spell/homebrew/fire/Shockwave_1_Fire_1_ORANGE_1200x1200.webm", 1266755], ["artwork/05-spell/homebrew/fire/Tornado_1_Fire_Spin_Clockwise_CARTOON_LOOP_1200x1200.webm", 2911707], ["artwork/05-spell/homebrew/heal/Heal_1_BLUE_GREEN_1200x1200.webm", 463563], ["artwork/05-spell/homebrew/hypnotic/Range_Intro_Beam_Hypnotic_Purple_01_05ft_600x400.webm", 195138], ["artwork/05-spell/homebrew/hypnotic/Range_Intro_Beam_Hypnotic_Purple_01_15ft_1000x400.webm", 230737], ["artwork/05-spell/homebrew/hypnotic/Range_Intro_Beam_Hypnotic_Purple_01_30ft_1600x400.webm", 234271], ["artwork/05-spell/homebrew/hypnotic/Range_Intro_Beam_Hypnotic_Purple_01_60ft_2800x400.webm", 233218], ["artwork/05-spell/homebrew/hypnotic/Range_Intro_Beam_Hypnotic_Purple_01_90ft_4000x400.webm", 251008], ["artwork/05-spell/homebrew/hypnotic/Range_Loop_Beam_Hypnotic_Purple_01_05ft_600x400.webm", 1062386], ["artwork/05-spell/homebrew/hypnotic/Range_Loop_Beam_Hypnotic_Purple_01_15ft_1000x400.webm", 1238532], ["artwork/05-spell/homebrew/hypnotic/Range_Loop_Beam_Hypnotic_Purple_01_30ft_1600x400.webm", 1159640], ["artwork/05-spell/homebrew/hypnotic/Range_Loop_Beam_Hypnotic_Purple_01_60ft_2800x400.webm", 1238403], ["artwork/05-spell/homebrew/hypnotic/Range_Loop_Beam_Hypnotic_Purple_01_90ft_4000x400.webm", 1223861], ["artwork/05-spell/homebrew/hypnotic/Spiral_Hypnotic_Purple_01_1200x1200.webm", 932357], ["artwork/05-spell/homebrew/impact/Explosion_2_Radial_PURPLE_1200x1200.webm", 423971], ["artwork/05-spell/homebrew/lightning/Radial_Lightning_Shock_01_1200x1200.webm", 2457771], ["artwork/05-spell/homebrew/shock/Blood_1_Splatter_1_1200x1200.webm", 813362], ["artwork/05-spell/homebrew/shock/Crack_1_CIRCULAR_1_ORANGE_1200x1200.webm", 912530], ["artwork/05-spell/homebrew/shock/Crack_1_LINE_1_ORANGE_1200x800.webm", 827780], ["artwork/05-spell/homebrew/shock/GroundCrack_1_ORANGE_1200x1200.webm", 1323421], ["artwork/05-spell/homebrew/shock/Hole_1_Dust_1_1200x1200.webm", 1537929], ["artwork/05-spell/homebrew/shock/Wave_1_Radial_1_WHITE_1200x1200.webm", 479122], ["artwork/05-spell/level3/fireaball/Fireball_1_CARTOON_EXPLOSION_ORANGE_1200x1200.webm", 3041060], ["artwork/05-spell/level4/wallOfFire/Firewall_1_CARTOON_ORANGE_LOOP_1200x600.webm", 1751822], ["artwork/06-ability/grow/Tail_1_Fox_1_BROWN_1200x1200.webm", 558148], ["artwork/06-ability/madness/toyama-head-laughter.webm", 808954], ["artwork/07-steampunk/clock/Clockwork_Blades_1_1200x1200.webm", 939786], ["artwork/07-steampunk/clock/Clockwork_Gears_1_1200x1200.webm", 1537161], ["artwork/07-steampunk/clock/Clockwork_Heart_Shell_1_1200x1200.webm", 1331370], ["artwork/08-misc/droplet/Blood_1_Bubbles_1_1200x1200.webm", 50834], ["artwork/08-misc/fire/Frame_1_Border_1_Fire_ORANGE_1200x1200.webm", 1710222], ["artwork/08-misc/flare/Flare_1_RED_1_1200x1200.webm", 130503], ["artwork/08-misc/flare/Star_1_Flare_1_BLUE_1_1200x1200.webm", 476532]] };
+
+// src/blfxPick.ts
+var BLFX_SHA = blfx_list_default.sha;
+var all2 = null;
+function blfxFiles() {
+  if (all2) return all2;
+  const list = blfx_list_default.files;
+  return all2 = list.map(([rel2, bytes]) => ({ rel: String(rel2), bytes: Number(bytes) || 0 })).filter((f) => indexFile(f.rel));
+}
+var S = "artwork/05-spell/";
+var BY_NAME = {
+  "fireball": `${S}level3/fireaball/Fireball_1_CARTOON_EXPLOSION`,
+  "wall of fire": `${S}level4/wallOfFire/Firewall_1_CARTOON`,
+  "scorching ray": `${S}homebrew/fire/EmberGaze_Ray_1`,
+  "fire bolt": `${S}homebrew/fire/Pyrobast_1`,
+  "burning hands": `${S}homebrew/fire/Breath_Weapon_1_Fire`,
+  "fire shield": `${S}homebrew/fire/FlameShield_1`,
+  "create bonfire": `${S}homebrew/fire/GroundFlames_1`,
+  "hypnotic pattern": `${S}homebrew/hypnotic/Spiral_Hypnotic_Purple`,
+  "cure wounds": `${S}homebrew/heal/Heal_1`,
+  "healing word": `${S}homebrew/heal/Heal_1`,
+  "mass cure wounds": `${S}homebrew/heal/Heal_1`,
+  "mass healing word": `${S}homebrew/heal/Heal_1`,
+  "heal": `${S}homebrew/heal/Heal_1`,
+  "mass heal": `${S}homebrew/heal/Heal_1`,
+  "prayer of healing": `${S}homebrew/heal/Heal_1`,
+  "thunderwave": `${S}homebrew/shock/Wave_1_Radial`,
+  "earthquake": `${S}homebrew/shock/GroundCrack_1`,
+  "shocking grasp": `${S}homebrew/lightning/Radial_Lightning_Shock`,
+  "arcane hand": `${S}homebrew/arcane/arm/Hand_1_Push`,
+  "bigby's hand": `${S}homebrew/arcane/arm/Hand_1_Push`
+};
+var kindOf = (a) => {
+  if (!a) return "burst";
+  if (a.target === "bolt") return "bolt";
+  if (a.target === "on") return "on";
+  if (a.shape === "cone") return "cone";
+  if (a.shape === "wall") return "wall";
+  if (a.shape === "line") return "line";
+  if (a.shape === "emanation" || a.from === "caster") return a.lasting ? "aura" : "ring";
+  if (a.lasting) return "zone";
+  return a.shape === "cube" ? "square" : "burst";
+};
+function at(prefix, files) {
+  const p = "/" + prefix.toLowerCase();
+  const found = files.filter((f) => ("/" + f.path.toLowerCase()).includes(p));
+  return found.find((f) => /_30ft_/i.test(f.path)) ?? found[0] ?? null;
+}
+function dealt(text) {
+  const out = [];
+  const plain = text.split(/(?<=[.!?])\s+/).filter((x) => !/\b(?:extra|additional)\b[^.]{0,60}\bdamage\b|\bmishaps?\b|\boccupied\b|\bwould arrive\b|\b(?:set on fire|catch(?:es)? fire|ignite[sd]?|burn(?:s|ed)? away)\b/i.test(x)).join(" ");
+  text = plain;
+  const re = /\b(?:\d+d\d+|\d+)\)?(?:\s*[+−-]\s*\d+)?(?:\s*\+\s*your [a-z ]{3,30}?modifier)?\s+(?:persistent\s+)?([a-z]+)\s+damage\b/gi;
+  for (let m; m = re.exec(text); ) {
+    const w = m[1].toLowerCase();
+    const el = w === "bleed" ? "bleed" : KINDS[w];
+    if (el && !out.includes(el)) out.push(el);
+  }
+  return out;
+}
+var DOES = [
+  // laughter, madness
+  [(n, t) => /\blaugh|\bmadness\b|\binsanity\b/i.test(n) || /\bfalls? (?:prone )?(?:into fits of|laughing)\b|\buncontrollabl[ey] laugh/i.test(t), "artwork/06-ability/madness/"],
+  // a charm, a trance (charmed, fascinated, hypnotised)
+  [(n, t, kind) => kind !== "bolt" && (/\bhypno|\bmesmer|\bfascinat|\benthrall|\bcharm\b/i.test(n) || /\b(?:has|have|is|are|be|becomes?) (?:the )?(?:charmed|fascinated)\b|\b(?:charmed|fascinated) condition\b/i.test(t.split(/(?<=[.!?])\s+/).filter((x) => !/\b(?:isn['’]t|aren['’]t|can['’]?t|cannot|not|immun\w*|ends?|suppress\w*|advantage|protect\w*|free[sd]?)\b/i.test(x)).join(" "))), `${S}homebrew/hypnotic/Spiral_Hypnotic_Purple`],
+  // pulled in, gravity, a void that swallows
+  [(n, t, kind) => kind !== "bolt" && kind !== "line" && (/\bgravit|\bvortex\b|\bblack hole\b|\bsingularity\b|\bimplosion\b/i.test(n) || /\bpulled? (?:up to )?\d+ (?:feet|ft)\.? (?:toward|towards)\b|\bpulls? (?:each|every|the) [^.]{0,30}\btoward/i.test(t)), `${S}homebrew/air/Vortex_Hole`],
+  // a fire whirlwind
+  [(n, t, _k, hurts) => hurts[0] === "fire" && /\bwhirl|\btornado|\bcyclone|\bfire ?storm|\bvortex\b/i.test(`${n} ${t.slice(0, 200)}`), `${S}homebrew/fire/Tornado_1_Fire`],
+  // bleeding (Pathfinder's persistent bleed), blood
+  [(n, _t, _k, hurts) => hurts.includes("bleed") || /\bblood|\bhemorrh|\bhaemorrh|\bexsanguin/i.test(n), `${S}homebrew/shock/Blood_1_Splatter`],
+  // the ground: cracked, shaken, split; a pit
+  [(n, t, kind) => kind !== "bolt" && kind !== "on" && (/\bpit\b|\bsinkhole\b|\bhole\b/i.test(n) || /\b(?:creates?|opens?) (?:a|an) [^.]{0,20}\b(?:pit|hole|sinkhole)\b/i.test(t)), `${S}homebrew/shock/Hole_1_Dust`],
+  [(n, t, kind) => kind === "line" && (/\bfissure|\bcrack|\brift\b|\bquake|\btremor|\bearth/i.test(n) || /\bthe ground (?:splits|cracks|tears)\b/i.test(t)), `${S}homebrew/shock/Crack_1_LINE`],
+  [(n, t, kind) => kind !== "bolt" && kind !== "on" && (/\bquake|\btremor|\bfissure|\bshatter(?:ed)? (?:the )?ground|\bseism|\bground ?(?:slam|pound|crack)|\bstomp\b|\bearth ?(?:shake|ripple)/i.test(n) || /\bthe ground (?:shakes|trembles|heaves|ruptures|cracks|splits)\b|\bfissures? (?:opens?|open up)\b/i.test(t)), `${S}homebrew/shock/GroundCrack_1`],
+  // pushed by a force (a hand, a shove of magic)
+  [(n, t, kind, hurts) => (kind === "on" || kind === "bolt") && (/\bhand\b|\bshove|\brepuls|\bpush/i.test(n) || /\bpushed? (?:up to )?\d+ (?:feet|ft)/i.test(t) && (!hurts.length || hurts[0] === "force")), `${S}homebrew/arcane/arm/Hand_1_Push`],
+  // bound in chains
+  [(n, t) => /\bchain(?:s|ed)?\b|\bshackle|\bmanacle/i.test(n) && /\brestrained\b|\bbound\b|\bimmobili[sz]ed\b|\bgrappled\b/i.test(t), "artwork/02-equipment/chain/Chain_3_Round"],
+  // wind, a gust (shot at one creature)
+  [(n, t, kind) => kind === "bolt" && /\bwind\b|\bgust\b|\bair\b|\bgale\b|\bzephyr\b/i.test(`${n} ${t.slice(0, 160)}`), `${S}homebrew/air/Dust_1_Burst`],
+  // a magic arrow, dart or missile of force
+  [(n, _t, kind, hurts) => kind === "bolt" && hurts[0] === "force" && /\barrow|\bmissile|\bdart|\bbolt|\bshard|\bspear/i.test(n), `${S}homebrew/arcane/arrow/Arrow_Arcane_Shot_Blue`],
+  // a conjured blade of force, thought or light, swung at one creature
+  [(n, _t, kind, hurts) => (kind === "on" || kind === "bolt") && /\bblade|\bsword|\bweapon|\bscythe|\bedge\b/i.test(n) && ["force", "psychic", "radiant"].includes(hurts[0] ?? ""), `${S}homebrew/arcane/sword/Mindflame_Incision`],
+  // a burst of light (radiant, or a flash that blinds)
+  [(n, t, kind, hurts) => (kind === "burst" || kind === "ring" || kind === "on" || kind === "square") && (hurts[0] === "radiant" || (/\bflash|\bflare|\bdazzl|\bblind|\bsun ?burst|\bstarburst/i.test(n) || /\bflash(?:es)? of (?:bright |brilliant |blinding )?light\b/i.test(t)) && /\bblinded\b/i.test(t)), "artwork/08-misc/flare/Star_1_Flare"]
+];
+var BY_ELEMENT = {
+  // (burst, square: instant; zone: an area that lasts; aura: one round its caster that lasts; ring: one round its caster at once)
+  fire: { burst: `${S}level3/fireaball/Fireball_1_CARTOON_EXPLOSION`, square: `${S}level3/fireaball/Fireball_1_CARTOON_EXPLOSION`, zone: `${S}homebrew/fire/GroundFlames_1`, ring: `${S}homebrew/fire/Shockwave_1_Fire`, aura: `${S}homebrew/fire/FlameShield_1`, cone: `${S}homebrew/fire/Breath_Weapon_1_Fire`, bolt: `${S}homebrew/fire/Pyrobast_1`, line: `${S}homebrew/fire/Beam_1_YELLOW`, wall: `${S}level4/wallOfFire/Firewall_1_CARTOON`, on: "artwork/05-spell/homebrew/cast/Bubble_1_Fire_Explosion_Front" },
+  lightning: { burst: `${S}homebrew/lightning/Radial_Lightning_Shock`, zone: `${S}homebrew/lightning/Radial_Lightning_Shock`, ring: `${S}homebrew/lightning/Radial_Lightning_Shock`, aura: `${S}homebrew/lightning/Radial_Lightning_Shock`, on: `${S}homebrew/lightning/Radial_Lightning_Shock` },
+  thunder: { burst: `${S}homebrew/shock/Wave_1_Radial`, square: `${S}homebrew/shock/Wave_1_Radial`, ring: `${S}homebrew/shock/Wave_1_Radial`, aura: `${S}homebrew/shock/Wave_1_Radial`, on: `${S}homebrew/shock/Wave_1_Radial` },
+  force: { burst: `${S}homebrew/impact/Explosion_2_Radial_PURPLE`, square: `${S}homebrew/impact/Explosion_2_Radial_PURPLE`, bolt: `${S}homebrew/arcane/arrow/Arrow_Arcane_Shot_Blue`, ring: `${S}homebrew/impact/Explosion_2_Radial_PURPLE`, on: `${S}homebrew/impact/Explosion_2_Radial_PURPLE` },
+  psychic: { burst: `${S}homebrew/impact/Explosion_2_Radial_PURPLE`, ring: `${S}homebrew/impact/Explosion_2_Radial_PURPLE`, on: `${S}homebrew/impact/Explosion_2_Radial_PURPLE`, bolt: `${S}homebrew/hypnotic/Range_Intro_Beam_Hypnotic`, line: `${S}homebrew/hypnotic/Range_Intro_Beam_Hypnotic` },
+  radiant: { bolt: `${S}homebrew/fire/Beam_1_YELLOW`, line: `${S}homebrew/fire/Beam_1_YELLOW`, burst: "artwork/08-misc/flare/Star_1_Flare", ring: "artwork/08-misc/flare/Star_1_Flare", on: "artwork/08-misc/flare/Star_1_Flare" }
+};
+var HEAL = `${S}homebrew/heal/Heal_1`;
+function blfxSpell(name, text, area, files) {
+  const n = name.toLowerCase().replace(/^.*?:\s*/, "").trim();
+  const own = BY_NAME[n] ?? BY_NAME[n.replace(/^[a-z]+'s /, "")];
+  if (own) {
+    const f = at(own, files);
+    if (f) return f;
+  }
+  const t = (text ?? "").replace(/\s+/g, " ");
+  const hurts = dealt(t);
+  if (!hurts.length && /\bregains?\b[^.]{0,60}?\b(?:\d+d\d+|\d+)\b[^.]{0,40}?\bhit points?\b|\bregains? (?:a number of )?hit points? equal to\b/i.test(t)) {
+    const f = at(HEAL, files);
+    if (f) return f;
+  }
+  if (!area) return null;
+  const kind = kindOf(area);
+  for (const [does, p2] of DOES) if (does(name, t, kind, hurts)) {
+    const f = at(p2, files);
+    if (f) return f;
+  }
+  const els = hurts.length ? hurts : elementsOf(name, "");
+  const first = els[0];
+  const p = first ? BY_ELEMENT[first]?.[kind] : void 0;
+  if (p) {
+    const f = at(p, files);
+    if (f) return f;
+  }
+  return null;
+}
+var WEAPONS = [
+  [/\b(?:long|short)?bows?\b|\barrows?\b|\bcrossbow\b/, { ranged: "artwork/01-weapon/arrow/Vortex_Arrow_1" }],
+  [/\bspears?\b|\bjavelins?\b|\btrident\b|\bpike\b/, { melee: "artwork/01-weapon/spear/Flintfang_Spear_ATTACK", ranged: "artwork/01-weapon/spear/Flintfang_Spear_RANGE" }],
+  [/\bflail\b|\bmorningstar\b/, { melee: "artwork/01-weapon/flail/" }],
+  [/\bgreataxe\b|\bbattleaxe\b|\baxe\b/, { melee: "artwork/01-weapon/greataxe/" }],
+  [/\bgreatclub\b|\bclub\b|\bmaul\b|\bwarhammer\b/, { melee: "artwork/01-weapon/greatclub/" }],
+  [/\bgreatsword\b|\blongsword\b/, { melee: "artwork/01-weapon/greatsword/" }],
+  [/\bhalberd\b|\bglaive\b/, { melee: "artwork/01-weapon/halberd/" }],
+  [/\brapier\b|\bshortsword\b|\bscimitar\b/, { melee: "artwork/01-weapon/rapier/" }]
+];
+function blfxAttack(name, text, ranged, files) {
+  const lead = (/^[\s*_]*([^:]{1,60}?)[\s*_]*:/.exec(text)?.[1] ?? "").toLowerCase();
+  for (const said of [lead, name.toLowerCase()]) {
+    if (!said) continue;
+    for (const [re, w] of WEAPONS) {
+      if (!re.test(said)) continue;
+      const p = ranged ? w.ranged : w.melee;
+      if (p) {
+        const f = at(p, files);
+        if (f) return f;
+      }
+    }
+  }
+  return null;
+}
+
+// src/blfx.ts
+var REPO2 = "boss-loot/boss-loot-assets-free";
+var raw2 = (rel2) => `https://raw.githubusercontent.com/${REPO2}/${BLFX_SHA}/${rel2.split("/").map(encodeURIComponent).join("/")}`;
+var BLFX_CREDIT = `# Boss Loot FX animations
+
+These animations are from **Boss Loot FX Assets** (free pack), by the Boss Loot team (quantiq, razvani and others),
+used in Combat+ with the Boss Loot team's permission.
+
+- Source: https://github.com/${REPO2}
+- Licence: "License for Boss Loot FX Assets", https://github.com/${REPO2}/blob/main/LICENSE
+- Support them and get the premium pack: https://www.patreon.com/BossLoot
+
+Downloaded by Combat+ for Atlas VTT, unchanged. Not made or endorsed by the Boss Loot team.
+`;
+async function folderFor2(app, path) {
+  const parts = path.split("/").slice(0, -1);
+  for (let i = 1; i <= parts.length; i++) {
+    const p = parts.slice(0, i).join("/");
+    if (!app.vault.getAbstractFileByPath(p)) {
+      try {
+        await app.vault.createFolder(p);
+      } catch {
+      }
+    }
+  }
+}
+async function writeBlfxCredit(app, root) {
+  const p = `${root}/BLFX credit and licence.md`;
+  if (app.vault.getAbstractFileByPath(p)) return;
+  await folderFor2(app, p);
+  try {
+    await app.vault.create(p, BLFX_CREDIT);
+  } catch {
+  }
+}
+async function fetchBlfx(app, root, rel2) {
+  const path = `${root}/${rel2}`;
+  if (app.vault.getAbstractFileByPath(path) instanceof import_obsidian3.TFile) return path;
+  const res = await (0, import_obsidian3.requestUrl)({ url: raw2(rel2), method: "GET", throw: false });
+  if (res.status !== 200 || !res.arrayBuffer || res.arrayBuffer.byteLength < 64) throw new Error(`BLFX said ${res.status} for ${rel2.split("/").pop()}`);
+  await folderFor2(app, path);
+  if (!app.vault.getAbstractFileByPath(path)) await app.vault.createBinary(path, res.arrayBuffer);
+  await writeBlfxCredit(app, root);
+  return path;
+}
+function blfxMissing(app, root) {
+  return blfxFiles().filter((f) => !(app.vault.getAbstractFileByPath(`${root}/${f.rel}`) instanceof import_obsidian3.TFile));
+}
+
 // src/trim.ts
 var hasReach = (t) => !!t && t.length > 4;
 var SIDE = 160;
@@ -2321,10 +2920,10 @@ async function measureArt(data, path) {
       }), 8e3);
       const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 1;
       for (let i = 0; i < 9; i++) {
-        const at = d * (0.04 + 0.92 * i / 8);
+        const at2 = d * (0.04 + 0.92 * i / 8);
         await within2(new Promise((ok) => {
           v.onseeked = () => ok();
-          v.currentTime = at;
+          v.currentTime = at2;
         }), 4e3);
         look(v, v.videoWidth, v.videoHeight);
       }
@@ -2384,18 +2983,18 @@ var ABILITY_NAMES = {
 var ABILITY_LABEL = { str: "Str", dex: "Dex", con: "Con", int: "Int", wis: "Wis", cha: "Cha" };
 var AFFINITY_TYPES = ["acid", "cold", "fire", "lightning", "poison"];
 var DRAGON_TYPES = { black: "acid", copper: "acid", blue: "lightning", bronze: "lightning", brass: "fire", gold: "fire", red: "fire", green: "poison", silver: "cold", white: "cold" };
-function bonusesOf(all2) {
+function bonusesOf(all3) {
   const out = [];
-  const ag = /Agonizing Blast(?:\s*\(([^)]+)\))?/i.exec(all2);
+  const ag = /Agonizing Blast(?:\s*\(([^)]+)\))?/i.exec(all3);
   if (ag) out.push({ name: "Agonizing Blast", ability: "cha", spells: [(ag[1] && !/^\d|\/|day|rest/i.test(ag[1]) ? ag[1] : "Eldritch Blast").trim().toLowerCase()] });
-  if (/Empowered Evocation/i.test(all2)) out.push({ name: "Empowered Evocation", ability: "int", school: "evocation" });
-  if (/Elemental Affinity/i.test(all2)) {
-    const said = new RegExp(String.raw`(?:Elemental Affinity|Draconic (?:Ancestry|Sorcery|Bloodline|Ancestor))[^.\n]{0,60}?\b(acid|cold|fire|lightning|poison|black|copper|blue|bronze|brass|gold|red|green|silver|white)\b`, "i").exec(all2);
+  if (/Empowered Evocation/i.test(all3)) out.push({ name: "Empowered Evocation", ability: "int", school: "evocation" });
+  if (/Elemental Affinity/i.test(all3)) {
+    const said = new RegExp(String.raw`(?:Elemental Affinity|Draconic (?:Ancestry|Sorcery|Bloodline|Ancestor))[^.\n]{0,60}?\b(acid|cold|fire|lightning|poison|black|copper|blue|bronze|brass|gold|red|green|silver|white)\b`, "i").exec(all3);
     const w = said?.[1].toLowerCase();
     const type = w ? DRAGON_TYPES[w] ?? w : void 0;
     out.push({ name: "Elemental Affinity", ability: "cha", ...type ? { type } : { choose: AFFINITY_TYPES } });
   }
-  if (/Potent Spellcasting/i.test(all2)) out.push({ name: "Potent Spellcasting", ability: "wis", cantrip: true });
+  if (/Potent Spellcasting/i.test(all3)) out.push({ name: "Potent Spellcasting", ability: "wis", cantrip: true });
   return out;
 }
 var schoolName = (v) => {
@@ -2477,18 +3076,18 @@ function rollSpecOf(text) {
     if (!dice || type === "extra" || type === "additional") continue;
     if (damage.some((d) => d.dice === dice && d.type === type)) continue;
     if (damage.length) {
-      const at = m2.index ?? 0;
-      const from = t.lastIndexOf(". ", at) + 1, to = t.indexOf(". ", at);
+      const at2 = m2.index ?? 0;
+      const from = t.lastIndexOf(". ", at2) + 1, to = t.indexOf(". ", at2);
       const sentence = t.slice(from, to < 0 ? void 0 : to);
       if (/\binstead\b/i.test(sentence) && /missing any of its hit points|isn't at (?:its )?full|is damaged/i.test(sentence)) {
         hurt = { dice, type };
         continue;
       }
       if (firstAt < from) continue;
-      const between = t.slice(lastEnd, at);
+      const between = t.slice(lastEnd, at2);
       if (/\bor\b/i.test(between) && !/\b(?:plus|and)\b/i.test(between)) continue;
       if (/\binstead\b/i.test(between)) continue;
-      if (/^\s*(?:at the (?:end|start) of (?:its|their|your|the target's) next turn|later|on (?:its|each of its|your) (?:next|subsequent) turns?)/i.test(t.slice(at + m2[0].length))) continue;
+      if (/^\s*(?:at the (?:end|start) of (?:its|their|your|the target's) next turn|later|on (?:its|each of its|your) (?:next|subsequent) turns?)/i.test(t.slice(at2 + m2[0].length))) continue;
     } else firstAt = m2.index ?? 0;
     lastEnd = (m2.index ?? 0) + m2[0].length;
     damage.push({ dice, type });
@@ -2583,6 +3182,19 @@ function rollSpecOf(text) {
       spec.kind = "heal";
       damage.push({ dice: clean(h[1]), type: "" });
       if (h[2]) spec.healMod = true;
+      if (new RegExp(String.raw`(?:\+|plus)\s*(?:your|its|their)\s+(?:[A-Za-z]+\s+)?level\b`, "i").test(t.slice(h.index, h.index + h[0].length + 40))) spec.healLevel = true;
+      return spec;
+    }
+    const sb = /\bregains? (?:a number of )?(?:Hit Points equal to )?(\d+)\s*\(\s*(\d+d\d+(?:\s*[+−–-]\s*\d+)?)\s*\)(?: Hit Points)?/i.exec(t);
+    if (sb) {
+      spec.kind = "heal";
+      damage.push({ dice: clean(sb[2]), type: "" });
+      return spec;
+    }
+    const flat = /\bregains? (\d+) Hit Points?\b/i.exec(t);
+    if (flat && Number(flat[1]) > 0) {
+      spec.kind = "heal";
+      damage.push({ dice: flat[1], type: "" });
       return spec;
     }
   }
@@ -2616,6 +3228,16 @@ function damageAt(spec, level, slot) {
   const plus = /([+-]\d+)$/.exec(first.dice)?.[1] ?? "";
   return [{ dice: dice + plus, type: first.type }, ...spec.damage.slice(1)];
 }
+var thrower = null;
+function withThrower(f, run) {
+  const was = thrower;
+  thrower = f;
+  try {
+    return run();
+  } finally {
+    thrower = was;
+  }
+}
 function die(sides, random = defaultRandom) {
   return Math.min(sides, Math.floor(random() * sides) + 1);
 }
@@ -2628,13 +3250,18 @@ function defaultRandom() {
   }
   return Math.random();
 }
-function rollDice(formula, crit = false, random) {
+function rollDice(formula, crit = false, random, kind = "damage") {
   const m = /^(\d+)d(\d+)([+-]\d+)?$/.exec(clean(formula));
   if (!m) {
     const n = Number(formula) || 0;
     return { total: n, dice: [], text: String(n) };
   }
   const count2 = Number(m[1]) * (crit ? 2 : 1), sides = Number(m[2]), plus = Number(m[3] ?? 0);
+  if (thrower && !random) {
+    const text = `${count2}d${sides}${plus ? (plus > 0 ? "+" : "") + plus : ""}`;
+    const t = thrower(text, null, kind);
+    if (t) return { total: Math.max(0, t.total), dice: t.kept, text };
+  }
   const dice = Array.from({ length: Math.min(count2, 100) }, () => die(sides, random));
   const total = Math.max(0, dice.reduce((a, b) => a + b, 0) + plus);
   return { total, dice, text: `${count2}d${sides}${plus ? (plus > 0 ? "+" : "") + plus : ""}` };
@@ -2734,14 +3361,14 @@ function statsOf(fields, rawText = "") {
     const lv = num(get2("level"));
     return lv ? 2 + Math.floor((lv - 1) / 4) : void 0;
   })();
-  const all2 = (text + " " + JSON.stringify(f)).replace(/\s+/g, " ");
-  const lr = /Legendary Resistance\s*\((\d+)\s*\/\s*Day/i.exec(all2);
+  const all3 = (text + " " + JSON.stringify(f)).replace(/\s+/g, " ");
+  const lr = /Legendary Resistance\s*\((\d+)\s*\/\s*Day/i.exec(all3);
   if (lr) s.legendary = Number(lr[1]);
-  if (/\bEvasion\b/.test(all2)) s.evasion = true;
-  if (/\bMagic Resistance\b/.test(all2)) s.magicRes = true;
-  const dc = /spell save DC\s*(\d+)/i.exec(all2);
+  if (/\bEvasion\b/.test(all3)) s.evasion = true;
+  if (/\bMagic Resistance\b/.test(all3)) s.magicRes = true;
+  const dc = /spell save DC\s*(\d+)/i.exec(all3);
   if (dc) s.dc = Number(dc[1]);
-  const hit = /([+-]\d+)\s+to hit with spell attacks|spell attack (?:bonus|modifier)[^\d+-]{0,6}([+-]?\d+)/i.exec(all2);
+  const hit = /([+-]\d+)\s+to hit with spell attacks|spell attack (?:bonus|modifier)[^\d+-]{0,6}([+-]?\d+)/i.exec(all3);
   if (hit) s.hit = Number(hit[1] ?? hit[2]);
   if ((s.dc === void 0 || s.hit === void 0) && s.prof !== void 0 && (s.mods.int !== void 0 || s.mods.wis !== void 0 || s.mods.cha !== void 0)) {
     const best = Math.max(s.mods.int ?? -5, s.mods.wis ?? -5, s.mods.cha ?? -5);
@@ -2749,10 +3376,10 @@ function statsOf(fields, rawText = "") {
     s.hit ??= s.prof + best;
   }
   const extras = extrasOf(f, text, num(get2("level")) ?? levelIn(String(get2("class", "classes") ?? "")));
-  const genie = /Genie['’]s Vessel/i.test(all2) ? /\b(Dao|Djinni|Efreeti|Marid)\b/i.exec(all2) : null;
+  const genie = /Genie['’]s Vessel/i.test(all3) ? /\b(Dao|Djinni|Efreeti|Marid)\b/i.exec(all3) : null;
   if (genie && s.prof) extras.push({ name: "Genie\u2019s Wrath", dice: String(s.prof), type: { dao: "bludgeoning", djinni: "thunder", efreeti: "fire", marid: "cold" }[genie[1].toLowerCase()] });
   if (extras.length) s.extras = extras;
-  const bonuses = bonusesOf(all2);
+  const bonuses = bonusesOf(all3);
   for (const b of bonuses) if (b.choose && !b.type) {
     const r = s.resist.filter((x) => b.choose.includes(x));
     if (r.length === 1) {
@@ -2817,7 +3444,15 @@ function rollAgainst(spec, caster, targets, opts = {}) {
   const hurtParts = spec.hurt && parts.length ? [{ dice: parts[0].dice.replace(/d\d+/, `d${/d(\d+)/.exec(spec.hurt.dice)?.[1] ?? "12"}`), type: spec.hurt.type }, ...parts.slice(1)] : null;
   const partsOf = (t) => t.hurt && hurtParts ? hurtParts : parts;
   const base = opts.edge ?? "normal";
-  const throwD20 = (edge) => {
+  const throwD20 = (edge, whose = null, kind = "attack") => {
+    if (thrower && !opts.random) {
+      const a = thrower("1d20", whose, kind, edge);
+      if (a && a.kept.length) {
+        const two = edge !== "normal" && a.all.length < 2 ? thrower("1d20", whose, kind) : null;
+        const r2 = two ? [a.kept[0], two.kept[0] ?? a.kept[0]] : a.all.length ? a.all : a.kept;
+        return { r: r2, k: edge === "advantage" ? Math.max(...r2) : edge === "disadvantage" ? Math.min(...r2) : a.kept[0] };
+      }
+    }
     const r = edge !== "normal" ? [die(20, opts.random), die(20, opts.random)] : [die(20, opts.random)];
     return { r, k: edge === "advantage" ? Math.max(...r) : edge === "disadvantage" ? Math.min(...r) : r[0] };
   };
@@ -2877,7 +3512,7 @@ function rollAgainst(spec, caster, targets, opts = {}) {
       if (ab === "dex" && has(t.conds, "restrained")) dis.push("restrained");
       const autoFail = (ab === "str" || ab === "dex") && has(t.conds, "paralyz", "stunned", "unconscious", "petrified");
       const e = edgeOf(base, adv, dis);
-      const { r, k } = throwD20(e.edge);
+      const { r, k } = throwD20(e.edge, { id: t.id, name: t.name }, "save");
       const bonus = t.stats ? t.stats.saves[ab] ?? t.stats.mods[ab] : void 0;
       const outcome = autoFail ? "failed" : bonus === void 0 || dc === void 0 ? "unknown" : k + bonus >= dc ? "saved" : "failed";
       const evade = ab === "dex" && !!spec.half && !!t.stats?.evasion && !autoFail;
@@ -2893,11 +3528,12 @@ function rollAgainst(spec, caster, targets, opts = {}) {
   }
   if (spec.kind === "heal") {
     const mod2 = spec.healMod ? caster?.hit !== void 0 && caster.prof !== void 0 ? caster.hit - caster.prof : caster ? Math.max(caster.mods.int ?? -5, caster.mods.wis ?? -5, caster.mods.cha ?? -5) : void 0 : 0;
-    const r = parts[0] ? rollDice(parts[0].dice, false, opts.random) : { total: 0, text: "" };
-    const total = Math.max(0, r.total + (mod2 ?? 0));
+    const r = parts[0] ? rollDice(parts[0].dice, false, opts.random, "healing") : { total: 0, text: "" };
+    const lv = spec.healLevel ? opts.level ?? void 0 : 0;
+    const total = Math.max(0, r.total + (mod2 ?? 0) + (lv ?? 0));
     return {
-      header: head(spec.healMod && mod2 === void 0 ? "Healing (+ modifier ?)" : "Healing"),
-      damageText: `${r.text}${spec.healMod ? ` + ${mod2 ?? "?"}` : ""}: ${total}`,
+      header: head(spec.healMod && mod2 === void 0 ? "Healing (+ modifier ?)" : spec.healLevel && lv === void 0 ? "Healing (+ level ?)" : "Healing"),
+      damageText: `${r.text}${spec.healMod ? ` + ${mod2 ?? "?"}` : ""}${spec.healLevel ? ` + ${lv ?? "?"} (level)` : ""}: ${total}`,
       rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: "heal", rolled: total, damage: total })),
       ...slot ? { slot } : {}
     };
@@ -2950,10 +3586,10 @@ function toGame(value, word) {
   if (u === "squares") return r(value * rules.perSquare);
   const own = rules.unit === "feet" || rules.unit === "yards" || rules.unit === "meters" ? rules.unit : "";
   if (own === u) return value;
-  const feet = value * FEET_IN[u];
-  return r(own ? feet / FEET_IN[own] : feet / 5 * rules.perSquare);
+  const feet2 = value * FEET_IN[u];
+  return r(own ? feet2 / FEET_IN[own] : feet2 / 5 * rules.perSquare);
 }
-var fromFeet = (feet) => toGame(feet, "feet");
+var fromFeet = (feet2) => toGame(feet2, "feet");
 var UNIT = String.raw`(foot|feet|ft\.?|'|’|′|kilometers?|kilometres?|km|meters?|metres?|m|miles?|yards?|yds?|squares?)(?![a-z])`;
 function bandSize(name) {
   const k = name.trim().toLowerCase();
@@ -3040,9 +3676,9 @@ function areaOf(spell) {
   const a = areaInText(spell);
   return a && a.lasting && !a.target && a.shape !== "wall" && (sticksTo(spell.name) || !spell.ability && sticksByText(String(spell.descFull ?? spell.desc ?? ""))) ? { ...a, lasting: false, sticks: true } : a;
 }
-function againByAction(text, at) {
-  const start = text.lastIndexOf(".", text.lastIndexOf(".", at - 1) - 1) + 1;
-  const end = text.indexOf(".", at);
+function againByAction(text, at2) {
+  const start = text.lastIndexOf(".", text.lastIndexOf(".", at2 - 1) - 1) + 1;
+  const end = text.indexOf(".", at2);
   const near = text.slice(start, end < 0 ? void 0 : end);
   return /\b(?:a Magic action|an action|your action|a Bonus Action|an? (?:Magic )?action on (?:later|subsequent|each of your) turns)\b/i.test(near) && /\b(?:can|later turns|subsequent turns|each of your turns|again)\b/i.test(near) && /\b(?:exhale|emit|unleash|release|breathe|create|blast|send|fire|loose)s?\b|\bburst\b|\bwave\b/i.test(near) && !/\bto (?:move|teleport) the\b/i.test(near);
 }
@@ -3146,7 +3782,7 @@ function targetOf(spell) {
   const text = String(spell.descFull ?? spell.desc ?? "");
   const range = String(spell.range ?? "").trim();
   if (!text) return null;
-  if (spell.plain) return { shape: "emanation", size: 0, from: "caster", lasting: false, target: "on" };
+  if (spell.plain) return { shape: "emanation", size: 0, from: "caster", lasting: false, target: "on", ...spell.selfOnly ? { self: true } : {} };
   const last = lasting(spell);
   const touchOrSelf = /^(touch|self)/i.test(range);
   if (!touchOrSelf && /ranged spell attack|\b(darts?|bolts?|beams?|rays?|missiles?|motes?)\b[^.]*\b(hits?|strikes?|streaks?|flies|fly|leaps?)|\b(launch|hurl|fire|shoot)(es|s)?\b[^.]*\b(ray|beam|bolt|dart|mote|orb)s?\b/i.test(text))
@@ -3196,7 +3832,7 @@ function abilityEntry(name, text) {
     const lead = /^\s*(?:Melee|Ranged)(?: or Ranged)? (?:Spell |Weapon )?Attack(?: Roll)?:/i.test(t);
     const attack = !!r && r.kind === "attack" && (r.bonus !== void 0 || lead) && (r.damage.length > 0 || !!r.after || /\bHit:/i.test(t));
     const save = !!r && r.kind === "save" && /Saving Throw:\s*DC|\bmust (?:make|succeed on)\b[^.]{0,40}\bsaving throw|\b(?:target|creature)\b[^.]{0,40}\b(?:makes?|succeeds?)\b[^.]{0,40}\bsaving throw/i.test(t) && !/\ballows? (?:it|you|them) to make\b|\bwhen (?:it|you) (?:make|succeed|fail)/i.test(t);
-    const dealt = !!r && r.kind === "damage" && r.damage.length > 0 && /\b(?:one|a|that|the|each|this) (?:creature|target|attacker|enemy|humanoid|foe)\b|\btargets? (?:one|a)\b|\bto (?:it|the creature|the target|the attacker|that creature)\b/i.test(t) && !/\b(?:extra|additional)\b[^.]{0,40}\bdamage\b|\bmakes? (?:one|a|an|two|three)\b[^.]{0,40}\battacks?\b|\buses? (?:its )?Multiattack\b|\bwhen (?:it|he|she|they|the \w+) (?:takes?|is hit)\b[^.]{0,30}$|\badds? \d+d\d+\b/i.test(t);
+    const dealt2 = !!r && r.kind === "damage" && r.damage.length > 0 && /\b(?:one|a|that|the|each|this) (?:creature|target|attacker|enemy|humanoid|foe)\b|\btargets? (?:one|a)\b|\bto (?:it|the creature|the target|the attacker|that creature)\b/i.test(t) && !/\b(?:extra|additional)\b[^.]{0,40}\bdamage\b|\bmakes? (?:one|a|an|two|three)\b[^.]{0,40}\battacks?\b|\buses? (?:its )?Multiattack\b|\bwhen (?:it|he|she|they|the \w+) (?:takes?|is hit)\b[^.]{0,30}$|\badds? \d+d\d+\b/i.test(t);
     const bands2 = bandsRe();
     const ds = /\bDistance\s+(?:Melee|Ranged)\s+(\d+)\b(?:\s+or\s+(?:melee|ranged)\s+(\d+))?[\s\S]*?\bTarget\s+(?:One|Two|Three|\d+)\s+(?:creatures?|enemy|enemies|ally|allies|targets?|objects?)\b/i.exec(t);
     if (ds && !save) {
@@ -3210,11 +3846,18 @@ function abilityEntry(name, text) {
       e.range = one[1] ?? one[2] ?? one[3];
       return e;
     }
-    if (!attack && !save && !dealt && !/spellcasting/i.test(nm) && (walkOf(t) || teleportOf({ ...e, ability: true, descFull: t }))) {
+    if (!attack && !save && !dealt2 && !/spellcasting/i.test(nm) && (walkOf(t) || teleportOf({ ...e, ability: true, descFull: t }))) {
       e.key = `ability:${nm.toLowerCase()}:move`;
       return e;
     }
-    if (!attack && !save && !dealt) return null;
+    if (!attack && !save && !dealt2 && r?.kind === "heal") {
+      e.plain = "heal";
+      e.key = `ability:${nm.toLowerCase()}:heal`;
+      if (!/\b(?:a|one|another|each|any) (?:willing )?(?:creature|ally|target|humanoid|beast)\b[^.]{0,40}\bregains?\b|\bcreature (?:you|it|they) touch(?:es)?\b|\btouch(?:es)? (?:a|one) (?:creature|ally)\b/i.test(t)) e.selfOnly = true;
+      else if (within3) e.range = `${within3[1]} ${within3[2]}`;
+      return e;
+    }
+    if (!attack && !save && !dealt2) return null;
     e.plain = attack ? "attack" : save ? "save" : "damage";
     e.key = `ability:${nm.toLowerCase()}:${e.plain}`;
     const far = Math.max(r?.reach ?? 0, r?.short ?? 0, r?.long ?? 0);
@@ -3259,7 +3902,7 @@ var Painter = class {
     const lw = sz.w, lh = sz.h;
     if (layer && m) {
       const extra = (Array.isArray(preview) ? preview : [preview]).filter((x) => !!x);
-      const all2 = extra.length ? [...effects, ...extra] : effects;
+      const all3 = extra.length ? [...effects, ...extra] : effects;
       if (!this.under || this.under.parentElement !== layer) {
         this.under?.remove();
         this.under = layer.createDiv({ cls: "sfx-under" });
@@ -3273,7 +3916,7 @@ var Painter = class {
         const r = t.r * m.scale;
         if (r > 1 && q.x > -r - 80 && q.y > -r - 80 && q.x < lw + r + 80 && q.y < lh + r + 80) holes.push({ x: q.x, y: q.y, r, sel: !!t.sel });
       }
-      for (const e of all2) {
+      for (const e of all3) {
         if (!this.surface.shows(e.map)) continue;
         const s = this.world.scale(e.map);
         if (!s) continue;
@@ -3331,9 +3974,9 @@ var Painter = class {
       const file = e.file;
       const video = /\.(webm|mp4)$/i.test(file);
       const media = video ? el.createEl("video") : el.createEl("img");
-      const feet = fromFeet(Number((/(\d+)\s*ft/i.exec(file) ?? [])[1] ?? 0) || 0);
+      const feet2 = fromFeet(Number((/(\d+)\s*ft/i.exec(file) ?? [])[1] ?? 0) || 0);
       const learn = (w, h, duration) => {
-        if (w > 0 && h > 0) artInfo.set(file, { aspect: w / h, feet, duration, w, h, ft: Number((/(\d+)\s*ft/i.exec(file) ?? [])[1] ?? 0) || 0 });
+        if (w > 0 && h > 0) artInfo.set(file, { aspect: w / h, feet: feet2, duration, w, h, ft: Number((/(\d+)\s*ft/i.exec(file) ?? [])[1] ?? 0) || 0 });
       };
       if (video) {
         const v = media;
@@ -4324,8 +4967,8 @@ var PixiPainter = class _PixiPainter {
     const put = (node, z) => {
       node.zIndex = z;
       const kids = vp.children ?? [];
-      const at = kids.findIndex((k) => (k.zIndex ?? 0) > z);
-      if (at >= 0 && typeof vp.addChildAt === "function") vp.addChildAt(node, at);
+      const at2 = kids.findIndex((k) => (k.zIndex ?? 0) > z);
+      if (at2 >= 0 && typeof vp.addChildAt === "function") vp.addChildAt(node, at2);
       else vp.addChild(node);
     };
     const root = new this.kit.Container();
@@ -4416,8 +5059,8 @@ var PixiPainter = class _PixiPainter {
     this.onTok.clear();
     const keep = /* @__PURE__ */ new Set();
     let animating = false;
-    const all2 = aim && aim.map === map ? [...effects, aimOf(aim, aimLook)] : effects;
-    for (const e of all2) {
+    const all3 = aim && aim.map === map ? [...effects, aimOf(aim, aimLook)] : effects;
+    for (const e of all3) {
       if (e.map !== map || !(_PixiPainter.wants(e) || e.id === AIM)) continue;
       const s = this.world.scale(e.map);
       if (!s) continue;
@@ -4485,9 +5128,9 @@ var PixiPainter = class _PixiPainter {
     if (e.file) {
       const file = e.file;
       const isVideo = /\.(webm|mp4)$/i.test(file);
-      const feet = fromFeet(Number((/(\d+)\s*ft/i.exec(file) ?? [])[1] ?? 0) || 0);
+      const feet2 = fromFeet(Number((/(\d+)\s*ft/i.exec(file) ?? [])[1] ?? 0) || 0);
       const learn = (w, h, ms) => {
-        if (w > 0 && h > 0) artInfo.set(file, { aspect: w / h, feet, duration: ms, w, h, ft: Number((/(\d+)\s*ft/i.exec(file) ?? [])[1] ?? 0) || 0 });
+        if (w > 0 && h > 0) artInfo.set(file, { aspect: w / h, feet: feet2, duration: ms, w, h, ft: Number((/(\d+)\s*ft/i.exec(file) ?? [])[1] ?? 0) || 0 });
       };
       if (isVideo) {
         const v = createEl("video");
@@ -4705,7 +5348,7 @@ var PixiPainter = class _PixiPainter {
    * A drawn look on `it`: its body (glowing, in its colours), three pictures of what it's made of fading one into
    * the next, and its motes; all centred at `at` (in its node), the pictures `geo`'s size and its room for glow.
    */
-  dress(it, e, geo, at) {
+  dress(it, e, geo, at2) {
     const style = styleOf(e), pal = paletteOf(e, style);
     if (this.pixel) {
       const on = onCreature(e);
@@ -4721,8 +5364,8 @@ var PixiPainter = class _PixiPainter {
       sp.anchor.set(0.5);
       sp.width = look.canvas.width * look.cell;
       sp.height = look.canvas.height * look.cell;
-      sp.x = at.x;
-      sp.y = at.y;
+      sp.x = at2.x;
+      sp.y = at2.y;
       it.node.addChild(sp);
       it.sprites = [sp];
       it.pix = { look, tex, t0: performance.now(), reveal: e.lasting ? 1 : 0 };
@@ -4738,15 +5381,15 @@ var PixiPainter = class _PixiPainter {
     const see = e.lasting && !OBSCURES.has(style) ? 0.55 : 1;
     const body = new this.kit.Sprite(this.kit.texture(bodyCanvas(geo, style, pal, see)));
     sized(body);
-    body.x = at.x;
-    body.y = at.y;
+    body.x = at2.x;
+    body.y = at2.y;
     body.sfxBase = { x: body.scale.x, y: body.scale.y };
     it.node.addChild(body);
     it.sprites = [body];
     const fx = new this.kit.Container();
     fx.eventMode = "none";
-    fx.x = at.x;
-    fx.y = at.y;
+    fx.x = at2.x;
+    fx.y = at2.y;
     fx.label = "sfx-look";
     it.node.addChild(fx);
     const seed = seedOf(e.id);
@@ -4955,8 +5598,8 @@ var AREA_LOOKS = ["fire", "frost", "lightning", "mist", "radiance", "shadow"];
 var LOOK_COLOURS = { fire: "#ec7500", frost: "#8ad1f8", lightning: "#086ddd", mist: "#ffffff", radiance: "#e0ac00", shadow: "#7852ee" };
 var LOOK_NAMES = { fire: "Fire", frost: "Frost", lightning: "Lightning", mist: "Mist", radiance: "Radiance", shadow: "Shadow" };
 var r1 = (v) => Math.round(v * 10) / 10;
-function areaOf2(e, b, all2 = false, wall) {
-  if (e.shape === "wall" && all2 && wall && wall.points.length >= 2) {
+function areaOf2(e, b, all3 = false, wall) {
+  if (e.shape === "wall" && all3 && wall && wall.points.length >= 2) {
     const color2 = e.areaColour ?? (e.look && e.look in LOOK_COLOURS ? LOOK_COLOURS[e.look] : e.colour);
     const ps = wall.points;
     const ringish = e.closed || ps.length > 2 && Math.hypot(ps[0].x - ps[ps.length - 1].x, ps[0].y - ps[ps.length - 1].y) < wall.width * 2;
@@ -4976,7 +5619,7 @@ function areaOf2(e, b, all2 = false, wall) {
     }
     return { shape: "line", points: [{ x: r1(a.x), y: r1(a.y) }, { x: r1(z.x), y: r1(z.y) }], width: r1(wall.width), color: color2 };
   }
-  if ((e.on || e.bolt) && !all2 || e.shape === "wall" || e.outline) return null;
+  if ((e.on || e.bolt) && !all3 || e.shape === "wall" || e.outline) return null;
   const color = e.areaColour ?? (e.look && e.look in LOOK_COLOURS ? LOOK_COLOURS[e.look] : e.colour);
   const dir = { x: Math.cos(b.rot), y: Math.sin(b.rot) };
   const from = (len) => ({ x: b.cx - dir.x * len / 2, y: b.cy - dir.y * len / 2 });
@@ -5129,7 +5772,7 @@ function moreOf(spell, area) {
   const out = {};
   if (!t) return out;
   let m;
-  const denied = (at) => /\b(?:can['’]?t|cannot|isn['’]?t|aren['’]?t|not|never|without being)\s+(?:be\s+)?$/i.test(t.slice(Math.max(0, at - 24), at));
+  const denied = (at2) => /\b(?:can['’]?t|cannot|isn['’]?t|aren['’]?t|not|never|without being)\s+(?:be\s+)?$/i.test(t.slice(Math.max(0, at2 - 24), at2));
   if ((m = new RegExp(String.raw`\b(push|pull)(?:ed|es|s|ing)?\b(?![^.;]{0,20}\b(?:can't|cannot|isn't|aren't|not)\b)[^.;]{0,60}?(\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(t)) && !denied(m.index)) {
     const d = toGame(num2(m[2]), m[3] ?? "");
     if (d > 0) out.push = m[1].toLowerCase() === "pull" ? -d : d;
@@ -5361,7 +6004,7 @@ var ALIASES = {
   "chromatic orb": "Generic/RangedSpell/03/",
   "chaos bolt": "Generic/RangedSpell/03/"
 };
-var BY_ELEMENT = {
+var BY_ELEMENT2 = {
   fire: { cone: "Generic/Template/Cone/Breath_Weapon/BreathWeapon_Fire01", line: "Generic/Template/Line/Breath_Weapon/BreathWeapon_Fire01", burst: "Generic/Explosion/Explosion_01_Orange", aura: "Generic/Fire/FireRing_01", square: "Generic/Template/Square/TemplateRunesSquare", bolt: "Cantrip/Fire_Bolt/", on: "Generic/Impact/ImpactFire01" },
   cold: { cone: "Generic/Template/Cone/Breath_Weapon/BreathWeapon_Cold01", line: "Generic/Template/Line/Ice/", burst: "Generic/Ice/SnowflakeBurst_01_Regular_BlueWhite_Burst", aura: "Generic/Template/Circle/Aura/AuraThemedInwardLoopCold", square: "Generic/Template/Square/TemplateSnowflakeSquare", bolt: "Cantrip/Ray_Of_Frost/", on: "Generic/Impact/FrostImpact" },
   lightning: { cone: "Generic/Template/Cone/Lightning/TemplateCone5e", line: "3rd_Level/Lightning_Bolt/", burst: "Generic/Lightning/LightningStrike01", aura: "Generic/Template/Circle/Lightning/", bolt: "1st_Level/Witch_Bolt/", on: "Generic/Lightning/StaticElectricity" },
@@ -5377,7 +6020,7 @@ var BY_ELEMENT = {
 };
 function burstFor(cone, files) {
   const rel2 = cone.replace(/^.*?Library\//, "");
-  for (const el of Object.values(BY_ELEMENT)) if (el.cone && el.burst && rel2.startsWith(el.cone)) {
+  for (const el of Object.values(BY_ELEMENT2)) if (el.cone && el.burst && rel2.startsWith(el.cone)) {
     const f = packFile(el.burst, files);
     if (f) return f;
   }
@@ -5481,7 +6124,7 @@ function fiveEFile(name, text, school, area, files) {
     if (f) return f;
   }
   if (el) {
-    const p = BY_ELEMENT[el]?.[kind] ?? BY_ELEMENT[el]?.burst;
+    const p = BY_ELEMENT2[el]?.[kind] ?? BY_ELEMENT2[el]?.burst;
     const f = p ? own(p) : null;
     if (f) return f;
   }
@@ -5523,7 +6166,7 @@ var MELEE_DEFAULTS = { slash: "Generic/Weapon_Attacks/Melee/GenericSlash01", swo
 var RANGED_DEFAULTS = { arrow: "Generic/Weapon_Attacks/Ranged/Arrow01", bolt: "Generic/Weapon_Attacks/Ranged/Bolt01", bullet: "Generic/Weapon_Attacks/Ranged/Bullet", dagger: "Generic/Weapon_Attacks/Ranged/Dagger01", none: "" };
 var MELEE_NAMES = { slash: "A slash", sword: "A sword swing", claw: "A claw strike", unarmed: "A punch", none: "None (drawn)" };
 var RANGED_NAMES = { arrow: "An arrow", bolt: "A crossbow bolt", bullet: "A sling bullet", dagger: "A thrown dagger", none: "None (drawn)" };
-var WEAPONS = [
+var WEAPONS2 = [
   [/\b(?:long|short|great|oath)?bows?\b|\barrows?\b/, "Generic/Weapon_Attacks/Ranged/Arrow01", true],
   [/\bcrossbows?\b|\bbolt launcher\b|\b(?:serrated|lancing|crossbow|barbed) bolts?\b|\bboltgun\b|\bballista\b|\bharpoon gun\b/, "Generic/Weapon_Attacks/Ranged/Bolt01", true],
   [/\bcannon\b/, "Generic/Weapon_Attacks/Ranged/LaunchCannonBall01", true],
@@ -5575,9 +6218,9 @@ function attackFile(name, text, files, defaults, bolt2, ranged) {
   const pick = (prefix) => {
     if (!prefix) return null;
     const p = `/Library/${prefix}`.toLowerCase();
-    const all2 = files.filter((f) => f.path.toLowerCase().includes(p));
-    const kind = all2.filter((f) => (magical ? /magical/i : /physical/i).test(f.path));
-    const from = kind.length ? kind : all2;
+    const all3 = files.filter((f) => f.path.toLowerCase().includes(p));
+    const kind = all3.filter((f) => (magical ? /magical/i : /physical/i).test(f.path));
+    const from = kind.length ? kind : all3;
     return from.find((f) => /_(?:30ft|15ft)_|800x600|_\d+x\d+\.webm$/i.test(f.path)) ?? from[0] ?? null;
   };
   const n = name.toLowerCase();
@@ -5586,7 +6229,7 @@ function attackFile(name, text, files, defaults, bolt2, ranged) {
   const lead = (/^[\s*_]*([^:]{1,60}?)[\s*_]*:/.exec(text)?.[1] ?? "").toLowerCase();
   let body = false;
   for (const said2 of [lead, n]) if (said2) {
-    for (const [re, prefix] of WEAPONS) if (re.test(said2) && !(ranged && close(prefix))) {
+    for (const [re, prefix] of WEAPONS2) if (re.test(said2) && !(ranged && close(prefix))) {
       const f = pick(prefix);
       if (f) return f;
       body ||= /^Generic\/Creature\//.test(prefix);
@@ -5664,12 +6307,12 @@ function secondsOf(text) {
 }
 
 // src/suggest.ts
-var import_obsidian3 = require("obsidian");
+var import_obsidian4 = require("obsidian");
 function matching(paths, typed) {
   const words2 = typed.toLowerCase().split(/[\s/]+/).filter(Boolean);
   return paths.filter((p) => words2.every((w) => p.toLowerCase().includes(w))).sort((a, b) => (a.toLowerCase().startsWith(typed.toLowerCase()) ? 0 : 1) - (b.toLowerCase().startsWith(typed.toLowerCase()) ? 0 : 1) || a.length - b.length || a.localeCompare(b)).slice(0, 40);
 }
-var FolderSuggest = class extends import_obsidian3.AbstractInputSuggest {
+var FolderSuggest = class extends import_obsidian4.AbstractInputSuggest {
   constructor(vaultApp, input, picked, list = false) {
     super(vaultApp, input);
     this.vaultApp = vaultApp;
@@ -5686,7 +6329,7 @@ var FolderSuggest = class extends import_obsidian3.AbstractInputSuggest {
     return this.list ? v.slice(v.lastIndexOf(",") + 1).trim() : v.trim();
   }
   getSuggestions() {
-    const folders = this.vaultApp.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian3.TFolder && f.path !== "/" && f.path !== "").map((f) => f.path);
+    const folders = this.vaultApp.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian4.TFolder && f.path !== "/" && f.path !== "").map((f) => f.path);
     return matching(folders, this.part());
   }
   renderSuggestion(path, el) {
@@ -5701,7 +6344,7 @@ var FolderSuggest = class extends import_obsidian3.AbstractInputSuggest {
     this.close();
   }
 };
-var BaseSuggest = class extends import_obsidian3.AbstractInputSuggest {
+var BaseSuggest = class extends import_obsidian4.AbstractInputSuggest {
   constructor(vaultApp, input, picked) {
     super(vaultApp, input);
     this.vaultApp = vaultApp;
@@ -5710,7 +6353,7 @@ var BaseSuggest = class extends import_obsidian3.AbstractInputSuggest {
   vaultApp;
   picked;
   getSuggestions(typed) {
-    const bases = this.vaultApp.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian3.TFile && f.extension === "base").map((f) => f.path);
+    const bases = this.vaultApp.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian4.TFile && f.extension === "base").map((f) => f.path);
     return matching(bases, typed);
   }
   renderSuggestion(path, el) {
@@ -5844,7 +6487,7 @@ function multiOf(text, attacks) {
     };
     const kind = (k) => k?.trim() === "melee" ? attacks.filter((a) => !far(a)) : k?.trim() === "ranged" ? attacks.filter(far) : attacks;
     const pool = plain[3] ? [...kind(plain[2]), ...kind(plain[4])] : kind(plain[2]);
-    const list = (pool.length ? pool : attacks).filter((a, i, all2) => all2.indexOf(a) === i);
+    const list = (pool.length ? pool : attacks).filter((a, i, all3) => all3.indexOf(a) === i);
     for (let i = 0; i < Math.min(count2(plain[1]), 8); i++) out.push(either(list));
   }
   return out;
@@ -6008,11 +6651,11 @@ var StatblockLinker = class {
   }
   /** The ability whose name is at `el` (or round it) in a statblock, with or without a button, or null. */
   abilityAt(el) {
-    const at = el.closest("[data-sfx-ability]");
-    const sb = at?.closest(STATBLOCK);
-    const u = at ? this.bare.get(at) : void 0;
-    if (!at || !sb || !u) return null;
-    const prev = at.previousSibling;
+    const at2 = el.closest("[data-sfx-ability]");
+    const sb = at2?.closest(STATBLOCK);
+    const u = at2 ? this.bare.get(at2) : void 0;
+    if (!at2 || !sb || !u) return null;
+    const prev = at2.previousSibling;
     return { ...u, statblock: sb, button: !!(prev?.instanceOf(Element) && prev.classList.contains(CAST_BTN)) };
   }
   /** What each statblock's entries got, and why not (Explain statblock buttons), by statblock, from the last look. */
@@ -6112,8 +6755,8 @@ var StatblockLinker = class {
     const names = this.names();
     let hits = [];
     if (names.size) {
-      const all2 = [...this.doc.querySelectorAll(STATBLOCK)];
-      const real = all2.filter((el) => el !== this.doc.body && el !== this.doc.documentElement);
+      const all3 = [...this.doc.querySelectorAll(STATBLOCK)];
+      const real = all3.filter((el) => el !== this.doc.body && el !== this.doc.documentElement);
       const roots = real.filter((el) => !real.some((o) => o !== el && o.contains(el)));
       for (const sb of roots) {
         if (sb.closest(OWN)) continue;
@@ -6392,7 +7035,7 @@ var StatblockLinker = class {
             why.push(`${u.name}: no button (no attack, save, damage or area found in its text: right-click its name to give it one)`);
             continue;
           }
-          if (ae.plain && !attacksOn) {
+          if (ae.plain && ae.plain !== "heal" && !attacksOn) {
             why.push(`${u.name}: no button (an attack, and attack buttons are off for this creature: rolling is off, or it's a player's and rolling is for NPCs only; and animations for attacks are off)`);
             continue;
           }
@@ -6491,21 +7134,21 @@ var StatblockLinker = class {
     const HEAD = "h1, h2, h3, h4, h5, h6, [role=heading], .atlas-sb-section-heading, .atlas-sb-label, .atlas-sb-section-toggle, summary, th, dt";
     const found = [];
     let kind = null;
-    for (let at = el; at && kind === null; at = at === sb ? null : at.parentElement) {
-      const known = seen.get(at);
+    for (let at2 = el; at2 && kind === null; at2 = at2 === sb ? null : at2.parentElement) {
+      const known = seen.get(at2);
       if (known !== void 0) {
         kind = known;
         break;
       }
-      found.push(at);
+      found.push(at2);
       const texts = [];
-      const by = at.getAttribute("aria-labelledby");
+      const by = at2.getAttribute("aria-labelledby");
       if (by) texts.push(this.doc.getElementById(by)?.textContent ?? "");
-      for (const c of Array.from(at.children)) if (c !== el && !c.contains(el) && c.matches(HEAD)) {
+      for (const c of Array.from(at2.children)) if (c !== el && !c.contains(el) && c.matches(HEAD)) {
         texts.push(c.textContent ?? "");
         break;
       }
-      if (at !== sb) for (let p = at.previousElementSibling, i = 0; p && i < 30; p = p.previousElementSibling, i++) {
+      if (at2 !== sb) for (let p = at2.previousElementSibling, i = 0; p && i < 30; p = p.previousElementSibling, i++) {
         if (p.matches(HEAD)) {
           texts.push(p.textContent ?? "");
           break;
@@ -6522,16 +7165,16 @@ var StatblockLinker = class {
   /** The nearest element round `el` that is a block of text (not a span or link in a line), within `root`. */
   blockOf(el, root, seen) {
     const view = this.doc.defaultView;
-    let at = el;
-    for (let i = 0; at && i < 10; i++, at = at.parentElement) {
-      if (at.matches("p, li, td, dd, blockquote, h1, h2, h3, h4, h5, h6")) return at;
-      let d = seen.get(at);
+    let at2 = el;
+    for (let i = 0; at2 && i < 10; i++, at2 = at2.parentElement) {
+      if (at2.matches("p, li, td, dd, blockquote, h1, h2, h3, h4, h5, h6")) return at2;
+      let d = seen.get(at2);
       if (d === void 0) {
-        d = view ? view.getComputedStyle(at).display : "block";
-        seen.set(at, d);
+        d = view ? view.getComputedStyle(at2).display : "block";
+        seen.set(at2, d);
       }
-      if (!d.startsWith("inline") && d !== "contents" && d !== "none") return at;
-      if (at === root) return at;
+      if (!d.startsWith("inline") && d !== "contents" && d !== "none") return at2;
+      if (at2 === root) return at2;
     }
     return el;
   }
@@ -6679,13 +7322,13 @@ function storedFrom(path, fm, resolve) {
   const file = anim ? resolve(anim) ?? void 0 : void 0;
   const image = img ? resolve(img) ?? void 0 : void 0;
   const lm = String(get(fm, "light") ?? "").toLowerCase().trim();
-  const feet = (v) => {
+  const feet2 = (v) => {
     const n2 = Number(v);
     return Number.isFinite(n2) && n2 >= 0 ? scaled(n2, k) : 0;
   };
   const lcv = get(fm, "light-colour");
   const lc = typeof lcv === "string" ? lcv : "";
-  const light = lm === "darkness" ? { mode: "darkness", bright: 0, dim: area.size } : lm === "light" || lm === "bright" || lm === "dim" ? { mode: "light", bright: feet(get(fm, "bright")), dim: Math.max(feet(get(fm, "dim")), feet(get(fm, "bright"))) || area.size, ...lc ? { colour: lc } : {} } : lm === "none" || lm === "no" || lm === "false" ? null : void 0;
+  const light = lm === "darkness" ? { mode: "darkness", bright: 0, dim: area.size } : lm === "light" || lm === "bright" || lm === "dim" ? { mode: "light", bright: feet2(get(fm, "bright")), dim: Math.max(feet2(get(fm, "dim")), feet2(get(fm, "bright"))) || area.size, ...lc ? { colour: lc } : {} } : lm === "none" || lm === "no" || lm === "false" ? null : void 0;
   const col = get(fm, "colour"), col2 = get(fm, "colour-outer"), op = Number(fm[prop("opacity")]);
   const mo = get(fm, "motion");
   const more = {};
@@ -6962,7 +7605,7 @@ function alongWall(pieces, step) {
   const closed = segs.length > 2 && Math.hypot(first.a.x - last.z.x, first.a.y - last.z.y) <= 1;
   const n = Math.min(24, Math.max(closed ? 3 : 2, Math.round(total / Math.max(1, step)) + (closed ? 0 : 1)));
   const gap = closed ? total / n : total / (n - 1);
-  const at = (d) => {
+  const at2 = (d) => {
     let left = Math.min(d, total);
     for (const s of segs) {
       if (left <= s.len || s === last) {
@@ -6973,7 +7616,7 @@ function alongWall(pieces, step) {
     }
     return last.z;
   };
-  return Array.from({ length: n }, (_, i) => at(i * gap));
+  return Array.from({ length: n }, (_, i) => at2(i * gap));
 }
 
 // src/main.ts
@@ -6992,6 +7635,17 @@ function cellsAcross(size) {
   const s = typeof size === "number" && size > 0 ? size : 1;
   return Math.max(0.5, 2 * s - 1);
 }
+function cellsUnder(k, cell, off) {
+  const centre = (p) => ({ x: off.x + (Math.floor((p.x - off.x) / cell) + 0.5) * cell, y: off.y + (Math.floor((p.y - off.y) / cell) + 0.5) * cell });
+  const reach = k.r, tol = cell * 0.01, step = cell / 2, span = Math.ceil(reach / step) + 1;
+  const found = /* @__PURE__ */ new Map();
+  for (let i = -span; i <= span; i++) for (let j = -span; j <= span; j++) {
+    const c = centre({ x: k.x + i * step, y: k.y + j * step }), key = `${Math.round(c.x * 8)},${Math.round(c.y * 8)}`;
+    if (found.has(key)) continue;
+    if (Math.abs(c.x - k.x) < reach - tol && Math.abs(c.y - k.y) < reach - tol) found.set(key, c);
+  }
+  return found.size ? [...found.values()] : [centre(k)];
+}
 var INIT = "init:";
 var onAlts = (e) => !!e.target?.closest?.(".sfx-alts");
 var STORE_KEYS = ["objects", "selectedIds", "grid", "isDMScreenOpen", "isPlayerView", "measureTool", "measurePopover", "lightPopover", "activeTool", "selectionMode", "mapPath", "currentCollectionId", "initiative"];
@@ -7003,21 +7657,21 @@ function storeMatters(now, before) {
   return false;
 }
 var isCanvas = (c) => !!c && typeof c.instanceOf === "function" && c.instanceOf(HTMLCanvasElement);
-var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", drawnStyle: "smooth", pixelsPerSquare: 8, markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", drawnStyle: "smooth", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 var byName = new Intl.Collator();
 function changedAt(f) {
   const st = f.stat;
   return typeof st?.mtime === "number" ? st.mtime : void 0;
 }
-function pickOpt(s, feet, choice) {
-  const all2 = s.alts?.length ? s.alts : [s];
-  if (choice !== null) return all2[choice % all2.length];
-  if (all2.length === 1 || feet === void 0) return all2[0];
+function pickOpt(s, feet2, choice) {
+  const all3 = s.alts?.length ? s.alts : [s];
+  if (choice !== null) return all3[choice % all3.length];
+  if (all3.length === 1 || feet2 === void 0) return all3[0];
   const ranged = (o) => !!o.roll.ranged || o.roll.short !== void 0 && o.roll.reach === void 0;
-  const melee = all2.filter((o) => !ranged(o));
-  if (melee.some((o) => feet <= (o.roll.reach ?? 5) + 0.01)) return melee.find((o) => feet <= (o.roll.reach ?? 5) + 0.01);
-  const far = all2.filter(ranged);
-  return far.find((o) => feet <= (o.roll.long ?? o.roll.short ?? Infinity) + 0.01) ?? far[0] ?? all2[0];
+  const melee = all3.filter((o) => !ranged(o));
+  if (melee.some((o) => feet2 <= (o.roll.reach ?? 5) + 0.01)) return melee.find((o) => feet2 <= (o.roll.reach ?? 5) + 0.01);
+  const far = all3.filter(ranged);
+  return far.find((o) => feet2 <= (o.roll.long ?? o.roll.short ?? Infinity) + 0.01) ?? far[0] ?? all3[0];
 }
 function inUnitsNow(r) {
   if (!r) return r;
@@ -7040,7 +7694,7 @@ function castWord(p, who) {
   if (a.from === "caster") return aims2 ? who ? "Aim it on the map" : "Click the caster, then aim" : who ? `Cast on ${who}` : "Click the caster on the map";
   return "Click where it goes on the map";
 }
-var AtlasSpellEffects = class extends import_obsidian4.Plugin {
+var AtlasSpellEffects = class extends import_obsidian5.Plugin {
   settings = { ...DEFAULTS };
   /** Waits before looking again (spells, the vault's files, spell Bases). */
   timers = {};
@@ -7067,6 +7721,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
   async onload() {
     const loaded = await this.loadData() ?? {};
     this.settings = { ...DEFAULTS, ...loaded };
+    const installed = Object.keys(loaded).length > 0;
     const firstBases = !("bases" in loaded);
     if (this.settings.coneAngle === CONE_ANGLE) this.settings.coneAngle = 0;
     basesReady(this);
@@ -7081,7 +7736,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     this.addCommand({ id: "reset-legendary-resistance", name: "Reset Legendary Resistance (a new day)", callback: () => {
       this.settings.legendary = {};
       this.saveSoon();
-      new import_obsidian4.Notice("Combat+: Legendary Resistance reset for every creature.");
+      new import_obsidian5.Notice("Combat+: Legendary Resistance reset for every creature.");
     } });
     this.addCommand({ id: "cast", name: "Cast a spell effect\u2026", callback: () => this.openCast() });
     this.addCommand({ id: "cast-again", name: "Cast the last effect again", callback: () => this.last ? this.place(this.last) : this.openCast() });
@@ -7097,7 +7752,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       const n = Object.keys(this.settings.chosen ?? {}).length;
       this.settings.chosen = {};
       this.saveSoon();
-      new import_obsidian4.Notice(n ? `Combat+: forgot ${n} chosen damage type${n === 1 ? "" : "s"}. You'll be asked again.` : "Combat+: nothing chosen yet.");
+      new import_obsidian5.Notice(n ? `Combat+: forgot ${n} chosen damage type${n === 1 ? "" : "s"}. You'll be asked again.` : "Combat+: nothing chosen yet.");
     } });
     this.addCommand({ id: "apply-all", name: "Apply damage from every card (the whole turn)", checkCallback: (checking) => {
       const t = this.atlasTab();
@@ -7170,7 +7825,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         await this.save();
         this.wake();
         after?.();
-        new import_obsidian4.Notice(`Combat+: ${said(get2())}`);
+        new import_obsidian5.Notice(`Combat+: ${said(get2())}`);
       })();
     } });
     flip("toggle-rolling", "Rolling on or off", () => this.settings.rolling, (v) => {
@@ -7181,7 +7836,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         this.settings.rollWho = this.settings.rollWho === "npcs" ? "all" : "npcs";
         await this.save();
         this.rescanStatblocks();
-        new import_obsidian4.Notice(`Combat+: rolling for ${this.settings.rollWho === "npcs" ? "NPCs only" : "everyone"}${this.settings.rolling ? "" : " (rolling is off)"}.`);
+        new import_obsidian5.Notice(`Combat+: rolling for ${this.settings.rollWho === "npcs" ? "NPCs only" : "everyone"}${this.settings.rolling ? "" : " (rolling is off)"}.`);
       })();
     } });
     flip("toggle-online", "Atlas Online view on or off", () => this.settings.online, (v) => {
@@ -7193,10 +7848,10 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     flip("toggle-effects", "Spell effects (animations) on or off", () => this.settings.animations, (v) => {
       this.settings.animations = v;
     }, (v) => `spell effects ${v ? "on" : "off"}.`);
-    for (const [k, v] of [["atlas", "Atlas Effects (works with Online)"], ["drawn", "Combat+ (Smooth)"], ["pixel", "Combat+ (Pixel)"], ["jb2a", "JB2A"]])
+    for (const [k, v] of [["atlas", "Atlas Effects (works with Online)"], ["drawn", "Combat+ (Smooth)"], ["pixel", "Combat+ (Pixel)"], ["jb2a", "JB2A"], ["blfx", "BLFX, then JB2A"], ["blfxdrawn", "BLFX, then Combat+\u2019s own"]])
       this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => {
         if (k === "drawn" || k === "pixel") this.settings.drawnStyle = k === "pixel" ? "pixel" : "smooth";
-        void this.setStyle(k === "pixel" ? "drawn" : k).then(() => new import_obsidian4.Notice(`Combat+: ${v}.`));
+        void this.setStyle(k === "pixel" ? "drawn" : k).then(() => new import_obsidian5.Notice(`Combat+: ${v}.`));
       } });
     flip("toggle-aim-preview", "Show players the area while you aim, on or off", () => this.settings.showAim, (v) => {
       this.settings.showAim = v;
@@ -7218,15 +7873,16 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         this.settings.above = next[this.settings.above];
         await this.save();
         this.wake();
-        new import_obsidian4.Notice(`Combat+: ${{ none: "spells under the tokens", instant: "instant spells and bolts over the tokens", all: "every spell over the tokens" }[this.settings.above]}.`);
+        new import_obsidian5.Notice(`Combat+: ${{ none: "spells under the tokens", instant: "instant spells and bolts over the tokens", all: "every spell over the tokens" }[this.settings.above]}.`);
       })();
     } });
     this.addCommand({ id: "srd-creatures", name: "Add SRD creatures to the vault\u2026", callback: () => {
       void this.pickSrdCreatures();
     } });
     this.addCommand({ id: "srd-spells", name: "Add the SRD spells to the vault as notes", callback: () => {
-      void this.writeSrd("spells").then((n) => new import_obsidian4.Notice(`Combat+: ${n} SRD spell notes added.`));
+      void this.writeSrd("spells").then((n) => new import_obsidian5.Notice(`Combat+: ${n} SRD spell notes added.`));
     } });
+    this.addCommand({ id: "whats-new", name: "What\u2019s new in Combat+", callback: () => this.showWhatsNew() });
     this.addCommand({ id: "reload", name: "Look again for spell notes and effect files", callback: () => {
       this.indexVault();
       this.indexSpells();
@@ -7246,6 +7902,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       this.linkStatblocks();
       this.wake();
       void this.presetsToSaved();
+      this.whatsNewAfterUpdate(installed);
     });
     this.registerEvent(this.app.vault.on("modify", (f) => {
       if (this.settings.bases.includes(f.path)) void this.startBases();
@@ -7342,9 +7999,9 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     };
     const down = (ev) => {
       if (this.placing || ev.button !== 0) return;
-      const at = tabAt(ev);
-      if (!at) return;
-      this.dodgeLights(at.t, at.p);
+      const at2 = tabAt(ev);
+      if (!at2) return;
+      this.dodgeLights(at2.t, at2.p);
       const target = ev.target;
       const sel = this.selected?.ids.length === 1 ? this.effects.find((e) => e.id === this.selected.ids[0]) : null;
       const step = target?.closest?.("[data-step]");
@@ -7359,23 +8016,23 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       const handle = target?.closest?.(".sfx-ctl");
       if (handle && sel) {
         stopAll(ev);
-        this.dragging = { tab: at.t, id: sel.id, start: at.p, startX: ev.clientX, startY: ev.clientY, orig: JSON.parse(JSON.stringify(sel)), moved: false, handle: handle.dataset.handle ?? "", before: this.snapshot() };
+        this.dragging = { tab: at2.t, id: sel.id, start: at2.p, startX: ev.clientX, startY: ev.clientY, orig: JSON.parse(JSON.stringify(sel)), moved: false, handle: handle.dataset.handle ?? "", before: this.snapshot() };
         return;
       }
-      if (this.tokenAt(at.t, at.p)) {
+      if (this.tokenAt(at2.t, at2.p)) {
         if (this.selected && !ev.shiftKey) this.select(null);
         return;
       }
-      const fx = this.effects.length ? this.effectAt(at.t, at.p) : null;
+      const fx = this.effects.length ? this.effectAt(at2.t, at2.p) : null;
       if (!fx) {
         if (this.selected && !ev.shiftKey) this.select(null);
-        const tool = at.t.store?.getState?.()?.activeTool;
-        if (this.effects.length && (tool === "select" || tool === "move")) this.marquee = { tab: at.t, pts: [at.p], x: ev.clientX, y: ev.clientY, add: ev.shiftKey };
+        const tool = at2.t.store?.getState?.()?.activeTool;
+        if (this.effects.length && (tool === "select" || tool === "move")) this.marquee = { tab: at2.t, pts: [at2.p], x: ev.clientX, y: ev.clientY, add: ev.shiftKey };
         return;
       }
       stopAll(ev);
       const group = this.isPicked(fx.id) && this.selected.ids.length > 1 ? this.effects.filter((e) => this.isPicked(e.id) && e.id !== fx.id).map((e) => structuredClone(e)) : void 0;
-      this.dragging = { tab: at.t, id: fx.id, start: at.p, startX: ev.clientX, startY: ev.clientY, orig: JSON.parse(JSON.stringify(fx)), moved: false, before: this.snapshot(), ...group ? { group } : {} };
+      this.dragging = { tab: at2.t, id: fx.id, start: at2.p, startX: ev.clientX, startY: ev.clientY, orig: JSON.parse(JSON.stringify(fx)), moved: false, before: this.snapshot(), ...group ? { group } : {} };
     };
     let hoverAt = null, hoverFrame = 0;
     const move = (ev) => {
@@ -7387,8 +8044,8 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       }
       if (!d) {
         if (ev.ctrlKey || ev.metaKey) {
-          const at = tabAt(ev);
-          if (at) this.trackHover(at.t, at.p);
+          const at2 = tabAt(ev);
+          if (at2) this.trackHover(at2.t, at2.p);
         }
         if (this.placing || !this.effects.length || ev.buttons) return;
         hoverAt = { clientX: ev.clientX, clientY: ev.clientY, target: ev.target };
@@ -7396,12 +8053,12 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
           hoverFrame = 0;
           const e2 = hoverAt;
           if (!e2 || this.dragging) return;
-          const at = tabAt(e2);
-          const over = !!at && !this.tokenAt(at.t, at.p) && !!this.effectAt(at.t, at.p);
-          if (over && at) {
-            if (!at.t.canvas.hasClass("sfx-cursor-move")) {
-              at.t.canvas.addClass("sfx-cursor-move");
-              this.cursorSet = at.t.canvas;
+          const at2 = tabAt(e2);
+          const over = !!at2 && !this.tokenAt(at2.t, at2.p) && !!this.effectAt(at2.t, at2.p);
+          if (over && at2) {
+            if (!at2.t.canvas.hasClass("sfx-cursor-move")) {
+              at2.t.canvas.addClass("sfx-cursor-move");
+              this.cursorSet = at2.t.canvas;
             }
           } else if (this.cursorSet) {
             this.cursorSet.removeClass("sfx-cursor-move");
@@ -7458,8 +8115,8 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         const map = this.mapOf(mq.tab);
         const ids = this.effects.filter((e) => e.map === map && (!e.token || this.tokenOf(mq.tab, e.token)) && inside(this.middleOf(e, mq.tab))).map((e) => e.id);
         const keep = mq.add && this.selected && this.selected.tab.view === mq.tab.view ? this.selected.ids : [];
-        const all2 = [.../* @__PURE__ */ new Set([...keep, ...ids])];
-        this.selected = all2.length ? { ids: all2, tab: mq.tab } : null;
+        const all3 = [.../* @__PURE__ */ new Set([...keep, ...ids])];
+        this.selected = all3.length ? { ids: all3, tab: mq.tab } : null;
         this.wake();
       }
       const d = this.dragging;
@@ -7500,24 +8157,24 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     };
     const menu = (ev) => {
       if (this.placing || !this.effects.length) return;
-      const at = tabAt(ev);
-      if (!at || this.tokenAt(at.t, at.p)) return;
-      const fx = this.effectAt(at.t, at.p);
+      const at2 = tabAt(ev);
+      if (!at2 || this.tokenAt(at2.t, at2.p)) return;
+      const fx = this.effectAt(at2.t, at2.p);
       if (!fx) return;
       stopAll(ev);
-      const m = new import_obsidian4.Menu();
-      m.addItem((i) => i.setTitle(`Edit ${fx.name}\u2026`).setIcon("pencil").onClick(() => new EditModal(this.app, this, fx.id, at.t).open()));
+      const m = new import_obsidian5.Menu();
+      m.addItem((i) => i.setTitle(`Edit ${fx.name}\u2026`).setIcon("pencil").onClick(() => new EditModal(this.app, this, fx.id, at2.t).open()));
       m.addItem((i) => i.setTitle(`End ${fx.name}`).setIcon("x").onClick(() => this.end(fx.id)));
       m.showAtMouseEvent(ev);
     };
     const dbl = (ev) => {
       if (this.placing || !this.effects.length) return;
-      const at = tabAt(ev);
-      if (!at || this.tokenAt(at.t, at.p)) return;
-      const fx = this.effectAt(at.t, at.p);
+      const at2 = tabAt(ev);
+      if (!at2 || this.tokenAt(at2.t, at2.p)) return;
+      const fx = this.effectAt(at2.t, at2.p);
       if (!fx) return;
       stopAll(ev);
-      new EditModal(this.app, this, fx.id, at.t).open();
+      new EditModal(this.app, this, fx.id, at2.t).open();
     };
     const keys = (ev) => {
       if (!this.selected || this.placing) return;
@@ -7610,7 +8267,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     const group = item.createDiv({ cls: "atlas-tool-button" });
     const cast = group.createEl("button", { cls: "btn btn--toolbar btn--icon clickable-icon sfx-cast" });
     try {
-      (0, import_obsidian4.setIcon)(cast, "sparkles");
+      (0, import_obsidian5.setIcon)(cast, "sparkles");
     } catch {
       cast.textContent = "\u2728";
     }
@@ -7624,7 +8281,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     const more = group.createEl("button", { cls: "btn btn--toolbar atlas-tool-button-chevron clickable-icon sfx-more" });
     more.setAttribute("aria-label", "Spell effects: more");
     try {
-      (0, import_obsidian4.setIcon)(more, "chevron-down");
+      (0, import_obsidian5.setIcon)(more, "chevron-down");
     } catch {
       more.textContent = "\u25BE";
     }
@@ -7645,7 +8302,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
   }
   /** The arrow's menu: cast again, the lasting effects on this map, end them. */
   openToolMenu(e) {
-    const menu = new import_obsidian4.Menu();
+    const menu = new import_obsidian5.Menu();
     menu.addItem((i) => i.setTitle("Cast a spell effect\u2026").setIcon("sparkles").onClick(() => this.openCast()));
     const recent = this.settings.recent.length ? this.settings.recent : this.last ? [this.last] : [];
     if (recent.length) {
@@ -7696,7 +8353,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
   /** A saved spell straight onto the map (its animation fetched first, if it is a JB2A one not downloaded yet). */
   async castSaved(st) {
     if (!this.atlasTab()) {
-      new import_obsidian4.Notice("Combat+: open an Atlas map first.");
+      new import_obsidian5.Notice("Combat+: open an Atlas map first.");
       return;
     }
     const c = this.choices().find((x) => x.stored?.path === st.path);
@@ -7724,7 +8381,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     }
     await this.save();
     this.namesChanged();
-    if (done) new import_obsidian4.Notice(`Combat+: your ${done === 1 ? "preset is" : `${done} presets are`} now saved spells, in ${this.storageFolder()} (and still in \u2728\u2019s menu).`);
+    if (done) new import_obsidian5.Notice(`Combat+: your ${done === 1 ? "preset is" : `${done} presets are`} now saved spells, in ${this.storageFolder()} (and still in \u2728\u2019s menu).`);
   }
   updateTool(tool, t) {
     const cast = tool.querySelector(".sfx-cast");
@@ -7787,11 +8444,11 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         seen.add(k);
       }
     };
-    const all2 = this.choices().filter((c) => !!c.stored || !!c.entry || !!c.notePath);
-    for (const c of all2) add(c.key, c.name);
-    for (const c of all2) {
+    const all3 = this.choices().filter((c) => !!c.stored || !!c.entry || !!c.notePath);
+    for (const c of all3) add(c.key, c.name);
+    for (const c of all3) {
       const f = c.notePath ? this.app.vault.getAbstractFileByPath(c.notePath) : null;
-      const al = f instanceof import_obsidian4.TFile ? this.app.metadataCache.getFileCache(f)?.frontmatter?.["aliases"] : void 0;
+      const al = f instanceof import_obsidian5.TFile ? this.app.metadataCache.getFileCache(f)?.frontmatter?.["aliases"] : void 0;
       for (const a of Array.isArray(al) ? al : typeof al === "string" ? al.split(",") : []) if (typeof a === "string") add(c.key, a);
       const m = /^[\p{L}.-]+['’]s\s+(\S+\s+\S.*)$/u.exec(c.name.trim());
       if (m) add(c.key, m[1]);
@@ -7859,9 +8516,9 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         return found;
       })();
       const v = leaf?.view;
-      const fp = v instanceof import_obsidian4.MarkdownView ? v.file?.path : (() => {
+      const fp = v instanceof import_obsidian5.MarkdownView ? v.file?.path : (() => {
         const f = field(v, "file");
-        return f instanceof import_obsidian4.TFile ? f.path : field(v, "path");
+        return f instanceof import_obsidian5.TFile ? f.path : field(v, "path");
       })();
       const path = this.dmScreenPath(sb) ?? (typeof fp === "string" && /\.md$/i.test(fp) ? fp : void 0);
       if (t2 && path) {
@@ -7938,7 +8595,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     }
     ev.preventDefault();
     ev.stopPropagation();
-    const menu = new import_obsidian4.Menu();
+    const menu = new import_obsidian5.Menu();
     if ((this.settings.noButton ?? []).includes("ability:" + k)) {
       menu.addItem((i) => i.setTitle(`Put ${u.name}'s button back`).setIcon("undo-2").onClick(() => {
         void this.putBack("ability:" + k, u.name);
@@ -7955,7 +8612,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         delete this.settings.abilities[k];
         await this.save();
         this.relink();
-        new import_obsidian4.Notice(`Combat+: ${u.name} has no button now.`);
+        new import_obsidian5.Notice(`Combat+: ${u.name} has no button now.`);
       })();
     }));
     menu.showAtPosition({ x: ev.clientX, y: ev.clientY }, el?.ownerDocument);
@@ -7978,7 +8635,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     const c = this.choiceOf(link);
     const saved = ability ? !!mine && !mine.own : !!(c?.entry && this.settings.remember[c.entry.key]);
     const what = link.attack || link.multi?.length ? "Attack" : ability ? "Use" : "Cast";
-    const menu = new import_obsidian4.Menu();
+    const menu = new import_obsidian5.Menu();
     menu.addItem((i) => i.setTitle(`${what} button: ${link.name}`).setIcon(link.attack || link.multi?.length ? "sword" : ability ? "zap" : "sparkles").setDisabled(true));
     menu.addSeparator();
     menu.addItem((i) => i.setTitle(`Edit ${link.name}\u2026`).setIcon("pencil").onClick(() => {
@@ -8000,7 +8657,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         if (c?.entry) delete this.settings.remember[c.entry.key];
         await this.save();
         this.relink();
-        new import_obsidian4.Notice(`Combat+: ${link.name} is read from its text again.`);
+        new import_obsidian5.Notice(`Combat+: ${link.name} is read from its text again.`);
       })();
     }));
     menu.addItem((i) => i.setTitle("Take its button away").setIcon("trash-2").onClick(() => {
@@ -8020,7 +8677,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       l.dropButtons((x) => this.offKey(x) === key);
       l.soon();
     }
-    new import_obsidian4.Notice(`Combat+: ${link.name} has no button now. Right-click its name to put it back${link.ability !== void 0 ? "" : " (or see Combat+\u2019s settings: Buttons taken away)"}.`, 7e3);
+    new import_obsidian5.Notice(`Combat+: ${link.name} has no button now. Right-click its name to put it back${link.ability !== void 0 ? "" : " (or see Combat+\u2019s settings: Buttons taken away)"}.`, 7e3);
   }
   /** A button taken away, put back. */
   async putBack(key, name) {
@@ -8028,7 +8685,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     await this.save();
     this.names = null;
     this.relink();
-    new import_obsidian4.Notice(`Combat+: ${name} has its button back.`);
+    new import_obsidian5.Notice(`Combat+: ${name} has its button back.`);
   }
   /** The cast window for an ability to give a button by hand: choose its shape, size and look, then Save. */
   async ownAbility(u) {
@@ -8037,7 +8694,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     await m.pick({ key: entry.key, name: u.name, source: "note", entry, ability: true });
     m.casterToken = this.tokenOfStatblock(u.statblock)?.id;
     m.open();
-    if (!this.settings.abilities[this.abilityKey(u.name)]?.own) new import_obsidian4.Notice(`Combat+: choose how ${u.name} looks (its shape, size and range too), then Save: it gets a Use button in every statblock that has it.`, 8e3);
+    if (!this.settings.abilities[this.abilityKey(u.name)]?.own) new import_obsidian5.Notice(`Combat+: choose how ${u.name} looks (its shape, size and range too), then Save: it gets a Use button in every statblock that has it.`, 8e3);
   }
   /** A Multiattack's attacks put on its cast: one roll each, in turn (a creature's own attacks: not spells). */
   withSequence(p, link) {
@@ -8048,7 +8705,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       if (!r) return null;
       const ranged = !!r.ranged || r.short !== void 0 && r.reach === void 0;
       const saved = this.settings.abilities[this.abilityKey(x.name)]?.file;
-      const file = this.settings.attackAnims ? saved ? saved : attackFile(x.name, x.text, this.files, { melee: MELEE_DEFAULTS[this.settings.attackMelee] ?? "", ranged: RANGED_DEFAULTS[this.settings.attackRanged] ?? "" }, (said) => fiveEFile(x.name, said, void 0, { shape: "line", size: squares(6), width: square(), from: "caster", lasting: false, target: "bolt" }, this.files), ranged)?.path : void 0;
+      const file = this.settings.attackAnims ? saved ? saved : this.attackFileFor(x.name, x.text, ranged, { shape: "line", size: squares(6), width: square(), from: "caster", lasting: false, target: "bolt" })?.path : void 0;
       return { name: x.name, roll: { ...r, spell: false }, ...file ? { file } : {} };
     };
     for (const x of link.multi) {
@@ -8082,7 +8739,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     }
     const p = this.withSequence(await m.pending(), link);
     if (!this.atlasTab()) {
-      new import_obsidian4.Notice("Combat+: open an Atlas map first.");
+      new import_obsidian5.Notice("Combat+: open an Atlas map first.");
       return;
     }
     this.leaveDmScreen(how.statblock);
@@ -8112,7 +8769,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     const texts = [];
     const path = typeof tok?.["statblockPath"] === "string" ? tok["statblockPath"] : "";
     const f = path ? this.app.vault.getAbstractFileByPath(path) : null;
-    if (f instanceof import_obsidian4.TFile) {
+    if (f instanceof import_obsidian5.TFile) {
       const fm = this.app.metadataCache.getFileCache(f)?.frontmatter;
       for (const k of ["speed", "speeds", "movement"]) if (fm?.[k] !== void 0) texts.push(typeof fm[k] === "string" || typeof fm[k] === "number" ? String(fm[k]) : JSON.stringify(fm[k]));
     }
@@ -8139,12 +8796,12 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
    */
   checkSlowness() {
     if (this.measuring) {
-      new import_obsidian4.Notice("Combat+: already measuring.");
+      new import_obsidian5.Notice("Combat+: already measuring.");
       return;
     }
     this.measuring = true;
     const SECS = 15;
-    new import_obsidian4.Notice(`Combat+: measuring for ${SECS} seconds. Drag tokens around now, as when it lags.`, 6e3);
+    new import_obsidian5.Notice(`Combat+: measuring for ${SECS} seconds. Drag tokens around now, as when it lags.`, 6e3);
     const mine = /* @__PURE__ */ new Map();
     let depth = 0;
     const undo = [];
@@ -8264,11 +8921,11 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
         ours > 0.15 * Math.max(1, stalls.reduce((a, b) => a + b, 0)) && ours > 300 ? "Combat+ takes a fair share of the time: send this to whoever looks after it." : stalls.length || slow.length > frames.length / 10 ? "Atlas is slow here, but most of the time isn't Combat+'s. Try again with other add-ons off (one at a time) to find which." : "No real slowness was measured. Try again while it lags."
       ];
       const text = out.join("\n");
-      const m = new import_obsidian4.Modal(this.app);
+      const m = new import_obsidian5.Modal(this.app);
       m.titleEl.setText("Combat+: what slows Atlas down");
       m.contentEl.createEl("pre", { text, cls: "sfx-explain" });
-      new import_obsidian4.Setting(m.contentEl).addButton((b) => b.setButtonText("Copy").setCta().onClick(() => {
-        void navigator.clipboard.writeText(text).then(() => new import_obsidian4.Notice("Combat+: copied."));
+      new import_obsidian5.Setting(m.contentEl).addButton((b) => b.setButtonText("Copy").setCta().onClick(() => {
+        void navigator.clipboard.writeText(text).then(() => new import_obsidian5.Notice("Combat+: copied."));
       }));
       m.open();
     }, SECS * 1e3);
@@ -8293,11 +8950,11 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     }
     if (!n) out.push("", "No statblock is open. Open one (hover a token with Ctrl, or open its note), then run this again.");
     const text = out.join("\n");
-    const m = new import_obsidian4.Modal(this.app);
+    const m = new import_obsidian5.Modal(this.app);
     m.titleEl.setText("Combat+: the buttons on open statblocks");
     m.contentEl.createEl("pre", { text, cls: "sfx-explain" });
-    new import_obsidian4.Setting(m.contentEl).addButton((b) => b.setButtonText("Copy").setCta().onClick(() => {
-      void navigator.clipboard.writeText(text).then(() => new import_obsidian4.Notice("Combat+: copied."));
+    new import_obsidian5.Setting(m.contentEl).addButton((b) => b.setButtonText("Copy").setCta().onClick(() => {
+      void navigator.clipboard.writeText(text).then(() => new import_obsidian5.Notice("Combat+: copied."));
     }));
     m.open();
   }
@@ -8382,14 +9039,14 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       this.sbMenu = null;
       if (last.open) last.menu.hide();
       if (!this.atlasTab()) {
-        new import_obsidian4.Notice("Combat+: open an Atlas map first.");
+        new import_obsidian5.Notice("Combat+: open an Atlas map first.");
         return;
       }
       this.leaveDmScreen(how.statblock);
       this.place(p, here?.id);
       return;
     }
-    const menu = new import_obsidian4.Menu();
+    const menu = new import_obsidian5.Menu();
     const mine = { key, open: true, hidden: 0, menu };
     this.sbMenu = mine;
     menu.onHide(() => {
@@ -8399,7 +9056,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     const attack = !!link.attack || !!link.multi?.length;
     const go = () => {
       if (!this.atlasTab()) {
-        new import_obsidian4.Notice("Combat+: open an Atlas map first.");
+        new import_obsidian5.Notice("Combat+: open an Atlas map first.");
         return;
       }
       this.leaveDmScreen(how.statblock);
@@ -8418,9 +9075,9 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     });
     const a = p.area;
     if (a.target && !a.self && tab) {
-      const all2 = this.targetsFor(tab, p, here?.id).filter((k) => a.target !== "bolt" || here || k.tokenless);
+      const all3 = this.targetsFor(tab, p, here?.id).filter((k) => a.target !== "bolt" || here || k.tokenless);
       const max = 12;
-      const onMap = all2.filter((k) => !k.tokenless), off = all2.filter((k) => k.tokenless);
+      const onMap = all3.filter((k) => !k.tokenless), off = all3.filter((k) => k.tokenless);
       const list = [...onMap.slice(0, max), ...off];
       if (list.length) {
         menu.addSeparator();
@@ -8477,14 +9134,14 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
             i.src = ef.thumb;
             i.onerror = () => i.remove();
           }
-        } else if (tf instanceof import_obsidian4.TFile && ef?.video) {
+        } else if (tf instanceof import_obsidian5.TFile && ef?.video) {
           const vid = art.createEl("video");
           vid.muted = true;
           vid.loop = true;
           vid.autoplay = true;
           vid.src = this.app.vault.getResourcePath(tf);
           void vid.play()?.catch?.(() => void 0);
-        } else if (tf instanceof import_obsidian4.TFile) {
+        } else if (tf instanceof import_obsidian5.TFile) {
           const i = art.createEl("img");
           i.src = this.app.vault.getResourcePath(tf);
         } else {
@@ -8507,9 +9164,9 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
   }
   /** A spell's animation played once on its caster, at no one. */
   castOnCaster(p, t, token) {
-    const at = this.tokenOf(t, token);
-    if (!at) return;
-    this.cast({ id: uid(), map: this.mapOf(t), name: p.name, shape: "emanation", size: 0, on: true, token, at: { x: at.x, y: at.y }, colour: p.colour, ...p.colour2 ? { colour2: p.colour2 } : {}, ...p.alpha ? { alpha: p.alpha } : {}, ...p.file ? { file: p.file } : {}, lasting: false, started: Date.now() });
+    const at2 = this.tokenOf(t, token);
+    if (!at2) return;
+    this.cast({ id: uid(), map: this.mapOf(t), name: p.name, shape: "emanation", size: 0, on: true, token, at: { x: at2.x, y: at2.y }, colour: p.colour, ...p.colour2 ? { colour2: p.colour2 } : {}, ...p.alpha ? { alpha: p.alpha } : {}, ...p.file ? { file: p.file } : {}, lasting: false, started: Date.now() });
   }
   // ── spell Bases ──
   /** Reads every chosen Base (again), live: its notes are spells. */
@@ -8608,7 +9265,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     for (const path of paths) {
       if (run !== this.abilityRun) return;
       const f = this.app.vault.getAbstractFileByPath(path);
-      if (!(f instanceof import_obsidian4.TFile)) continue;
+      if (!(f instanceof import_obsidian5.TFile)) continue;
       const was = this.abilitiesRead.get(path);
       if (was && was.mtime !== void 0 && was.mtime === changedAt(f)) {
         out.push(...was.out);
@@ -8627,23 +9284,23 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
       const m = /```statblock[^\n]*\n([\s\S]*?)```/.exec(text);
       if (m) {
         try {
-          const y = (0, import_obsidian4.parseYaml)(m[1]);
+          const y = (0, import_obsidian5.parseYaml)(m[1]);
           if (y && typeof y === "object") fence = y;
         } catch {
         }
       }
-      const all2 = { ...fm, ...fence };
-      const owner2 = String(all2["name"] ?? f.basename);
+      const all3 = { ...fm, ...fence };
+      const owner2 = String(all3["name"] ?? f.basename);
       const seen = /* @__PURE__ */ new Set();
       for (const key of LISTS) {
-        const list = all2[key];
+        const list = all3[key];
         if (!Array.isArray(list)) continue;
         for (const it of list) {
           if (!it || typeof it !== "object") continue;
           const o = it;
-          const raw2 = String(o["name"] ?? "").trim();
+          const raw3 = String(o["name"] ?? "").trim();
           const desc = String(o["desc"] ?? o["description"] ?? o["entries"] ?? "");
-          const name = raw2.replace(/\s*\([^)]*\)\s*/g, " ").replace(/[.:]\s*$/, "").trim();
+          const name = raw3.replace(/\s*\([^)]*\)\s*/g, " ").replace(/[.:]\s*$/, "").trim();
           if (!name || seen.has(name.toLowerCase())) continue;
           const entry = abilityEntry(name, desc);
           if (!entry || entry.plain) continue;
@@ -8718,7 +9375,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     const book = (await loadSrd())[this.settings.srdEdition];
     const ALL = `All ${Object.keys(book.monsters).length} creatures`;
     const m = new SrdPicker(this.app, [ALL, ...Object.keys(book.monsters)], (n) => {
-      void this.writeSrd("monsters", n === ALL ? void 0 : [n]).then((k) => new import_obsidian4.Notice(k ? `Combat+: ${k === 1 && n !== ALL ? n : `${k} creatures`} added to ${this.settings.srdFolder}.` : "Combat+: already in your vault."));
+      void this.writeSrd("monsters", n === ALL ? void 0 : [n]).then((k) => new import_obsidian5.Notice(k ? `Combat+: ${k === 1 && n !== ALL ? n : `${k} creatures`} added to ${this.settings.srdFolder}.` : "Combat+: already in your vault."));
     });
     m.setPlaceholder(`An SRD creature (${book.source}) to add as an Atlas statblock note`);
     m.open();
@@ -8745,14 +9402,14 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     if (run !== this.srdRun || !book) return;
     const out = [];
     for (const [name, md] of Object.entries(book.spells)) {
-      const { fm, text } = splitNote(md, import_obsidian4.parseYaml);
+      const { fm, text } = splitNote(md, import_obsidian5.parseYaml);
       const entry = spellFromNote(`srd/${this.settings.srdEdition}/${name}.md`, { ...fm, name }, text);
       out.push({ key: `srd:${this.settings.srdEdition}:${name.toLowerCase()}`, name, source: "note", entry, srd: true });
     }
     this.srdChoices = out;
     const abil = [];
     for (const [owner2, md] of Object.entries(book.monsters)) {
-      const { fm } = splitNote(md, import_obsidian4.parseYaml);
+      const { fm } = splitNote(md, import_obsidian5.parseYaml);
       for (const key of ["traits", "actions", "bonus_actions", "reactions", "legendary_actions"]) {
         const list = fm[key];
         if (!Array.isArray(list)) continue;
@@ -8792,7 +9449,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
   async noteEntry(c) {
     if (c.entry) return c.entry;
     const f = c.notePath ? this.app.vault.getAbstractFileByPath(c.notePath) : null;
-    if (!(f instanceof import_obsidian4.TFile)) return null;
+    if (!(f instanceof import_obsidian5.TFile)) return null;
     const fm = this.app.metadataCache.getFileCache(f)?.frontmatter ?? null;
     const body = await this.app.vault.cachedRead(f);
     if (looksLikeStatblock(fm, [], body) || looksLikeItem(fm, [], body)) {
@@ -8809,7 +9466,7 @@ var AtlasSpellEffects = class extends import_obsidian4.Plugin {
     let file = null;
     for (const p of [c.stored?.path, c.notePath]) {
       const f = p ? vault.getAbstractFileByPath(p) : null;
-      if (!file && f instanceof import_obsidian4.TFile) file = f;
+      if (!file && f instanceof import_obsidian5.TFile) file = f;
     }
     if (!file) {
       const folder = this.storageFolder();
@@ -8849,7 +9506,7 @@ ${text}`);
    */
   async forgetSpell(st) {
     const f = this.app.vault.getAbstractFileByPath(st.path);
-    if (f instanceof import_obsidian4.TFile) {
+    if (f instanceof import_obsidian5.TFile) {
       if (this.ownNote(st.path)) await this.app.fileManager.trashFile(f);
       else await this.app.fileManager.processFrontMatter(f, (fm) => clearDefaults(fm));
     }
@@ -8861,14 +9518,24 @@ ${text}`);
   isJb2a(path) {
     return path.startsWith(this.jb2aRoot() + "/") || /(^|\/)[^/]*jb2a[^/]*\//i.test(path);
   }
-  /** Which of the three animation styles the settings make (custom: changed by hand since). */
+  /** A BLFX animation (in its download folder). */
+  isBlfx(path) {
+    return path.startsWith(this.blfxRoot() + "/");
+  }
+  /** An animation from a downloaded pack (JB2A's or BLFX's): none with Combat+'s own drawn looks. */
+  isPack(path) {
+    return this.isJb2a(path) || this.isBlfx(path);
+  }
+  /** Which of the animation styles (presets) the settings make (custom: any other mix, set below them). */
   styleNow() {
     const s = this.settings;
     if (s.online) return "atlas";
     if (!s.animations || !s.atlasAreas) return "custom";
-    return s.noJb2a ? "drawn" : "jb2a";
+    if (s.noJb2a) return "drawn";
+    const p = this.packsOn().join(">");
+    return p === "jb2a" || p === "jb2a>blfx" ? "jb2a" : p === "blfx>jb2a" ? "blfx" : p === "blfx" ? "blfxdrawn" : "custom";
   }
-  /** Sets one of the three animation styles. */
+  /** Sets one of the animation styles (presets of the packs, their order, and Combat+'s own looks). */
   async setStyle(v) {
     const s = this.settings;
     s.atlasAreas = true;
@@ -8877,11 +9544,72 @@ ${text}`);
       s.online = false;
       s.animations = true;
       s.noJb2a = v === "drawn";
-      if (v === "jb2a") s.jb2aOffer = true;
+      if (v === "jb2a") {
+        s.jb2aOffer = true;
+        s.packOrder = ["jb2a", "blfx"];
+      }
+      if (v === "blfx") {
+        s.jb2aOffer = true;
+        s.blfxOffer = true;
+        s.packOrder = ["blfx", "jb2a"];
+      }
+      if (v === "blfxdrawn") {
+        s.jb2aOffer = false;
+        s.blfxOffer = true;
+        s.packOrder = ["blfx", "jb2a"];
+      }
     }
     await this.save();
     this.indexVault();
     this.wake();
+  }
+  /** The animation packs in use, in the order they're tried (none with Combat+'s own looks, or animations off). */
+  packsOn() {
+    const s = this.settings;
+    if (s.noJb2a || !s.animations) return [];
+    const order = (s.packOrder?.length ? s.packOrder : ["jb2a", "blfx"]).filter((k, i, a) => (k === "jb2a" || k === "blfx") && a.indexOf(k) === i);
+    for (const k of ["jb2a", "blfx"]) if (!order.includes(k)) order.push(k);
+    return order.filter((k) => k === "jb2a" ? s.jb2aOffer : s.blfxOffer);
+  }
+  /** Moves a pack one place up the order it's tried in. */
+  async movePack(k) {
+    const o = this.settings.packOrder?.length ? [...this.settings.packOrder] : ["jb2a", "blfx"];
+    for (const x of ["jb2a", "blfx"]) if (!o.includes(x)) o.push(x);
+    const i = o.indexOf(k);
+    if (i <= 0) return;
+    o.splice(i, 1);
+    o.splice(i - 1, 0, k);
+    this.settings.packOrder = o;
+    await this.save();
+    this.indexVault();
+    this.wake();
+  }
+  /** The packs in use as one word (what a remembered animation was picked with). */
+  packSig() {
+    return this.packsOn().join(">") || "drawn";
+  }
+  /** What JB2A's picks choose from: your own files and JB2A's (not BLFX's, which are picked by what they are). */
+  jb2aPool() {
+    if (this.pool?.from !== this.files) this.pool = { from: this.files, files: this.files.filter((f) => f.pack !== "blfx" && !this.isBlfx(f.path)) };
+    return this.pool.files;
+  }
+  pool = null;
+  /** A spell's or ability's animation: the first pack in use that has one that fits, else one of your own named for it. */
+  spellFile(name, text, school, area) {
+    const dnd = this.systemOf().startsWith("builtin:dnd5e");
+    for (const k of this.packsOn()) {
+      const f = k === "blfx" ? blfxSpell(name, text, area, this.files) : dnd ? fiveEFile(name, text, school, area ?? null, this.jb2aPool()) : null;
+      if (f) return f;
+    }
+    return defaultFor(name, area?.shape ?? null, this.jb2aPool(), hintsOf(text, name));
+  }
+  /** An attack's animation: the first pack in use that has one for that weapon (JB2A's: by what it is, else your default swing or shot). */
+  attackFileFor(name, text, ranged, bolt2) {
+    for (const k of this.packsOn()) {
+      const f = k === "blfx" ? blfxAttack(name, text, ranged, this.files) : attackFile(name, text, this.jb2aPool(), { melee: MELEE_DEFAULTS[this.settings.attackMelee] ?? "", ranged: RANGED_DEFAULTS[this.settings.attackRanged] ?? "" }, (said) => fiveEFile(name, said, void 0, bolt2, this.jb2aPool()), ranged);
+      if (f) return f;
+    }
+    return null;
   }
   folders() {
     return this.settings.folders.split(",").map((f) => f.trim().replace(/^\/+|\/+$/g, "")).filter(Boolean);
@@ -8889,12 +9617,39 @@ ${text}`);
   jb2aRoot() {
     return (this.settings.jb2aFolder || "JB2A_DnD5e").trim().replace(/^\/+|\/+$/g, "") || "JB2A_DnD5e";
   }
+  blfxRoot() {
+    return (this.settings.blfxFolder || "BLFX").trim().replace(/^\/+|\/+$/g, "") || "BLFX";
+  }
+  /** After an update, once: what changed since the version you last saw (as Atlas does for its own). */
+  whatsNewAfterUpdate(installed) {
+    const v = this.manifest?.version, s = this.settings;
+    if (!v || !/^\d+(\.\d+)*$/.test(v)) return;
+    if (s.seenVersion && newer(v, s.seenVersion) <= 0) return;
+    if (!installed || !s.whatsNew) {
+      s.seenVersion = v;
+      void this.save();
+      return;
+    }
+    this.showWhatsNew();
+  }
+  /** What's new: every version's changes, newest first; those since you last looked open. Seen once it's closed. */
+  showWhatsNew() {
+    const v = this.manifest?.version ?? "";
+    new WhatsNewModal(this.app, this, v, this.settings.seenVersion, () => {
+      if (v && (!this.settings.seenVersion || newer(v, this.settings.seenVersion) > 0)) {
+        this.settings.seenVersion = v;
+        void this.save();
+      }
+    }).open();
+  }
   indexVault() {
     const want = this.folders();
-    const root = this.jb2aRoot() + "/";
+    const root = this.jb2aRoot() + "/", broot = this.blfxRoot() + "/";
     const paths = this.app.vault.getFiles().map((f) => f.path).filter((p) => {
-      if (this.settings.noJb2a && this.isJb2a(p)) return false;
-      if (p.startsWith(root)) return true;
+      if (this.settings.noJb2a && this.isPack(p)) return false;
+      if (!this.settings.jb2aOffer && this.isJb2a(p)) return false;
+      if (!this.settings.blfxOffer && this.isBlfx(p)) return false;
+      if (p.startsWith(root) || p.startsWith(broot)) return true;
       if (want.length) return want.some((w) => p === w || p.startsWith(w + "/"));
       return /(^|\/)[^/]*jb2a[^/]*\//i.test(p) || /(^|\/)spell effects\//i.test(p);
     });
@@ -8913,6 +9668,17 @@ ${text}`);
         files.push(f);
       }
     }
+    if (this.settings.blfxOffer && !this.settings.noJb2a) {
+      const have = new Set(paths);
+      for (const b of blfxFiles()) {
+        if (have.has(broot + b.rel)) continue;
+        const f = indexFile(broot + b.rel);
+        if (!f) continue;
+        f.remote = b.rel;
+        f.pack = "blfx";
+        files.push(f);
+      }
+    }
     this.files = files;
   }
   /** Makes sure an animation is in the vault (a JB2A one is fetched the first time); false when it can't be. */
@@ -8920,13 +9686,15 @@ ${text}`);
     if (!path) return true;
     const f = this.files.find((x) => x.path === path);
     if (!f?.remote) return true;
-    const n = new import_obsidian4.Notice(`Combat+: getting ${f.name.replace(/_/g, " ")} from JB2A\u2026`, 0);
+    const from = f.pack === "blfx" ? "BLFX" : "JB2A";
+    const n = new import_obsidian5.Notice(`Combat+: getting ${f.name.replace(/_/g, " ")} from ${from}\u2026`, 0);
     try {
-      await fetchJb2a(this.app, this.jb2aRoot(), f.remote);
+      if (f.pack === "blfx") await fetchBlfx(this.app, this.blfxRoot(), f.remote);
+      else await fetchJb2a(this.app, this.jb2aRoot(), f.remote);
       delete f.remote;
       return true;
     } catch (e) {
-      new import_obsidian4.Notice("Combat+: could not get that animation from JB2A (" + (e instanceof Error ? e.message : String(e)) + "). Drawn instead.", 8e3);
+      new import_obsidian5.Notice(`Combat+: could not get that animation from ${from} (` + (e instanceof Error ? e.message : String(e)) + "). Drawn instead.", 8e3);
       return false;
     } finally {
       n.hide();
@@ -8939,13 +9707,33 @@ ${text}`);
     const dl = this.dl;
     const tell = () => this.dlListener?.();
     try {
-      const r = await fetchAll(this.app, this.jb2aRoot(), (done, total, failed) => {
-        dl.done = done;
-        dl.total = total;
-        dl.failed = failed;
+      const s = this.settings;
+      const bl = s.blfxOffer ? blfxMissing(this.app, this.blfxRoot()) : [];
+      let bdone = 0, bfail = 0;
+      if (bl.length) {
+        await writeBlfxCredit(this.app, this.blfxRoot());
+        dl.total = bl.length;
+        for (const f of bl) {
+          if (dl.stop) break;
+          try {
+            await fetchBlfx(this.app, this.blfxRoot(), f.rel);
+            bdone++;
+          } catch {
+            bfail++;
+          }
+          dl.done = bdone;
+          dl.failed = bfail;
+          tell();
+        }
+      }
+      const r = s.jb2aOffer && !dl.stop ? await fetchAll(this.app, this.jb2aRoot(), (done, total, failed2) => {
+        dl.done = bdone + done;
+        dl.total = bl.length + total;
+        dl.failed = bfail + failed2;
         tell();
-      }, () => dl.stop);
-      new import_obsidian4.Notice(`Combat+: ${dl.stop ? "stopped after" : "downloaded"} ${r.done} JB2A animations${r.failed ? `, ${r.failed} failed (Download everything again to retry them)` : ""}.`, 1e4);
+      }, () => dl.stop) : { done: 0, failed: 0, total: 0 };
+      const failed = r.failed + bfail;
+      new import_obsidian5.Notice(`Combat+: ${dl.stop ? "stopped after" : "downloaded"} ${r.done + bdone} animations${failed ? `, ${failed} failed (Download everything again to retry them)` : ""}.`, 1e4);
     } finally {
       this.dl = null;
       this.indexVault();
@@ -8967,9 +9755,9 @@ ${text}`);
   }
   /** The Atlas tab you're working in: the active one, else the one showing. */
   atlasTab() {
-    const all2 = this.atlasTabs();
+    const all3 = this.atlasTabs();
     const active = this.app.workspace.getMostRecentLeaf?.();
-    return all2.find((t) => t.leaf === active) ?? all2.find((t) => t.canvas.isConnected && this.sizeOf(t.canvas).w > 0) ?? all2[0] ?? null;
+    return all3.find((t) => t.leaf === active) ?? all3.find((t) => t.canvas.isConnected && this.sizeOf(t.canvas).w > 0) ?? all3[0] ?? null;
   }
   mapOf(t) {
     return String(t.store.getState()?.mapPath ?? "");
@@ -8984,6 +9772,7 @@ ${text}`);
     const g = t.store.getState()?.grid ?? {};
     const gt = field(call(t.renderer, "getGridOptions"), "type") ?? g.type;
     this.hex = gt === "hex-horizontal" ? "flat" : gt === "hex-vertical" ? "pointy" : null;
+    this.squares = !this.hex && g.enabled !== false && gt !== "none" && gt !== "gridless";
     const d = m?.diagonalRule;
     this.diagonal = d === "alternating" || d === "euclidean" || d === "manhattan" ? d : "equidistant";
     return { cell, feetPerCell: per };
@@ -8992,6 +9781,8 @@ ${text}`);
   diagonal = "equidistant";
   /** The open map's hex grid ('flat': columns, Atlas's hex-horizontal; 'pointy': rows), or null for squares. */
   hex = null;
+  /** A grid of squares (not hexes, not none): distances between creatures are counted square to square. */
+  squares = true;
   /** When an area catches a creature (Atlas's collection setting): half a square of its space covered, its middle, or any of it. */
   cellRule = "half";
   /** Whether difficult terrain costs a move double in the collection's rules (Atlas's Difficult terrain setting). */
@@ -9039,7 +9830,7 @@ ${text}`);
     const tok = token ? t.store.getState()?.objects?.tokens?.[token] : void 0;
     const path = typeof tok?.["statblockPath"] === "string" ? tok["statblockPath"] : "";
     const f = path ? this.app.vault.getAbstractFileByPath(path) : null;
-    if (f instanceof import_obsidian4.TFile) {
+    if (f instanceof import_obsidian5.TFile) {
       const fm = this.app.metadataCache.getFileCache(f)?.frontmatter;
       if (fm) texts.push(JSON.stringify(fm));
     }
@@ -9124,7 +9915,7 @@ ${text}`);
    * length by the diagonal rule, and each step into difficult terrain (any square of its space) what it costs again
    * (Plant Growth: three times again). `r`: half the creature's size. `at`: what a spot costs (kept, as it's asked often).
    */
-  moveCost(t, a, b, r, at = (p) => this.terrainAt(t, p)) {
+  moveCost(t, a, b, r, at2 = (p) => this.terrainAt(t, p)) {
     const cell = this.scaleOf(t).cell;
     const length = this.ruleDist(t, b.x - a.x, b.y - a.y, cell);
     if (!(cell > 0)) return length;
@@ -9133,7 +9924,7 @@ ${text}`);
       const steps2 = Math.round(length / cell);
       for (let k = 1; k <= steps2; k++) {
         const q = this.hexCentre(t, { x: a.x + (b.x - a.x) * k / steps2, y: a.y + (b.y - a.y) * k / steps2 });
-        const m = at(q);
+        const m = at2(q);
         if (m > 1) extra += (m - 1) * cell;
       }
       return length + extra;
@@ -9156,7 +9947,7 @@ ${text}`);
       row = nr;
       const cx = a.x + col * cell, cy = a.y + row * cell;
       let m = 1;
-      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) m = Math.max(m, at({ x: cx - r + (i + 0.5) * cell, y: cy - r + (j + 0.5) * cell }));
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) m = Math.max(m, at2({ x: cx - r + (i + 0.5) * cell, y: cy - r + (j + 0.5) * cell }));
       if (m > 1) extra += (m - 1) * cost;
     }
     return length + extra;
@@ -9246,8 +10037,16 @@ ${text}`);
   feetApart(t, a, b, half = 0) {
     const s = this.scaleOf(t);
     const ppf = pxPerFoot(s);
-    const pad = Math.max(a.r, half) + Math.max(b.r, half) - s.cell;
     const rise = Math.abs((a.h ?? 0) - (b.h ?? 0)) / square();
+    if (this.squares && a.r > 0 && b.r > 0) {
+      const g = t.store.getState()?.grid ?? {};
+      const off = { x: g.offsetX ?? 0, y: g.offsetY ?? 0 };
+      const ca = cellsUnder(a, s.cell, off), cb = cellsUnder(b, s.cell, off);
+      let near = Infinity;
+      for (const p of ca) for (const q of cb) near = Math.min(near, this.ruleDist(t, Math.abs(q.x - p.x), Math.abs(q.y - p.y), s.cell, rise));
+      if (Number.isFinite(near)) return Math.max(square(), near / ppf);
+    }
+    const pad = Math.max(a.r, half) + Math.max(b.r, half) - s.cell;
     const d = this.ruleDist(t, Math.max(0, Math.abs(b.x - a.x) - pad), Math.max(0, Math.abs(b.y - a.y) - pad), s.cell, rise);
     return Math.max(square(), d / ppf);
   }
@@ -9381,17 +10180,17 @@ ${text}`);
   async toggleSnap() {
     this.settings.snap = !this.settings.snap;
     await this.save();
-    new import_obsidian4.Notice(`Combat+: snap to grid ${this.settings.snap ? "on" : "off"} (hold Alt for the other)`);
+    new import_obsidian5.Notice(`Combat+: snap to grid ${this.settings.snap ? "on" : "off"} (hold Alt for the other)`);
   }
   tokenAt(t, p) {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
     let best = null;
     for (const [id, tok] of Object.entries(tokens)) {
       if (!Number.isFinite(tok?.x) || tok.offMap) continue;
-      const at = this.tokenOf(t, id);
-      if (!at) continue;
-      const d = Math.hypot(at.x - p.x, at.y - p.y);
-      if (d <= at.r && (!best || d < best.d)) best = { id, ...at, d };
+      const at2 = this.tokenOf(t, id);
+      if (!at2) continue;
+      const d = Math.hypot(at2.x - p.x, at2.y - p.y);
+      if (d <= at2.r && (!best || d < best.d)) best = { id, ...at2, d };
     }
     return best;
   }
@@ -9428,7 +10227,7 @@ ${text}`);
     if (!path) return;
     let got = null;
     const f = this.app.vault.getAbstractFileByPath(path);
-    if (f instanceof import_obsidian4.TFile) {
+    if (f instanceof import_obsidian5.TFile) {
       try {
         got = await measureArt(await this.app.vault.readBinary(f), path);
       } catch {
@@ -9455,18 +10254,18 @@ ${text}`);
       },
       url: (path) => {
         const f = this.app.vault.getAbstractFileByPath(path);
-        return f instanceof import_obsidian4.TFile ? this.app.vault.getResourcePath(f) : null;
+        return f instanceof import_obsidian5.TFile ? this.app.vault.getResourcePath(f) : null;
       },
       tokens: (map, players) => {
         const t = this.atlasTabs().find((x) => this.mapOf(x) === map);
         if (!t) return [];
-        const all2 = t.store.getState()?.objects?.tokens ?? {};
+        const all3 = t.store.getState()?.objects?.tokens ?? {};
         const picked = new Set(t.store.getState()?.selectedIds ?? []);
         const out = [];
-        for (const [id, tok] of Object.entries(all2)) {
+        for (const [id, tok] of Object.entries(all3)) {
           if (players && (tok?.isHidden || tok?.offMap)) continue;
-          const at = this.tokenOf(t, id);
-          if (at) out.push(players ? { ...at, id } : { ...at, id, sel: picked.has(id), ...tok.offMap ? { off: true } : {} });
+          const at2 = this.tokenOf(t, id);
+          if (at2) out.push(players ? { ...at2, id } : { ...at2, id, sel: picked.has(id), ...tok.offMap ? { off: true } : {} });
         }
         return out;
       },
@@ -9563,10 +10362,10 @@ ${text}`);
   }
   /** The layer over the player window's canvas, turned with the TV; it follows what players see (their own view too). */
   playerSurface(doc) {
-    let at = -1, seen = null;
+    let at2 = -1, seen = null;
     const live = () => {
-      if (at === this.frameNo) return seen;
-      at = this.frameNo;
+      if (at2 === this.frameNo) return seen;
+      at2 = this.frameNo;
       seen = null;
       for (const t of this.atlasTabs()) {
         const pv = playersViewOf(t.renderer);
@@ -9840,7 +10639,7 @@ ${text}`);
   /** A vault file's bytes (null: not there). */
   async readFile(path) {
     const f = this.app.vault.getAbstractFileByPath(path);
-    return f instanceof import_obsidian4.TFile ? this.app.vault.readBinary(f) : null;
+    return f instanceof import_obsidian5.TFile ? this.app.vault.readBinary(f) : null;
   }
   /** Runs one part of a frame; a failure is reported once (in the console) instead of stopping the rest. */
   failed = /* @__PURE__ */ new Set();
@@ -9851,7 +10650,7 @@ ${text}`);
       if (this.failed.has(what)) return;
       this.failed.add(what);
       console.error(`Combat+: ${what} went wrong`, e);
-      new import_obsidian4.Notice(`Combat+: ${what} went wrong (${e instanceof Error ? e.message : String(e)}). The rest carries on.`, 12e3);
+      new import_obsidian5.Notice(`Combat+: ${what} went wrong (${e instanceof Error ? e.message : String(e)}). The rest carries on.`, 12e3);
     }
   }
   /** The picked effects' outlines (and one alone's controls), on the DM's view of their map. */
@@ -9894,7 +10693,16 @@ ${text}`);
    * view (online players see none of them: only Atlas's own areas, lights and tokens).
    */
   drawnNow() {
-    return this.settings.online ? [] : this.effects.filter((e) => !(e.draw === "area" && e.measure));
+    return this.settings.online ? [] : this.effects.filter((e) => !((e.draw === "area" || this.atlasOnly(e)) && e.measure));
+  }
+  /**
+   * A spell none of the animation packs has an animation for, with Atlas Effects for the rest (Settings → Animation
+   * files): shown as Atlas's own area alone, as the Atlas Effects style shows it (a bolt, a spell on a creature or a
+   * wall too). Combat+ still draws one that Atlas has no area for.
+   */
+  atlasOnly(e) {
+    const s = this.settings;
+    return !s.online && !s.noJb2a && s.animations && s.restLook === "atlas" && !e.file && e.draw !== "animation" && !e.id.startsWith("preview");
   }
   /** Whether a map tab's Atlas keeps areas (0.15 on) and the add-on is to use them. */
   areasOn(t) {
@@ -9953,7 +10761,7 @@ ${text}`);
         if (e.map !== map || e.id.startsWith("preview") || e.draw === "animation" && !this.settings.online) continue;
         const tok = e.token ? this.tokenOf(t, e.token) : null;
         if (e.token && !tok) continue;
-        const want = areaOf2(e, boxOf(e, sc, tok), this.settings.online, e.shape === "wall" ? { points: wallPoints(e, tok), width: wallThickness(e, sc, false) } : void 0);
+        const want = areaOf2(e, boxOf(e, sc, tok), this.settings.online || this.atlasOnly(e), e.shape === "wall" ? { points: wallPoints(e, tok), width: wallThickness(e, sc, false) } : void 0);
         if (!want) continue;
         if (this.fitCone(e, t)) changed = true;
         const pierce = !!e.throughWalls || this.settings.throughWalls;
@@ -10007,7 +10815,7 @@ ${text}`);
             if (moved.dir === void 0) delete e.dir;
           }
           const tk2 = e.token ? this.tokenOf(t, e.token) : null;
-          const again = areaOf2(e, boxOf(e, sc, tk2), this.settings.online, e.shape === "wall" ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : void 0);
+          const again = areaOf2(e, boxOf(e, sc, tk2), this.settings.online || this.atlasOnly(e), e.shape === "wall" ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : void 0);
           this.areaSeen.set(e.id, { ...seen, shape: areaKey(again ?? m), at: (again ?? m).points?.[0] });
           if (e.shape === "wall" && again && areaKey(again) !== now) {
             this.untracked(t, () => opsOf(st).updateMeasure(e.measure, { points: again.points, width: again.width }));
@@ -10185,7 +10993,7 @@ ${text}`);
     if (!t || !st) return;
     const [id] = idsOf([name], this.conditionDefs(t));
     if (!id) {
-      new import_obsidian4.Notice(`Combat+: no \u201C${name}\u201D condition in this collection.`);
+      new import_obsidian5.Notice(`Combat+: no \u201C${name}\u201D condition in this collection.`);
       return;
     }
     const en = this.entryOf(t, token);
@@ -10221,14 +11029,14 @@ ${text}`);
    * Whether an area catches a creature, as the collection's area rule says (Atlas's "an area covers a cell when"):
    * each square of its space is caught when half of it is covered (the default), its middle is, or any of it is.
    */
-  caughtBy(e, b, at, cell, pieces, hitAt) {
+  caughtBy(e, b, at2, cell, pieces, hitAt) {
     const hit = hitAt ?? ((p) => hitEffect(e, b, p, pieces));
-    const n = Math.max(1, Math.round(2 * at.r / cell));
-    const side = 2 * at.r / n;
+    const n = Math.max(1, Math.round(2 * at2.r / cell));
+    const side = 2 * at2.r / n;
     const rule = e.shape === "wall" ? "any" : this.cellRule;
     const k = rule === "centre" ? 1 : 5;
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      const x0 = at.x - at.r + i * side, y0 = at.y - at.r + j * side;
+      const x0 = at2.x - at2.r + i * side, y0 = at2.y - at2.r + j * side;
       if (k === 1) {
         if (hit({ x: x0 + side / 2, y: y0 + side / 2 })) return true;
         continue;
@@ -10249,7 +11057,9 @@ ${text}`);
   insideOf(t, e) {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
     const counted = e.measure && e.shape !== "wall" && !tilted(e) && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
-    if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && id !== e.caster && !(e.shape === "emanation" && id === e.token));
+    const selfToo = e.roll?.kind === "heal" && (e.shape === "emanation" || e.shape === "radius");
+    const leftOut = (id) => !selfToo && (id === e.caster || e.shape === "emanation" && id === e.token);
+    if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && !leftOut(id));
     if (e.on) {
       const own = e.token ? tokens[e.token] : void 0;
       return e.token && own && !own.offMap ? [e.token] : [];
@@ -10261,20 +11071,20 @@ ${text}`);
     const pieces = e.shape === "wall" ? wallPieces(e, s, follow) : void 0;
     const out = [];
     for (const [id, tok] of Object.entries(tokens)) {
-      if (tok.offMap || id === e.caster || e.shape === "emanation" && id === e.token) continue;
-      const at = this.tokenOf(t, id);
-      if (!at) continue;
+      if (tok.offMap || leftOut(id)) continue;
+      const at2 = this.tokenOf(t, id);
+      if (!at2) continue;
       if (tilted(e)) {
         const ppf = pxPerFoot(s), pl = placeOf(e, follow), d = pl.dir ?? 0, cs = Math.cos(d), sn = Math.sin(d);
-        const foot = at.h ?? 0, tall = Math.max(1, 2 * at.r / ppf);
+        const foot = at2.h ?? 0, tall = Math.max(1, 2 * at2.r / ppf);
         const hit3 = (p) => {
           const dx = (p.x - pl.at.x) / ppf, dy = (p.y - pl.at.y) / ppf, x = dx * cs + dy * sn, y = -dx * sn + dy * cs;
           return [0, 0.25, 0.5, 0.75, 1].some((k) => inTiltedCone(e, x, y, foot + k * tall));
         };
-        if (this.caughtBy(e, b, at, s.cell, pieces, hit3)) out.push(id);
+        if (this.caughtBy(e, b, at2, s.cell, pieces, hit3)) out.push(id);
         continue;
       }
-      if (this.caughtBy(e, b, at, s.cell, pieces)) out.push(id);
+      if (this.caughtBy(e, b, at2, s.cell, pieces)) out.push(id);
     }
     return out;
   }
@@ -10376,7 +11186,7 @@ ${text}`);
   animateArea(p, t, id, mine = false) {
     const e = this.effectOnArea(t, id, p);
     if (!e) {
-      new import_obsidian4.Notice("Combat+: that area isn\u2019t on the map any more.");
+      new import_obsidian5.Notice("Combat+: that area isn\u2019t on the map any more.");
       return;
     }
     e.measure = id;
@@ -10457,14 +11267,14 @@ ${text}`);
   toCatch = /* @__PURE__ */ new Map();
   /** Counts the creatures of instant spells just cast, once their Atlas areas are there (or at once, without them). */
   catchPending(now = Date.now()) {
-    for (const [id, at] of this.toCatch) {
+    for (const [id, at2] of this.toCatch) {
       const e = this.effects.find((x) => x.id === id);
       const t = e ? this.atlasTabs().find((x) => this.mapOf(x) === e.map) : void 0;
       if (!e || !t) {
         this.toCatch.delete(id);
         continue;
       }
-      const age = now - at;
+      const age = now - at2;
       if (this.areasOn(t) && areaOf2(e, this.boxFor(e, t)) && age < 1500) {
         if (!e.measure || !this.atlasCount(t, e.measure) || age < 300 && !this.atlasCount(t, e.measure).length) continue;
       }
@@ -10540,7 +11350,7 @@ ${text}`);
         if (card?.push) (card.push.at ??= {})[id] = was;
       }
     }
-    if (n) new import_obsidian4.Notice(`${name}: ${dist > 0 ? "pushed" : "pulled"} ${n} creature${n === 1 ? "" : "s"} ${Math.abs(dist)} ${unitLabel()}. Ctrl+Z puts each back.`);
+    if (n) new import_obsidian5.Notice(`${name}: ${dist > 0 ? "pushed" : "pulled"} ${n} creature${n === 1 ? "" : "s"} ${Math.abs(dist)} ${unitLabel()}. Ctrl+Z puts each back.`);
     if (card) this.saveSoon();
     this.wake();
     return n;
@@ -10560,7 +11370,7 @@ ${text}`);
     const card = this.settings.caught.find((c) => c.id === cardId);
     if (card) card.push = { from, dist, r };
     this.pushNow(t, name, dist, from, r, go, card);
-    if (wait.length) new import_obsidian4.Notice(`${name}: ${wait.length} creature${wait.length === 1 ? "" : "s"} not ${dist > 0 ? "pushed" : "pulled"} yet, their save yours to judge. Mark a player's save failed on the card and they move; anyone else, move by hand if they fail.`, 8e3);
+    if (wait.length) new import_obsidian5.Notice(`${name}: ${wait.length} creature${wait.length === 1 ? "" : "s"} not ${dist > 0 ? "pushed" : "pulled"} yet, their save yours to judge. Mark a player's save failed on the card and they move; anyone else, move by hand if they fail.`, 8e3);
   }
   /** The caster's level, where its statblock's note gives one (its properties: level, or a class with a number): for spells that grow with it. */
   levelOf(t, token) {
@@ -10581,8 +11391,8 @@ ${text}`);
         const total = [...String(Array.isArray(fm[k]) ? fm[k].join(", ") : fm[k]).matchAll(/\b(\d{1,2})\b/g)].reduce((a, m) => a + Number(m[1]), 0);
         if (total > 0 && total <= 30) return total;
       }
-      const all2 = JSON.stringify(fm);
-      const sc = /\b(\d{1,2})(?:st|nd|rd|th)-level spellcaster\b/i.exec(all2);
+      const all3 = JSON.stringify(fm);
+      const sc = /\b(\d{1,2})(?:st|nd|rd|th)-level spellcaster\b/i.exec(all3);
       if (sc) return Number(sc[1]);
       const crv = fm["cr"] ?? fm["challenge"] ?? fm["challenge_rating"];
       if (crv !== void 0 && crv !== null && crv !== "") {
@@ -10600,7 +11410,7 @@ ${text}`);
   afterTarget(t, pending, target, caster, casterId) {
     if (target && pending.roll && this.settings.rolling && !this.rollsFor(t, casterId) && casterId && !this.toldPlayers) {
       this.toldPlayers = true;
-      new import_obsidian4.Notice(`Combat+: ${this.tokenName(t, casterId)} is a player character and rolling is set to NPCs only, so they roll their own. Settings \u2192 Rolling \u2192 Everyone rolls for them too.`, 8e3);
+      new import_obsidian5.Notice(`Combat+: ${this.tokenName(t, casterId)} is a player character and rolling is set to NPCs only, so they roll their own. Settings \u2192 Rolling \u2192 Everyone rolls for them too.`, 8e3);
     }
     const m0 = pending.more;
     const rolled = !!(target && this.rollsFor(t, casterId) && pending.roll);
@@ -10728,7 +11538,7 @@ ${text}`);
       const last = pop.querySelector(":scope > .atlas-light-popover__actions");
       if (last) pop.insertBefore(box, last);
       const head = box.createDiv({ cls: "sfx-pop-head" });
-      (0, import_obsidian4.setIcon)(head.createSpan({ cls: "sfx-pop-icon" }), "sparkles");
+      (0, import_obsidian5.setIcon)(head.createSpan({ cls: "sfx-pop-icon" }), "sparkles");
       head.createSpan({ cls: "sfx-pop-name", text: fx ? fx.name : "Combat+" });
       const row = box.createDiv({ cls: "sfx-pop-buttons" });
       const close = () => t.store.getState().closeMeasurePopover?.();
@@ -10839,7 +11649,7 @@ ${text}`);
   autoCloseCards() {
     if (!this.doneAt.size) return;
     const now = Date.now();
-    for (const [id, at] of [...this.doneAt]) {
+    for (const [id, at2] of [...this.doneAt]) {
       if (!this.settings.autoClose || !this.settings.caught.some((c) => c.id === id)) {
         this.doneAt.delete(id);
         continue;
@@ -10849,7 +11659,7 @@ ${text}`);
         this.doneAt.set(id, now);
         continue;
       }
-      if (now - at >= 4e3) {
+      if (now - at2 >= 4e3) {
         this.doneAt.delete(id);
         this.closeCaught(id);
       }
@@ -10939,7 +11749,7 @@ ${text}`);
       const path = tok?.[key];
       if (typeof path !== "string" || !path) continue;
       const f = this.app.vault.getAbstractFileByPath(path);
-      if (!(f instanceof import_obsidian4.TFile)) continue;
+      if (!(f instanceof import_obsidian5.TFile)) continue;
       const fm = this.app.metadataCache.getFileCache(f)?.frontmatter ?? {};
       let text = "";
       try {
@@ -10950,7 +11760,7 @@ ${text}`);
       const m = /```statblock[^\n]*\n([\s\S]*?)```/.exec(text);
       if (m) {
         try {
-          const y = (0, import_obsidian4.parseYaml)(m[1]);
+          const y = (0, import_obsidian5.parseYaml)(m[1]);
           if (y && typeof y === "object") fence = y;
         } catch {
         }
@@ -10965,7 +11775,7 @@ ${text}`);
       return await this.rollOnNow(t, id, name, spec, ids, by, edge, slot);
     } catch (e) {
       console.error("Combat+: could not roll", name, e);
-      new import_obsidian4.Notice(`Combat+: couldn\u2019t roll ${name}: ${e instanceof Error ? e.message : String(e)}`);
+      new import_obsidian5.Notice(`Combat+: couldn\u2019t roll ${name}: ${e instanceof Error ? e.message : String(e)}`);
       return null;
     }
   }
@@ -10976,10 +11786,10 @@ ${text}`);
     const map = this.mapOf(t);
     const targets = await Promise.all(ids.map((k) => this.rollTarget(t, k, c0, map)));
     const level = this.levelOf(t, by);
-    const roll = rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...by ? { casterConds: this.condNames(t, by) } : {} });
+    const roll = withThrower(this.throwerFor(t, by, name), () => rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...by ? { casterConds: this.condNames(t, by) } : {} }));
     const c = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...by ? { by } : {}, level, edge, ...slot ? { slot } : {}, ...spec.kind === "attack" && caster?.extras?.length ? { extras: caster.extras } : {} };
-    const at = this.settings.caught.findIndex((x) => x.id === id);
-    if (at >= 0) this.settings.caught[at] = c;
+    const at2 = this.settings.caught.findIndex((x) => x.id === id);
+    if (at2 >= 0) this.settings.caught[at2] = c;
     else this.settings.caught.push(c);
     if (this.dmReturn && this.mapOf(this.dmReturn.tab) === map) this.dmReturn.cards.add(id);
     this.saveSoon();
@@ -10987,17 +11797,35 @@ ${text}`);
     if (this.settings.rollPost) void this.postRoll(c);
     return roll;
   }
+  /**
+   * Atlas's own dice for a card's rolls (Settings → Rolling): thrown on the map with its 3D dice, into its dice log,
+   * each named for who rolls it and what for; null where the map has none (an older Atlas): rolled here.
+   */
+  throwerFor(t, by, name) {
+    if (!this.settings.atlasDice) return null;
+    const tool = call(call(t.view.serviceManager, "getToolController"), "getDiceTool");
+    if (!tool || typeof field(tool, "rollDice") !== "function") return null;
+    const casterName = by ? this.tokenName(t, by) : void 0;
+    return (formula, whose, kind, edge) => {
+      const who = whose ?? (by ? { id: by, name: casterName ?? "" } : null);
+      const source = { type: "statblock", ...who?.id && !who.id.startsWith(INIT) ? { tokenId: who.id } : {}, ...who?.name ? { tokenName: who.name } : {}, abilityName: `${name} (${kind})` };
+      const res = call(tool, "rollDice", formula, source, void 0, edge && edge !== "normal" ? { advantage: edge } : void 0);
+      if (!res || typeof res.total !== "number" || !Number.isFinite(res.total)) return null;
+      const dice = Array.isArray(res.rolls) ? res.rolls.filter((d) => typeof d?.value === "number") : [];
+      return { total: res.total, kept: dice.filter((d) => !d.dropped && !d.rerolled).map((d) => d.value), all: dice.filter((d) => !d.rerolled).map((d) => d.value) };
+    };
+  }
   /** A creature as a roll's target: its statblock, conditions, how far from the caster, whether it's hurt, whether its player rolls. */
   async rollTarget(t, k, c0, map) {
     const tk = this.tokenOf(t, k);
-    const feet = c0 && tk ? this.feetApart(t, c0, tk) : void 0;
+    const feet2 = c0 && tk ? this.feetApart(t, c0, tk) : void 0;
     const stats = await this.statsOfToken(t, k);
     if (stats?.legendary) stats.legendary = Math.max(0, stats.legendary - (this.settings.legendary[`${map}|${k}`] ?? 0));
     const hp = t.store.getState()?.objects?.tokens?.[k]?.resources ?? {};
     const hk = this.hpOf(t, hp);
     const hurt = !!hk && hp[hk.key].max > 0 && (hk.fills ? hp[hk.key].current > 0 : hp[hk.key].current < hp[hk.key].max);
     const own = this.settings.rollWho === "npcs" && this.isPC(t, k);
-    return { id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), ...feet !== void 0 ? { feet: Math.round(feet * 10) / 10 } : {}, ...hurt ? { hurt } : {}, ...own ? { own } : {} };
+    return { id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), ...feet2 !== void 0 ? { feet: Math.round(feet2 * 10) / 10 } : {}, ...hurt ? { hurt } : {}, ...own ? { own } : {} };
   }
   /**
    * One more creature on a spell's card, rolled for as the rest were (a player at the table caught in a Fireball,
@@ -11010,7 +11838,8 @@ ${text}`);
     if (!t) return;
     const caster = await this.statsOfToken(t, c.by);
     const target = await this.rollTarget(t, k, c.by ? this.tokenOf(t, c.by) : null, c.map);
-    const more = rollAgainst(c.spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? "normal", slot: c.slot ?? null, ...c.by ? { casterConds: this.condNames(t, c.by) } : {} });
+    const spec = c.spec;
+    const more = withThrower(this.throwerFor(t, c.by, c.name), () => rollAgainst(spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? "normal", slot: c.slot ?? null, ...c.by ? { casterConds: this.condNames(t, c.by) } : {} }));
     const row = more.rows[0];
     if (!row) return;
     c.roll.rows.push(row);
@@ -11097,7 +11926,7 @@ ${text}`);
     const t = this.atlasTab();
     const sel = t ? (t.store.getState()?.selectedIds ?? []).filter((id) => !!t.store.getState()?.objects?.tokens?.[id]) : [];
     const half = Math.floor(r.total / 2);
-    const menu = new import_obsidian4.Menu();
+    const menu = new import_obsidian5.Menu();
     menu.addItem((i) => i.setTitle(`${[r.who, r.what].filter(Boolean).join(": ") || "Roll"}   \xB7   ${r.total}`).setIcon("dices").setDisabled(true));
     menu.addSeparator();
     menu.addItem((i) => i.setTitle(`Damage ${r.total}: click creatures on the map (middle-click the roll)`).setIcon("swords").onClick(() => this.applyRollBy(r, { heal: false, half: false, pick: true })));
@@ -11127,7 +11956,7 @@ ${text}`);
   applyRollBy(r, how) {
     const t = this.atlasTab();
     if (!t) {
-      new import_obsidian4.Notice("Combat+: open an Atlas map first.");
+      new import_obsidian5.Notice("Combat+: open an Atlas map first.");
       return;
     }
     const id = uid(), map = this.mapOf(t);
@@ -11145,10 +11974,10 @@ ${text}`);
     if (!c?.roll || !c.manual) return;
     const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
     if (!t) return;
-    const at = c.roll.rows.findIndex((x) => x.id === token);
-    if (at >= 0) {
-      if (!c.roll.rows[at].applied) {
-        c.roll.rows.splice(at, 1);
+    const at2 = c.roll.rows.findIndex((x) => x.id === token);
+    if (at2 >= 0) {
+      if (!c.roll.rows[at2].applied) {
+        c.roll.rows.splice(at2, 1);
         c.tokens = c.tokens.filter((k) => k.id !== token);
       }
     } else {
@@ -11284,8 +12113,8 @@ ${text}`);
       r.applied = true;
     }
     if (changes.length && typeof st?.updateTokens === "function") st.updateTokens(changes);
-    if (missing) new import_obsidian4.Notice(`Combat+: ${missing} creature${missing === 1 ? " has" : "s have"} no hit points in Atlas; take their damage off by hand.`);
-    if (tell.length) new import_obsidian4.Notice(`Combat+: no token, so tell them: ${tell.join(" \xB7 ")}`, 12e3);
+    if (missing) new import_obsidian5.Notice(`Combat+: ${missing} creature${missing === 1 ? " has" : "s have"} no hit points in Atlas; take their damage off by hand.`);
+    if (tell.length) new import_obsidian5.Notice(`Combat+: no token, so tell them: ${tell.join(" \xB7 ")}`, 12e3);
     this.saveSoon();
     this.wake();
   }
@@ -11345,11 +12174,11 @@ ${text}`);
         const card = box.createDiv({ cls: "sfx-caught-card" });
         card.dataset.caught = c.id;
         const head = card.createDiv({ cls: "sfx-caught-head" });
-        (0, import_obsidian4.setIcon)(head.createSpan({ cls: "sfx-caught-icon" }), "sparkles");
+        (0, import_obsidian5.setIcon)(head.createSpan({ cls: "sfx-caught-icon" }), "sparkles");
         head.createSpan({ cls: "sfx-caught-title", text: c.name });
         head.createSpan({ cls: "sfx-caught-count", text: c.roll ? c.roll.header : `${c.tokens.length} hit` });
         const x = head.createEl("button", { cls: "clickable-icon sfx-caught-x", attr: { "aria-label": "Close" } });
-        (0, import_obsidian4.setIcon)(x, "x");
+        (0, import_obsidian5.setIcon)(x, "x");
         x.dataset.caught = c.id;
         x.onclick = (ev) => {
           ev.preventDefault();
@@ -11577,14 +12406,14 @@ ${text}`);
     const tok = this.tokenAt(t, p);
     if (!tok) return;
     const map = this.mapOf(t), lights = st.objects?.lights ?? {};
-    const at = this.tokenOf(t, tok.id);
-    if (!at) return;
+    const at2 = this.tokenOf(t, tok.id);
+    if (!at2) return;
     const back = [];
     for (const e of this.effects) {
       if (e.map !== map || e.token !== tok.id) continue;
       for (const id of e.lightIds ?? []) {
         const l = lights[id];
-        if (l && Math.hypot(l.x - at.x, l.y - at.y) <= at.r + 1) back.push({ id, x: l.x, y: l.y });
+        if (l && Math.hypot(l.x - at2.x, l.y - at2.y) <= at2.r + 1) back.push({ id, x: l.x, y: l.y });
       }
     }
     if (!back.length) return;
@@ -11998,21 +12827,21 @@ ${text}`);
    * A summoned thing (Spiritual Weapon, Flaming Sphere) put on the map: a token of its own, named after the spell,
    * with the spell's animation and light on it. It's moved like any token; ending the spell takes it away.
    */
-  async summonAt(t, pending, at) {
+  async summonAt(t, pending, at2) {
     const st = t.store.getState();
     const addTok = st ? opsOf(st).addToken : void 0;
     if (!addTok) {
-      new import_obsidian4.Notice("Combat+: this Atlas can\u2019t be given tokens by an add-on; it\u2019s placed as an area instead.");
+      new import_obsidian5.Notice("Combat+: this Atlas can\u2019t be given tokens by an add-on; it\u2019s placed as an area instead.");
       return;
     }
     const img = await this.summonImage(pending.name, pending.colour);
     if (!img) {
-      new import_obsidian4.Notice("Combat+: couldn\u2019t make the token\u2019s picture.");
+      new import_obsidian5.Notice("Combat+: couldn\u2019t make the token\u2019s picture.");
       return;
     }
     const a = pending.area;
     const cells = Math.max(1, Math.min(4, Math.round(2 * (a.target ? 0 : a.size) / square()) || 1));
-    const spot = this.gridSpot(t, at, cells * this.scaleOf(t).cell / 2);
+    const spot = this.gridSpot(t, at2, cells * this.scaleOf(t).cell / 2);
     const id = addTok({ kind: "character", name: pending.name, x: spot.x, y: spot.y, imagePath: img, size: cells, showNameplate: true });
     if (!id) return;
     const plain = { ...pending };
@@ -12064,7 +12893,7 @@ ${text}`);
   // ── casting ──
   openCast() {
     if (!this.atlasTab()) {
-      new import_obsidian4.Notice("Combat+: open an Atlas map first.");
+      new import_obsidian5.Notice("Combat+: open an Atlas map first.");
       return;
     }
     new CastModal(this.app, this).open();
@@ -12154,9 +12983,9 @@ ${text}`);
     const ghost = (q) => ({ id: "preview", map, name: pending.name, shape: "radius", size: (caster?.r ?? 0) / ppf, at: q, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, outline: true, lasting: false, started: 0 });
     const ring = () => caster ? this.reachShape(tab, { id: "preview-range", map, name: pending.name, at: { x: caster.x, y: caster.y }, colour: pending.colour, lasting: false, started: 0 }, reach + caster.r / ppf) : null;
     const choose = (id) => {
-      const at = this.tokenOf(tab, id);
-      if (!at) return false;
-      caster = { id, x: at.x, y: at.y, r: at.r };
+      const at2 = this.tokenOf(tab, id);
+      if (!at2) return false;
+      caster = { id, x: at2.x, y: at2.y, r: at2.r };
       if (walk) {
         who = this.terrainWho(tab, id, sbFrom, pending.walk);
         costs.clear();
@@ -12212,7 +13041,7 @@ ${text}`);
       if (go && sbFrom) window.setTimeout(() => {
         void this.castFromStatblock(go, { shift: false, statblock: sbFrom });
       }, 60);
-      else new import_obsidian4.Notice(`Combat+: now its ${then} attack.`);
+      else new import_obsidian5.Notice(`Combat+: now its ${then} attack.`);
     };
     const swallow = (e) => {
       const pe = e;
@@ -12251,15 +13080,15 @@ ${text}`);
   }
   /** The teleport itself: its animation where they leave and where they arrive, and the token moved there. */
   teleportTo(tab, pending, id, from, to) {
-    const at = this.tokenOf(tab, id);
+    const at2 = this.tokenOf(tab, id);
     const st = tab.store.getState();
-    if (!at || typeof st.moveToken !== "function") {
-      new import_obsidian4.Notice("Combat+: couldn\u2019t move that token.");
+    if (!at2 || typeof st.moveToken !== "function") {
+      new import_obsidian5.Notice("Combat+: couldn\u2019t move that token.");
       return;
     }
     const ppf = pxPerFoot(this.scaleOf(tab));
     const map = this.mapOf(tab);
-    const puff = (p) => ({ id: uid(), map, name: pending.name, shape: "radius", size: at.r / ppf, at: { x: p.x, y: p.y }, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, ...pending.file ? { file: pending.file } : {}, bolt: true, lasting: false, started: Date.now() });
+    const puff = (p) => ({ id: uid(), map, name: pending.name, shape: "radius", size: at2.r / ppf, at: { x: p.x, y: p.y }, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, ...pending.file ? { file: pending.file } : {}, bolt: true, lasting: false, started: Date.now() });
     this.cast(puff(from));
     if (Math.hypot(to.x - from.x, to.y - from.y) < 1) return;
     st.moveToken(id, to.x, to.y);
@@ -12269,7 +13098,7 @@ ${text}`);
   place(pending, casterToken) {
     const tab = this.atlasTab();
     if (!tab) {
-      new import_obsidian4.Notice("Combat+: open an Atlas map first.");
+      new import_obsidian5.Notice("Combat+: open an Atlas map first.");
       return;
     }
     this.placing?.stop();
@@ -12356,14 +13185,16 @@ ${text}`);
       if (aims2 && c) return { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...c.token ? { caster: c.token } : {}, ...c.token && (pending.attach || a.shape === "cube") ? { token: c.token } : {} };
       if (needsCaster && c) return { ...base, at: { x: c.x, y: c.y }, ...c.token ? { token: c.token, caster: c.token } : {} };
       void sc;
-      const at = a.shape === "radius" || a.shape === "cube" ? inRange(this.snapPoint(tab, p, { altKey: alt })) : p;
-      return { ...base, at };
+      const at2 = a.shape === "radius" || a.shape === "cube" ? inRange(this.snapPoint(tab, p, { altKey: alt })) : p;
+      return { ...base, at: at2 };
     };
+    let lastAt = null, keyShift = false;
     const move = (e) => {
       alt = e.altKey;
-      level = e.shiftKey;
+      level = e.shiftKey || keyShift;
       const p = toWorld(e);
       if (!p || !this.placing) return;
+      lastAt = p;
       this.placing.preview = effectAt(p, "preview");
     };
     const down = (e) => {
@@ -12378,7 +13209,7 @@ ${text}`);
       }
       if (e.button !== 0) return;
       alt = e.altKey;
-      level = e.shiftKey;
+      level = e.shiftKey || keyShift;
       if (needsCaster && !this.placing.caster) {
         const tok = this.tokenAt(tab, p);
         const q = tok ? p : this.snapPoint(tab, p, e);
@@ -12413,6 +13244,33 @@ ${text}`);
         this.placing?.stop();
       }
     };
+    const shift = (e) => {
+      if (e.key !== "Shift") return;
+      const now = e.type === "keydown";
+      keyShift = now;
+      if (now === level) return;
+      level = now;
+      if (lastAt && this.placing?.caster) {
+        this.placing.preview = effectAt(lastAt, "preview");
+        this.wake();
+      }
+    };
+    const unshift = () => {
+      keyShift = false;
+      if (level) {
+        level = false;
+        if (lastAt && this.placing?.caster) {
+          this.placing.preview = effectAt(lastAt, "preview");
+          this.wake();
+        }
+      }
+    };
+    const keyDocs = [.../* @__PURE__ */ new Set([doc, typeof activeDocument !== "undefined" ? activeDocument : doc, document])];
+    for (const d of keyDocs) {
+      d.addEventListener("keydown", shift, true);
+      d.addEventListener("keyup", shift, true);
+      d.defaultView?.addEventListener("blur", unshift);
+    }
     const opts = { capture: true };
     doc.addEventListener("pointermove", move, opts);
     doc.addEventListener("pointerdown", down, opts);
@@ -12421,6 +13279,11 @@ ${text}`);
     doc.addEventListener("contextmenu", swallow, opts);
     doc.addEventListener("keydown", key, opts);
     const stop = () => {
+      for (const d of keyDocs) {
+        d.removeEventListener("keydown", shift, true);
+        d.removeEventListener("keyup", shift, true);
+        d.defaultView?.removeEventListener("blur", unshift);
+      }
       doc.removeEventListener("pointermove", move, opts);
       doc.removeEventListener("pointerdown", down, opts);
       doc.removeEventListener("pointerup", swallow, opts);
@@ -12606,7 +13469,11 @@ ${text}`);
     if (a.self && ct) {
       const fx = effect(uid(), { x: ct.x, y: ct.y });
       this.placing.stop();
-      if (fx) this.cast(fx);
+      if (fx) {
+        const st = step(null);
+        this.castTarget(fx, st);
+        this.afterTarget(tab, st, casterToken ?? null, caster, by);
+      }
       return;
     }
     ring(ct);
@@ -12635,7 +13502,7 @@ ${text}`);
   }
   /** A targeted spell's effect cast (a bolt: its animation in the length nearest the distance, fetched from JB2A the first time it's needed). */
   castTarget(fx, pending) {
-    if (pending.plain && !(this.settings.attackAnims && pending.area.target === "bolt")) return;
+    if (pending.plain && pending.roll?.kind !== "heal" && !(this.settings.attackAnims && pending.area.target === "bolt")) return;
     if (fx.bolt && pending.file) {
       const want = nearestLength(pending.file, this.files, fx.size / Math.max(1e-6, fromFeet(1)));
       void (async () => {
@@ -12686,7 +13553,7 @@ ${text}`);
     return this.feetApart(t, ka, kb, this.scaleOf(t).cell / 2);
   }
   /** A creature and those within `feet` of it (as the rules count: next to it, 5 ft). */
-  near(t, id, feet) {
+  near(t, id, feet2) {
     const k = this.tokenOf(t, id);
     if (!k) return [id];
     const out = [id];
@@ -12695,7 +13562,7 @@ ${text}`);
       const p = this.tokenOf(t, o);
       if (!p) continue;
       const gap = this.feetApart(t, k, p, this.scaleOf(t).cell / 2);
-      if (feet > 0 && gap <= feet + 0.5) out.push(o);
+      if (feet2 > 0 && gap <= feet2 + 0.5) out.push(o);
     }
     return out;
   }
@@ -12706,13 +13573,14 @@ ${text}`);
     const ppf = pxPerFoot(this.scaleOf(t));
     const reach = c && pending.range && pending.range > 0 ? pending.range * ppf : Infinity;
     const out = [];
+    const self = pending.roll?.kind === "heal";
     for (const id of Object.keys(toks)) {
-      if (id === caster) continue;
+      if (id === caster && !self) continue;
       const k = this.tokenOf(t, id);
       if (!k) continue;
-      const ft = c ? this.feetApart(t, c, k) : 0;
+      const ft = id === caster ? 0 : c ? this.feetApart(t, c, k) : 0;
       if (ft * ppf > reach + 0.5 * ppf) continue;
-      out.push({ id, name: this.tokenName(t, id), ft: c ? Math.round(ft / square()) * square() : null });
+      out.push({ id, name: this.tokenName(t, id) + (id === caster ? " (self)" : ""), ft: id === caster ? 0 : c ? Math.round(ft / square()) * square() : null });
     }
     out.sort((x, y) => (x.ft ?? 0) - (y.ft ?? 0) || x.name.localeCompare(y.name));
     for (const k of this.tokenlessCombatants(t)) out.push({ id: k.id, name: k.name, ft: null, tokenless: true });
@@ -12723,7 +13591,7 @@ ${text}`);
     if (this.entryOf(t, target)) {
       this.last = pending;
       const first2 = pending.sequence?.length ? this.stepOf(pending, 0, {}) : pending;
-      if (!first2.roll || !this.rollsFor(t, caster)) new import_obsidian4.Notice(`Combat+: ${first2.name} on ${this.tokenName(t, target)} (no token on the map).`);
+      if (!first2.roll || !this.rollsFor(t, caster)) new import_obsidian5.Notice(`Combat+: ${first2.name} on ${this.tokenName(t, target)} (no token on the map).`);
       this.afterTarget(t, first2, target, null, caster);
       return;
     }
@@ -12951,7 +13819,7 @@ ${text}`);
     return true;
   }
   cast(e) {
-    if (e.file && (!this.settings.animations || this.settings.noJb2a && this.isJb2a(e.file))) delete e.file;
+    if (e.file && (!this.settings.animations || this.settings.noJb2a && this.isPack(e.file))) delete e.file;
     this.fitCone(e, this.atlasTabs().find((x) => this.mapOf(x) === e.map) ?? null);
     window.setTimeout(() => this.bars(), 0);
     const before = this.snapshot();
@@ -13113,7 +13981,7 @@ ${text}`);
         }
       }, 60);
     } catch {
-      new import_obsidian4.Notice("Combat+: open Settings \u2192 Hotkeys and search for \u201CCombat+\u201D.");
+      new import_obsidian5.Notice("Combat+: open Settings \u2192 Hotkeys and search for \u201CCombat+\u201D.");
     }
   }
   endAllHere() {
@@ -13128,7 +13996,7 @@ ${text}`);
     this.saveSoon();
     this.wake();
     this.bars();
-    new import_obsidian4.Notice(`Combat+: ended ${n} lasting effect${n === 1 ? "" : "s"}`);
+    new import_obsidian5.Notice(`Combat+: ended ${n} lasting effect${n === 1 ? "" : "s"}`);
   }
   /**
    * How to tell an effect from others: its name (numbered when several share it, oldest first) and what sets it
@@ -13166,12 +14034,12 @@ ${text}`);
     const t = this.atlasTabs().find((x) => this.mapOf(x) === fx.map);
     const id = fx.lightIds?.find((l) => t?.store.getState()?.objects?.lights?.[l]);
     if (!t || !id) {
-      new import_obsidian4.Notice("This spell\u2019s light isn\u2019t on the map yet.");
+      new import_obsidian5.Notice("This spell\u2019s light isn\u2019t on the map yet.");
       return;
     }
     const st = t.store.getState();
     if (typeof st.openLightPopover === "function") st.openLightPopover(id);
-    else new import_obsidian4.Notice("This version of Atlas can\u2019t open its light editor from here.");
+    else new import_obsidian5.Notice("This version of Atlas can\u2019t open its light editor from here.");
   }
   /** Outlines an effect on its map while the pointer is over its name (a menu or the end window); `null`: as it was. */
   shownBefore;
@@ -13224,7 +14092,7 @@ function lookPicker(anim, colourEl, c) {
     const t = tiles.createDiv({ cls: "sfx-tile" + (cur && cur.family === m.file.family ? " is-on" : "") });
     t.title = m.file.path;
     const tf = c.app.vault.getAbstractFileByPath(m.file.path);
-    const url = tf instanceof import_obsidian4.TFile ? c.app.vault.getResourcePath(tf) : "";
+    const url = tf instanceof import_obsidian5.TFile ? c.app.vault.getResourcePath(tf) : "";
     const th = t.createDiv({ cls: "sfx-thumb" });
     if (m.file.remote) {
       t.title = m.file.path + "\nFrom JB2A: downloaded when you use it";
@@ -13235,7 +14103,7 @@ function lookPicker(anim, colourEl, c) {
         i.onerror = () => i.remove();
       }
       const dl = th.createSpan({ cls: "sfx-dl" });
-      (0, import_obsidian4.setIcon)(dl, "download");
+      (0, import_obsidian5.setIcon)(dl, "download");
     } else if (m.file.video) {
       const v = th.createEl("video");
       v.muted = true;
@@ -13403,7 +14271,7 @@ function lightPicker(pane, light, lasting2, set) {
     if (!lasting2) n.addClass("sfx-warn");
   }
 }
-var EditModal = class _EditModal extends import_obsidian4.Modal {
+var EditModal = class _EditModal extends import_obsidian5.Modal {
   constructor(app, plugin, id, tab) {
     super(app);
     this.plugin = plugin;
@@ -13561,9 +14429,9 @@ var EditModal = class _EditModal extends import_obsidian4.Modal {
       if (fx.lasting) fx.started = Date.now();
       this.changed(true);
     };
-    const at = body.createDiv();
-    at.createDiv({ cls: "sfx-label", text: "Token" });
-    const af = at.createDiv({ cls: "sfx-fields sfx-flush" });
+    const at2 = body.createDiv();
+    at2.createDiv({ cls: "sfx-label", text: "Token" });
+    const af = at2.createDiv({ cls: "sfx-fields sfx-flush" });
     if (fx.token) {
       af.createSpan({ text: `Attached to ${P.tokenName(t, fx.token)}: it moves with them` });
       const tl = af.createEl("label", { cls: "sfx-toggle" });
@@ -13700,7 +14568,7 @@ var EditModal = class _EditModal extends import_obsidian4.Modal {
     this.contentEl.empty();
   }
 };
-var CastModal = class extends import_obsidian4.Modal {
+var CastModal = class extends import_obsidian5.Modal {
   constructor(app, plugin) {
     super(app);
     this.plugin = plugin;
@@ -13826,15 +14694,15 @@ var CastModal = class extends import_obsidian4.Modal {
         ...r?.sticks ?? a?.sticks ? { sticks: true } : {}
       };
       if (this.area.target === "on" && !r) this.area.size = a?.size ?? 0;
-      const five = !r && P.systemOf().startsWith("builtin:dnd5e") ? fiveEFile(c.name, entry?.descFull ?? entry?.desc, entry?.school, this.area, P.files) : null;
-      this.file = entry?.plain ? void 0 : r ? r.file : (five ?? defaultFor(c.name, this.area.shape, P.files, hintsOf(entry?.descFull, c.name)))?.path;
+      const stale = !preset && !!r?.file && P.isPack(r.file) && (r.styleWas ?? "jb2a>blfx") !== P.packSig();
+      this.file = entry?.plain && entry.plain !== "heal" ? void 0 : r && !stale ? r.file : P.spellFile(c.name, entry?.descFull ?? entry?.desc, entry?.school, this.area)?.path;
       if (entry?.plain === "attack" && P.settings.attackAnims) {
         const text = entry.descFull ?? entry.desc ?? "";
         const spec = rollSpecOf(text);
         const ranged = !!spec && (!!spec.ranged || spec.short !== void 0 && spec.reach === void 0);
         this.area = { shape: "line", size: squares(6), width: square(), from: "caster", lasting: false, target: "bolt" };
         const bolt2 = this.area;
-        this.file = r?.file ?? attackFile(c.name, text, P.files, { melee: MELEE_DEFAULTS[P.settings.attackMelee] ?? "", ranged: RANGED_DEFAULTS[P.settings.attackRanged] ?? "" }, (said2) => fiveEFile(c.name, said2, void 0, bolt2, P.files), ranged)?.path;
+        this.file = r?.file ?? P.attackFileFor(c.name, text, ranged, bolt2)?.path;
       }
       if (r?.colour) this.colour = r.colour;
       this.colour2 = r?.colour2;
@@ -13897,19 +14765,19 @@ var CastModal = class extends import_obsidian4.Modal {
     const P = this.plugin;
     side.createDiv({ cls: "sfx-side-title", text: "Cast a spell effect" });
     const sb = side.createDiv({ cls: "sfx-search" });
-    (0, import_obsidian4.setIcon)(sb.createSpan({ cls: "sfx-search-icon" }), "search");
+    (0, import_obsidian5.setIcon)(sb.createSpan({ cls: "sfx-search-icon" }), "search");
     const q = sb.createEl("input", { type: "search", placeholder: "Search spells and abilities\u2026", value: this.query });
     const list = side.createDiv({ cls: "sfx-list" });
     const fill = () => {
       list.empty();
       const words2 = this.query.toLowerCase().split(/\s+/).filter(Boolean);
-      const all2 = P.choices().filter((c) => words2.every((w) => c.name.toLowerCase().includes(w)));
-      const stored = all2.filter((c) => c.source === "stored");
-      const rest = all2.filter((c) => c.source !== "stored" && (words2.length || c.entry && areaOf(c.entry))).sort((a, b) => a.name.localeCompare(b.name, void 0, { sensitivity: "base", numeric: true })).slice(0, 80);
+      const all3 = P.choices().filter((c) => words2.every((w) => c.name.toLowerCase().includes(w)));
+      const stored = all3.filter((c) => c.source === "stored");
+      const rest = all3.filter((c) => c.source !== "stored" && (words2.length || c.entry && areaOf(c.entry))).sort((a, b) => a.name.localeCompare(b.name, void 0, { sensitivity: "base", numeric: true })).slice(0, 80);
       const group = (name, count2) => {
         const shut = this.folded.has(name) && !words2.length;
         const h = list.createDiv({ cls: "sfx-group" + (shut ? " is-shut" : "") });
-        (0, import_obsidian4.setIcon)(h.createSpan({ cls: "sfx-chev" }), "chevron-down");
+        (0, import_obsidian5.setIcon)(h.createSpan({ cls: "sfx-chev" }), "chevron-down");
         h.createSpan({ text: name });
         h.createSpan({ cls: "sfx-count", text: String(count2) });
         h.onclick = () => {
@@ -13921,7 +14789,7 @@ var CastModal = class extends import_obsidian4.Modal {
       };
       const row = (into, cls, icon, name, note, on, click) => {
         const it = into.createDiv({ cls: "sfx-item " + cls + (on ? " is-on" : "") });
-        (0, import_obsidian4.setIcon)(it.createSpan({ cls: "sfx-star" }), icon);
+        (0, import_obsidian5.setIcon)(it.createSpan({ cls: "sfx-star" }), icon);
         it.createSpan({ cls: "sfx-name", text: name });
         it.createEl("small", { text: note });
         it.onclick = click;
@@ -13932,7 +14800,7 @@ var CastModal = class extends import_obsidian4.Modal {
           void this.pick(c);
         });
       };
-      const recent = words2.length ? [] : P.settings.recent.map((r) => all2.find((c) => c.key === r.key) ?? all2.find((c) => c.name.toLowerCase() === r.name.toLowerCase())).filter((c, i, a) => !!c && a.indexOf(c) === i);
+      const recent = words2.length ? [] : P.settings.recent.map((r) => all3.find((c) => c.key === r.key) ?? all3.find((c) => c.name.toLowerCase() === r.name.toLowerCase())).filter((c, i, a) => !!c && a.indexOf(c) === i);
       if (recent.length) {
         const g = group("Recent", recent.length);
         if (g) for (const c of recent) item(g, c);
@@ -13963,7 +14831,7 @@ var CastModal = class extends import_obsidian4.Modal {
       row(own, "sfx-own", "plus", "An effect of your own", "", this.choice === null, () => {
         void this.pick(null);
       });
-      if (!all2.length && words2.length && !abil.length) list.createDiv({ cls: "sfx-empty", text: "No spell or ability by that name." });
+      if (!all3.length && words2.length && !abil.length) list.createDiv({ cls: "sfx-empty", text: "No spell or ability by that name." });
     };
     q.oninput = () => {
       this.query = q.value;
@@ -13976,7 +14844,7 @@ var CastModal = class extends import_obsidian4.Modal {
     const P = this.plugin;
     const head = pane.createDiv({ cls: "sfx-head" });
     const img = this.choice?.stored?.image ? this.app.vault.getAbstractFileByPath(this.choice.stored.image) : null;
-    if (img instanceof import_obsidian4.TFile) {
+    if (img instanceof import_obsidian5.TFile) {
       const i = head.createEl("img", { cls: "sfx-card" });
       i.src = this.app.vault.getResourcePath(img);
     }
@@ -14200,9 +15068,9 @@ var CastModal = class extends import_obsidian4.Modal {
     drop(al);
     if (this.area.target !== "bolt" && this.area.target !== "on" && this.area.shape !== "wall") {
       const draw = this.atlas.draw === "area" ? "Atlas\u2019s area only" : this.atlas.draw === "animation" ? "Animation only" : "Animation over Atlas\u2019s area";
-      const at = sec("atlas", "Atlas area", draw, !!this.atlas.draw || !!this.atlas.hidden || !!this.atlas.tool);
-      this.atlasPicker(at);
-      drop(at);
+      const at2 = sec("atlas", "Atlas area", draw, !!this.atlas.draw || !!this.atlas.hidden || !!this.atlas.tool);
+      this.atlasPicker(at2);
+      drop(at2);
     }
     lookPicker(lookBox.createDiv(), lookBox.createDiv({ cls: "sfx-look-colours" }), {
       app: this.app,
@@ -14241,14 +15109,14 @@ var CastModal = class extends import_obsidian4.Modal {
         this.saved = `Saved in ${path}`;
         this.render();
       } catch (e) {
-        new import_obsidian4.Notice("Combat+: could not save it (" + (e instanceof Error ? e.message : String(e)) + ")");
+        new import_obsidian5.Notice("Combat+: could not save it (" + (e instanceof Error ? e.message : String(e)) + ")");
         btn.disabled = false;
       }
     };
     if (st) {
       const own = P.ownNote(st.path);
       const del = acts.createEl("button", { cls: "clickable-icon sfx-icon-btn sfx-danger", attr: { "aria-label": "Delete saved spell" } });
-      (0, import_obsidian4.setIcon)(del, "trash-2");
+      (0, import_obsidian5.setIcon)(del, "trash-2");
       del.title = own ? `Deletes this saved spell (its note, ${st.path}, goes to the bin)` : `Takes this spell\u2019s saved settings off its note (${st.path}); it is cast from its text again`;
       del.onclick = () => new ConfirmModal(
         this.app,
@@ -14264,7 +15132,7 @@ var CastModal = class extends import_obsidian4.Modal {
         }
       ).open();
       const mc = acts.createEl("button", { cls: "clickable-icon sfx-icon-btn" + (st.menu ? " is-on" : ""), attr: { "aria-label": st.menu ? "In the \u2728 menu (click to take it off)" : "Add to the \u2728 menu, to cast in one click" } });
-      (0, import_obsidian4.setIcon)(mc, "star");
+      (0, import_obsidian5.setIcon)(mc, "star");
       mc.onclick = () => {
         void keep(mc, { name: st.name, stored: st }, !st.menu);
       };
@@ -14274,7 +15142,7 @@ var CastModal = class extends import_obsidian4.Modal {
       const k = P.abilityKey(this.name);
       if (P.settings.abilities[k]) {
         const del = acts.createEl("button", { cls: "clickable-icon sfx-icon-btn sfx-danger", attr: { "aria-label": "Delete saved ability" } });
-        (0, import_obsidian4.setIcon)(del, "trash-2");
+        (0, import_obsidian5.setIcon)(del, "trash-2");
         del.title = `Deletes what\u2019s saved for ${this.name}; it\u2019s read from each statblock\u2019s text again`;
         del.onclick = () => new ConfirmModal(this.app, `Delete \u201C${this.name}\u201D?`, "Its saved animation, colours and choices go. The ability stays in its statblocks, read from their text.", "Delete", async () => {
           delete P.settings.abilities[k];
@@ -14324,7 +15192,7 @@ var CastModal = class extends import_obsidian4.Modal {
   }
   /** The choices made here, to be remembered. */
   memo() {
-    return { unit: unitNow(), more: this.kept(), ...this.motion ? { motion: this.motion } : {}, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, shape: this.area.shape, size: this.area.size, ...this.area.width ? { width: this.area.width } : {}, ...this.area.angle ? { angle: this.area.angle } : {}, from: this.area.from, lasting: this.area.lasting, ...this.area.sticks ? { sticks: true } : {}, light: this.light, ...this.area.ring ? { ring: this.area.ring } : {}, ...this.area.round ? { round: true } : {}, ...this.area.blocks ? { blocks: this.area.blocks } : {}, ...this.area.target ? { target: this.area.target } : {}, ...this.area.self ? { self: true } : {}, conditions: [...this.conditions], teleport: this.teleport, ...this.walkSet ? { walk: this.walk } : {}, look: this.look, atlas: { ...this.atlas } };
+    return { styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...this.motion ? { motion: this.motion } : {}, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, shape: this.area.shape, size: this.area.size, ...this.area.width ? { width: this.area.width } : {}, ...this.area.angle ? { angle: this.area.angle } : {}, from: this.area.from, lasting: this.area.lasting, ...this.area.sticks ? { sticks: true } : {}, light: this.light, ...this.area.ring ? { ring: this.area.ring } : {}, ...this.area.round ? { round: true } : {}, ...this.area.blocks ? { blocks: this.area.blocks } : {}, ...this.area.target ? { target: this.area.target } : {}, ...this.area.self ? { self: true } : {}, conditions: [...this.conditions], teleport: this.teleport, ...this.walkSet ? { walk: this.walk } : {}, look: this.look, atlas: { ...this.atlas } };
   }
   /** What is set up now, ready to place (its animation fetched first; a spell's choices remembered). */
   async pending() {
@@ -14378,23 +15246,23 @@ var CastModal = class extends import_obsidian4.Modal {
       else a[k] = v;
       this.atlas = a;
     };
-    new import_obsidian4.Setting(box).setName("Drawn as").setDesc("Atlas\u2019s area is what online players see.").addDropdown((d) => d.addOptions({ both: "Animation over Atlas\u2019s area", area: "Atlas\u2019s area only", animation: "Animation only" }).setValue(this.atlas.draw ?? "both").onChange((v) => {
+    new import_obsidian5.Setting(box).setName("Drawn as").setDesc("Atlas\u2019s area is what online players see.").addDropdown((d) => d.addOptions({ both: "Animation over Atlas\u2019s area", area: "Atlas\u2019s area only", animation: "Animation only" }).setValue(this.atlas.draw ?? "both").onChange((v) => {
       set("draw", v === "area" || v === "animation" ? v : void 0);
       this.render();
     }));
     if (this.atlas.draw === "animation") return;
-    new import_obsidian4.Setting(box).setName("Look").setDesc("How Atlas draws the area. Picked from its damage or name.").addDropdown((d) => {
+    new import_obsidian5.Setting(box).setName("Look").setDesc("How Atlas draws the area. Picked from its damage or name.").addDropdown((d) => {
       d.addOption("", "None");
       for (const l of AREA_LOOKS) d.addOption(l, LOOK_NAMES[l]);
       d.setValue(this.look).onChange((v) => {
         this.look = AREA_LOOKS.includes(v) ? v : "";
       });
     });
-    new import_obsidian4.Setting(box).setName("Light").setDesc("The spell\u2019s (its text, or the Light above), the one Atlas gives its look (Fire flickers, Radiance shines, Shadow darkens), or none.").addDropdown((d) => d.addOptions({ spell: "The spell\u2019s", atlas: "Atlas\u2019s for its look", none: "None" }).setValue(this.atlas.areaLight ?? "spell").onChange((v) => set("areaLight", v === "atlas" || v === "none" ? v : void 0)));
-    if (this.plugin.settings.throughWalls) new import_obsidian4.Setting(box).setName("Stops at walls").setDesc("Off for every area: \u201CAreas go through walls\u201D is on in the add-on\u2019s settings.").addToggle((tg) => tg.setValue(false).setDisabled(true));
-    else new import_obsidian4.Setting(box).setName("Stops at walls").addToggle((tg) => tg.setValue(!this.atlas.throughWalls).onChange((v) => set("throughWalls", !v || void 0)));
-    new import_obsidian4.Setting(box).setName("Players see it").addToggle((tg) => tg.setValue(!this.atlas.hidden).onChange((v) => set("hidden", !v || void 0)));
-    if (toolShapeOf(this.area)) new import_obsidian4.Setting(box).setName("Place with Atlas\u2019s Measure tool").setDesc("Draw it with Atlas\u2019s own tool (its snapping, its cone) instead of aiming here.").addToggle((tg) => tg.setValue(!!this.atlas.tool).onChange((v) => set("tool", v || void 0)));
+    new import_obsidian5.Setting(box).setName("Light").setDesc("The spell\u2019s (its text, or the Light above), the one Atlas gives its look (Fire flickers, Radiance shines, Shadow darkens), or none.").addDropdown((d) => d.addOptions({ spell: "The spell\u2019s", atlas: "Atlas\u2019s for its look", none: "None" }).setValue(this.atlas.areaLight ?? "spell").onChange((v) => set("areaLight", v === "atlas" || v === "none" ? v : void 0)));
+    if (this.plugin.settings.throughWalls) new import_obsidian5.Setting(box).setName("Stops at walls").setDesc("Off for every area: \u201CAreas go through walls\u201D is on in the add-on\u2019s settings.").addToggle((tg) => tg.setValue(false).setDisabled(true));
+    else new import_obsidian5.Setting(box).setName("Stops at walls").addToggle((tg) => tg.setValue(!this.atlas.throughWalls).onChange((v) => set("throughWalls", !v || void 0)));
+    new import_obsidian5.Setting(box).setName("Players see it").addToggle((tg) => tg.setValue(!this.atlas.hidden).onChange((v) => set("hidden", !v || void 0)));
+    if (toolShapeOf(this.area)) new import_obsidian5.Setting(box).setName("Place with Atlas\u2019s Measure tool").setDesc("Draw it with Atlas\u2019s own tool (its snapping, its cone) instead of aiming here.").addToggle((tg) => tg.setValue(!!this.atlas.tool).onChange((v) => set("tool", v || void 0)));
   }
   /** What else it does, as kept with a saved spell (its level steps are read from its text each time). */
   kept() {
@@ -14421,7 +15289,7 @@ var CastModal = class extends import_obsidian4.Modal {
         if (Number.isFinite(n) && n >= min) set(n);
       });
     });
-    const pr = new import_obsidian4.Setting(box).setName("Pushes or pulls").setDesc(m.push ? `${m.push > 0 ? "Pushes" : "Pulls"} ${aimed ? "its target" : "those it catches"} ${Math.abs(m.push)} ${unitLabel()} ${m.push > 0 ? "away from" : "towards"} ${a.from === "point" && !aimed ? "its middle" : "the caster"} when it\u2019s cast. The tokens move (Ctrl+Z puts each back).` : "Off: no one is moved.");
+    const pr = new import_obsidian5.Setting(box).setName("Pushes or pulls").setDesc(m.push ? `${m.push > 0 ? "Pushes" : "Pulls"} ${aimed ? "its target" : "those it catches"} ${Math.abs(m.push)} ${unitLabel()} ${m.push > 0 ? "away from" : "towards"} ${a.from === "point" && !aimed ? "its middle" : "the caster"} when it\u2019s cast. The tokens move (Ctrl+Z puts each back).` : "Off: no one is moved.");
     pr.addDropdown((d) => d.addOption("", "No").addOption("push", "Pushes").addOption("pull", "Pulls").setValue(!m.push ? "" : m.push > 0 ? "push" : "pull").onChange((v) => {
       const d0 = Math.abs(m.push ?? 0) || 2 * square();
       if (!v) delete m.push;
@@ -14433,7 +15301,7 @@ var CastModal = class extends import_obsidian4.Modal {
     }, 0);
     if (!a.self && a.from !== "caster" || aimed) {
       const steps = m.steps?.length ? ` More as the caster\u2019s level goes up (${m.steps.map(([lv, c]) => `${c} at level ${lv}`).join(", ")}), when cast from a statblock that gives its level.` : "";
-      const cr = new import_obsidian4.Setting(box).setName("How many").setDesc(((m.count ?? 1) > 1 || steps ? aimed ? `${bolt2 ? "Bolts" : "Targets"} to click, one after another; it stops by itself after the last.` : "Areas to place, one after another." : "One.") + steps);
+      const cr = new import_obsidian5.Setting(box).setName("How many").setDesc(((m.count ?? 1) > 1 || steps ? aimed ? `${bolt2 ? "Bolts" : "Targets"} to click, one after another; it stops by itself after the last.` : "Areas to place, one after another." : "One.") + steps);
       num3(cr, m.count ?? 1, (n) => {
         const k = Math.round(n);
         if (k > 1) m.count = Math.min(12, k);
@@ -14441,7 +15309,7 @@ var CastModal = class extends import_obsidian4.Modal {
       }, 1);
     }
     if (bolt2) {
-      const ch = new import_obsidian4.Setting(box).setName("Leaps on").setDesc(m.chain ? `From its target on to the ${m.chain} nearest other creature${m.chain === 1 ? "" : "s"} within ${m.chainRange ?? 30} ${unitLabel()} of it.` : "Off: it stops at its target.");
+      const ch = new import_obsidian5.Setting(box).setName("Leaps on").setDesc(m.chain ? `From its target on to the ${m.chain} nearest other creature${m.chain === 1 ? "" : "s"} within ${m.chainRange ?? 30} ${unitLabel()} of it.` : "Off: it stops at its target.");
       ch.addToggle((t) => t.setValue(!!m.chain).onChange((v) => {
         if (v) {
           m.chain = m.chain || 3;
@@ -14462,7 +15330,7 @@ var CastModal = class extends import_obsidian4.Modal {
       }
     }
     if (!bolt2 && !a.self && a.lasting && (a.from === "point" || aimed) && !["cone", "line", "cube"].includes(a.shape)) {
-      new import_obsidian4.Setting(box).setName("A thing that can be moved").setDesc(m.summon ? "It\u2019s put on the map as a token of its own, named after the spell, with its animation on it: drag it like any token (players can, online). Ending the spell takes it away." : "Off: it\u2019s an area on the map.").addToggle((t) => t.setValue(!!m.summon).onChange((v) => {
+      new import_obsidian5.Setting(box).setName("A thing that can be moved").setDesc(m.summon ? "It\u2019s put on the map as a token of its own, named after the spell, with its animation on it: drag it like any token (players can, online). Ending the spell takes it away." : "Off: it\u2019s an area on the map.").addToggle((t) => t.setValue(!!m.summon).onChange((v) => {
         if (v) m.summon = true;
         else delete m.summon;
         this.render();
@@ -14470,12 +15338,12 @@ var CastModal = class extends import_obsidian4.Modal {
     }
     if (!aimed && a.lasting) {
       const tc = terrainCost(m.terrain);
-      const row = new import_obsidian4.Setting(box).setName("Difficult terrain").setDesc(!tc ? "Off." : `While it lasts, moving through its area costs ${tc} ${unitLabel()} for every 1 ${unitLabel()}${tc === 2 ? " (difficult terrain)" : ""}: Combat+ counts it when a creature\u2019s ability moves it. It\u2019s also difficult terrain in Atlas (a map feature named after it, which Atlas\u2019s movement ruler counts as double; the GM\u2019s alone).`).addToggle((t) => t.setValue(!!tc).onChange((v) => {
+      const row = new import_obsidian5.Setting(box).setName("Difficult terrain").setDesc(!tc ? "Off." : `While it lasts, moving through its area costs ${tc} ${unitLabel()} for every 1 ${unitLabel()}${tc === 2 ? " (difficult terrain)" : ""}: Combat+ counts it when a creature\u2019s ability moves it. It\u2019s also difficult terrain in Atlas (a map feature named after it, which Atlas\u2019s movement ruler counts as double; the GM\u2019s alone).`).addToggle((t) => t.setValue(!!tc).onChange((v) => {
         if (v) m.terrain = true;
         else delete m.terrain;
         this.render();
       }));
-      if (tc) new import_obsidian4.Setting(box).setName("Fills the air").setDesc(m.terrainAir ? "Webs, a swarm, fog, a wall: flying creatures pay for it too." : "On the ground: a flying creature passes over it.").addToggle((t) => t.setValue(!!m.terrainAir).onChange((v) => {
+      if (tc) new import_obsidian5.Setting(box).setName("Fills the air").setDesc(m.terrainAir ? "Webs, a swarm, fog, a wall: flying creatures pay for it too." : "On the ground: a flying creature passes over it.").addToggle((t) => t.setValue(!!m.terrainAir).onChange((v) => {
         if (v) m.terrainAir = true;
         else delete m.terrainAir;
         this.render();
@@ -14510,7 +15378,7 @@ var CastModal = class extends import_obsidian4.Modal {
     if (this.teleport > 0) return;
     const w = this.walk;
     const own = this.choice?.entry?.key.endsWith(":move");
-    const row = new import_obsidian4.Setting(body.createDiv({ cls: "sfx-walk" })).setName("Moves the creature").setDesc(w ? `${this.walkText()}. Click where it goes: its token moves there (Ctrl+Z puts it back, Esc skips).` : "Off: it stays where it is.");
+    const row = new import_obsidian5.Setting(body.createDiv({ cls: "sfx-walk" })).setName("Moves the creature").setDesc(w ? `${this.walkText()}. Click where it goes: its token moves there (Ctrl+Z puts it back, Esc skips).` : "Off: it stays where it is.");
     row.addToggle((t) => t.setValue(!!w).onChange((v) => {
       this.walkSet = true;
       this.walk = v ? walkOf(String(this.choice?.entry?.descFull ?? "")) ?? { of: 1, first: true } : null;
@@ -14537,21 +15405,21 @@ var CastModal = class extends import_obsidian4.Modal {
         }
       });
     });
-    new import_obsidian4.Setting(body.createDiv({ cls: "sfx-walk" })).setName("How it moves").setDesc(w.mode === "fly" ? "Flying: difficult terrain on the ground costs it nothing (webs, a swarm or fog still do)." : "Difficult terrain on the way costs it more, as Atlas\u2019s movement ruler counts it.").addDropdown((d) => d.addOptions({ walk: "On foot", fly: "Flies", swim: "Swims", climb: "Climbs", burrow: "Burrows" }).setValue(w.mode ?? "walk").onChange((v) => {
+    new import_obsidian5.Setting(body.createDiv({ cls: "sfx-walk" })).setName("How it moves").setDesc(w.mode === "fly" ? "Flying: difficult terrain on the ground costs it nothing (webs, a swarm or fog still do)." : "Difficult terrain on the way costs it more, as Atlas\u2019s movement ruler counts it.").addDropdown((d) => d.addOptions({ walk: "On foot", fly: "Flies", swim: "Swims", climb: "Climbs", burrow: "Burrows" }).setValue(w.mode ?? "walk").onChange((v) => {
       this.walkSet = true;
       const { mode, ...rest } = w;
       void mode;
       this.walk = v === "walk" ? rest : { ...rest, mode: v };
       this.render();
     }));
-    new import_obsidian4.Setting(body.createDiv({ cls: "sfx-walk" })).setName("Ignores difficult terrain").setDesc("Costs it nothing anywhere. (Also on its own when its statblock says so, or Freedom of Movement is on it.)").addToggle((t) => t.setValue(!!w.free).onChange((v) => {
+    new import_obsidian5.Setting(body.createDiv({ cls: "sfx-walk" })).setName("Ignores difficult terrain").setDesc("Costs it nothing anywhere. (Also on its own when its statblock says so, or Freedom of Movement is on it.)").addToggle((t) => t.setValue(!!w.free).onChange((v) => {
       this.walkSet = true;
       const { free, ...rest } = w;
       void free;
       this.walk = v ? { ...rest, free: true } : rest;
       this.render();
     }));
-    if (!own) new import_obsidian4.Setting(body.createDiv({ cls: "sfx-walk" })).setName("When").setDesc("Before the rest of it (placed from where it lands), or after.").addDropdown((d) => d.addOptions({ first: "Moves first", after: "Moves after" }).setValue(w.first ? "first" : "after").onChange((v) => {
+    if (!own) new import_obsidian5.Setting(body.createDiv({ cls: "sfx-walk" })).setName("When").setDesc("Before the rest of it (placed from where it lands), or after.").addDropdown((d) => d.addOptions({ first: "Moves first", after: "Moves after" }).setValue(w.first ? "first" : "after").onChange((v) => {
       this.walkSet = true;
       this.walk = { ...w, first: v === "first" };
       this.render();
@@ -14560,7 +15428,7 @@ var CastModal = class extends import_obsidian4.Modal {
   /** Whether it teleports its caster, and how far (from its text: "you teleport up to 30 feet"). */
   teleportPicker(body) {
     if (this.walk && !(this.teleport > 0)) return;
-    const row = new import_obsidian4.Setting(body.createDiv({ cls: "sfx-teleport" })).setName("Teleports the caster").setDesc(this.teleport > 0 ? `Up to ${this.teleport} ${unitLabel()}: click the caster, then where they go. The token moves (Ctrl+Z puts it back).` : "Off: the caster stays where they are.");
+    const row = new import_obsidian5.Setting(body.createDiv({ cls: "sfx-teleport" })).setName("Teleports the caster").setDesc(this.teleport > 0 ? `Up to ${this.teleport} ${unitLabel()}: click the caster, then where they go. The token moves (Ctrl+Z puts it back).` : "Off: the caster stays where they are.");
     row.addToggle((t) => t.setValue(this.teleport > 0).onChange((v) => {
       this.teleport = v ? this.choice?.entry ? teleportOf(this.choice.entry) ?? this.range ?? 30 : this.range ?? 30 : 0;
       this.render();
@@ -14601,7 +15469,7 @@ var CastModal = class extends import_obsidian4.Modal {
     this.contentEl.empty();
   }
 };
-var ConfirmModal = class extends import_obsidian4.Modal {
+var ConfirmModal = class extends import_obsidian5.Modal {
   constructor(app, title, text, yes2, done) {
     super(app);
     this.title = title;
@@ -14631,7 +15499,7 @@ var ConfirmModal = class extends import_obsidian4.Modal {
     this.contentEl.empty();
   }
 };
-var NameModal = class extends import_obsidian4.Modal {
+var NameModal = class extends import_obsidian5.Modal {
   constructor(app, start, done) {
     super(app);
     this.start = start;
@@ -14666,7 +15534,7 @@ var NameModal = class extends import_obsidian4.Modal {
     this.contentEl.empty();
   }
 };
-var SavedPicker = class extends import_obsidian4.Modal {
+var SavedPicker = class extends import_obsidian5.Modal {
   constructor(app, plugin) {
     super(app);
     this.plugin = plugin;
@@ -14685,7 +15553,7 @@ var SavedPicker = class extends import_obsidian4.Modal {
     const box = el.createDiv({ cls: "sfx-list" });
     for (const st of ss) {
       const it = box.createDiv({ cls: "sfx-item" });
-      (0, import_obsidian4.setIcon)(it.createSpan({ cls: "sfx-star" }), "star");
+      (0, import_obsidian5.setIcon)(it.createSpan({ cls: "sfx-star" }), "star");
       it.createSpan({ cls: "sfx-name", text: st.name });
       it.createEl("small", { text: describe(st.area) });
       it.onclick = () => {
@@ -14698,7 +15566,7 @@ var SavedPicker = class extends import_obsidian4.Modal {
     this.contentEl.empty();
   }
 };
-var EndModal = class extends import_obsidian4.Modal {
+var EndModal = class extends import_obsidian5.Modal {
   constructor(app, plugin) {
     super(app);
     this.plugin = plugin;
@@ -14725,7 +15593,7 @@ var EndModal = class extends import_obsidian4.Modal {
     for (const e of list) {
       const l = P.labelOf(e, list);
       const it = box.createDiv({ cls: "sfx-item sfx-end-row" });
-      (0, import_obsidian4.setIcon)(it.createSpan({ cls: "sfx-star" }), e.shape === "cone" ? "triangle" : e.shape === "line" ? "minus" : e.shape === "cube" ? "square" : e.shape === "wall" ? "brick-wall" : "circle");
+      (0, import_obsidian5.setIcon)(it.createSpan({ cls: "sfx-star" }), e.shape === "cone" ? "triangle" : e.shape === "line" ? "minus" : e.shape === "cube" ? "square" : e.shape === "wall" ? "brick-wall" : "circle");
       const tx = it.createDiv({ cls: "sfx-name" });
       tx.createDiv({ cls: "sfx-end-name", text: l.name });
       tx.createDiv({ cls: "sfx-end-detail", text: l.detail });
@@ -14740,8 +15608,8 @@ var EndModal = class extends import_obsidian4.Modal {
       };
     }
     const foot = el.createDiv({ cls: "sfx-foot" });
-    const all2 = foot.createEl("button", { text: "End them all", cls: "mod-warning" });
-    all2.onclick = () => {
+    const all3 = foot.createEl("button", { text: "End them all", cls: "mod-warning" });
+    all3.onclick = () => {
       P.showOnMap(null);
       P.endAllHere();
       this.render();
@@ -14754,7 +15622,59 @@ var EndModal = class extends import_obsidian4.Modal {
     this.contentEl.empty();
   }
 };
-var DownloadModal = class extends import_obsidian4.Modal {
+function newer(a, b) {
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d) return d;
+  }
+  return 0;
+}
+var WhatsNewModal = class extends import_obsidian5.Modal {
+  constructor(app, plugin, version, seen, done) {
+    super(app);
+    this.plugin = plugin;
+    this.version = version;
+    this.seen = seen;
+    this.done = done;
+  }
+  plugin;
+  version;
+  seen;
+  done;
+  onOpen() {
+    const P = this.plugin, el = this.contentEl;
+    this.modalEl.addClass("sfx-whatsnew");
+    this.titleEl.setText(`What\u2019s new in Combat+${this.version ? ` ${this.version}` : ""}`);
+    const all3 = changelog_default.releases.filter((r) => !this.version || newer(r.version, this.version) <= 0);
+    const isNew = (r) => this.seen ? newer(r.version, this.seen) > 0 : r.version === this.version;
+    const list = el.createDiv({ cls: "sfx-whatsnew-list" });
+    all3.forEach((r, i) => {
+      const d = list.createEl("details", { cls: "sfx-release" });
+      if (isNew(r) || i === 0 && !all3.some(isNew)) d.open = true;
+      const sum = d.createEl("summary");
+      sum.createSpan({ text: r.version, cls: "sfx-release-v" });
+      if (isNew(r)) sum.createSpan({ text: "New", cls: "sfx-release-new" });
+      const body = d.createDiv({ cls: "sfx-release-body" });
+      void import_obsidian5.MarkdownRenderer.render(this.app, r.notes.replace(/^#\s+Combat\+[^\n]*\n+/, ""), body, "", P);
+    });
+    const foot = el.createDiv({ cls: "sfx-foot" });
+    const lab = foot.createEl("label", { cls: "sfx-whatsnew-pref" });
+    const box = lab.createEl("input", { type: "checkbox" });
+    box.checked = P.settings.whatsNew;
+    lab.appendText(" Show this after each update");
+    box.onchange = () => {
+      P.settings.whatsNew = box.checked;
+      void P.save();
+    };
+    foot.createEl("button", { text: "Close", cls: "mod-cta" }).onclick = () => this.close();
+  }
+  onClose() {
+    this.contentEl.empty();
+    this.done();
+  }
+};
+var DownloadModal = class extends import_obsidian5.Modal {
   constructor(app, plugin, done) {
     super(app);
     this.plugin = plugin;
@@ -14765,11 +15685,12 @@ var DownloadModal = class extends import_obsidian4.Modal {
   onOpen() {
     const P = this.plugin;
     const left = P.files.filter((f) => f.remote).length;
-    this.titleEl.setText("Download every JB2A animation");
+    this.titleEl.setText("Download every animation");
     const el = this.contentEl;
-    el.createEl("p", { text: `This fetches the ${left} JB2A animations not in your vault yet, about 1.2 GB in all, from JB2A\u2019s GitHub into \u201C${P.jb2aRoot()}\u201D. Ones you already have are skipped, so you can stop and carry on later.` });
+    const bl = P.files.filter((f) => f.remote && f.pack === "blfx").length, jb = left - bl;
+    el.createEl("p", { text: `This fetches the ${left} animations not in your vault yet${jb ? `: ${jb} of JB2A\u2019s (about 1.2 GB in all) from JB2A\u2019s GitHub into \u201C${P.jb2aRoot()}\u201D` : ""}${bl ? `${jb ? ", and" : ":"} ${bl} of BLFX\u2019s (about 70 MB) from Boss Loot\u2019s GitHub into \u201C${P.blfxRoot()}\u201D` : ""}. Ones you already have are skipped, so you can stop and carry on later.` });
     el.createEl("p", { text: "Without it, each animation is fetched the first time you use it. If your vault syncs (Obsidian Sync, iCloud, OneDrive\u2026), the whole pack will sync too." });
-    el.createEl("p", { text: "JB2A\u2019s free pack is by Jules, Ben, gazkhan and wassily, shared under CC BY-NC-SA 4.0; a credit and licence note is saved with it." });
+    el.createEl("p", { text: "JB2A\u2019s free pack is by Jules, Ben, gazkhan and wassily, shared under CC BY-NC-SA 4.0; BLFX\u2019s free pack is by the Boss Loot team, used with their permission. A credit and licence note is saved with each." });
     const foot = el.createDiv({ cls: "sfx-foot" });
     foot.createEl("button", { text: "Cancel" }).onclick = () => this.close();
     const go = foot.createEl("button", { text: `Download ${left} animations`, cls: "mod-cta" });
@@ -14783,7 +15704,7 @@ var DownloadModal = class extends import_obsidian4.Modal {
     this.contentEl.empty();
   }
 };
-var SrdPicker = class extends import_obsidian4.FuzzySuggestModal {
+var SrdPicker = class extends import_obsidian5.FuzzySuggestModal {
   constructor(app, items, chosen) {
     super(app);
     this.items = items;
@@ -14801,7 +15722,7 @@ var SrdPicker = class extends import_obsidian4.FuzzySuggestModal {
     this.chosen(n);
   }
 };
-var EffectSettings = class extends import_obsidian4.PluginSettingTab {
+var EffectSettings = class extends import_obsidian5.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
@@ -14831,9 +15752,9 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
     const el = this.containerEl;
     el.empty();
     for (const sec of this.sections()) {
-      if (sec.heading) new import_obsidian4.Setting(el).setName(sec.heading).setHeading();
+      if (sec.heading) new import_obsidian5.Setting(el).setName(sec.heading).setHeading();
       for (const r of sec.rows) {
-        const st = new import_obsidian4.Setting(el).setName(r.name);
+        const st = new import_obsidian5.Setting(el).setName(r.name);
         if (r.desc !== void 0) st.setDesc(r.desc);
         r.render(st);
       }
@@ -14842,130 +15763,130 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
   /** The settings, by heading: each row's name, description and controls. */
   sections() {
     const p = this.plugin, s = p.settings;
-    const main = [], srd = [], spells = [], anims = [], map = [], game = [], players = [], rolls = [];
-    spells.push({
-      name: "Spell bases",
-      desc: basesReady() ? `Every note these Bases show is a spell: its area, light and walls are read from its text. Notes of creatures and magic items are left out. In the cast window now: ${p.noteChoices.length} spell notes.` : "Bases needs Obsidian 1.10 or later with the Bases core plugin on. Until then, spell notes are found by their properties (below).",
+    const top = [], anims = [], map = [], rolls = [], game = [], spells = [], srd = [];
+    const toggle = (name, desc, get2, put) => ({
+      name,
+      desc,
       render: (st) => {
-        const list = st.settingEl.createDiv({ cls: "sfx-baselist" });
-        st.settingEl.addClass("sfx-bases-row");
-        for (const b of s.bases) {
-          const bst = p.baseState.get(b), n = p.baseNotes.get(b)?.length;
-          new import_obsidian4.Setting(list).setName(b).setDesc(bst === "missing" ? "Not found: moved or renamed?" : bst === "no-bases" ? "Bases is off." : n !== void 0 ? `${n} notes` : "Reading\u2026").addButton((x) => x.setIcon("x").setTooltip("Remove").onClick(() => {
+        st.addToggle((t) => t.setValue(get2()).onChange((v) => {
+          void (async () => {
+            const was = p.styleNow();
+            put(v);
+            await p.save();
+            p.wake();
+            if (p.styleNow() !== was) this.redraw();
+          })();
+        }));
+      }
+    });
+    const folder = (st, place, get2, put, after, many = false) => {
+      st.addText((t) => {
+        const set = async (v) => {
+          put(v.trim());
+          await p.save();
+          after?.();
+        };
+        t.setPlaceholder(place).setValue(get2()).onChange((v) => {
+          void set(v);
+        });
+        new FolderSuggest(this.app, t.inputEl, set, many);
+      });
+    };
+    top.push({ name: "Combat+ for Atlas VTT", desc: "Spell effects, areas and D&D 5e rolls on your Atlas maps. Cast with \u2728 in Atlas\u2019s toolbar, or from a statblock.", render: (st) => {
+      st.addButton((b) => b.setButtonText("What\u2019s new").onClick(() => p.showWhatsNew()));
+      st.addButton((b) => b.setButtonText("Set hotkeys").onClick(() => p.openHotkeys()));
+    } });
+    top.push({
+      name: "Animation style",
+      desc: "Atlas Effects: only Atlas\u2019s own areas, as online players see them. Combat+: its own drawn animations, nothing to download. JB2A and BLFX: free animation packs, each animation fetched the first time it\u2019s used. For another mix, set the packs under Animations.",
+      render: (st) => {
+        st.addDropdown((d) => {
+          d.addOption("atlas", "Atlas Effects (works with Online)").addOption("drawn", "Combat+ (Smooth)").addOption("pixel", "Combat+ (Pixel)").addOption("jb2a", "JB2A").addOption("blfx", "BLFX, then JB2A").addOption("blfxdrawn", "BLFX, then Combat+\u2019s own");
+          const now = p.styleNow();
+          if (now === "custom") d.addOption("custom", "Custom (set below)");
+          d.setValue(now === "drawn" && s.drawnStyle === "pixel" ? "pixel" : now).onChange((v) => {
+            if (v === "custom") return;
             void (async () => {
-              s.bases = s.bases.filter((y) => y !== b);
+              if (v === "pixel" || v === "drawn") s.drawnStyle = v === "pixel" ? "pixel" : "smooth";
+              await p.setStyle(v === "pixel" ? "drawn" : v);
+              this.redraw();
+            })();
+          });
+        });
+      }
+    });
+    top.push(toggle("Spell effects", "Off: no animations. Areas, rolls, conditions and pushes still work.", () => s.animations, (v) => {
+      s.animations = v;
+    }));
+    const notDnd = p.systemOf() && !p.systemOf().startsWith("builtin:dnd5e");
+    top.push({ name: "Rolling", desc: `Rolls spells, abilities and attacks against the creatures they hit, from their statblocks, with results on a card. D&D 5e and 2024 only${notDnd ? " (your open map isn\u2019t D&D 5e)" : ""}.`, render: (st) => {
+      st.addDropdown((d) => d.addOption("off", "Off").addOption("npcs", "NPCs only (players roll their own)").addOption("all", "Everyone").setValue(!s.rolling ? "off" : s.rollWho).onChange((v) => {
+        void (async () => {
+          s.rolling = v !== "off";
+          if (v === "npcs" || v === "all") s.rollWho = v;
+          await p.save();
+          p.wake();
+          p.rescanStatblocks();
+          this.redraw();
+        })();
+      }));
+    } });
+    const remote = p.files.filter((f) => f.remote).length;
+    const order = (s.packOrder?.length ? [...s.packOrder] : ["jb2a", "blfx"]).filter((k, n, a) => (k === "jb2a" || k === "blfx") && a.indexOf(k) === n);
+    for (const k of ["jb2a", "blfx"]) if (!order.includes(k)) order.push(k);
+    const jbLeft = p.files.filter((f) => f.remote && f.pack !== "blfx").length, blLeft = p.files.filter((f) => f.remote && f.pack === "blfx").length;
+    const PACKS = {
+      jb2a: { name: "JB2A", desc: `About 2,100 animations, nearly every spell${jbLeft ? ` (${jbLeft} not downloaded yet)` : ""}.`, get: () => s.jb2aOffer, put: (v) => {
+        s.jb2aOffer = v;
+      } },
+      blfx: { name: "BLFX", desc: `Boss Loot\u2019s 100 animations: Fireball, rays, breaths, heals, weapons\u2026${blLeft ? ` (${blLeft} not downloaded yet)` : ""} Used with their permission.`, get: () => s.blfxOffer, put: (v) => {
+        s.blfxOffer = v;
+      } }
+    };
+    order.forEach((k, n) => {
+      const pk = PACKS[k];
+      anims.push({
+        name: `${n + 1}. ${pk.name}`,
+        desc: `${pk.desc} ${n === 0 ? "Tried first." : "Tried next."}`,
+        render: (st) => {
+          if (n > 0) st.addExtraButton((b) => b.setIcon("arrow-up").setTooltip(`Try ${pk.name} first`).onClick(() => {
+            void (async () => {
+              await p.movePack(k);
+              this.redraw();
+            })();
+          }));
+          st.addToggle((t) => t.setValue(pk.get()).onChange((v) => {
+            void (async () => {
+              pk.put(v);
               await p.save();
-              await p.startBases();
+              p.indexVault();
               this.redraw();
             })();
           }));
         }
-        new import_obsidian4.Setting(list).setName("Add a base").setDesc("Start typing its name.").addText((t) => {
-          t.setPlaceholder("Compendium/Spells.base");
-          new BaseSuggest(this.app, t.inputEl, async (path) => {
-            if (!s.bases.includes(path)) {
-              s.bases = [...s.bases, path];
-              await p.save();
-              await p.startBases();
+      });
+    });
+    anims.push({
+      name: "Where none of them has one",
+      desc: "Combat+ draws it (Smooth, or Pixel like an old game), or Atlas Effects shows just Atlas\u2019s own area. A spell saved with an animation always plays that one.",
+      render: (st) => {
+        st.addDropdown((d) => d.addOption("smooth", "Combat+ (Smooth)").addOption("pixel", "Combat+ (Pixel)").addOption("atlas", "Atlas Effects").setValue(s.restLook === "atlas" ? "atlas" : s.drawnStyle).onChange((v) => {
+          void (async () => {
+            if (v === "atlas") s.restLook = "atlas";
+            else {
+              s.restLook = "drawn";
+              s.drawnStyle = v === "pixel" ? "pixel" : "smooth";
             }
-            window.setTimeout(() => this.redraw(), 400);
-          });
-        });
-      }
-    });
-    spells.push({
-      name: "Folder for your saved effects",
-      desc: `Effects you save that aren\u2019t spell notes (\u201CSave as new\u2026\u201D) are notes in this folder. You have ${p.stored.length}.`,
-      render: (st) => {
-        st.addText((t) => {
-          t.setPlaceholder("Spell Storage").setValue(s.storage).onChange((v) => {
-            void (async () => {
-              s.storage = v.trim() || "Spell Storage";
-              await p.save();
-            })();
-          });
-          new FolderSuggest(this.app, t.inputEl, async (v) => {
-            s.storage = v.trim() || "Spell Storage";
             await p.save();
-          });
-        });
-      }
-    });
-    spells.push({
-      name: "Also find spell notes anywhere",
-      desc: "Also count notes outside your Bases as spells when their properties have a school and a level, or they have a \u201Cspell\u201D tag.",
-      render: (st) => {
-        st.addToggle((t) => t.setValue(s.noteSpells).onChange((v) => {
-          void (async () => {
-            s.noteSpells = v;
-            await p.save();
-            p.indexSpells();
+            p.wake();
             this.redraw();
           })();
         }));
-      }
-    });
-    const SRD_ATTR = "Spells and creatures from the System Reference Documents 5.2.1 and 5.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).";
-    srd.push({
-      name: "Built-in SRD spells",
-      desc: `Every SRD spell can be cast, from the cast window and from statblocks, with no spell note of its own. A note or saved spell of yours with the same name is used instead. ${SRD_ATTR}`,
-      render: (st) => {
-        st.addToggle((t) => t.setValue(s.srdSpells).onChange((v) => {
-          void (async () => {
-            s.srdSpells = v;
-            await p.save();
-            await p.readSrd();
-            this.redraw();
-          })();
-        }));
-      }
-    });
-    srd.push({
-      name: "SRD edition",
-      desc: "Which rules the built-in spells and creatures follow.",
-      render: (st) => {
-        st.addDropdown((d) => d.addOption("2024", "D&D 2024 (SRD 5.2.1)").addOption("2014", "D&D 2014 (SRD 5.1)").setValue(s.srdEdition).onChange((v) => {
-          void (async () => {
-            s.srdEdition = v === "2014" ? "2014" : "2024";
-            await p.save();
-            await p.readSrd();
-          })();
-        }));
-      }
-    });
-    srd.push({
-      name: "Add SRD notes to your vault",
-      desc: "Writes the SRD\u2019s creatures as Atlas statblock notes (link a token to one), or its spells as spell notes you can edit, into the folder below. Notes already there are left alone.",
-      render: (st) => {
-        st.addButton((b) => b.setButtonText("Creatures\u2026").onClick(() => {
-          void p.pickSrdCreatures();
-        }));
-        st.addButton((b) => b.setButtonText("All spells").onClick(() => {
-          void p.writeSrd("spells").then((n) => new import_obsidian4.Notice(`Combat+: ${n} SRD spell notes added.`));
-        }));
-      }
-    });
-    srd.push({
-      name: "SRD folder",
-      desc: "Where SRD notes are written.",
-      render: (st) => {
-        st.addText((t) => {
-          t.setPlaceholder("Combat+ SRD").setValue(s.srdFolder).onChange((v) => {
-            void (async () => {
-              s.srdFolder = v.trim() || "Combat+ SRD";
-              await p.save();
-            })();
-          });
-          new FolderSuggest(this.app, t.inputEl, async (v) => {
-            s.srdFolder = v.trim() || "Combat+ SRD";
-            await p.save();
-          });
-        });
       }
     });
     if (s.drawnStyle === "pixel") anims.push({
       name: "Pixels to a square",
-      desc: "How chunky Combat+ (Pixel) is: fewer is chunkier.",
+      desc: "Fewer is chunkier.",
       render: (st) => {
         st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).onChange((v) => {
           void (async () => {
@@ -14976,49 +15897,45 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
         }));
       }
     });
-    const remote = p.files.filter((f) => f.remote).length;
-    anims.push({
-      name: "Offer every JB2A animation",
-      desc: `Show all of JB2A\u2019s free animations in the cast window${remote ? ` (${remote} not downloaded yet: each is fetched the first time you use it)` : ""}.`,
-      render: (st) => {
-        st.addToggle((t) => t.setValue(s.jb2aOffer).onChange((v) => {
-          void (async () => {
-            s.jb2aOffer = v;
-            await p.save();
-            p.indexVault();
-            this.redraw();
-          })();
-        }));
-      }
-    });
-    anims.push({
-      name: "JB2A folder",
-      desc: "Where JB2A animations are kept in your vault.",
-      render: (st) => {
-        st.addText((t) => {
-          t.setPlaceholder("JB2A_DnD5e").setValue(s.jb2aFolder).onChange((v) => {
+    anims.push({ name: "Animations for attacks", desc: "Attacks play their weapon\u2019s swing or shot, or a bolt of their damage type.", render: (st) => {
+      if (s.attackAnims) {
+        st.addDropdown((d) => {
+          for (const [k, v] of Object.entries(MELEE_NAMES)) d.addOption(k, v);
+          d.setValue(s.attackMelee).onChange((v) => {
             void (async () => {
-              s.jb2aFolder = v.trim() || "JB2A_DnD5e";
+              s.attackMelee = v;
               await p.save();
-              p.indexVault();
             })();
           });
-          new FolderSuggest(this.app, t.inputEl, async (v) => {
-            s.jb2aFolder = v.trim() || "JB2A_DnD5e";
-            await p.save();
-            p.indexVault();
+          d.selectEl.title = "For a melee attack whose weapon isn\u2019t named";
+        });
+        st.addDropdown((d) => {
+          for (const [k, v] of Object.entries(RANGED_NAMES)) d.addOption(k, v);
+          d.setValue(s.attackRanged).onChange((v) => {
+            void (async () => {
+              s.attackRanged = v;
+              await p.save();
+            })();
           });
+          d.selectEl.title = "For a ranged attack whose weapon isn\u2019t named";
         });
       }
-    });
+      st.addToggle((t) => t.setValue(s.attackAnims).onChange((v) => {
+        void (async () => {
+          s.attackAnims = v;
+          await p.save();
+          this.redraw();
+        })();
+      }));
+    } });
     anims.push({
       name: "Download everything",
-      desc: "JB2A \u2014 Jules & Ben\u2019s Animated Assets (free pack) by Jules, Ben, gazkhan and wassily, under CC BY-NC-SA 4.0. Support them on Patreon for the full pack.",
+      desc: "JB2A by Jules, Ben, gazkhan and wassily (CC BY-NC-SA 4.0); BLFX by the Boss Loot team. Support them on Patreon for their full packs.",
       render: (dls) => {
-        const credit = "JB2A \u2014 Jules & Ben\u2019s Animated Assets (free pack) by Jules, Ben, gazkhan and wassily, under CC BY-NC-SA 4.0. Support them on Patreon for the full pack.";
+        const credit = "JB2A by Jules, Ben, gazkhan and wassily (CC BY-NC-SA 4.0); BLFX by the Boss Loot team. Support them on Patreon for their full packs.";
         const show = () => {
           const d = p.dl;
-          dls.setDesc((d ? `Downloading\u2026 ${d.done} of ${d.total || "\u2026"}${d.failed ? `, ${d.failed} failed` : ""}. You can close this; it carries on.` : remote ? `Fetch all ${remote} JB2A animations you don\u2019t have yet (about 1.2 GB), so every one works offline.` : "Every JB2A animation is in your vault.") + " " + credit);
+          dls.setDesc((d ? `Downloading\u2026 ${d.done} of ${d.total || "\u2026"}${d.failed ? `, ${d.failed} failed` : ""}. You can close this; it carries on.` : remote ? `Get all ${remote} animations you don\u2019t have yet (JB2A about 1.2 GB, BLFX about 70 MB) to work offline.` : "Every animation is in your vault.") + " " + credit);
         };
         show();
         dls.addButton((b) => {
@@ -15045,91 +15962,28 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
       }
     });
     anims.push({
-      name: "Your own effect folders",
-      desc: `Other folders with animations (.webm, .gif, .png\u2026), separated by commas. Empty: any folder with \u201CJB2A\u201D in its name, or called \u201CSpell Effects\u201D. Found: ${p.files.length - remote} files.`,
+      name: "Animation folders",
+      desc: `JB2A\u2019s, BLFX\u2019s, then any of your own (comma-separated). Found: ${p.files.length - remote} files.`,
       render: (st) => {
-        st.addText((t) => {
-          t.setPlaceholder("Spell Effects").setValue(s.folders).onChange((v) => {
-            void (async () => {
-              s.folders = v;
-              await p.save();
-              p.indexVault();
-            })();
-          });
-          new FolderSuggest(this.app, t.inputEl, async (v) => {
-            s.folders = v;
-            await p.save();
-            p.indexVault();
-          }, true);
-        }).addButton((b) => b.setButtonText("Look again").onClick(() => {
+        folder(st, "JB2A_DnD5e", () => s.jb2aFolder, (v) => {
+          s.jb2aFolder = v || "JB2A_DnD5e";
+        }, () => p.indexVault());
+        folder(st, "BLFX", () => s.blfxFolder, (v) => {
+          s.blfxFolder = v || "BLFX";
+        }, () => p.indexVault());
+        folder(st, "Spell Effects", () => s.folders, (v) => {
+          s.folders = v;
+        }, () => p.indexVault(), true);
+        st.addExtraButton((b) => b.setIcon("refresh-cw").setTooltip("Look again").onClick(() => {
           p.indexVault();
           this.redraw();
         }));
       }
     });
-    const toggle = (name, desc, get2, put) => ({
-      name,
-      desc,
-      render: (st) => {
-        st.addToggle((t) => t.setValue(get2()).onChange((v) => {
-          void (async () => {
-            const was = p.styleNow();
-            put(v);
-            await p.save();
-            p.wake();
-            if (p.styleNow() !== was) this.redraw();
-          })();
-        }));
-      }
-    });
-    game.push({ name: "Snap to grid", desc: "Areas land on the nearest grid corner, as the rules place them. Hold Alt to do the opposite once.", render: (st) => {
-      st.addToggle((t) => t.setValue(s.snap).onChange((v) => {
-        void (async () => {
-          s.snap = v;
-          await p.save();
-        })();
-      }));
-    } });
-    players.push(toggle("Show players the area while you aim", "The player window shows where a spell will land before you cast it. Also in the \u2728 button\u2019s menu.", () => s.showAim, (v) => {
-      s.showAim = v;
-    }));
-    map.push({ name: "Animations for attacks", desc: "Plain attacks play an animation from the attacker to the target: the weapon its name says (a greatsword\u2019s swing, a longbow\u2019s arrow, a bite\u2019s claw strike), or for a magical one (a mage\u2019s Arcane Burst) the bolt of its damage type. Change one for good in its cast window (Shift-click its button) and Save.", render: (st) => {
-      st.addToggle((t) => t.setValue(s.attackAnims).onChange((v) => {
-        void (async () => {
-          s.attackAnims = v;
-          await p.save();
-          this.redraw();
-        })();
-      }));
-    } });
-    if (s.attackAnims) {
-      map.push({ name: "Default melee attack animation", desc: "For a melee attack whose weapon isn\u2019t named.", render: (st) => {
-        st.addDropdown((d) => {
-          for (const [k, v] of Object.entries(MELEE_NAMES)) d.addOption(k, v);
-          d.setValue(s.attackMelee).onChange((v) => {
-            void (async () => {
-              s.attackMelee = v;
-              await p.save();
-            })();
-          });
-        });
-      } });
-      map.push({ name: "Default ranged attack animation", desc: "For a ranged attack whose weapon isn\u2019t named.", render: (st) => {
-        st.addDropdown((d) => {
-          for (const [k, v] of Object.entries(RANGED_NAMES)) d.addOption(k, v);
-          d.setValue(s.attackRanged).onChange((v) => {
-            void (async () => {
-              s.attackRanged = v;
-              await p.save();
-            })();
-          });
-        });
-      } });
-    }
-    map.push(toggle("Spells as Atlas areas", "Each spell is also one of Atlas\u2019s own areas: lit, saved with the scene, stopped by walls and seen by online players. Move or delete it in Atlas and the spell follows.", () => s.atlasAreas, (v) => {
+    map.push(toggle("Spells as Atlas areas", "Each spell is also an Atlas area: lit, saved with the scene, stopped by walls, seen online. Move or delete it in Atlas and the spell follows.", () => s.atlasAreas, (v) => {
       s.atlasAreas = v;
     }));
-    map.push({ name: "Spells over tokens", desc: "Draw spells under the tokens, or on top of them. Tokens can still be moved, and their bars and names stay on top either way.", render: (st) => {
+    map.push({ name: "Spells over tokens", desc: "Token bars and names stay on top either way.", render: (st) => {
       st.addDropdown((d) => d.addOption("none", "Under the tokens").addOption("instant", "Instant spells and bolts over them").addOption("all", "All over them").setValue(s.above).onChange((v) => {
         void (async () => {
           s.above = v === "all" || v === "instant" ? v : "none";
@@ -15138,50 +15992,37 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
         })();
       }));
     } });
-    main.push({ name: "Combat+ for Atlas VTT", desc: "Spell effects and areas on your Atlas maps (your screen and the player window), and D&D 5e rolls for spells, abilities and attacks. Cast with \u2728 in Atlas\u2019s toolbar, or from a statblock.", render: () => {
-    } });
-    main.push({ name: "Hotkeys", desc: "Every Combat+ command can have a key: apply the latest damage, reroll, close cards, mark a player\u2019s save, end effects, cast again, switch rolling or effects on and off, and more.", render: (st) => {
-      st.addButton((b) => b.setButtonText("Set hotkeys").onClick(() => p.openHotkeys()));
-    } });
-    main.push({
-      name: "Animation style",
-      desc: "Atlas Effects: just Atlas\u2019s own areas (Fire, Frost\u2026 looks), lights and conditions, so you see what online players see. Combat+ (Smooth): Combat+\u2019s own soft, glowing animations on top of Atlas\u2019s areas (no downloads). Combat+ (Pixel): the same, in chunky pixels and little pixel sprites, like an old game. JB2A: JB2A\u2019s animated spells and attacks (fetched the first time each is used), on top of Atlas\u2019s areas.",
+    map.push(toggle("Areas go through walls", "Off: areas stop at walls (each spell can still go through, in its cast window).", () => s.throughWalls, (v) => {
+      s.throughWalls = v;
+    }));
+    map.push(toggle("Mark creatures in spells", "Creatures in a lasting spell get an \u201CIn a spell\u201D condition, plus any it gives (Silence: Deafened).", () => s.markCreatures, (v) => {
+      s.markCreatures = v;
+    }));
+    map.push({
+      name: "Show players where you aim",
+      desc: "On the player window, before you cast. Also in the \u2728 menu.",
       render: (st) => {
-        st.addDropdown((d) => {
-          d.addOption("atlas", "Atlas Effects (works with Online)").addOption("drawn", "Combat+ (Smooth)").addOption("pixel", "Combat+ (Pixel)").addOption("jb2a", "JB2A");
-          const now = p.styleNow();
-          if (now === "custom") d.addOption("custom", "Custom (set below)");
-          d.setValue(now === "drawn" && s.drawnStyle === "pixel" ? "pixel" : now).onChange((v) => {
-            if (v === "custom") return;
-            void (async () => {
-              if (v === "pixel" || v === "drawn") s.drawnStyle = v === "pixel" ? "pixel" : "smooth";
-              await p.setStyle(v === "pixel" ? "drawn" : v);
-              this.redraw();
-            })();
-          });
-        });
+        st.addDropdown((d) => d.addOptions({ off: "Off", outline: "Outline", filled: "Filled", animation: "Animation" }).setValue(s.showAim ? s.aimLook : "off").onChange((v) => {
+          void (async () => {
+            s.showAim = v !== "off";
+            if (v !== "off") s.aimLook = v === "filled" || v === "animation" ? v : "outline";
+            await p.save();
+            p.wake();
+          })();
+        }));
       }
     });
-    main.push(toggle("Atlas Online view", "Show only what online players see: Atlas\u2019s own areas (with their Fire, Frost\u2026 looks), lights, conditions, terrain and summoned tokens. Animations and the add-on\u2019s drawn shapes are hidden here and on the player window, since they never reach Atlas Online. Spells are made as Atlas areas while it\u2019s on. You still see where you aim.", () => s.online, (v) => {
-      s.online = v;
-    }));
-    main.push(toggle("Spell effects", "Play animations for spells and abilities. Off: casting still places the area so you can see who it catches, and rolling, conditions and pushes still work.", () => s.animations, (v) => {
-      s.animations = v;
-    }));
-    main.push({ name: "Rolling (D&D 5e and 2024 only)", desc: `For D&D 5e (2014) and D&D 2024 only: other game systems aren\u2019t supported yet.${p.systemOf() && !p.systemOf().startsWith("builtin:dnd5e") ? " Your open map isn\u2019t D&D 5e, so rolls there may be wrong." : ""} Rolls spells, abilities and weapon attacks against the creatures they hit, using their statblocks, with the results on a card. Apply damage takes it off their HP (Ctrl+Z undoes it). Turns on Attack buttons in statblocks. NPCs only: player characters\u2019 own attacks, spells and saves are left to their players (their saves get Saved and Failed buttons on the card).`, render: (st) => {
-      st.addDropdown((d) => d.addOption("off", "Off").addOption("npcs", "NPCs only (players roll their own)").addOption("all", "Everyone").setValue(!s.rolling ? "off" : s.rollWho).onChange((v) => {
-        void (async () => {
-          s.rolling = v !== "off";
-          if (v === "npcs" || v === "all") s.rollWho = v;
-          await p.save();
-          p.wake();
-          p.rescanStatblocks();
-          this.redraw();
-        })();
-      }));
-    } });
     if (s.rolling) {
-      rolls.push({ name: "Temporary HP resource", desc: "Temporary HP is kept in the Atlas resource with this name. Add a resource called this in Atlas to see it as a bar on tokens.", render: (st) => {
+      rolls.push(toggle("Roll with Atlas\u2019s dice", "Atlas\u2019s 3D dice, on the map and in its dice log. Off: Combat+ rolls quietly.", () => s.atlasDice, (v) => {
+        s.atlasDice = v;
+      }));
+      rolls.push(toggle("Post rolls to the table log", "When an online table is running.", () => s.rollPost, (v) => {
+        s.rollPost = v;
+      }));
+      rolls.push(toggle("Close cards once applied", "A few seconds after their damage is applied.", () => s.autoClose, (v) => {
+        s.autoClose = v;
+      }));
+      rolls.push({ name: "Temporary HP resource", desc: "The Atlas resource temporary HP goes in. Add one by this name in Atlas to see it as a bar.", render: (st) => {
         st.addText((t) => t.setPlaceholder("Temp HP").setValue(s.tempResource).onChange((v) => {
           void (async () => {
             s.tempResource = v.trim() || "Temp HP";
@@ -15189,83 +16030,20 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
           })();
         }));
       } });
-      rolls.push(toggle("Close cards once applied", "A card closes itself a few seconds after its damage is applied, once the pointer\u2019s off it. To apply the newest card\u2019s damage from the keyboard, give \u201CApply damage from the latest card\u201D a hotkey (Settings \u2192 Hotkeys).", () => s.autoClose, (v) => {
-        s.autoClose = v;
-      }));
-      rolls.push(toggle("Post rolls to the table log", "Also send each card\u2019s rolls to Atlas\u2019s table log when an online table is running.", () => s.rollPost, (v) => {
-        s.rollPost = v;
-      }));
     }
-    map.push(toggle("Areas go through walls", "Every area ignores walls and catches the creatures behind them. Off: areas stop at walls, unless you turn that off for one spell in the cast window.", () => s.throughWalls, (v) => {
-      s.throughWalls = v;
-    }));
-    map.push(toggle("Mark creatures in spells", "Creatures inside a lasting spell get an \u201CIn a spell\u201D condition, plus any the spell gives (Silence: Deafened). Creatures hit by an instant spell are listed on a card beside the map.", () => s.markCreatures, (v) => {
-      s.markCreatures = v;
-    }));
-    game.push(toggle("Count rounds on lasting spells", "In a fight, each lasting spell shows how long it has been up (\u201CRound 3\u201D), on your screen only. Spells never end on their own.", () => s.showRounds, (v) => {
-      s.showRounds = v;
-    }));
-    const sid = p.systemOf();
-    const own = ROUND_SECS[sid];
-    game.push({
-      name: "Round length",
-      desc: sid ? `For the round counter (\u201CRound 3 \xB7 12 s\u201D): \u201C6 seconds\u201D, \u201C1 minute\u201D\u2026 Empty: rounds only.${own ? ` The game\u2019s own: ${timeOf(own)}.` : ""}` : "Open an Atlas map first: it\u2019s set for each game system.",
-      render: (len) => {
-        let box = null;
-        len.addText((t) => {
-          box = t;
-          t.setPlaceholder("Rounds only");
-          const cur = p.roundSecs();
-          t.setValue(cur ? timeOf(cur) : "");
-          t.setDisabled(!sid);
-          t.onChange((v) => {
-            void (async () => {
-              const n = secondsOf(v);
-              s.roundSecs[sid] = n > 0 ? n : 0;
-              await p.save();
-              p.wake();
-            })();
-          });
-        });
-        if (sid && own) len.addExtraButton((b) => b.setIcon("rotate-ccw").setTooltip(`Back to the game\u2019s own (${timeOf(own)})`).onClick(() => {
-          void (async () => {
-            delete s.roundSecs[sid];
-            box?.setValue(timeOf(own));
-            await p.save();
-            p.wake();
-          })();
-        }));
-        void p.systemName().then((n) => {
-          if (n && sid) len.setName(`Round length in ${n}`);
-        });
-      }
-    });
-    players.push({
-      name: "Preview style",
-      desc: "What players see while you aim: an outline, a filled area, or the spell\u2019s animation, see-through.",
-      render: (st) => {
-        st.addDropdown((d) => d.addOptions({ outline: "Outline", filled: "Filled", animation: "Animation" }).setValue(s.aimLook).onChange((v) => {
-          void (async () => {
-            s.aimLook = v === "filled" || v === "animation" ? v : "outline";
-            await p.save();
-            p.wake();
-          })();
-        }));
-      }
-    });
     const sys = p.atlasSystem;
-    game.unshift({
+    game.push({
       name: "Your game system",
-      desc: sys ? `From Atlas: ${sys.perSquare} ${sys.unit} to a square, ${Math.round(sys.cone * 100) / 100}\xB0 cones${sys.bands.length ? `, range bands ${sys.bands.join(", ")}` : ""}. Change it in Atlas, in the collection\u2019s settings.` : "Read from Atlas once a map is open.",
+      desc: sys ? `From Atlas: ${sys.perSquare} ${sys.unit} to a square, ${Math.round(sys.cone * 100) / 100}\xB0 cones${sys.bands.length ? `, range bands ${sys.bands.join(", ")}` : ""}. Change it in the collection\u2019s settings.` : "Read from Atlas once a map is open.",
       render: (st) => {
         void p.systemName().then((n) => {
           if (n) st.setName(`Your game system: ${n}`);
         });
       }
     });
-    game.splice(1, 0, {
+    game.push({
       name: "Cone angle",
-      desc: "Empty: your game system\u2019s (53\xB0 in D&D 5e). Each spell can still have its own in the cast window.",
+      desc: "Empty: your game system\u2019s.",
       render: (st) => {
         st.addText((t) => {
           t.setPlaceholder(`${Math.round(p.coneAngle(true) * 100) / 100} (from Atlas)`);
@@ -15285,9 +16063,112 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
         });
       }
     });
+    game.push({ name: "Snap to grid", desc: "Areas land on grid corners. Hold Alt to do the opposite once.", render: (st) => {
+      st.addToggle((t) => t.setValue(s.snap).onChange((v) => {
+        void (async () => {
+          s.snap = v;
+          await p.save();
+        })();
+      }));
+    } });
+    const sid = p.systemOf();
+    const own = ROUND_SECS[sid];
+    game.push({
+      name: "Count rounds on lasting spells",
+      desc: sid ? `Shows \u201CRound 3\u201D on each, on your screen only. The box: a round\u2019s length (\u201C6 seconds\u201D); empty for rounds only.${own ? ` The game\u2019s own: ${timeOf(own)}.` : ""}` : "Shows \u201CRound 3\u201D on each, on your screen only. Open an Atlas map to set a round\u2019s length.",
+      render: (len) => {
+        let box = null;
+        if (s.showRounds) {
+          len.addText((t) => {
+            box = t;
+            t.setPlaceholder("Rounds only");
+            const cur = p.roundSecs();
+            t.setValue(cur ? timeOf(cur) : "");
+            t.setDisabled(!sid);
+            t.onChange((v) => {
+              void (async () => {
+                const n = secondsOf(v);
+                s.roundSecs[sid] = n > 0 ? n : 0;
+                await p.save();
+                p.wake();
+              })();
+            });
+          });
+          if (sid && own) len.addExtraButton((b) => b.setIcon("rotate-ccw").setTooltip(`Back to the game\u2019s own (${timeOf(own)})`).onClick(() => {
+            void (async () => {
+              delete s.roundSecs[sid];
+              box?.setValue(timeOf(own));
+              await p.save();
+              p.wake();
+            })();
+          }));
+        }
+        len.addToggle((t) => t.setValue(s.showRounds).onChange((v) => {
+          void (async () => {
+            s.showRounds = v;
+            await p.save();
+            p.wake();
+            this.redraw();
+          })();
+        }));
+      }
+    });
     spells.push({
+      name: "Spell bases",
+      desc: basesReady() ? `Every note these Bases show is a spell. In the cast window now: ${p.noteChoices.length} spell notes.` : "Needs Obsidian 1.10 or later with the Bases core plugin on.",
+      render: (st) => {
+        const list = st.settingEl.createDiv({ cls: "sfx-baselist" });
+        st.settingEl.addClass("sfx-bases-row");
+        for (const b of s.bases) {
+          const bst = p.baseState.get(b), n = p.baseNotes.get(b)?.length;
+          new import_obsidian5.Setting(list).setName(b).setDesc(bst === "missing" ? "Not found: moved or renamed?" : bst === "no-bases" ? "Bases is off." : n !== void 0 ? `${n} notes` : "Reading\u2026").addButton((x) => x.setIcon("x").setTooltip("Remove").onClick(() => {
+            void (async () => {
+              s.bases = s.bases.filter((y) => y !== b);
+              await p.save();
+              await p.startBases();
+              this.redraw();
+            })();
+          }));
+        }
+        new import_obsidian5.Setting(list).setName("Add a base").setDesc("Start typing its name.").addText((t) => {
+          t.setPlaceholder("Compendium/Spells.base");
+          new BaseSuggest(this.app, t.inputEl, async (path) => {
+            if (!s.bases.includes(path)) {
+              s.bases = [...s.bases, path];
+              await p.save();
+              await p.startBases();
+            }
+            window.setTimeout(() => this.redraw(), 400);
+          });
+        });
+      }
+    });
+    spells.push({
+      name: "Also find spell notes anywhere",
+      desc: "Notes outside your Bases with a school and level, or a \u201Cspell\u201D tag.",
+      render: (st) => {
+        st.addToggle((t) => t.setValue(s.noteSpells).onChange((v) => {
+          void (async () => {
+            s.noteSpells = v;
+            await p.save();
+            p.indexSpells();
+            this.redraw();
+          })();
+        }));
+      }
+    });
+    spells.push({
+      name: "Folder for your saved effects",
+      desc: `Where \u201CSave as new\u2026\u201D puts them. You have ${p.stored.length}.`,
+      render: (st) => {
+        folder(st, "Spell Storage", () => s.storage, (v) => {
+          s.storage = v || "Spell Storage";
+        });
+      }
+    });
+    if (s.noButton.length) spells.push({
       name: "Buttons taken away",
-      desc: s.noButton.length ? "Spells and abilities you took the button off (right-clicked: Take its button away). Put one back here, or right-click an ability\u2019s name in a statblock." : "None. Right-click any Cast, Use or Attack button in a statblock to change it or take it away.",
+      desc: "Click one to put its button back in statblocks.",
       render: (st) => {
         for (const key of s.noButton) {
           const name = key.replace(/^(spell|ability):/, "");
@@ -15297,6 +16178,42 @@ var EffectSettings = class extends import_obsidian4.PluginSettingTab {
         }
       }
     });
-    return [{ rows: main }, { heading: "Spells", rows: spells }, { heading: "On the map", rows: map }, { heading: "Players", rows: players }, { heading: "Your game", rows: game }, { heading: "Rolling", rows: rolls }, { heading: "Built-in SRD (D&D 5e)", rows: srd }, { heading: "Animation files", rows: anims }].filter((x) => x.rows.length);
+    srd.push({
+      name: "Built-in SRD spells",
+      desc: "Cast any SRD spell with no note of its own (yours win if they share a name). From the SRD 5.2.1 and 5.1 by Wizards of the Coast LLC, under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).",
+      render: (st) => {
+        st.addDropdown((d) => d.addOption("2024", "D&D 2024 (SRD 5.2.1)").addOption("2014", "D&D 2014 (SRD 5.1)").setValue(s.srdEdition).onChange((v) => {
+          void (async () => {
+            s.srdEdition = v === "2014" ? "2014" : "2024";
+            await p.save();
+            await p.readSrd();
+          })();
+        }));
+        st.addToggle((t) => t.setValue(s.srdSpells).onChange((v) => {
+          void (async () => {
+            s.srdSpells = v;
+            await p.save();
+            await p.readSrd();
+            this.redraw();
+          })();
+        }));
+      }
+    });
+    srd.push({
+      name: "Add SRD notes to your vault",
+      desc: "Its creatures as Atlas statblocks, or its spells as notes you can edit, in this folder. Notes already there are kept.",
+      render: (st) => {
+        folder(st, "Combat+ SRD", () => s.srdFolder, (v) => {
+          s.srdFolder = v || "Combat+ SRD";
+        });
+        st.addButton((b) => b.setButtonText("Creatures\u2026").onClick(() => {
+          void p.pickSrdCreatures();
+        }));
+        st.addButton((b) => b.setButtonText("All spells").onClick(() => {
+          void p.writeSrd("spells").then((n) => new import_obsidian5.Notice(`Combat+: ${n} SRD spell notes added.`));
+        }));
+      }
+    });
+    return [{ rows: top }, { heading: "Animations", rows: anims }, { heading: "On the map", rows: map }, { heading: "Rolling", rows: rolls }, { heading: "Your game", rows: game }, { heading: "Spells", rows: spells }, { heading: "Built-in SRD (D&D 5e)", rows: srd }].filter((x) => x.rows.length);
   }
 };

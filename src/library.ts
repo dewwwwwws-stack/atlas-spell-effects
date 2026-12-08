@@ -30,6 +30,8 @@ export interface EffectFile {
   remote?: string;
   /** Its still preview (an address), for one not downloaded yet. */
   thumb?: string;
+  /** Which pack a not-downloaded one is fetched from (JB2A's, unless this says BLFX). */
+  pack?: 'blfx';
 }
 
 /** Words of a name: "FireballExplosion_01_Orange_800x800" -> fireball, explosion, orange (sizes and numbers dropped). */
