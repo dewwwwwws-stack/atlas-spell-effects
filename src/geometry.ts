@@ -4,12 +4,17 @@ import type { Shape, WallBlocks } from './areas';
 export interface Point { x: number; y: number }
 
 /** One effect on a map. */
+/** How a plain weapon attack is drawn: a blade's swing, a thrust, a blunt blow, claws, a bite, an arrow, a thrown weapon, a crossbow bolt, a bullet or sling stone. */
+export type Strike = 'slash' | 'thrust' | 'smash' | 'claw' | 'bite' | 'arrow' | 'thrown' | 'bolt' | 'bullet';
+
 export interface Effect {
   id: string;
   /** The map file it is on (Atlas's `mapPath`). */
   map: string;
   /** The spell's name, or the effect's. */
   name: string;
+  /** Its spell's school of magic (its sigil in Combat+'s HD look), when known. */
+  school?: string;
   shape: Shape;
   /** Feet: radius (radius, emanation), side (cube), length (cone, line). */
   size: number;
@@ -68,6 +73,14 @@ export interface Effect {
   caster?: string;
   /** A bolt shot at one creature (Fire Bolt): no one is caught in it. */
   bolt?: boolean;
+  /** A token's condition shown as an aura (Combat+ HD): drawn only, never saved or counted. */
+  condition?: boolean;
+  /** A caster's flourish as they cast (Combat+ HD): a circle of light at their feet, nothing else. */
+  flourish?: boolean;
+  /** A plain weapon attack's swing or shot, drawn (Combat+ HD): what it is. */
+  strike?: Strike;
+  /** An emanation drawn and counted square, along the grid (the square-emanations setting), not round. */
+  square?: boolean;
   /** The initiative round it has been counted from (the round it was cast in, or the fight's first). */
   round?: number;
   /** Its area among Atlas's own (a kept measurement's id): Atlas draws, lights and counts it. */
@@ -117,7 +130,7 @@ export interface Box { cx: number; cy: number; w: number; h: number; rot: number
 const halfAngle = (angle?: number): number => ((Math.min(170, Math.max(1, angle ?? CONE_ANGLE)) / 2) * Math.PI) / 180;
 /** A cone aimed down from above: its point `rise` feet up, `tilt` below level. */
 export const tilted = (e: Partial<Pick<Effect, 'shape' | 'tilt' | 'rise'>>): boolean => (e.shape === undefined || e.shape === 'cone') && (e.tilt ?? 0) > 1e-3 && (e.rise ?? 0) > 0;
-type ConeIn = Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size' | 'shape'>>;
+type ConeIn = Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size' | 'shape' | 'square'>>;
 /**
  * Inside a cone aimed down from above? A spot `x` feet along its aim from the point under its tip, `y` across, `z`
  * up from the floor. As wide at any distance as its angle makes it (5e's: as wide as it is far), out to its length:
@@ -280,7 +293,8 @@ export function boxOf(e: Effect, s: Scale, tokenAt?: TokenAt | null, art?: { asp
       // reaches a little past it, so it shows round it)
       const r = tokenAt?.r ?? s.cell / 2;
       const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
-      return { cx: at.x, cy: at.y, w: d, h: d, rot: spin };
+      // (a square one: along the grid, never turned)
+      return { cx: at.x, cy: at.y, w: d, h: d, rot: e.square ? 0 : spin };
     }
     case 'cube': {
       const side = e.size * ppf;
@@ -400,6 +414,11 @@ export function controlsOf(e: Effect, s: Scale, tokenAt: TokenAt | null, b: Box,
     pts.forEach((p, i) => put('p' + i, p, 'move'));
     return { outline: { poly: pts, closed: !!e.closed }, handles: h };
   }
+  if (e.shape === 'emanation' && e.square) {
+    put('chev-l', { x: b.cx - hw - 14 * px, y: b.cy }, 'ew-resize');
+    put('chev-r', { x: b.cx + hw + 14 * px, y: b.cy }, 'ew-resize');
+    return { outline: { poly: [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)], closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
+  }
   if (e.shape === 'radius' || e.shape === 'emanation') {
     const r = hw;
     put('turn', { x: b.cx, y: b.cy - r - 24 * px }, 'grab');
@@ -507,8 +526,9 @@ export function hitEffect(e: Pick<Effect, 'shape'> & ConeIn, b: Box, p: Point, p
   const lx = dx * c - dy * s, ly = dx * s + dy * c;            // in the box's own frame
   switch (e.shape) {
     case 'radius':
-    case 'emanation':
       return Math.hypot(dx, dy) <= b.w / 2;
+    case 'emanation':
+      return e.square ? Math.abs(lx) <= b.w / 2 && Math.abs(ly) <= b.h / 2 : Math.hypot(dx, dy) <= b.w / 2;
     case 'cone': {
       if (tilted(e)) { const poly = coneLocal(e, b.w, b.h); let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const q = poly[i], r = poly[j]; if ((q.y > ly) !== (r.y > ly) && lx < ((r.x - q.x) * (ly - q.y)) / (r.y - q.y || 1e-12) + q.x) c = !c; } return c; }
       if (e.coneRound) { const ax = lx + b.w / 2; return Math.hypot(ax, ly) <= b.w && Math.abs(Math.atan2(ly, ax)) <= halfAngle(e.angle); }

@@ -32,7 +32,7 @@ const SPRITES: Record<string, Sprite> = {
 };
 
 /** The looks that, lasting, show only their edge and a sprinkle of pixels (an aura, a ward, a zone): others stay solid. */
-export const AURAS: ReadonlySet<Style> = new Set<Style>(['radiant', 'healing', 'ward', 'arcane', 'psychic', 'force', 'time', 'illusion', 'necrotic', 'thunder']);
+export const AURAS: ReadonlySet<Style> = new Set<Style>(['radiant', 'healing', 'ward', 'arcane', 'psychic', 'force', 'time', 'illusion', 'necrotic', 'eldritch', 'thunder']);
 
 /** The little sign a spell that stays on a creature shows over it (Sleep's z's, a charm's hearts), if it has one. */
 export type Icon = 'plus' | 'z' | 'heart' | 'hourglass' | 'chevron' | 'skull' | 'bang' | 'shield' | 'swirl';
@@ -45,7 +45,7 @@ export function iconOf(e: Pick<Effect, 'name' | 'conditions'>, style: Style): Ic
   if (/\bfear|frighten|weird|terror|dread|phantasmal killer/.test(n)) return 'bang';
   if (/\bconfus|befuddle|bane\b|crown of madness/.test(n)) return 'swirl';
   if (style === 'healing') return 'plus';
-  if (style === 'necrotic') return 'skull';
+  if (style === 'necrotic' || style === 'eldritch') return 'skull';
   if (style === 'ward') return 'shield';
   if (style === 'time') return 'hourglass';
   return null;
@@ -63,6 +63,7 @@ const FILL: Record<Style, Fill> = {
   acid: { speed: 4, cover: 0.8, ramp: bright },
   poison: { speed: 2, cover: 0.93, ramp: cloud },
   necrotic: { speed: 2.5, cover: 0.85, ramp: (p) => [p.edge, mix(p.core, p.edge, 0.4), p.core, p.deep, mix(p.deep, BLACK, 0.5)] },
+  eldritch: { speed: 2.5, cover: 0.85, ramp: (p) => [p.edge, mix(p.core, p.edge, 0.4), p.core, p.deep, mix(p.deep, BLACK, 0.5)] },
   radiant: { speed: 5, cover: 0.6, ramp: (p) => [WHITE, mix(p.edge, WHITE, 0.4), p.edge, p.core] },
   force: { speed: 4, cover: 0.45, ramp: bright },
   psychic: { speed: 5, cover: 0.5, ramp: bright },

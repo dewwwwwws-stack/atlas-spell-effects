@@ -12,6 +12,7 @@ import { fitOf, rangedLayout } from './trim';
 import { fromFeet } from './areas';
 import { call, type AtlasViewport } from './atlas';
 import { PixelLook, iconOf, AURAS } from './pixel';
+import { ShaderLook, hasShader, tempoOf, natureModeOf, boltKindOf, STRIKES, markOf, thingOf } from './shader';
 import { OBSCURES, styleOf, paletteOf, geoOf, wallGeo, bodyCanvas, detailCanvas, detailAlphas, moteCanvas, moteCount, newMote, stepMote, moteColour, tintOf, rngOf, seedOf, DETAIL, MOTES, type Geo, type Mote, type MoteKind, type Palette, type Rng, type Style } from './looks';
 
 /** The parts of a pixi node the add-on uses. */
@@ -188,7 +189,7 @@ function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
     // its edge, dashed, in its outer colour, over a faint wash of its inner one (none on the players' preview of
     // where you aim: on a dark floor the wash looked like light, and showed the floor under it)
     g.beginPath();
-    if (e.shape === 'radius' || e.shape === 'emanation') g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
+    if (e.shape === 'radius' || (e.shape === 'emanation' && !e.square)) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
     else if (e.shape === 'cone') { coneLocal(e, w, h).forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath(); }
     else g.rect(-w / 2, -h / 2, w, h);
     if (e.id !== AIM) { g.fillStyle = rgba(c1, 0.16); g.fill(); }
@@ -198,13 +199,13 @@ function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
     g.strokeStyle = rgba(c2, 1); g.lineWidth = lw; g.stroke();
     return c;
   }
-  if (e.shape === 'radius' || e.shape === 'emanation') {
+  if (e.shape === 'radius' || (e.shape === 'emanation' && !e.square)) {
     const r = Math.min(w, h) / 2;
     const rg = g.createRadialGradient(0, 0, 0, 0, 0, r);
     rg.addColorStop(0, rgba(c1, 0.42)); rg.addColorStop(0.45, rgba(c1, 0.32)); rg.addColorStop(0.72, rgba(c2, 0.42)); rg.addColorStop(1, rgba(c2, 0.75));
     g.shadowColor = rgba(c2, 1); g.shadowBlur = glow * k * 2;
     g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
-  } else if (e.shape === 'cube') {
+  } else if (e.shape === 'cube' || e.shape === 'emanation') {
     const rg = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) / 2);
     rg.addColorStop(0, rgba(c1, 0.55)); rg.addColorStop(0.8, rgba(c2, 0.45)); rg.addColorStop(1, rgba(c2, 0.7));
     g.shadowColor = rgba(c2, 1); g.shadowBlur = glow * k * 2;
@@ -240,7 +241,7 @@ interface Item {
   /** A drawn look's moving parts (made with its body; see looks.ts). */
   rich?: Rich;
   /** A drawn look in the Pixel style: its picture, redrawn about ten times a second (see pixel.ts). */
-  pix?: { look: PixelLook; tex: PTexture; t0: number; reveal: number };
+  pix?: { look: PixelLook | ShaderLook; tex: PTexture; t0: number; reveal: number; glowTex?: PTexture };
 }
 
 /** A drawn look as it moves: its three detail pictures fading one into the next, and its motes. */
@@ -390,6 +391,8 @@ export class PixiPainter {
   asked = false;
   /** Drawn looks in the Pixel style (chunky pixels and pixel sprites) rather than the smooth one. */
   pixel = false;
+  /** Drawn looks in the HD style (drawn live on the graphics card), where a kind has one (else Smooth). */
+  hd = false;
   /** Pixels to a grid square, in the Pixel style. */
   pixelsPerSquare = 8;
   /** The map's square (world pixels), as the effect being placed now has it. */
@@ -415,7 +418,7 @@ export class PixiPainter {
       const s = this.world.scale(e.map); if (!s) continue;
       const tok = e.token ? this.world.token(e.map, e.token) : null;
       if (e.token && !tok) continue;
-      const look = [e.file ?? '', e.file || e.outline ? '' : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : ''), e.colour, e.colour2 ?? '', e.shape, e.closed ? 1 : 0, e.outline ? (e.id === AIM ? 'a' : 'o') : '', onCreature(e) ? 'c' : '', this.overTokens(e) ? 't' : '', e.shape === 'wall' ? JSON.stringify(e.points ?? []) + (e.width ?? '') : ''].join('|');
+      const look = [e.file ?? '', e.file || e.outline ? '' : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ':hd' : ''), e.colour, e.colour2 ?? '', e.shape, e.closed ? 1 : 0, e.outline ? (e.id === AIM ? 'a' : 'o') : '', onCreature(e) ? 'c' : '', this.overTokens(e) ? 't' : '', e.shape === 'wall' ? JSON.stringify(e.points ?? []) + (e.width ?? '') : ''].join('|');
       let it = this.items.get(e.id);
       if (it && it.look !== look) { this.drop(e.id); it = undefined; }
       if (!it) { it = this.make(e, look); const into = onCreature(e) && this.over ? this.over : this.top && this.overTokens(e) ? this.top : root; it.node.label = e.id === AIM ? AIM : 'sfx-effect'; this.items.set(e.id, it); into.addChild(it.node); }
@@ -424,7 +427,8 @@ export class PixiPainter {
       // fading: in, out, and an instant effect's burst
       let a = e.alpha !== undefined && e.alpha < 1 ? Math.max(0.05, e.alpha) : 1;
       if (out.has(e.id)) { it.outAt ??= now; a *= Math.max(0, 1 - (now - it.outAt) / FADE_MS); animating = true; } else it.outAt = null;
-      if (!e.lasting && it.drawn) {
+      if (!e.lasting && it.drawn && it.pix?.look instanceof ShaderLook) animating = true;     // (HD: it times its own burst)
+      else if (!e.lasting && it.drawn) {
         const t = Math.min(1, (now - e.started) / DRAWN_MS);
         a *= t < 0.18 ? t / 0.18 : t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.45);
         if (it.pix) {
@@ -622,6 +626,28 @@ export class PixiPainter {
    */
   private dress(it: Item, e: Effect, geo: Geo, at: Point): void {
     const style = styleOf(e), pal = paletteOf(e, style);
+    if (this.hd && !this.pixel && hasShader(style)) {
+      const see = e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== 'wall';
+      const look = new ShaderLook(geo, style, pal, { instant: !e.lasting, see, onCreature: onCreature(e), seconds: DRAWN_MS / 1000, cellPx: this.cellPx, seed: e.id, tempo: tempoOf(e.name), school: e.school, mode: style === 'nature' ? natureModeOf(e.name) : 0, bolt: e.bolt ? (e.strike ? STRIKES.indexOf(e.strike) + 5 : boltKindOf(e.name, style)) : 0, mark: onCreature(e) ? (e.flourish ? 11 : markOf(e.name)) : 0, thing: !e.bolt && !e.flourish && !e.condition ? thingOf(e.name) : 0 });
+      // (its clock: from when it was cast, so a look made again part-way through carries on where it was)
+      const t0 = performance.now() - Math.max(0, Date.now() - e.started);
+      look.draw(Math.max(0, (performance.now() - t0) / 1000));
+      const tex = this.kit.texture(look.canvas);
+      const sp = new this.kit.Sprite(tex); sp.anchor.set(0.5); sp.label = 'sfx-hd';
+      sp.width = geo.w + geo.pad * 2; sp.height = geo.h + geo.pad * 2; sp.x = at.x; sp.y = at.y;
+      it.node.addChild(sp); it.sprites = [sp];
+      // the light it adds: a second picture over it, added, so it glows on a bright map as on a dark one
+      let glowTex: PTexture | undefined;
+      if (look.glow) {
+        glowTex = this.kit.texture(look.glow);
+        const gs = new this.kit.Sprite(glowTex); gs.anchor.set(0.5); gs.blendMode = 'add'; gs.label = 'sfx-hd-glow';
+        gs.width = sp.width; gs.height = sp.height; gs.x = sp.x; gs.y = sp.y;
+        it.node.addChild(gs); it.sprites.push(gs);
+      }
+      it.pix = { look, tex, t0, reveal: 1, glowTex };
+      this.spin();
+      return;
+    }
     if (this.pixel) {
       const on = onCreature(e);
       const look = new PixelLook(geo, style, pal, { cell: this.cellPx / Math.max(2, this.pixelsPerSquare), instant: !e.lasting, see: e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== 'wall', onCreature: on, icon: on ? iconOf(e, style) : null, seed: e.id });
@@ -693,6 +719,7 @@ export class PixiPainter {
 
   /** Takes a drawn look's moving parts off (made again with its body). */
   private undress(it: Item): void {
+    if (it.pix?.look instanceof ShaderLook) it.pix.look.dispose();
     it.pix = undefined;
     const r = it.rich; if (!r) return;
     if (r.mask) { it.node.mask = null; it.node.removeChild(r.mask); r.mask.destroy(); }
@@ -719,7 +746,7 @@ export class PixiPainter {
     for (const it of this.items.values()) {
       if (it.pix && !it.node.destroyed) {
         any = true;
-        if (it.pix.look.draw((now - it.pix.t0) / 1000, it.pix.reveal)) it.pix.tex.source?.update?.();
+        if (it.pix.look.draw((now - it.pix.t0) / 1000, it.pix.reveal)) { it.pix.tex.source?.update?.(); it.pix.glowTex?.source?.update?.(); }
         continue;
       }
       const r = it.rich; if (!r || it.node.destroyed) continue;

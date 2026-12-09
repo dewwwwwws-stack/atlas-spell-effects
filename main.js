@@ -4,9 +4,9 @@ var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __export = (target, all3) => {
+var __export = (target2, all3) => {
   for (var name in all3)
-    __defProp(target, name, { get: all3[name], enumerable: true });
+    __defProp(target2, name, { get: all3[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -121,7 +121,7 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.14.6", notes: "# Combat+ 1.14.6\n\n- **Less lag while spells are cast and Atlas's dice roll.** Keeping Combat+'s cards below Atlas's dice results (new in 1.14.5) measured those results over and over while things moved on the map, which made the whole page lay itself out again each time, just as Atlas's dice were rolling. They're now measured a few times a second in the background, only while a Combat+ card is showing.\n" }, { version: "1.14.5", notes: `# Combat+ 1.14.5
+var changelog_default = { releases: [{ version: "1.15.0", notes: "# Combat+ 1.15.0\n\n- **New: Combat+'s HD animations.** Combat+'s own animations are now drawn live on your graphics card, in place of the old Smooth and Pixel looks. If you had either, you have HD now. Every kind of spell has its own look (fire, frost, lightning, thunder, acid, poison, necrotic, radiant, force, psychic, healing, nature, webs, swarms, fog, darkness, portals, wards, time and more) as bursts, cones, lines, walls (straight, bent or round) and lasting areas.\n- **Bolts and rays** fly from the caster: Fire Bolt's orb, Eldritch Blast's and Disintegrate's beams, Magic Missile's and Scorching Ray's darts, lightning that forks. Plain weapon attacks show their swing, arrow, crossbow bolt or sling bullet.\n- **Spells on a creature show what they do to it:** a blade circling it for Magic Weapon, a reticle for Hunter's Mark, chains for Hold Person, bark for Barkskin, wind for Fly, an eye for True Seeing, a swirl for Polymorph, and many more.\n- **Touch spells that work on a creature** (Magic Weapon, Shillelagh) now go on the creature you click, showing their mark, instead of a spot you place by hand.\n- **Creature abilities get fitting looks:** a Trample, Constrict or Fling shows dust and debris, a Swallow acid, a Pounce or Charge a rush of wind, a gaze or roar a psychic ripple, a Slowing Breath slowed time.\n- **Condition auras** (Settings \u2192 *Condition auras*): tokens show their conditions round them: hearts when charmed, chains when restrained, ice when frozen, flames when burning, a shimmer when invisible, and the rest of Atlas's conditions.\n- **Things of their own:** Spirit Guardians' spirits, Spiritual Weapon's and Arcane Sword's blades, Arcane Hand, Cloud of Daggers, Dancing Lights, Flaming Sphere.\n- **A caster's flourish** at their feet as they cast, the spell's **school of magic sigil** in ward and arcane circles, and **quick colours** for each kind in the cast window.\n- **Square emanations** (Settings \u2192 *Square emanations*): areas round a creature as squares along the grid, not circles.\n- **Kept smooth:** the animations get ready in the background once Combat+ starts, so casting never stops the map; with lots of lasting spells out at once, each is drawn a little less often. On a computer whose graphics can't draw them, Combat+ uses a simpler drawn look on its own.\n- **Credits:** the Arcane Hand's shape is adapted from JB2A's (CC BY-NC-SA 4.0); the school icons are Wizards of the Coast's, used under its Fan Content Policy. Both are noted in the README and LICENSE.\n" }, { version: "1.14.6", notes: "# Combat+ 1.14.6\n\n- **Less lag while spells are cast and Atlas's dice roll.** Keeping Combat+'s cards below Atlas's dice results (new in 1.14.5) measured those results over and over while things moved on the map, which made the whole page lay itself out again each time, just as Atlas's dice were rolling. They're now measured a few times a second in the background, only while a Combat+ card is showing.\n" }, { version: "1.14.5", notes: `# Combat+ 1.14.5
 
 - **A button you add by hand always shows.** An ability like "2d6+1 Magic Damage" was read as damage dealt straight to a creature, so the button you'd given it disappeared while attack buttons were off. A button you add yourself now always stays.
 - **Cards no longer hide under Atlas's dice results.** While Atlas shows its dice results in the top right, the Combat+ cards move down below them. Once the results go, the cards move back up.
@@ -671,7 +671,7 @@ function boxOf(e, s, tokenAt, art) {
     case "emanation": {
       const r = tokenAt?.r ?? s.cell / 2;
       const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
-      return { cx: at2.x, cy: at2.y, w: d, h: d, rot: spin };
+      return { cx: at2.x, cy: at2.y, w: d, h: d, rot: e.square ? 0 : spin };
     }
     case "cube": {
       const side = e.size * ppf;
@@ -757,6 +757,11 @@ function controlsOf(e, s, tokenAt, b, px) {
     const pts = wallPoints(e, tokenAt);
     pts.forEach((p, i) => put("p" + i, p, "move"));
     return { outline: { poly: pts, closed: !!e.closed }, handles: h };
+  }
+  if (e.shape === "emanation" && e.square) {
+    put("chev-l", { x: b.cx - hw - 14 * px, y: b.cy }, "ew-resize");
+    put("chev-r", { x: b.cx + hw + 14 * px, y: b.cy }, "ew-resize");
+    return { outline: { poly: [at2(-hw, -hh), at2(hw, -hh), at2(hw, hh), at2(-hw, hh)], closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
   }
   if (e.shape === "radius" || e.shape === "emanation") {
     const r = hw;
@@ -854,8 +859,9 @@ function hitEffect(e, b, p, pieces) {
   const lx = dx * c - dy * s, ly = dx * s + dy * c;
   switch (e.shape) {
     case "radius":
-    case "emanation":
       return Math.hypot(dx, dy) <= b.w / 2;
+    case "emanation":
+      return e.square ? Math.abs(lx) <= b.w / 2 && Math.abs(ly) <= b.h / 2 : Math.hypot(dx, dy) <= b.w / 2;
     case "cone": {
       if (tilted(e)) {
         const poly = coneLocal(e, b.w, b.h);
@@ -909,6 +915,34 @@ function motionAt(m, t) {
 }
 
 // src/looks.ts
+var STYLES = [
+  "fire",
+  "cold",
+  "lightning",
+  "thunder",
+  "acid",
+  "poison",
+  "necrotic",
+  "eldritch",
+  "radiant",
+  "force",
+  "psychic",
+  "mist",
+  "dark",
+  "water",
+  "nature",
+  "arcane",
+  "healing",
+  "ward",
+  "illusion",
+  "portal",
+  "web",
+  "wind",
+  "earth",
+  "swarm",
+  "prismatic",
+  "time"
+];
 var OBSCURES = /* @__PURE__ */ new Set(["mist", "poison", "dark", "swarm"]);
 var G = (style, names) => names.split("|").map((n) => [n.trim().toLowerCase(), style]);
 var SPELLS = new Map([
@@ -920,7 +954,8 @@ var SPELLS = new Map([
   ...G("acid", "Acid Arrow|Acid Splash|Vitriolic Sphere|Grease"),
   ...G("poison", "Cloudkill|Poison Spray|Ray of Sickness|Contagion|Stinking Cloud"),
   ...G("mist", "Fog Cloud|Gaseous Form|Sleep|Misty Step"),
-  ...G("dark", "Darkness|Black Tentacles|Blindness-Deafness|Blindness/Deafness|Darkvision"),
+  ...G("eldritch", "Hunger of Hadar|Arms of Hadar|Black Tentacles|Evard's Black Tentacles|Shadow of Moil"),
+  ...G("dark", "Darkness|Blindness-Deafness|Blindness/Deafness|Darkvision"),
   ...G("necrotic", "Blight|Circle of Death|Finger of Death|Harm|Inflict Wounds|Vampiric Touch|Chill Touch|Bestow Curse|Hex|Symbol|Animate Dead|Create Undead|Magic Jar|Speak with Dead|Eyebite|False Life|Ray of Enfeeblement"),
   ...G("radiant", "Spirit Guardians|Sunbeam|Sunburst|Moonbeam|Guiding Bolt|Sacred Flame|Divine Smite|Shining Smite|Starry Wisp|Daylight|Light|Dancing Lights|Guardian of Faith|Conjure Celestial|Holy Aura|Bless|Divine Favor|Divine Word|Hallow|Forbiddance|Dispel Evil and Good|Protection from Evil and Good|Beacon of Hope|True Strike|Find Steed|Faerie Fire|Detect Evil and Good"),
   ...G("healing", "Cure Wounds|Healing Word|Mass Cure Wounds|Mass Healing Word|Mass Heal|Heal|Prayer of Healing|Power Word Heal|Regenerate|Aura of Life|Lesser Restoration|Greater Restoration|Raise Dead|Resurrection|Revivify|Reincarnate|True Resurrection|Spare the Dying|Aid|Heroes' Feast|Goodberry|Purify Food and Drink|Create Food and Water|Protection from Poison|Clone|Gentle Repose"),
@@ -949,17 +984,18 @@ var STYLE_COLOURS = {
   thunder: { colour: "#6c7bff", colour2: "#d0d5ff", motion: "pulse" },
   acid: { colour: "#7fd32a", colour2: "#e0ff8a", motion: "breathe" },
   poison: { colour: "#4caf50", colour2: "#b5e07a", motion: "breathe" },
-  necrotic: { colour: "#6b3fa0", colour2: "#1e1230", motion: "breathe" },
+  necrotic: { colour: "#7ad85a", colour2: "#0c1a0c", motion: "breathe" },
+  eldritch: { colour: "#6b3fa0", colour2: "#1e1230", motion: "breathe" },
   radiant: { colour: "#ffd54a", colour2: "#fff6c8", motion: "shimmer" },
   force: { colour: "#9a7bff", colour2: "#e6deff", motion: "pulse" },
   psychic: { colour: "#e055c8", colour2: "#ffc4f2", motion: "pulse" },
   mist: { colour: "#c9d1d8", colour2: "#eef2f5", motion: "breathe" },
   dark: { colour: "#2a1640", colour2: "#050208", motion: "breathe" },
   water: { colour: "#2f86d6", colour2: "#bfe6ff", motion: "breathe" },
-  nature: { colour: "#4f8a2b", colour2: "#bfe08a", motion: "breathe" },
-  arcane: { colour: "#5aa9ff", colour2: "#e6f3ff", motion: "shimmer" },
+  nature: { colour: "#4caf3a", colour2: "#c8f08a", motion: "breathe" },
+  arcane: { colour: "#9a5cff", colour2: "#efe0ff", motion: "shimmer" },
   healing: { colour: "#5fd35f", colour2: "#f4ffd0", motion: "breathe" },
-  ward: { colour: "#4fa3ff", colour2: "#e2f1ff", motion: "shimmer" },
+  ward: { colour: "#e8b83a", colour2: "#fff4d0", motion: "shimmer" },
   illusion: { colour: "#b388ff", colour2: "#ffe9fb", motion: "shimmer" },
   portal: { colour: "#7a3cff", colour2: "#e8dcff", motion: "pulse" },
   web: { colour: "#d9d9d2", colour2: "#ffffff", motion: "" },
@@ -993,24 +1029,26 @@ var NAMES = [
   [/\b(swarm|insect|locust|bees|wasps|flies)\b/i, "swarm"],
   [/\b(prismatic|rainbow|chromatic|colou?r spray|hypnotic)/i, "prismatic"],
   [/\b(teleport|portal|gate|blink|planar|plane shift|dimension|summon|conjure|call(?:ing)? forth)/i, "portal"],
-  [/\b(ward|warding|protect|sanctuary|shield of|abjur|glyph|antimagic|counterspell|dispel)/i, "ward"],
+  [/\b(ward|warding|protect|sanctuary|shield of|abjur|glyph|antimagic|counterspell|dispel|invulnerab)/i, "ward"],
   [/\b(illusion|illusory|image|invisib|mirage|phantom|blur|disguise)/i, "illusion"],
-  [/\b(earth|stone|rock|quake|tremor|boulder|mud)\b/i, "earth"],
-  [/\b(wind|gust|gale|whirlwind|tornado|cyclone|levitat|gravity)/i, "wind"],
-  [/\b(haste|slow|time|temporal|stasis)\b/i, "time"],
+  [/\b(earth|stone|rock|quake|tremor|boulder|mud|iron)\b|petrif/i, "earth"],
+  // (a creature's rush: a pounce, a leap, a charge, a swoop)
+  [/\b(wind|gust|gale|whirlwind|tornado|cyclone|levitat|gravity|zephyr|pounce|leap|charg|swoop|dash|prowl|rampage|onslaught|lunge|soar|flight)/i, "wind"],
+  [/\b(haste|slow|slowing|time|temporal|stasis|years)\b/i, "time"],
   [/\b(darkness|shadow|gloom|night|blackness|void|tentacles?)\b/i, "dark"],
-  [/\b(fog|mist|cloud|smoke|vapou?r|steam|obscur|haze|dust|sand|stinking)\b/i, "mist"],
+  [/\b(fog|mist|misty|cloud|smoke|vapou?r|steam|obscur|haze|dust|sand|stinking)\b/i, "mist"],
   [/\b(fire|flame|flaming|burning|blaze|inferno|scorch|ember|magma|lava|heat|sun ?burst|meteor|fireball|immolat)/i, "fire"],
   [/\b(cold|frost|ice|icy|snow|sleet|freez|frozen|rime|blizzard|hail)/i, "cold"],
   [/\b(lightning|thunderbolt|shock|storm|call lightning|spark|electric)/i, "lightning"],
-  [/\b(thunder|thunderwave|shatter|boom|sonic|wave|gust|wind|whirlwind|tornado|cyclone)/i, "thunder"],
-  [/\b(acid|corrosive|caustic|melf)/i, "acid"],
+  [/\b(thunder|thunderwave|shatter|boom|sonic|wave|gust|wind|whirlwind|tornado|cyclone|repuls|cacophon)/i, "thunder"],
+  [/\b(acid|corrosive|caustic|melf|swallow|digest|rust|destroy metal|antennae)/i, "acid"],
   [/\b(poison|venom|toxic|cloudkill|stench|miasma|blight|rot)\b/i, "poison"],
-  [/\b(necro|death|blight|wither|grave|harm|vampir|chill touch|spirit|soul|bone)/i, "necrotic"],
-  [/\b(radian|holy|divine|sacred|bless|guardian|dawn|daylight|light|sun|moonbeam|healing|cure|aura of)/i, "radiant"],
+  [/\b(hadar|tentacle|eldritch horror|far realm)/i, "eldritch"],
+  [/\b(necro|death|blight|wither|grave|harm|vampir|chill touch|spirit|soul|bone|weaken|consume life|life drain)/i, "necrotic"],
+  [/\b(radian|holy|divine|sacred|bless|guardian|dawn|daylight|light|sun|moonbeam|healing|cure|aura of|blinding|illuminat|heart sight)/i, "radiant"],
   [/\b(force|wall of force|forcecage|tiny hut|shield|mage armou?r|magic missile)/i, "force"],
-  [/\b(psychic|mind|psionic|dissonant|confusion|fear|phantasm|charm|dominate|synaptic)/i, "psychic"],
-  [/\b(water|tidal|wave|tsunami|flood|rain|whirlpool|maelstrom|watery)/i, "water"],
+  [/\b(psychic|mind|psionic|dissonant|confusion|fear|phantasm|charm|dominate|synaptic|gaze|possess|luring|lure|song|moan|roar)/i, "psychic"],
+  [/\b(water|tidal|wave|tsunami|flood|rain|whirlpool|maelstrom|watery|whelm|engulf|drown|submerg)/i, "water"],
   [/\b(plant|entangle|spike growth|thorn|vine|grasping|web|wood|tree|druid|briar|insect|swarm|moss|earth|stone|mud|quake|erupting)/i, "nature"]
 ];
 var BY_COLOUR = {
@@ -1049,6 +1087,8 @@ function styleOf(e) {
   for (const [re, s] of NAMES) if (re.test(e.name ?? "")) return s;
   const own = BY_COLOUR[String(e.colour ?? "").trim().toLowerCase()];
   if (own) return own;
+  const types = (e.roll?.damage ?? []).map((d) => String(d.type ?? "").toLowerCase()).filter(Boolean);
+  if (types.length && types.every((t) => t === "bludgeoning" || t === "piercing" || t === "slashing")) return "earth";
   const [h, sat, lum] = hsl(e.colour);
   if (lum < 0.18) return "dark";
   if (sat < 0.18) return "mist";
@@ -1089,7 +1129,7 @@ function hue(h, light = 0.62) {
 var tintOf = (c) => Math.round(c[0]) << 16 | Math.round(c[1]) << 8 | Math.round(c[2]);
 function paletteOf(e, style) {
   const core = rgbOf(e.colour), edge = rgbOf(e.colour2 ?? e.colour);
-  const dark = style === "dark" || style === "necrotic";
+  const dark = style === "dark" || style === "necrotic" || style === "eldritch";
   return { core, edge, hot: dark ? mix(edge, WHITE, 0.25) : mix(mix(core, edge, 0.5), WHITE, 0.65), deep: mix(core, BLACK, dark ? 0.85 : 0.55) };
 }
 function rngOf(seed) {
@@ -1114,9 +1154,21 @@ var norm = (x, y) => {
   const d = Math.hypot(x, y) || 1;
   return { x: x / d, y: y / d };
 };
+function strikeOf(name, ranged) {
+  const n = name.toLowerCase();
+  if (/\b(?:crossbows?|bolts?|hand crossbow|heavy crossbow|light crossbow|arbalest)\b/.test(n)) return "bolt";
+  if (/\b(?:sling|bullets?|musket|pistol|rifle|guns?|firearm|blunderbuss|shot|pellet)\b/.test(n)) return "bullet";
+  if (/\b(?:bows?|longbow|shortbow|arrows?|blowgun|needle)\b/.test(n)) return "arrow";
+  if (/\b(?:claws?|talons?|rake|rend)\b/.test(n)) return "claw";
+  if (/\b(?:bite|jaws?|fangs?|beak|maw)\b/.test(n)) return "bite";
+  if (ranged && /\b(?:javelin|dagger|dart|spear|handaxe|hand axe|light hammer|trident|throw|thrown|rock|boulder|stone|net)\b/.test(n)) return "thrown";
+  if (/\b(?:club|greatclub|mace|hammer|maul|flail|morningstar|quarterstaff|staff|slam|fist|unarmed|punch|kick|tail|hoof|hooves|stomp|tentacle|bludgeon|rock|boulder)\b/.test(n)) return "smash";
+  if (/\b(?:rapier|spear|pike|lance|trident|sting|stinger|gore|horns?|tusks?|dagger|shortsword|short sword|javelin|proboscis)\b/.test(n)) return "thrust";
+  return ranged ? "arrow" : "slash";
+}
 function geoOf(e, w, h) {
   const pad = Math.max(w, h) * 0.08;
-  if (e.shape === "radius" || e.shape === "emanation") {
+  if (e.shape === "radius" || e.shape === "emanation" && !e.square) {
     const r = Math.min(w, h) / 2;
     return {
       kind: "round",
@@ -1168,10 +1220,11 @@ function geoOf(e, w, h) {
   }
   if (e.shape === "line") {
     return {
+      // (a bolt: room round it for its burst where it hits)
       kind: "line",
       w,
       h,
-      pad: Math.max(h * 0.6, Math.min(w, h * 4) * 0.08),
+      pad: e.bolt ? Math.max(h * 1.4, Math.min(w, h * 4) * 0.08) : Math.max(h * 0.6, Math.min(w, h * 4) * 0.08),
       reach: w / 2,
       path: (g) => {
         g.beginPath();
@@ -1230,11 +1283,13 @@ function wallGeo(pts, thick, closed) {
     kind: "wall",
     w,
     h,
-    pad: thick * 1.5,
+    pad: thick * 2.5,
     thick,
     reach: total / 2,
     cx,
     cy,
+    line: ps,
+    closed,
     path: (g) => {
       g.beginPath();
       ps.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
@@ -1426,6 +1481,7 @@ var DETAIL = {
   acid: { fade: 2.2, turn: 0.08, add: true },
   poison: { fade: 3.5, turn: 0.06, add: false },
   necrotic: { fade: 2.4, turn: -0.12, add: false },
+  eldritch: { fade: 2.4, turn: -0.12, add: false },
   radiant: { fade: 2.2, turn: 0.1, add: true },
   force: { fade: 2.6, turn: 0.04, add: true },
   psychic: { fade: 1.8, turn: 0.35, add: true },
@@ -1634,13 +1690,14 @@ function detailCanvas(geo, style, pal, seed) {
     case "poison":
     case "mist":
     case "dark":
-    case "necrotic": {
-      const dark = style === "dark" || style === "necrotic";
+    case "necrotic":
+    case "eldritch": {
+      const dark = style === "dark" || style === "necrotic" || style === "eldritch";
       const puffs = many(size * 0.38, 10, 46);
       for (let i = 0; i < puffs; i++) {
         const p = geo.spawn(rng), r0 = size * (0.2 + rng() * 0.32);
         const shade = rng();
-        const col = style === "dark" ? shade < 0.7 ? BLACK : pal.deep : style === "necrotic" ? shade < 0.5 ? pal.deep : pal.core : shade < 0.35 ? mix(pal.edge, BLACK, 0.35) : shade < 0.7 ? pal.core : mix(pal.core, WHITE, 0.45);
+        const col = style === "dark" ? shade < 0.7 ? BLACK : pal.deep : style === "necrotic" || style === "eldritch" ? shade < 0.5 ? pal.deep : pal.core : shade < 0.35 ? mix(pal.edge, BLACK, 0.35) : shade < 0.7 ? pal.core : mix(pal.core, WHITE, 0.45);
         blob(g, p.x, p.y, r0, col, dark ? 0.5 : 0.34, 0.05);
       }
       if (dark) {
@@ -2173,6 +2230,10 @@ var MOTES = {
     { kind: "bubble", density: 0.4, size: [0.02, 0.05], out: 0, drift: 0.04, life: [1, 2], spin: 0, grow: [0.4, 1.1], colour: "edge", add: true }
   ],
   necrotic: [
+    { kind: "puff", density: 0.6, size: [0.16, 0.3], out: -0.06, drift: 0.08, life: [2.5, 5], spin: -0.4, grow: [1.2, 0.6], colour: "deep", add: false },
+    { kind: "glow", density: 0.8, size: [0.02, 0.05], out: -0.18, drift: 0.12, life: [1.2, 2.5], spin: 0, colour: "edge", add: true }
+  ],
+  eldritch: [
     { kind: "puff", density: 0.6, size: [0.16, 0.3], out: -0.06, drift: 0.08, life: [2.5, 5], spin: -0.4, grow: [1.2, 0.6], colour: "deep", add: false },
     { kind: "glow", density: 0.8, size: [0.02, 0.05], out: -0.18, drift: 0.12, life: [1.2, 2.5], spin: 0, colour: "edge", add: true }
   ],
@@ -3789,7 +3850,7 @@ function targetOf(spell) {
   if (spell.plain) return { shape: "emanation", size: 0, from: "caster", lasting: false, target: "on", ...spell.selfOnly ? { self: true } : {} };
   const last = lasting(spell);
   const touchOrSelf = /^(touch|self)/i.test(range);
-  if (!touchOrSelf && /ranged spell attack|\b(darts?|bolts?|beams?|rays?|missiles?|motes?)\b[^.]*\b(hits?|strikes?|streaks?|flies|fly|leaps?)|\b(launch|hurl|fire|shoot)(es|s)?\b[^.]*\b(ray|beam|bolt|dart|mote|orb)s?\b/i.test(text))
+  if (!touchOrSelf && /ranged spell attack|\b(darts?|bolts?|beams?|rays?|missiles?|motes?)\b[^.]*\b(hits?|strikes?|streaks?|flies|fly|leaps?|springs?|lances?|shoots?)|\b(launch|hurl|fire|shoot)(es|s)?\b[^.]*\b(ray|beam|bolt|dart|mote|orb)s?\b/i.test(text))
     return { shape: "line", size: squares(6), width: square(), from: "caster", lasting: false, target: "bolt" };
   if (/\b(creatures?|targets?|humanoids?|beasts?|allies|ally|willing)\b/i.test(text) && !/^self$/i.test(range))
     return { shape: "emanation", size: 0, from: "caster", lasting: last, target: "on" };
@@ -4284,18 +4345,18 @@ function instantMs(e) {
 function playersViewOf(renderer) {
   return call(renderer, "playersView") ?? call(field(renderer, "layers"), "playersView") ?? null;
 }
-function call(target, method, ...args) {
-  if (!target || typeof target !== "object" && typeof target !== "function") return void 0;
-  const f = target[method];
+function call(target2, method, ...args) {
+  if (!target2 || typeof target2 !== "object" && typeof target2 !== "function") return void 0;
+  const f = target2[method];
   if (typeof f !== "function") return void 0;
   try {
-    return f.apply(target, args);
+    return f.apply(target2, args);
   } catch {
     return void 0;
   }
 }
-function field(target, name) {
-  return target && (typeof target === "object" || typeof target === "function") ? target[name] : void 0;
+function field(target2, name) {
+  return target2 && (typeof target2 === "object" || typeof target2 === "function") ? target2[name] : void 0;
 }
 function opsOf(st) {
   const fn = (k) => {
@@ -4352,7 +4413,7 @@ var SPRITES = {
   shield: ["#####", "#sss#", "#sss#", ".#s#.", "..#.."],
   swirl: [".###.", "#...#", "#.#.#", "#..#.", ".##.."]
 };
-var AURAS = /* @__PURE__ */ new Set(["radiant", "healing", "ward", "arcane", "psychic", "force", "time", "illusion", "necrotic", "thunder"]);
+var AURAS = /* @__PURE__ */ new Set(["radiant", "healing", "ward", "arcane", "psychic", "force", "time", "illusion", "necrotic", "eldritch", "thunder"]);
 function iconOf(e, style) {
   const n = `${e.name ?? ""} ${(e.conditions ?? []).join(" ")}`.toLowerCase();
   if (/\bsleep|unconscious|catnap|slumber/.test(n)) return "z";
@@ -4362,7 +4423,7 @@ function iconOf(e, style) {
   if (/\bfear|frighten|weird|terror|dread|phantasmal killer/.test(n)) return "bang";
   if (/\bconfus|befuddle|bane\b|crown of madness/.test(n)) return "swirl";
   if (style === "healing") return "plus";
-  if (style === "necrotic") return "skull";
+  if (style === "necrotic" || style === "eldritch") return "skull";
   if (style === "ward") return "shield";
   if (style === "time") return "hourglass";
   return null;
@@ -4377,6 +4438,7 @@ var FILL = {
   acid: { speed: 4, cover: 0.8, ramp: bright },
   poison: { speed: 2, cover: 0.93, ramp: cloud },
   necrotic: { speed: 2.5, cover: 0.85, ramp: (p) => [p.edge, mix2(p.core, p.edge, 0.4), p.core, p.deep, mix2(p.deep, BLACK2, 0.5)] },
+  eldritch: { speed: 2.5, cover: 0.85, ramp: (p) => [p.edge, mix2(p.core, p.edge, 0.4), p.core, p.deep, mix2(p.deep, BLACK2, 0.5)] },
   radiant: { speed: 5, cover: 0.6, ramp: (p) => [WHITE2, mix2(p.edge, WHITE2, 0.4), p.edge, p.core] },
   force: { speed: 4, cover: 0.45, ramp: bright },
   psychic: { speed: 5, cover: 0.5, ramp: bright },
@@ -4667,6 +4729,3927 @@ function pixelThumb(e, px = 160) {
   return c;
 }
 
+// src/sigils.ts
+var SIGILS_PNG = "data:image/png;base64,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";
+
+// src/handShape.ts
+var HAND_PNG = "data:image/png;base64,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";
+
+// src/shader.ts
+var VERT = `#version 300 es
+in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
+var COMMON = `#version 300 es
+precision highp float;
+uniform sampler2D uField;   // r: inside, g: from where it starts (0..1), b: across (0..1), a: depth (0.5 its edge, 1 its heart, 0 as far out)
+uniform float uT;           // seconds since it began
+uniform float uP;           // 0..1 through an instant one; -1: lasting
+uniform float uSeed;
+uniform vec2  uRes;         // its canvas, pixels
+uniform float uUnit;        // canvas pixels to a grid square
+uniform vec2  uOrigin;      // where it starts, canvas pixels
+uniform float uFar;         // how far it reaches from there, canvas pixels
+uniform int   uKind;        // 0 round, 1 box, 2 cone, 3 line, 4 wall
+uniform float uSee;         // 1: a see-through lasting area
+uniform float uOn;          // 1: on a creature
+uniform vec3  uCore, uEdge, uHot, uDeep;
+uniform float uTempo;       // how its time runs (time spells): 1 as usual, below 0 backwards, 0 held
+uniform int uZ;             // always 0: added to every loop's length, so the Windows shader compiler can't copy
+                            // a loop out pass by pass (it did, everywhere: a look took seconds to make, the map stopped)
+uniform float uClosed;      // a wall that's a ring (it ends where it began): 1
+uniform float uAlong;       // a wall's length, canvas pixels (its field's b: how far along it, 0..1)
+uniform float uMode;        // which of its kind's forms (nature: 0 overgrowth, 1 vines, 2 thorns, 3 flowers, 4 grass)
+uniform sampler2D uSigils;  // the schools' icons, side by side
+uniform float uSigilsOn;    // 1 once they have loaded
+uniform sampler2D uHandTex; // the great hand's shape (its edge, lines, shading)
+uniform float uHandOn;      // 1 once it has loaded
+uniform float uBolt;        // a bolt shot at one creature: 1 an orb, 2 a beam, 3 darts, 4 lightning; a weapon's 5 slash,
+                            // 6 thrust, 7 smash, 8 claw, 9 bite, 10 arrow, 11 thrown, 12 crossbow bolt, 13 bullet (0: not a bolt)
+uniform float uThing;       // a thing it conjures (see thingOf; 0: none)
+uniform float uMark;        // a mark on a creature (see markOf; 0: none)
+uniform float uFam;         // its kind (its place in the list of them: fire 0, cold 1 \u2026)
+uniform float uSchool;      // its school's sigil: 0 abjuration \u2026 7 transmutation; -1 none        // 0: its colour over the map; 1: the light it adds (drawn added, so it glows on a bright map too)
+layout(location = 0) out vec4 outColor;   // its colour over the map
+layout(location = 1) out vec4 outLight;   // the light it adds (drawn added, so it glows on a bright map too)
+
+float hash1(float n) { return fract(sin(n) * 43758.5453123); }
+vec3 hash3(vec3 p) {
+  p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
+  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+}
+float noise(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(mix(dot(hash3(i), f), dot(hash3(i + vec3(1,0,0)), f - vec3(1,0,0)), u.x),
+                 mix(dot(hash3(i + vec3(0,1,0)), f - vec3(0,1,0)), dot(hash3(i + vec3(1,1,0)), f - vec3(1,1,0)), u.x), u.y),
+             mix(mix(dot(hash3(i + vec3(0,0,1)), f - vec3(0,0,1)), dot(hash3(i + vec3(1,0,1)), f - vec3(1,0,1)), u.x),
+                 mix(dot(hash3(i + vec3(0,1,1)), f - vec3(0,1,1)), dot(hash3(i + vec3(1,1,1)), f - vec3(1,1,1)), u.x), u.y), u.z);
+}
+float fbm(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5 + uZ; i++) { s += a * noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+float fbm3(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 3 + uZ; i++) { s += a * noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+
+vec4 field(vec2 px) { return textureLod(uField, px / uRes, 0.0); }
+// where a canvas pixel is, in grid squares
+vec2 sq(vec2 px) { return px / uUnit; }
+// ---- shared by every kind: where this pixel is, and how far through it is ----
+vec2 PX; vec4 FLD; float INSIDE, G, ACROSS, SD, DEPTH, R, T, TIME, S; vec2 REL, DIR; bool LAST;
+void setup() {
+  PX = gl_FragCoord.xy; FLD = field(PX);
+  INSIDE = FLD.r; G = FLD.g; ACROSS = FLD.b; SD = FLD.a * 2.0 - 1.0; DEPTH = max(SD, 0.0);
+  if (uKind == 4) {
+    // a ring wall's start meets its end: how far along it, blended between its four nearest points the short way
+    // round (blended straight, 'the very end' and 'the very start' made a line of the middle across it)
+    vec2 sz = vec2(textureSize(uField, 0)), tp = PX / uRes * sz - 0.5, f = fract(tp); ivec2 b = ivec2(floor(tp));
+    ivec2 hi = ivec2(sz) - 1;
+    float b00 = texelFetch(uField, clamp(b, ivec2(0), hi), 0).b, b10 = texelFetch(uField, clamp(b + ivec2(1, 0), ivec2(0), hi), 0).b;
+    float b01 = texelFetch(uField, clamp(b + ivec2(0, 1), ivec2(0), hi), 0).b, b11 = texelFetch(uField, clamp(b + ivec2(1, 1), ivec2(0), hi), 0).b;
+    b10 -= floor(b10 - b00 + 0.5); b01 -= floor(b01 - b00 + 0.5); b11 -= floor(b11 - b00 + 0.5);
+    ACROSS = fract(mix(mix(b00, b10, f.x), mix(b01, b11, f.x), f.y));
+  }
+  REL = PX - uOrigin; R = length(REL) / max(uFar, 1.0); DIR = length(REL) > 0.0 ? REL / length(REL) : vec2(0.0);
+  LAST = uP < 0.0; T = LAST ? 0.5 : uP; TIME = uT; S = uSeed * 17.0;
+}
+// along a wall, in squares (0 at its start); and across it, in squares off its middle line (either side)
+float alongWall() {
+  float a = ACROSS * uAlong / uUnit;
+  // a ring: folded back on itself halfway round, so its end meets its start with nothing to tell them apart
+  if (uClosed > 0.5) { float hl = 0.5 * uAlong / uUnit; a = hl - abs(a - hl); }
+  return a;
+}
+float acrossWall() { float r = INSIDE > 0.5 ? INSIDE - 0.55 : INSIDE; return G * 6.0 * uFar / uUnit * (r < 0.225 ? -1.0 : 1.0); }
+// a wall, top-down: along it and off its middle line (either side), in squares; and half its thickness
+vec2 wallUV() { return vec2(alongWall(), acrossWall()); }
+float wallHalf() { return max(uFar / uUnit, 0.08); }
+// an instant one bursting or sweeping out from where it starts: how far it has got (lasting: all the way)
+float reach(float speed) { return LAST ? 1.2 : 1.0 - exp(-T * speed); }
+// shown where it has reached, soft at its front
+float front(float at, float soft) { return smoothstep(at + soft, at - soft, G); }
+// inside its shape, 'soft' of its depth soft at the edge (ragged by 'wob')
+float shape(float soft, float wob) { return smoothstep(-soft, soft, SD + wob); }
+// an instant one's opacity over its time: in quickly, out at the end
+float life(float inAt, float outFrom) { return LAST ? 1.0 : smoothstep(0.0, inAt, T) * (1.0 - smoothstep(outFrom, 1.0, T)); }
+// a see-through lasting area (an aura) or one on a creature: its edge bright, its middle faint
+float aura(float mid) { return (uSee > 0.5 || uOn > 0.5) ? mix(mid, 1.0, smoothstep(0.55, 0.05, DEPTH)) : 1.0; }
+// cells: (distance to the nearest point, to the next nearest), and the nearest's own number
+vec3 cells(vec2 p) {
+  vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0, id = 0.0;
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 o = vec2(float(x), float(y)); vec2 h = fract(sin(vec2(dot(i + o, vec2(127.1, 311.7)), dot(i + o, vec2(269.5, 183.3)))) * 43758.5453);
+    vec2 r = o + h - f; float d = dot(r, r);
+    if (d < d1) { d2 = d1; d1 = d; id = h.x; } else if (d < d2) d2 = d;
+  }
+  return vec3(sqrt(d1), sqrt(d2), id);
+}
+float ridge(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4 + uZ; i++) { s += a * (1.0 - abs(noise(p))); p = p * 2.1 + vec3(3.1, 1.7, 5.3); a *= 0.5; } return s; }
+// a point of light, 'r' canvas pixels
+float spot(vec2 p, float r) { vec2 d = PX - p; return exp(-dot(d, d) / (r * r)); }
+// a random point inside its shape (n: which), canvas pixels
+vec2 somewhere(float n) {
+  float a = hash1(n * 1.31) * 6.2831853, d = sqrt(hash1(n * 2.71));
+  if (uKind == 2) { float u = sqrt(hash1(n * 2.71)); return uOrigin + vec2(u, (hash1(n * 4.4) - 0.5) * u * 0.9) * uFar; }
+  if (uKind == 3) return uOrigin + vec2(hash1(n * 2.71), (hash1(n * 4.4) - 0.5) * 0.06) * uFar;
+  if (uKind == 1) return uOrigin + vec2(hash1(n * 2.71) - 0.5, hash1(n * 4.4) - 0.5) * uFar * 1.35;
+  return uOrigin + vec2(cos(a), sin(a)) * d * uFar * ((uOn > 0.5 || uSee > 0.5) ? 1.0 : 0.95);
+}
+// motes: one in some cells of a grid 'sp' canvas pixels across, each living 'cycle' seconds (staggered) and drifting
+// 'drift' cells over its life; (brightness here, how far through its life). Any shape, walls too: masked by the field.
+vec2 motes(float sp, float size, vec2 drift, float cycle, float chance) {
+  vec2 c = PX / sp, i = floor(c); float best = 0.0, ph = 0.0;
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 id = i + vec2(float(x), float(y));
+    float h = fract(sin(dot(id, vec2(12.9898, 78.233)) + uSeed * 31.0) * 43758.5453);
+    if (h > chance) continue;
+    float h2 = fract(h * 13.7), h3 = fract(h * 71.3);
+    float life = fract(TIME / (cycle * (0.7 + 0.6 * h2)) + h3);
+    vec2 p = id + vec2(fract(h * 5.1), fract(h * 9.7)) + drift * life;
+    float d = length(c - p) * sp;
+    float k = exp(-d * d / (size * size)) * sin(3.14159 * life);
+    if (k > best) { best = k; ph = life; }
+  }
+  return vec2(best, ph);
+}
+// a jagged bolt from 'a' to 'b' (canvas pixels), 'n' its pattern (change it to re-strike): how close this pixel is
+float bolt(vec2 a, vec2 b, float n, float rough, float width) {
+  vec2 ab = b - a; float L = max(length(ab), 1.0); vec2 d = ab / L, nrm = vec2(-d.y, d.x);
+  vec2 rel = PX - a; float u = dot(rel, d) / L, v = dot(rel, nrm);
+  if (u < -0.02 || u > 1.02) return 0.0;
+  float env = sin(3.14159 * clamp(u, 0.0, 1.0));
+  float path = (noise(vec3(u * 7.0, n, 1.3)) * 0.7 + noise(vec3(u * 23.0, n, 7.1)) * 0.3) * rough * L * env;
+  float dd = abs(v - path);
+  return exp(-dd / width) + 0.6 * exp(-dd / (width * 7.0));
+}
+// a hexagon grid: how near this point is to a cell's edge (0 on it), and the cell's own number
+vec2 hexes(vec2 p) {
+  const vec2 k = vec2(1.0, 1.7320508);
+  vec2 a = mod(p, k) - k * 0.5, b = mod(p - k * 0.5, k) - k * 0.5;
+  vec2 g = dot(a, a) < dot(b, b) ? a : b;
+  vec2 id = p - g;
+  vec2 q = abs(g);
+  float e = 0.5 - max(dot(q, normalize(k)), q.x);
+  return vec2(e, fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453));
+}
+// a ring of runes round where it starts, 'at' of its reach out, turning: how much this pixel is a rune's stroke
+float runes(float at, float width, float count, float turn) {
+  if (uKind != 0 && uKind != 1) return 0.0;
+  float ang = atan(REL.y, REL.x) / 6.2831853 + 0.5 + turn;
+  float seg = floor(ang * count), f = fract(ang * count);
+  float h = hash1(seg + S * 3.0);
+  float band = smoothstep(width, width * 0.6, abs(R - at));
+  float edge = smoothstep(width * 0.18, 0.0, abs(abs(R - at) - width * 0.85));
+  // each rune: a few strokes, across and along the band
+  float x = (R - at) / width;
+  float s1 = smoothstep(0.12, 0.0, abs(f - 0.25 - 0.5 * h)) * step(abs(x), 0.55);
+  float s2 = smoothstep(0.09, 0.0, abs(x - (h - 0.5) * 0.8)) * step(0.2, f) * step(f, 0.8) * step(0.35, fract(h * 7.0));
+  float s3 = smoothstep(0.08, 0.0, abs(f - 0.5)) * step(abs(x - 0.3 * (fract(h * 3.0) - 0.5)), 0.35);
+  return max(edge, band * max(s1, max(s2, s3)) * step(0.15, f) * step(f, 0.85));
+}
+// soft rays out from where it starts, n of them, turning: 0..1 (no seam where the angle wraps: they come round whole)
+float rayN(float n, float turn) { float a = atan(REL.y, REL.x) + turn * 6.2831853; return 0.5 + 0.5 * (sin(a * n) * 0.6 + sin(a * floor(n * 1.6) + 1.3) * 0.4); }
+// rays of light out from where it starts, turning slowly
+float rays(float count, float sharp, float turn) {
+  float ang = atan(REL.y, REL.x) + turn;
+  float r1 = pow(0.5 + 0.5 * sin(ang * count + noise(vec3(ang * 2.0, TIME * 0.3, S)) * 2.0), sharp);
+  float r2 = pow(0.5 + 0.5 * sin(ang * count * 1.7 - TIME * 0.4 + 1.3), sharp * 1.5);
+  return max(r1, r2 * 0.7);
+}
+// along a cone or line (squares from where it starts) and across it (squares off its middle): it points along +x
+vec2 jet() { return REL / uUnit; }
+// a wall's own shape a little below this point (flames lick up from it, drips hang down): its signed depth there
+float wallBelow(float by) { return field(PX - vec2(0.0, by)).a * 2.0 - 1.0; }
+// a jagged run of peaks along x (ice, rock)
+float jag3(float x) { float i = floor(x), f = fract(x); return mix(hash1(i * 1.7 + S), hash1((i + 1.0) * 1.7 + S), f) * 2.0 - 1.0; }
+// lines: how near this point is to a segment, and to a ring
+float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+float ringD(vec2 p, vec2 c, float r) { return abs(length(p - c) - r); }
+/**
+ * A school's sigil, p from -1 to 1 across it: how much this point is its strokes. Combat+'s own sigils, one for each
+ * school (an unknown school: a small ring).
+ */
+float sigilDrawn(vec2 p, float which, float w) {
+  float d = 9.0;
+  if (which < -0.5) { // not known: a small ring
+    d = ringD(p, vec2(0.0), 0.18);
+  } else if (which < 0.5) { // abjuration: a shield, a bar down it
+    d = min(seg(p, vec2(-0.5, 0.55), vec2(0.5, 0.55)), min(seg(p, vec2(-0.5, 0.55), vec2(-0.5, 0.0)), seg(p, vec2(0.5, 0.55), vec2(0.5, 0.0))));
+    d = min(d, min(seg(p, vec2(-0.5, 0.0), vec2(0.0, -0.65)), seg(p, vec2(0.5, 0.0), vec2(0.0, -0.65))));
+    d = min(d, seg(p, vec2(0.0, 0.38), vec2(0.0, -0.32)));
+  } else if (which < 1.5) { // conjuration: a triangle rising from a line, a point above it
+    d = min(seg(p, vec2(0.0, 0.42), vec2(-0.5, -0.38)), min(seg(p, vec2(0.0, 0.42), vec2(0.5, -0.38)), seg(p, vec2(-0.62, -0.5), vec2(0.62, -0.5))));
+    d = min(d, ringD(p, vec2(0.0, 0.66), 0.06));
+  } else if (which < 2.5) { // divination: a pupil in a ring of eight rays
+    d = ringD(p, vec2(0.0), 0.22);
+    for (int k = 0; k < 8 + uZ; k++) { float a = float(k) * 0.785398; d = min(d, seg(p, vec2(cos(a), sin(a)) * 0.38, vec2(cos(a), sin(a)) * (k % 2 == 0 ? 0.68 : 0.55))); }
+  } else if (which < 3.5) { // enchantment: two rings bound together
+    d = min(ringD(p, vec2(-0.2, 0.0), 0.36), ringD(p, vec2(0.2, 0.0), 0.36));
+  } else if (which < 4.5) { // evocation: a diamond throwing out four rays
+    vec2 q = abs(p); d = abs(q.x + q.y - 0.36) * 0.7071;
+    d = min(d, min(min(seg(p, vec2(0.0, 0.46), vec2(0.0, 0.72)), seg(p, vec2(0.0, -0.46), vec2(0.0, -0.72))), min(seg(p, vec2(0.46, 0.0), vec2(0.72, 0.0)), seg(p, vec2(-0.46, 0.0), vec2(-0.72, 0.0)))));
+  } else if (which < 5.5) { // illusion: a crescent and the dot it hides
+    float outer = length(p) - 0.55, cut = length(p - vec2(0.22, 0.12)) - 0.45;
+    d = abs(max(outer, -cut)); d = min(d, ringD(p, vec2(0.22, 0.12), 0.05));
+  } else if (which < 6.5) { // necromancy: a ring on a staff, a crossbar
+    d = min(ringD(p, vec2(0.0, 0.38), 0.2), min(seg(p, vec2(0.0, 0.18), vec2(0.0, -0.66)), seg(p, vec2(-0.32, -0.2), vec2(0.32, -0.2))));
+  } else { // transmutation: two triangles meeting point to point
+    d = min(min(seg(p, vec2(-0.45, 0.58), vec2(0.45, 0.58)), min(seg(p, vec2(-0.45, 0.58), vec2(0.0, 0.0)), seg(p, vec2(0.45, 0.58), vec2(0.0, 0.0)))),
+            min(seg(p, vec2(-0.45, -0.58), vec2(0.45, -0.58)), min(seg(p, vec2(-0.45, -0.58), vec2(0.0, 0.0)), seg(p, vec2(0.45, -0.58), vec2(0.0, 0.0)))));
+  }
+  return smoothstep(w, w * 0.35, d);
+}
+// a school's icon (Wizards of the Coast's, from the strip of them), 'p' across it -1..1 (up is up); 'which' the school
+// (0 abjuration \u2026 7 transmutation; below 0: not known, a small ring). Until the strip has loaded, drawn sigils.
+float sigil(vec2 p, float which, float w) {
+  if (which < -0.5 || uSigilsOn < 0.5) return sigilDrawn(p, which, w);
+  vec2 uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
+  return textureLod(uSigils, vec2((floor(which + 0.5) + uv.x) / 8.0, uv.y), 0.0).r;
+}
+// a ring of the eight schools' sigils round where it starts, at 'at' of its reach, 'size' across, turning
+float sigilRing(float at, float size, float turn) {
+  float ang = atan(REL.y, REL.x) / 6.2831853 + 0.5 + turn;
+  float n = 8.0, k = floor(ang * n + 0.5);
+  float a = (k / n - 0.5 - turn) * 6.2831853;
+  vec2 c = vec2(cos(a), sin(a)) * at;
+  vec2 p = (REL / max(uFar, 1.0) - c) / size;
+  // each upright as you look at it
+  return sigil(p, mod(k, 8.0), 0.075);
+}
+// a strip of the schools' sigils along x (one a square long), y across (-0.5 to 0.5)
+float sigilStrip(vec2 uv) { float cell = floor(uv.x); vec2 p = vec2(fract(uv.x) - 0.5, uv.y) / 0.42; return sigil(p, mod(cell, 8.0), 0.08); }
+// a strip of glyphs along x (a cell a square long), y across it (-0.5 to 0.5): how much this point is a stroke
+float glyphs(vec2 uv, float w) {
+  float cell = floor(uv.x), f = fract(uv.x) - 0.5, y = uv.y;
+  float h = hash1(cell * 7.3 + S * 3.0);
+  if (h < 0.12) return 0.0;
+  float d = 9.0;
+  d = min(d, seg(vec2(f, y), vec2(-0.25 + 0.2 * fract(h * 3.0), 0.3), vec2(-0.25 + 0.2 * fract(h * 3.0), -0.3)));
+  if (fract(h * 5.0) > 0.4) d = min(d, seg(vec2(f, y), vec2(-0.25, 0.3 * (fract(h * 11.0) - 0.5)), vec2(0.25, 0.3 * (fract(h * 13.0) - 0.5))));
+  if (fract(h * 7.0) > 0.5) d = min(d, ringD(vec2(f, y), vec2(0.15, 0.0), 0.12));
+  if (fract(h * 17.0) > 0.55) d = min(d, seg(vec2(f, y), vec2(0.05, -0.3), vec2(0.25, 0.3)));
+  return smoothstep(w, w * 0.35, d);
+}
+vec3 hue(float h) { return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }
+// premultiplied, as Atlas's map draws
+// (soft at the picture's own edges, so nothing ever shows its square)
+float edgeFade() {
+  vec2 len = vec2(0.05 * min(uRes.x, uRes.y));
+  if (uRes.y < uRes.x * 0.35 && uBolt < 0.5) len.y = uRes.y * 0.38;   // a thin one (a line): its glow fades before its edge
+  vec2 e = min(gl_FragCoord.xy, uRes - gl_FragCoord.xy) / len;
+  float f = clamp(min(e.x, e.y), 0.0, 1.0);
+  return f * f * (3.0 - 2.0 * f);
+}
+// its colour, laid over the map (pass 0); and the light it adds on top (pass 1), which glows on any map
+void emit2(vec3 c, float a, vec3 light) {
+  float f = edgeFade();
+  vec3 l = clamp(light, 0.0, 1.0) * f; outLight = vec4(l, max(l.r, max(l.g, l.b)));
+  a = clamp(a, 0.0, 1.0) * f;
+  outColor = vec4(min(c, vec3(1.0)) * a, a);
+}
+void emit(vec3 c, float a) { emit2(c, a, vec3(0.0)); }
+`;
+var VOL = `
+vec3 vramp(float h);
+// ---- the volume: churning, self-shaded billows, as fire is drawn; every kind builds on it ----
+// (a kind writes vramp(h): its colour for a heat 0..1, dark to white-hot; then sets these and calls volume())
+float vTurb = 0.42;      // billow size: higher, smaller billows
+float vWarp = 1.6;       // how much they roll over
+float vSpeed = 1.0;      // how fast they churn
+float vRise = 0.12;      // lasting: how fast they drift
+float vSharp = 1.8;      // as it cools, how much it breaks into cells
+float vRag = 0.30;       // how ragged its edge
+float vGrow = 11.0;      // instant: how fast it bursts out
+float vDense = 0.62;     // instant: when it stops being solid
+float vCoolAt = 0.95;    // instant: by when it has cooled
+float vCooled = 0.30;    // its heat, cooled (1: never cools)
+float vLastHeat = 0.75;  // a lasting one's heat
+float vFlash = 0.9;      // the flash at its heart, early on
+float vSmoke = 1.0;      // how much smoke it leaves
+vec3 vSmokeCol = vec3(0.09, 0.08, 0.075);
+float vRing = 1.0;       // a blast ring as it bursts
+float vSwirl = 0.0;      // turning round its heart as it goes
+float vLight = 0.35;     // the light it adds
+float vFacet = 0.0;      // broken into facets, like ice
+float vFlicker = 0.15;   // a lasting one's flicker
+float vSoft = 0.0;       // how see-through its middle (0 solid)
+float vHeatMul = 1.0;    // how hot overall (lower: less of it white)
+struct Vol { vec3 col; float a; vec3 light; float heat; float body; float n; float n2; float front; };
+
+// a burst, a cube, a lasting area, an aura, one on a creature
+Vol volBurst() {
+  Vol v;
+  vec2 px = PX; float g = G, sd = SD, depth = DEPTH, r = R;
+  bool lasting = LAST; float t = lasting ? 0.55 : T, time = TIME * vSpeed;
+  float dense = lasting ? 0.55 : 1.0 - smoothstep(0.18, vDense, t);
+  float cool = lasting ? 0.25 : smoothstep(0.18, vCoolAt, t);
+  vec2 rel = REL;
+  if (vSwirl != 0.0) { float an = vSwirl * (lasting ? TIME * 0.15 : t) * (1.2 - min(r, 1.0)); rel = mat2(cos(an), -sin(an), sin(an), cos(an)) * rel; }
+  float grow = lasting ? 1.05 : (1.0 - exp(-t * vGrow)) * 1.02 + 0.05 * smoothstep(0.35, 1.0, t);
+  vec3 q = lasting ? vec3(sq(uOrigin + rel) * vTurb + vec2(0.0, -time * vRise), time * 0.45 + S)
+                   : vec3(sq(rel) * vTurb / (0.45 + 0.55 * min(grow, 1.0)), t * 6.2 * vSpeed + S);
+  vec2 warp = vec2(fbm3(q + vec3(0.0, 0.0, 4.0)), fbm3(q + vec3(5.2, 1.3, 7.0)));
+  float n = fbm(q + vec3(warp * vWarp, 0.0));
+  float n2 = fbm3(vec3(sq(uOrigin + rel) * vTurb * 2.6, (lasting ? time * 1.4 : t * 9.6 * vSpeed) + S) + vec3(warp, 0.0));
+  float front = grow * (1.0 + vRag * n + vRag * 0.5 * n2);
+  float body = smoothstep(front, front * mix(0.72, 0.86, dense), g);
+  body *= smoothstep(-0.04, 0.08, sd + 0.10 * n + 0.06 * n2);
+  float cl = clamp(0.5 + 0.9 * n + 0.5 * n2, 0.0, 1.0);
+  cl = pow(cl, mix(0.9, vSharp, lasting ? 0.4 : smoothstep(0.1, 0.6, t)));
+  cl = mix(cl, 0.72 + 0.28 * cl, dense);
+  // lit from its heart: billows facing it bright, their far sides in shadow
+  float nIn = fbm(q + vec3(warp * vWarp - (lasting ? vec2(0.0, 0.22) : DIR * 0.22), 0.0));
+  float shade = clamp(0.9 + 2.5 * (n - nIn), mix(0.45, 0.78, dense), 1.3);
+  if (vFacet > 0.0) {
+    vec3 c = cells(sq(uOrigin + rel) * 1.25 + S);
+    shade = mix(shade, 0.5 + 0.8 * hash1(c.z * 7.0), vFacet);
+    cl = mix(cl, cl + 0.5 * smoothstep(0.07, 0.0, c.y - c.x), vFacet);
+  }
+  float heat = body * (0.25 + 0.95 * cl) * shade * (1.0 - min(g / max(front, 0.001), 1.0) * 0.35);
+  heat *= lasting ? vLastHeat : mix(1.1, vCooled, cool);
+  if (!lasting) heat += exp(-r * r / (0.01 + 0.05 * grow * grow)) * (1.0 - smoothstep(0.0, 0.2, t)) * vFlash * (uKind == 0 || uKind == 1 ? 1.0 : 0.4);
+  if (lasting) heat *= 1.0 - vFlicker + vFlicker * sin(TIME * 9.0 + n2 * 6.0);
+  heat *= vHeatMul;
+  if (uSee > 0.5 || uOn > 0.5) heat *= mix(0.25, 1.0, smoothstep(0.55, 0.05, depth));
+  if (vSoft > 0.0) heat *= mix(1.0, 0.35 + 0.65 * smoothstep(0.35, 0.95, g / max(front, 0.01)), vSoft);
+  float smokeN = fbm3(vec3(sq(px) * 0.5 - DIR * TIME * 0.25, TIME * 0.5 + S + 9.0)) * 0.5 + 0.5;
+  float smoke = lasting ? 0.0 : smoothstep(front * 1.15, front * 0.45, g + 0.12 * smokeN) * smoothstep(-0.12, 0.06, sd + 0.08 * smokeN)
+    * smoothstep(0.2, 0.6, t) * (1.0 - smoothstep(0.75, 1.0, t)) * (0.2 + 0.8 * smokeN * smokeN) * vSmoke;
+  vec3 col = vramp(heat);
+  float glow = smoothstep(0.08, 0.55, heat + 0.25 * dense * body);
+  float a = clamp(glow * 1.3 + smoke * 0.75, 0.0, 1.0);
+  col = mix(vSmokeCol * (0.6 + 0.8 * smokeN), col, clamp(glow * 1.6, 0.0, 1.0));
+  float halo = (1.0 - body) * exp(-max(-sd, 0.0) * 6.0) * smoothstep(front * 1.1, front * 0.8, g) * step(-0.6, sd) * (lasting ? 0.35 : 1.0 - smoothstep(0.05, 0.6, t));
+  col = mix(col, mix(uCore, uEdge, 0.4), halo * (1.0 - a)); a = max(a, halo * 0.5);
+  vec3 light = vramp(heat) * smoothstep(0.4, 0.9, heat) * vLight + mix(uCore, uEdge, 0.4) * halo * vLight * 0.6;
+  if (!lasting && uKind == 0 && vRing > 0.0) {
+    float Rs = 1.12 * (1.0 - exp(-t * 7.0));
+    float ring = exp(-pow((r - Rs) / (0.014 + 0.03 * t), 2.0)) * (1.0 - smoothstep(0.04, 0.32, t)) * (0.55 + 0.45 * n2) * vRing;
+    vec3 rc = mix(vramp(1.0), vec3(1.0), 0.4);
+    col = mix(col, rc, clamp(ring, 0.0, 1.0) * 0.9); a = max(a, clamp(ring, 0.0, 1.0) * 0.9); light += rc * ring * 0.5;
+  }
+  if (!lasting) a *= 1.0 - smoothstep(0.85, 1.0, t);
+  v.col = col; v.a = a; v.light = light; v.heat = heat; v.body = body; v.n = n; v.n2 = n2; v.front = front;
+  return v;
+}
+// a cone or a line: a gout streaming out from where it starts
+Vol volJet() {
+  Vol v;
+  vec2 j = jet();
+  float spread = uKind == 2 ? 1.0 : 0.0;
+  float len = LAST ? 1.0 : reach(5.5) * 1.05;
+  float flow = TIME * (LAST ? 3.0 : 5.5) * vSpeed;
+  float tw = vTurb / 0.42;
+  vec2 wq = vec2(fbm3(vec3(j * vec2(0.3, 0.8) * tw - vec2(flow * 0.6, 0.0), S + 2.0)), fbm3(vec3(j * vec2(0.3, 0.8) * tw - vec2(flow * 0.6, 0.0), S + 8.0)));
+  float n = fbm(vec3(j.x * 0.5 * tw - flow + wq.x * vWarp * 0.95, j.y * (1.1 - 0.4 * spread) * tw + wq.y * vWarp * 0.75, S + TIME * 0.7 * vSpeed));
+  float n2 = fbm3(vec3(j.x * 1.4 * tw - flow * 1.6, j.y * 2.6 * tw + wq.x, S + 3.0 + TIME * vSpeed));
+  float rag = (uKind == 3 ? 0.85 : 0.4) * vRag / 0.3;
+  float body = smoothstep(-0.02, 0.3, SD + rag * n + 0.2 * n2 + 0.1) * smoothstep(len + 0.1, len - 0.15, G + 0.2 * n);
+  float cool = LAST ? 0.2 : smoothstep(0.42, vCoolAt, T);
+  float hot = clamp(0.5 + 0.9 * n + 0.4 * n2, 0.0, 1.0);
+  float heat = body * (1.2 - 0.6 * G) * (0.22 + 0.9 * pow(hot, vSharp * 1.1)) * (LAST ? vLastHeat : mix(1.0, vCooled, cool));
+  heat += body * smoothstep(0.5, 1.0, DEPTH) * 0.15 * (1.0 - cool) * (1.0 - G);
+  heat *= vHeatMul;
+  if (vFacet > 0.0) { vec3 c = cells(j * 1.4 + S); heat *= mix(1.0, 0.6 + 0.7 * hash1(c.z * 7.0), vFacet); heat += vFacet * 0.4 * body * smoothstep(0.07, 0.0, c.y - c.x); }
+  float src = exp(-dot(j - vec2(0.25, 0.0), j - vec2(0.25, 0.0)) / (0.04 + 0.06 * spread)) * (LAST ? 0.7 : 1.0 - smoothstep(0.35, 0.6, T)) * smoothstep(-0.2, 0.0, SD) * vFlash;
+  vec3 col = vramp(heat);
+  float a = smoothstep(0.05, 0.4, heat);
+  vec3 hotC = mix(vramp(1.0), vec3(1.0), 0.5);
+  col = mix(col, hotC, src); a = max(a, src);
+  if (!LAST) {
+    float sm = fbm3(vec3(j.x * 0.35 - TIME * 1.2, j.y * 0.6, S + 9.0 + TIME * 0.4)) * 0.5 + 0.5;
+    float smoke = smoothstep(0.0, 0.2, SD + 0.25 * sm) * smoothstep(0.38, 0.6, T) * smoothstep(T * 1.3 - 0.35, T * 1.3 - 0.6, G) * (1.0 - smoothstep(0.75, 1.0, T)) * sm * vSmoke;
+    col = mix(col, vSmokeCol * (0.7 + 0.6 * sm), smoke * (1.0 - a * 0.7)); a = max(a, smoke * 0.85);
+    a *= 1.0 - smoothstep(0.85, 1.0, T);
+  }
+  v.col = col; v.a = a; v.light = vramp(heat) * smoothstep(0.4, 0.9, heat) * vLight + hotC * src * 0.6; v.heat = heat; v.body = body; v.n = n; v.n2 = n2; v.front = len;
+  return v;
+}
+// a wall, from above: a band of it, tongues streaming out of both sides
+Vol volWall() {
+  Vol v;
+  vec2 w = wallUV(); float hw = wallHalf(), side = abs(w.y);
+  float out1 = TIME * 1.7 * vSpeed, tw = vTurb / 0.42;
+  float tongue = fbm(vec3(w.x * 1.1 * tw, side * 0.9 * tw - out1, S + TIME * 0.45 * vSpeed + (w.y > 0.0 ? 0.0 : 5.0))) * 0.5 + 0.5;
+  float reachOut = hw * (1.0 + 3.0 * vRag / 0.3 * tongue * tongue) + 0.12;
+  float n = fbm(vec3(w.x * 0.8 * tw, side * 1.3 * tw - out1 * 1.3, TIME * 0.6 * vSpeed + S + 4.0));
+  float body = smoothstep(reachOut, reachOut * 0.55, side + 0.12 * n);
+  float heat = body * (0.45 + 0.6 * pow(n * 0.5 + 0.5, vSharp * 0.6)) * (1.15 - 0.6 * clamp(side / reachOut, 0.0, 1.0)) * (1.0 - vFlicker * 0.6 + vFlicker * 0.6 * sin(TIME * 11.0 + n * 7.0)) * min(vLastHeat / 0.75, 1.2);
+  if (vFacet > 0.0) { vec3 c = cells(w * vec2(1.4, 2.0) + S); heat *= mix(1.0, 0.6 + 0.7 * hash1(c.z * 7.0), vFacet); heat += vFacet * 0.4 * body * smoothstep(0.07, 0.0, c.y - c.x); }
+  vec3 col = vramp(heat * 1.05);
+  float a = smoothstep(0.05, 0.4, heat);
+  v.col = col; v.a = a; v.light = vramp(heat) * smoothstep(0.45, 0.9, heat) * vLight; v.heat = heat; v.body = body; v.n = n; v.n2 = n; v.front = reachOut;
+  return v;
+}
+Vol volume() { if (uKind == 2 || uKind == 3) return volJet(); if (uKind == 4) return volWall(); return volBurst(); }
+// specks: thrown out and dying (0), thrown out then drifting down, twinkling (1), rising and winking out (2),
+// drawn in to its heart (3); 'c0' their colour new, 'c1' old
+void vSparks(inout vec3 col, inout float a, inout vec3 light, int mode, int count, vec3 c0, vec3 c1, float size) {
+  vec3 sp = vec3(0.0); float sa = 0.0;
+  bool jetK = uKind == 2 || uKind == 3;
+  // (a wall: worked out along it and across it, so they follow it however it bends)
+  vec2 Q = uKind == 4 ? uOrigin + wallUV() * uUnit : PX;
+  for (int i = 0; i < 48 + uZ; i++) {
+    if (i >= count) break;
+    float fi = float(i) + uSeed * 100.0;
+    float ang = hash1(fi * 1.31) * 6.2831853;
+    float spd = 0.7 + 0.8 * hash1(fi * 2.17);
+    float lifeT = 0.45 + 0.45 * hash1(fi * 5.3);
+    vec2 p; float tt;
+    vec2 at = uOrigin + vec2(cos(ang), sin(ang)) * sqrt(hash1(fi * 9.3)) * uFar * 0.9;
+    if (jetK) at = uOrigin + vec2(hash1(fi * 9.3), (hash1(fi * 4.4) - 0.5) * (uKind == 2 ? hash1(fi * 9.3) * 1.2 : 0.25)) * uFar;
+    if (uKind == 4) at = uOrigin + vec2(hash1(fi * 9.3) * uAlong, 0.0);
+    if (uOn > 0.5 || uSee > 0.5) at = uOrigin + vec2(cos(ang), sin(ang)) * uFar * (0.88 + 0.14 * hash1(fi * 9.3));
+    if (LAST || mode >= 2) {
+      float cyc = 1.6 + 1.6 * hash1(fi * 8.1);
+      float ph = fract(TIME / cyc + hash1(fi * 3.7));
+      tt = ph;
+      if (uKind == 4) p = at + vec2(sin(fi + TIME * 2.0) * 0.08, (hash1(fi * 6.1) < 0.5 ? -1.0 : 1.0) * (wallHalf() * 0.5 + 0.6 * ph)) * uUnit;
+      else if (mode == 3) p = uOrigin + (at - uOrigin) * (1.0 - ph * 0.8);
+      else p = at + vec2(sin(fi + TIME * 2.0) * 0.08, (mode == 1 ? -0.25 : 0.35) * ph) * uUnit;
+      if (!LAST) tt = max(tt, smoothstep(0.7, 1.0, T));
+    } else {
+      float born = hash1(fi * 3.7) * 0.15;
+      tt = clamp((T - born) / lifeT, 0.0, 1.0);
+      if (T < born || tt >= 1.0) continue;
+      vec2 vv = vec2(cos(ang), sin(ang));
+      if (jetK) vv = normalize(vec2(1.0, (hash1(fi * 4.4) - 0.5) * (uKind == 2 ? 1.0 : 0.15)));
+      p = uOrigin + vv * spd * (1.0 - exp(-tt * 3.2)) * uFar * 1.05;
+      if (mode == 1) p += vec2(0.0, -tt * tt * 0.4) * uUnit;
+    }
+    vec2 d2 = Q - p;
+    float sz = (0.06 + 0.08 * hash1(fi * 7.1)) * uUnit * size * (uOn > 0.5 ? 0.6 : 1.0);
+    float tw = mode == 1 ? pow(0.5 + 0.5 * sin(TIME * 14.0 + fi * 13.0), 3.0) : (0.7 + 0.3 * sin(TIME * 9.0 + fi * 13.0));
+    float k = exp(-dot(d2, d2) / (sz * sz)) * (1.0 - tt) * tw * (mode >= 2 ? smoothstep(0.0, 0.15, tt) : 1.0);
+    sp += mix(c0, c1, tt) * k * 1.6; sa = max(sa, k);
+  }
+  float keep = (uKind == 4) ? 1.0 : smoothstep(-0.25, 0.02, SD);
+  col = mix(col, clamp(sp, 0.0, 1.0) / max(sa, 0.001), clamp(sa, 0.0, 1.0) * keep);
+  a = max(a, clamp(sa, 0.0, 1.0) * keep);
+  light += sp * keep * 0.6;
+}
+// a 5-step colour ramp: 'd' near black, then its deep colour, its heart, its edge, then 'top' at its hottest
+vec3 ramp5(float h, vec3 d, vec3 top) {
+  h = clamp(h, 0.0, 1.0);
+  vec3 c = mix(d, uDeep, smoothstep(0.05, 0.28, h));
+  c = mix(c, uCore, smoothstep(0.25, 0.50, h));
+  c = mix(c, mix(uCore, uEdge, 0.7), smoothstep(0.48, 0.72, h));
+  return mix(c, top, smoothstep(0.78, 1.05, h));
+}
+`;
+var FIRE = `
+vec3 ramp(float h) {
+  h = clamp(h, 0.0, 1.0);
+  vec3 c = mix(vec3(0.10, 0.08, 0.07), uDeep, smoothstep(0.05, 0.28, h));
+  c = mix(c, uCore, smoothstep(0.25, 0.50, h));
+  c = mix(c, mix(uCore, uEdge, 0.7), smoothstep(0.48, 0.72, h));
+  c = mix(c, mix(uHot, vec3(1.0), 0.25), smoothstep(0.78, 1.05, h));
+  return c;
+}
+// a gout or jet of flame from where it starts: white-hot at the source, streaming, flinging embers, smoke trailing after
+void fireJet() {
+  setup();
+  vec2 j = jet();
+  float spread = uKind == 2 ? 1.0 : 0.0;
+  float len = LAST ? 1.0 : reach(5.5) * 1.05;
+  float flow = TIME * (LAST ? 3.0 : 5.5);
+  // churning flame, stretched along the jet and swept out along it, warped so it rolls
+  vec2 wq = vec2(fbm3(vec3(j * vec2(0.3, 0.8) - vec2(flow * 0.6, 0.0), S + 2.0)), fbm3(vec3(j * vec2(0.3, 0.8) - vec2(flow * 0.6, 0.0), S + 8.0)));
+  float n = fbm(vec3(j.x * 0.5 - flow + wq.x * 1.5, j.y * (1.1 - 0.4 * spread) + wq.y * 1.2, S + TIME * 0.7));
+  float n2 = fbm3(vec3(j.x * 1.4 - flow * 1.6, j.y * 2.6 + wq.x, S + 3.0 + TIME));
+  // the flame: behind its front, its sides and tip torn into tongues
+  float rag = uKind == 3 ? 0.85 : 0.4;
+  float body = smoothstep(-0.02, 0.3, SD + rag * n + 0.2 * n2 + 0.1) * smoothstep(len + 0.1, len - 0.15, G + 0.2 * n);
+  float cool = LAST ? 0.2 : smoothstep(0.42, 0.9, T);
+  float hot = clamp(0.5 + 0.9 * n + 0.4 * n2, 0.0, 1.0);
+  float heat = body * (1.2 - 0.6 * G) * (0.22 + 0.9 * hot * hot) * mix(1.0, 0.25, cool);
+  heat += body * smoothstep(0.5, 1.0, DEPTH) * 0.15 * (1.0 - cool) * (1.0 - G);
+  // the source: a small white-hot point, early on
+  float src = exp(-dot(j - vec2(0.25, 0.0), j - vec2(0.25, 0.0)) / (0.04 + 0.06 * spread)) * (LAST ? 0.7 : 1.0 - smoothstep(0.35, 0.6, T)) * smoothstep(-0.2, 0.0, SD);
+  vec3 col = ramp(heat);
+  float a = smoothstep(0.05, 0.4, heat);
+  col = mix(col, mix(uHot, vec3(1.0, 0.95, 0.7), 0.5), src); a = max(a, src);
+  // smoke trailing after, from the source outwards
+  if (!LAST) {
+    float sm = fbm3(vec3(j.x * 0.35 - TIME * 1.2, j.y * 0.6, S + 9.0 + TIME * 0.4)) * 0.5 + 0.5;
+    float smoke = smoothstep(0.0, 0.2, SD + 0.25 * sm) * smoothstep(0.38, 0.6, T) * smoothstep(T * 1.3 - 0.35, T * 1.3 - 0.6, G) * (1.0 - smoothstep(0.75, 1.0, T)) * sm;
+    col = mix(col, vec3(0.14, 0.12, 0.11) * (0.7 + 0.6 * sm), smoke * (1.0 - a * 0.7)); a = max(a, smoke * 0.85);
+  }
+  // embers flung forwards
+  vec2 mo = motes(uUnit * 0.4, uUnit * 0.05, vec2(2.2, 0.0), LAST ? 1.2 : 0.6, 0.45);
+  float k = mo.x * smoothstep(-0.15, 0.05, SD) * step(G, len + 0.15);
+  col = mix(col, mix(uHot, vec3(1.0, 0.8, 0.3), mo.y), k); a = max(a, k);
+  if (!LAST) a *= 1.0 - smoothstep(0.85, 1.0, T);
+  emit(col, a);
+}
+// a wall of fire, seen from above: a roaring band of flame, tongues streaming out of both sides, embers drifting off
+void fireWall() {
+  setup();
+  vec2 w = wallUV(); float hw = wallHalf(), side = abs(w.y);
+  float out1 = TIME * 1.7;
+  float tongue = fbm(vec3(w.x * 1.1, side * 0.9 - out1, S + TIME * 0.45 + (w.y > 0.0 ? 0.0 : 5.0))) * 0.5 + 0.5;
+  float reachOut = hw * (1.0 + 3.0 * tongue * tongue) + 0.12;
+  float n = fbm(vec3(w.x * 0.8, side * 1.3 - out1 * 1.3, TIME * 0.6 + S + 4.0));
+  float body = smoothstep(reachOut, reachOut * 0.55, side + 0.12 * n);
+  float heat = body * (0.45 + 0.6 * (n * 0.5 + 0.5)) * (1.15 - 0.6 * clamp(side / reachOut, 0.0, 1.0)) * (0.9 + 0.1 * sin(TIME * 11.0 + n * 7.0));
+  vec3 col = ramp(heat * 1.05);
+  float a = smoothstep(0.05, 0.4, heat);
+  vec2 mo = motes(uUnit * 0.45, uUnit * 0.05, vec2(0.0, 0.0), 1.3, 0.35);
+  float k = mo.x * smoothstep(reachOut + 0.6, reachOut * 0.8, side);
+  col = mix(col, mix(uHot, vec3(1.0, 0.75, 0.3), mo.y), k); a = max(a, k);
+  vec3 light = ramp(heat) * smoothstep(0.45, 0.9, heat) * 0.35;
+  emit2(col, a, light);
+}
+void main() {
+  if (uKind == 2 || uKind == 3) { fireJet(); return; }
+  if (uKind == 4) { fireWall(); return; }
+  vec2 px = gl_FragCoord.xy;
+  vec4 F = field(px);
+  float inside = F.r, g = F.g, sd = F.a * 2.0 - 1.0, depth = max(sd, 0.0);
+  float S = uSeed * 17.0;
+  float t = uP < 0.0 ? 0.55 : uP;                 // a lasting fire burns as at its height, cooled a little
+  float time = uT;
+  bool lasting = uP < 0.0;
+  float dense = lasting ? 0.55 : 1.0 - smoothstep(0.18, 0.62, t);
+  float cool = lasting ? 0.25 : smoothstep(0.18, 0.95, t);
+  vec2 rel = px - uOrigin;
+  float r = length(rel) / max(uFar, 1.0);
+  vec2 dir = length(rel) > 0.0 ? normalize(rel) : vec2(0.0);
+
+  // how far it has burst or swept out: all of it, lasting
+  float grow = lasting ? 1.05 : (1.0 - exp(-t * 11.0)) * 1.02 + 0.05 * smoothstep(0.35, 1.0, t);
+  // churning fire flowing outwards (looked up further in as it grows, so its billows ride out with it)
+  vec3 q = lasting ? vec3(sq(px) * 0.42 + vec2(0.0, -time * 0.12), time * 0.45 + S)
+                   : vec3(sq(rel) * 0.42 / (0.45 + 0.55 * min(grow, 1.0)), t * 6.2 + S);
+  vec2 warp = vec2(fbm3(q + vec3(0.0, 0.0, 4.0)), fbm3(q + vec3(5.2, 1.3, 7.0)));
+  float n = fbm(q + vec3(warp * 1.6, 0.0));
+  float n2 = fbm3(vec3(sq(px) * 1.1, (lasting ? time * 1.4 : t * 9.6) + S) + vec3(warp, 0.0));
+  // its edge: ragged, tongues of flame reaching out; and its front, while it bursts or sweeps out
+  float front = grow * (1.0 + 0.30 * n + 0.15 * n2);
+  float body = smoothstep(front, front * mix(0.72, 0.86, dense), g);
+  body *= smoothstep(-0.04, 0.08, sd + 0.10 * n + 0.06 * n2);
+  // billows: bright churning cells, soot between them as it cools
+  float cells = clamp(0.5 + 0.9 * n + 0.5 * n2, 0.0, 1.0);
+  cells = pow(cells, mix(0.9, 1.8, lasting ? 0.4 : smoothstep(0.1, 0.6, t)));
+  cells = mix(cells, 0.72 + 0.28 * cells, dense);
+  // light from its heart: billows facing it bright, their far sides in shadow
+  float nIn = fbm(q + vec3(warp * 1.6 - (lasting ? vec2(0.0, 0.22) : dir * 0.22), 0.0));
+  float shade = clamp(0.9 + 2.5 * (n - nIn), mix(0.45, 0.78, dense), 1.3);
+  float heat = body * (0.25 + 0.95 * cells) * shade * (1.0 - min(g / max(front, 0.001), 1.0) * 0.35);
+  heat *= mix(1.1, 0.30, cool);
+  if (!lasting) heat += exp(-r * r / (0.01 + 0.05 * grow * grow)) * (1.0 - smoothstep(0.0, 0.2, t)) * 0.9 * (uKind == 0 || uKind == 1 ? 1.0 : 0.4);
+  if (lasting) heat *= 0.85 + 0.15 * sin(time * 9.0 + n2 * 6.0);        // a flicker
+  // a see-through lasting fire (an aura): its edge burns, its middle only glimmers
+  if (uSee > 0.5 || uOn > 0.5) heat *= mix(0.25, 1.0, smoothstep(0.55, 0.05, depth));
+
+  // smoke: billows taking over as it cools, gone at the end
+  float smokeN = fbm3(vec3(sq(px) * 0.5 - dir * time * 0.25, time * 0.5 + S + 9.0)) * 0.5 + 0.5;
+  float smoke = lasting ? 0.0 : smoothstep(front * 1.15, front * 0.45, g + 0.12 * smokeN) * smoothstep(-0.12, 0.06, sd + 0.08 * smokeN)
+    * smoothstep(0.2, 0.6, t) * (1.0 - smoothstep(0.75, 1.0, t)) * (0.2 + 0.8 * smokeN * smokeN);
+
+  vec3 col = ramp(heat);
+  float glow = smoothstep(0.08, 0.55, heat + 0.25 * dense * body);
+  float a = clamp(glow * 1.3 + smoke * 0.75, 0.0, 1.0);
+  col = mix(vec3(0.09, 0.08, 0.075) * (0.6 + 0.8 * smokeN), col, clamp(glow * 1.6, 0.0, 1.0));
+
+  // light thrown round it while it burns hot
+  float halo = (1.0 - body) * exp(-max(-sd, 0.0) * 6.0) * smoothstep(front * 1.1, front * 0.8, g) * step(-0.6, sd) * (lasting ? 0.35 : 1.0 - smoothstep(0.05, 0.6, t));
+  col = mix(col, mix(uCore, uEdge, 0.4), halo * (1.0 - a));
+  a = max(a, halo * 0.5);
+
+  // a burst's blast ring, early on
+  if (!lasting && uKind == 0) {
+    float Rs = 1.12 * (1.0 - exp(-t * 7.0));
+    float ring = exp(-pow((r - Rs) / (0.014 + 0.03 * t), 2.0)) * (1.0 - smoothstep(0.04, 0.32, t)) * (0.55 + 0.45 * n2);
+    col = mix(col, mix(uHot, vec3(1.0, 0.82, 0.55), 0.6), ring * 0.9);
+    a = max(a, ring * 0.9);
+  }
+
+  // embers: thrown out and dying (instant); rising and winking out (lasting)
+  vec3 sparks = vec3(0.0); float sa = 0.0;
+  for (int i = 0; i < 44 + uZ; i++) {
+    float fi = float(i) + uSeed * 100.0;
+    float ang = hash1(fi * 1.31) * 6.2831853;
+    float spd = 0.7 + 0.8 * hash1(fi * 2.17);
+    float life = 0.45 + 0.45 * hash1(fi * 5.3);
+    vec2 p; float k0, tt;
+    if (lasting) {
+      float cyc = 1.6 + 1.6 * hash1(fi * 8.1);
+      float ph = fract(time / cyc + hash1(fi * 3.7));
+      tt = ph;
+      vec2 at = uOrigin + vec2(cos(ang), sin(ang)) * sqrt(hash1(fi * 9.3)) * uFar * 0.9;
+      if (uKind == 2 || uKind == 3) at = uOrigin + vec2(hash1(fi * 9.3), (hash1(fi * 4.4) - 0.5) * 0.4) * uFar;
+      if (uOn > 0.5 || uSee > 0.5) at = uOrigin + vec2(cos(ang), sin(ang)) * uFar * (0.88 + 0.14 * hash1(fi * 9.3));
+      p = at + vec2(sin(fi + time * 2.0) * 0.08, 0.35 * ph) * uUnit;
+    } else {
+      float born = hash1(fi * 3.7) * 0.15;
+      tt = clamp((t - born) / life, 0.0, 1.0);
+      if (t < born || tt >= 1.0) continue;
+      vec2 v = vec2(cos(ang), sin(ang));
+      if (uKind == 2 || uKind == 3) v = normalize(vec2(1.0, (hash1(fi * 4.4) - 0.5) * (uKind == 2 ? 1.0 : 0.15)));
+      p = uOrigin + v * spd * (1.0 - exp(-tt * 3.2)) * uFar * 1.05;
+    }
+    vec2 d2 = px - p;
+    float sz = (0.06 + 0.08 * hash1(fi * 7.1)) * uUnit * (uOn > 0.5 ? 0.6 : 1.0);
+    float k = exp(-dot(d2, d2) / (sz * sz)) * (1.0 - tt) * (0.6 + 0.4 * sin(time * 30.0 + fi * 13.0));
+    sparks += mix(mix(uHot, vec3(1.0, 0.85, 0.4), 0.5), uCore, tt) * k * 1.6;
+    sa = max(sa, k);
+  }
+  float keep = smoothstep(-0.2, 0.02, sd);
+  col += sparks * keep; a = max(a, clamp(sa, 0.0, 1.0) * keep);
+
+  if (!lasting) a *= 1.0 - smoothstep(0.85, 1.0, t);
+  emit(col, a);
+}`;
+var COLD = VOL + `
+// frost crystals: fine feathery lines (for what's left behind and frozen ground)
+float feathers(vec2 p) { return smoothstep(0.82, 0.97, ridge(vec3(p * 2.4, S + 1.0))) + 0.6 * smoothstep(0.86, 0.98, ridge(vec3(p * 5.5, S + 4.0))); }
+// a burst of ice: a flash, a star of crystal spikes shooting out, a ring of frost and snow; then the spikes go
+void iceBurst() {
+  setup();
+  vec2 p = REL / max(uFar, 1.0);
+  float r = length(p), ang = atan(p.y, p.x);
+  float grow = smoothstep(0.05, 0.3, T), gone = 1.0 - smoothstep(0.6, 0.95, T);
+  // spikes: each a tapering crystal out from the heart, lit down one face and shadowed down the other
+  float n = 18.0;
+  float sect = floor((ang + 3.14159) / 6.2831853 * n);
+  float spike = 0.0, face = 0.0;
+  for (int k = -1; k <= 1 + uZ; k++) {
+    float id = mod(sect + float(k), n);
+    float aim = (id + 0.5 + (hash1(id * 3.1 + S) - 0.5) * 0.7) / n * 6.2831853 - 3.14159;
+    float len = (0.45 + 0.5 * hash1(id * 7.7 + S)) * grow;
+    float da = atan(sin(ang - aim), cos(ang - aim));
+    float across = da * r, along = r / max(len, 0.001);
+    float width = (0.07 + 0.04 * hash1(id * 5.3 + S)) * (1.0 - along) * len;
+    float inSpike = step(along, 1.0) * smoothstep(width, width * 0.8, abs(across));
+    if (inSpike > spike) { spike = inSpike; face = across > 0.0 ? 1.0 : 0.0; }
+  }
+  spike *= gone;
+  vec3 col = mix(mix(uCore, uDeep, 0.35), mix(uEdge, vec3(1.0), 0.5), face);
+  col = mix(col, vec3(1.0), smoothstep(0.25, 0.0, r) * 0.6);
+  float a = spike * 0.95;
+  // the flash, and a ring of frost spreading
+  float flash = exp(-r * r * 12.0) * (1.0 - smoothstep(0.0, 0.3, T));
+  float ringR = reach(5.0) * 0.95;
+  float ring = exp(-pow((r - ringR) / (0.03 + 0.05 * T), 2.0)) * (1.0 - smoothstep(0.35, 0.8, T));
+  vec2 sn = motes(uUnit * 0.3, uUnit * 0.04, vec2(0.0, -0.4), 0.8, 0.5);
+  float snow = sn.x * smoothstep(ringR + 0.05, ringR - 0.2, r) * (1.0 - smoothstep(0.5, 1.0, T));
+  float mist = smoothstep(ringR, ringR * 0.5, r) * (fbm3(vec3(p * 3.0, TIME + S)) * 0.5 + 0.5) * 0.3 * (1.0 - smoothstep(0.4, 0.9, T));
+  col = mix(col, mix(uCore, uEdge, 0.6), mist * (1.0 - a)); a = max(a, mist);
+  col = mix(col, mix(uEdge, vec3(1.0), 0.5), ring); a = max(a, ring * 0.85);
+  col = mix(col, vec3(1.0), max(flash, snow)); a = max(a, max(flash, snow));
+  vec3 light = uCore * (ring * 0.6 + mist * 0.3) + vec3(1.0) * (flash + snow * 0.6 + spike * face * 0.3);
+  a *= shape(0.2, 0.0);
+  emit2(col, a, light);
+}
+// lasting cold (Sleet Storm): a sheet of cracked ice, its plates catching the light, frost round its rim, sleet driving across
+void iceSheet() {
+  setup();
+  vec2 q = sq(PX);
+  vec3 c = cells(q * 0.9 + S), c2 = cells(q * 2.4 + S + 5.0);
+  vec2 tilt = (vec2(hash1(c.z * 13.0), hash1(c.z * 29.0)) - 0.5);
+  float shine = clamp(0.55 + dot(tilt, vec2(-0.7, 0.7)) * 0.9, 0.0, 1.0);
+  float crack = smoothstep(0.06, 0.0, c.y - c.x), crack2 = smoothstep(0.04, 0.0, c2.y - c2.x) * 0.5;
+  float sweep = pow(0.5 + 0.5 * sin(dot(q, vec2(0.35, 0.25)) - TIME * 0.8 + c.z * 3.0), 12.0);
+  vec3 col = mix(mix(uCore, uDeep, 0.3), mix(uCore, uEdge, 0.6), shine);
+  col = mix(col, vec3(1.0), max(crack * 0.85, crack2));
+  float rimF = smoothstep(0.25, 0.0, DEPTH) * (fbm3(vec3(q * 2.0, S)) * 0.5 + 0.6);
+  col = mix(col, vec3(0.95, 0.98, 1.0), rimF * 0.7);
+  float m = shape(0.04, 0.06 * (fbm3(vec3(q * 1.5, S)) - 0.0));
+  float a = m * (0.62 + 0.2 * shine + 0.15 * rimF);
+  // sleet driving across, and glints
+  float sleet = pow(max(noise(vec3(q.x * 1.2 + q.y * 0.6 + TIME * 3.0, q.y * 6.0 - TIME * 1.5, S)), 0.0), 3.0) * 2.0;
+  vec2 gl = motes(uUnit * 0.4, uUnit * 0.035, vec2(0.0), 1.5, 0.4);
+  col = mix(col, vec3(1.0), clamp(sleet * 0.6 + gl.x, 0.0, 1.0) * m);
+  vec3 light = (vec3(1.0) * (gl.x * 0.7 + sweep * 0.25 + crack * 0.12) + uCore * 0.05) * m;
+  a *= aura(0.3);
+  emit2(col, a, light);
+}
+/** Cold: a blast of frosty air streaming out with shards and glitter, leaving frost crystals behind; a burst of ice spikes; lasting, a sheet of cracked ice under driving sleet; walls of jagged ice. */
+void oldMain() {
+  if (uP >= 0.0 && (uKind == 0 || uKind == 1)) { iceBurst(); return; }
+  if (uP < 0.0 && (uKind == 0 || uKind == 1) && uOn < 0.5) { iceSheet(); return; }
+  setup();
+  float m = shape(0.08, 0.0);
+  float grain = noise(vec3(sq(PX) * 7.0, floor(TIME * 12.0) * 0.3 + S)) * 0.5 + 0.5;
+  if (uKind == 4) {
+    // a wall of ice, seen from above: clear blocks along it, jagged crystals jutting out of both sides
+    vec2 w = wallUV(); float hw = wallHalf(), side = abs(w.y);
+    float jut = pow(abs(jag3(w.x * 2.2 + (w.y > 0.0 ? 0.0 : 17.0))), 1.5);
+    float reachOut = hw * (1.0 + 1.3 * jut) + 0.04;
+    float body = smoothstep(reachOut + 0.03, reachOut - 0.03, side);
+    vec3 c = cells(vec2(w.x * 1.3, w.y * 2.0) + S);
+    float facet = smoothstep(0.07, 0.0, c.y - c.x);
+    float sheen = pow(0.5 + 0.5 * sin(w.x * 0.9 + w.y * 2.0 - TIME * 0.7 + c.z * 4.0), 8.0);
+    vec3 col = mix(mix(uCore, uDeep, 0.25), uEdge, 0.3 + 0.5 * c.z);
+    col = mix(col, vec3(1.0), max(facet * 0.75, sheen * 0.6));
+    col = mix(col, uDeep, smoothstep(reachOut * 0.7, reachOut, side) * 0.35);
+    emit2(col, body * (0.82 + 0.18 * facet), vec3(1.0) * sheen * body * 0.25);
+    return;
+  }
+  // where it flows: out along a cone or line, out from the middle of a round one
+  bool radial = !(uKind == 2 || uKind == 3);
+  vec2 f = radial ? vec2(R * uFar / uUnit, 0.0) : jet();
+  float len = LAST ? 1.2 : reach(5.0) * 1.05;
+  float flow = LAST ? TIME * 0.5 : TIME * 4.0;
+  // the frosty air: churning, streaming out (as a gout of fire does, but soft and cold)
+  vec3 q = radial ? vec3(DIR * 2.2 + REL / uUnit * 0.25 - DIR * flow * 0.6, S + TIME * 0.4) : vec3(f.x * 0.45 - flow, f.y * 1.0, S + TIME * 0.5);
+  float n = fbm(q);
+  float n2 = fbm3(q * 2.3 + 4.0);
+  float reachM = LAST ? 1.0 : smoothstep(len + 0.08, len - 0.12, G + 0.12 * n);
+  float air = smoothstep(-0.05, 0.35, SD + 0.35 * n + 0.1) * reachM;
+  float dens = clamp(0.45 + 0.7 * n + 0.3 * n2, 0.0, 1.0);
+  // streaks of ice racing out with it
+  vec3 sA = radial ? vec3(DIR * 9.0, f.x * 0.12 - (LAST ? TIME * 0.8 : T * 7.0) + S) : vec3(f.x * 0.12 - (LAST ? TIME * 0.8 : T * 7.0), f.y * 3.6, S);
+  float st = pow(1.0 - abs(noise(sA)), 18.0) * smoothstep(0.3, 1.2, f.x);
+  // shards: small bright flecks flung out
+  vec2 save = PX; if (!radial) PX -= vec2(TIME * uUnit * 4.0, 0.0);
+  vec2 sh = motes(uUnit * 0.3, uUnit * 0.05, radial ? vec2(0.0) : vec2(1.5, 0.0), 0.5, 0.55);
+  PX = save;
+  // what's left behind: frost crystals in patches, glittering
+  float frostAt = smoothstep(0.42, 0.62, fbm3(vec3(sq(PX) * 0.7, S + 11.0)) * 0.5 + 0.5 + 0.25 * DEPTH);
+  float fz = feathers(sq(PX));
+  float glit = pow(max(noise(vec3(sq(PX) * 4.0, floor(TIME * 6.0) + S)), 0.0), 5.0) * 6.0;
+  vec3 col; float a; vec3 light = vec3(0.0);
+  if (LAST) {
+    // lasting: frozen ground, swirling flurries, falling snow
+    vec2 sn = motes(uUnit * 0.33, uUnit * 0.045, vec2(0.4, -1.4), 2.4, 0.6);
+    float ground = m * (0.3 + 0.35 * frostAt + 0.35 * fz * frostAt);
+    float flurry = m * smoothstep(0.45, 0.85, dens) * 0.35;
+    col = mix(uCore, mix(uCore, uEdge, 0.6), frostAt);
+    col = mix(col, vec3(1.0), fz * frostAt * 0.8);
+    a = max(ground, flurry);
+    col = mix(col, mix(uEdge, vec3(1.0), 0.5), flurry * (1.0 - ground));
+    col = mix(col, vec3(1.0), sn.x * m); a = max(a, sn.x * m * 0.95);
+    col = mix(col, vec3(1.0), glit * m * frostAt); a = max(a, glit * m * frostAt);
+    a *= aura(0.3);
+    light = vec3(0.7, 0.85, 1.0) * (sn.x + glit * frostAt) * m * 0.3;
+  } else {
+    float blast = air * (1.0 - smoothstep(0.4, 0.7, T));
+    float after = m * smoothstep(0.28, 0.55, T) * frostAt * (1.0 - smoothstep(0.72, 1.0, T));
+    col = mix(mix(uCore, uEdge, 0.35), mix(uEdge, vec3(1.0), 0.5), dens);
+    col *= 0.9 + 0.2 * grain;
+    a = blast * (0.25 + 0.6 * dens);
+    float streak = blast * st;
+    col = mix(col, vec3(1.0), streak); a = max(a, streak);
+    float shard = sh.x * blast * 1.2;
+    col = mix(col, vec3(1.0), clamp(shard, 0.0, 1.0)); a = max(a, clamp(shard, 0.0, 1.0));
+    // the frost left behind, its crystals and glitter
+    vec3 fc = mix(mix(uCore, uEdge, 0.5), vec3(1.0), fz * 0.8);
+    col = mix(col, fc, after); a = max(a, after * (0.55 + 0.35 * fz));
+    col = mix(col, vec3(1.0), glit * (blast + after)); a = max(a, glit * (blast + after));
+    // the source: a bright cold flash where it leaves the caster (or bursts)
+    float src = (radial ? exp(-R * R * 14.0) : exp(-dot(f, f) / 0.35)) * (1.0 - smoothstep(0.15, 0.45, T));
+    col = mix(col, vec3(1.0), src); a = max(a, src);
+    light = vec3(0.75, 0.9, 1.0) * (src * 0.8 + streak * 0.35 + shard * 0.4 + glit * (blast + after) * 0.4);
+  }
+  emit2(col, a, light);
+}
+
+vec3 vramp(float h) { return ramp5(h, vec3(0.04, 0.07, 0.14), mix(uEdge, vec3(1.0), 0.5)); }
+/** Cold, on the shared volume: a churning blast of frost, broken into ice facets, spikes of crystal shooting out of a burst, glittering shards thrown and falling; lasting, a frozen haze over ice under driving sleet. */
+void main() {
+  setup();
+  if (uKind == 4) { oldMain(); return; }
+  vTurb = 0.55; vWarp = 1.1; vSharp = 1.3; vFacet = 0.55; vHeatMul = 0.78; vFlash = 0.45; vCooled = 0.55; vCoolAt = 0.9; vLastHeat = 0.95; vFlicker = 0.05;
+  vSmokeCol = mix(uEdge, vec3(0.92, 0.96, 1.0), 0.6); vSmoke = 1.3; vLight = 0.4; vSpeed = LAST ? 0.4 : 0.8; vRise = 0.05;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a; vec3 light = v.light;
+  // a burst: crystal spikes shooting out of it
+  if (!LAST && (uKind == 0 || uKind == 1)) {
+    vec2 p = REL / max(uFar, 1.0); float r = length(p), ang = atan(p.y, p.x);
+    float grow = smoothstep(0.03, 0.25, T), gone = 1.0 - smoothstep(0.55, 0.9, T);
+    float n = 16.0, sect = floor((ang + 3.14159) / 6.2831853 * n), spike = 0.0, face = 0.0;
+    for (int k = -1; k <= 1 + uZ; k++) {
+      float id = mod(sect + float(k), n);
+      float aim = (id + 0.5 + (hash1(id * 3.1 + S) - 0.5) * 0.7) / n * 6.2831853 - 3.14159;
+      float len = (0.4 + 0.55 * hash1(id * 7.7 + S)) * grow;
+      float across = atan(sin(ang - aim), cos(ang - aim)) * r, along = r / max(len, 0.001);
+      float width = (0.06 + 0.04 * hash1(id * 5.3 + S)) * (1.0 - along) * len;
+      float inS = step(along, 1.0) * smoothstep(width, width * 0.75, abs(across));
+      if (inS > spike) { spike = inS; face = across > 0.0 ? 1.0 : 0.0; }
+    }
+    spike *= gone;
+    vec3 sc = mix(mix(uDeep, uCore, 0.6), mix(uEdge, vec3(1.0), 0.7), face);
+    col = mix(col, sc, spike * 0.9); a = max(a, spike * 0.9); light += vec3(1.0) * spike * face * 0.25;
+  }
+  // lasting: a sheet of ice under the haze, sleet driving across it
+  if (LAST && (uKind == 0 || uKind == 1) && uOn < 0.5) {
+    vec2 q = sq(PX); vec3 c = cells(q * 0.8 + S);
+    float crack = smoothstep(0.05, 0.0, c.y - c.x);
+    float sheet = shape(0.05, 0.0) * (0.35 + 0.2 * hash1(c.z * 9.0));
+    vec3 ic = mix(mix(uDeep, uCore, 0.5 + 0.4 * hash1(c.z * 9.0)), vec3(1.0), crack * 0.7);
+    col = mix(ic, col, clamp(a * 1.2, 0.0, 1.0)); a = max(a, sheet + crack * 0.3 * shape(0.05, 0.0));
+    float sleet = pow(max(noise(vec3(q.x * 1.2 + q.y * 0.6 + TIME * 3.0, q.y * 6.0 - TIME * 1.5, S)), 0.0), 3.0) * 2.0 * shape(0.05, 0.0);
+    col = mix(col, vec3(1.0), clamp(sleet * 0.6, 0.0, 1.0)); a = max(a, clamp(sleet * 0.5, 0.0, 1.0));
+  }
+  vSparks(col, a, light, 1, LAST ? 30 : 44, vec3(1.0), mix(uCore, uEdge, 0.5), 0.8);
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var LIGHTNING = VOL + `
+// a zig-zag: straight runs between sharp kinks, big ones and small ones
+float jag(float u, float seed, float N) { float i = floor(u * N), f = fract(u * N); return mix(hash1(i * 1.7 + seed * 13.1), hash1((i + 1.0) * 1.7 + seed * 13.1), f) * 2.0 - 1.0; }
+float zig(float u, float seed) { return jag(u, seed, 7.0) * 0.55 + jag(u, seed + 3.7, 23.0) * 0.28 + jag(u, seed + 7.1, 61.0) * 0.12; }
+// its path, crawling: one zig-zag melting into the next, 'rate' times a second (never a jump)
+float crawl(float u, float seed, float rate) {
+  float t = TIME * rate + seed * 0.37, k = floor(t), f = smoothstep(0.0, 1.0, fract(t));
+  return mix(zig(u, seed + k * 1.31), zig(u, seed + (k + 1.0) * 1.31), f);
+}
+// a bolt from a to b: (white core, glow); 'amp' how far it kinks, a share of its length
+vec2 zap(vec2 a, vec2 b, float seed, float amp, float w, float rate) {
+  vec2 ab = b - a; float L = max(length(ab), 1.0); vec2 d = ab / L, nr = vec2(-d.y, d.x);
+  vec2 rel = PX - a; float u = dot(rel, d) / L, v = dot(rel, nr);
+  if (u < -0.4 || u > 1.4) return vec2(0.0);
+  float env = sqrt(clamp(u, 0.0, 1.0)) * (1.0 - 0.35 * u);
+  float uc = clamp(u, 0.0, 1.0);
+  float dd = length(vec2((u - uc) * L, v - crawl(uc, seed, rate) * amp * L * env));
+  float tip = smoothstep(1.0, 0.85, uc);
+  return vec2(exp(-dd / w), exp(-dd / (w * 5.0)) * 0.7 + exp(-dd / (w * 16.0)) * 0.3) * tip;
+}
+vec2 alongZap(vec2 a, vec2 b, float seed, float amp, float u, float rate) {
+  vec2 ab = b - a; float L = max(length(ab), 1.0); vec2 d = ab / L, nr = vec2(-d.y, d.x);
+  return a + d * u * L + nr * crawl(u, seed, rate) * amp * L * sqrt(u) * (1.0 - 0.35 * u);
+}
+// splinters: short thin cracks of light branching off a bolt from a to b, each flickering in and out (a crackle)
+vec2 splinters(vec2 a, vec2 b, float seed, float amp, float w, float rate, int n) {
+  vec2 z = vec2(0.0); float L = length(b - a); vec2 dir = (b - a) / max(L, 1.0);
+  for (int i = 0; i < 6 + uZ; i++) {
+    if (i >= n) break;
+    float fi = float(i);
+    float tick = floor(TIME * (9.0 + 5.0 * hash1(seed + fi)));                      // when it flickers
+    float k = hash1(seed * 1.3 + fi * 7.1 + tick * 0.37);
+    if (k < 0.35) continue;
+    float u0 = 0.12 + 0.8 * hash1(seed * 2.7 + fi * 3.3);
+    vec2 p0 = alongZap(a, b, seed, amp, u0, rate);
+    float t = (hash1(seed + fi * 5.1 + tick) < 0.5 ? -1.0 : 1.0) * (0.5 + 0.7 * hash1(seed * 9.9 + fi + tick));
+    vec2 dr = vec2(dir.x * cos(t) - dir.y * sin(t), dir.x * sin(t) + dir.y * cos(t));
+    float len = L * (0.06 + 0.14 * hash1(seed * 4.4 + fi * 1.7 + tick));
+    z = max(z, zap(p0, p0 + dr * len, seed + fi * 13.0 + tick, amp * 2.0, w * 0.45, rate * 2.0) * (0.55 + 0.45 * k));
+  }
+  return z;
+}
+vec2 forked(vec2 a, vec2 b, float seed, float amp, float w, float rate) {
+  vec2 z = zap(a, b, seed, amp, w, rate);
+  float u0 = 0.35 + 0.3 * hash1(seed * 3.3);
+  vec2 p0 = alongZap(a, b, seed, amp, u0, rate);
+  vec2 dir = normalize(b - a); float t = (hash1(seed * 5.1) < 0.5 ? -1.0 : 1.0) * (0.45 + 0.35 * hash1(seed * 7.7));
+  vec2 dr = vec2(dir.x * cos(t) - dir.y * sin(t), dir.x * sin(t) + dir.y * cos(t));
+  z = max(z, zap(p0, p0 + dr * length(b - a) * 0.4, seed + 11.0, amp * 1.3, w * 0.7, rate) * 0.8);
+  z = max(z, splinters(a, b, seed, amp, w, rate, 4));
+  return z;
+}
+// arcs: one to some cells of a grid 'gap' squares across, each with a life of its own: it strikes, crawls, flares
+// and fades, staggered so there's always one somewhere. 'way' the way they run (zero: any way). (core, glow)
+vec2 arcs(vec2 q, float gap, float share, float way, float w, float jit) {
+  vec2 g = q / gap, home = floor(g + 0.5); vec2 lit = vec2(0.0);
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 id = home + vec2(float(x), float(y));
+    float h = hash1(dot(id, vec2(12.7, 31.3)) + S);
+    float cyc = 1.1 + 1.4 * fract(h * 7.3);
+    float t = TIME / cyc + h, life = fract(t), born = floor(t);
+    if (life > share) continue;
+    float l = life / share;
+    float flare = (1.0 - l * l) * smoothstep(0.0, 0.05, l);
+    float hh = hash1(h * 91.0 + born * 1.7);
+    float ang = way != 0.0 ? way + (hh - 0.5) * 0.5 : hh * 6.2831853;
+    vec2 c = (id + (vec2(hash1(hh * 3.1), hash1(hh * 5.7)) - 0.5) * vec2(0.6, 0.6 * jit)) * gap;
+    vec2 dv = vec2(cos(ang), sin(ang)) * gap * (0.55 + 0.35 * hash1(hh * 9.1));
+    vec2 save = PX; PX = q * uUnit;
+    vec2 z = zap((c - dv) * uUnit, (c + dv) * uUnit, hh * 40.0 + born, 0.16, w, 2.5);
+    PX = save;
+    lit = max(lit, z * flare);
+  }
+  return lit;
+}
+/** Lightning: forked bolts that crawl and re-shape smoothly, white-hot in an electric glow; arcs that strike and fade across lasting ones. */
+void oldMain() {
+  setup();
+  float rch = reach(16.0) * 1.03;
+  float w = uUnit * 0.028;
+  vec2 z = vec2(0.0);
+  float live = LAST ? 1.0 : 1.0 - smoothstep(0.55, 1.0, T);
+  if (!LAST && uKind == 3) {
+    vec2 a = uOrigin, b = uOrigin + vec2(uFar * rch, 0.0);
+    z = max(zap(a, b, S, 0.025, w * 1.3, 6.0), max(zap(a, b, S + 1.0, 0.045, w * 0.8, 7.0) * 0.75, zap(a, b, S + 2.0, 0.06, w * 0.6, 8.0) * 0.55));
+    z = max(z, arcs(jet(), 2.0, 0.5, 0.001, w * 0.6, 0.1) * 0.6 * smoothstep(-0.2, 0.1, SD));
+  } else if (!LAST && uKind == 2) {
+    for (int k = 0; k < 4 + uZ; k++) {
+      float fk = float(k);
+      float ang = (fk / 3.0 - 0.5) * 0.7 + (hash1(S + fk) - 0.5) * 0.15;
+      vec2 b = uOrigin + vec2(cos(ang), sin(ang)) * uFar * rch * (0.8 + 0.2 * hash1(S * 3.0 + fk));
+      z = max(z, forked(uOrigin, b, S + fk * 9.0, 0.07, w, 5.0));
+    }
+  } else if (!LAST && uKind != 4) {
+    for (int k = 0; k < 6 + uZ; k++) {
+      float fk = float(k);
+      float ang = (fk + 0.4 * hash1(S + fk)) / 6.0 * 6.2831853;
+      vec2 b = uOrigin + vec2(cos(ang), sin(ang)) * uFar * rch * (0.75 + 0.25 * hash1(S * 3.0 + fk));
+      z = max(z, forked(uOrigin, b, S + fk * 9.0, 0.08, w, 5.0));
+    }
+  } else if (uKind == 4) {
+    // a wall: arcs running along it
+    // (across it: how far off its middle line, in squares)
+    vec2 wq = vec2(alongWall(), acrossWall());
+    z = max(arcs(wq, 1.6, 0.8, 0.001, w * 0.9, 0.0), arcs(wq + vec2(0.8, 0.0), 1.6, 0.6, 0.001, w * 0.7, 0.0) * 0.8);
+  } else {
+    // lasting: arcs striking every which way across it, crackles between
+    z = max(arcs(sq(PX), 2.4, uOn > 0.5 ? 0.6 : 0.45, 0.0, w, 1.0), arcs(sq(PX) + 7.3, 1.2, 0.35, 0.0, w * 0.6, 1.0) * 0.7);
+  }
+  // a lasting one (not on a creature): a storm cloud churning over it, lit from inside where it flashes
+  float cloud = 0.0, lit = 0.0;
+  if (LAST && uOn < 0.5 && uKind != 4) {
+    vec2 q = sq(PX) * 0.5 + vec2(TIME * 0.05, TIME * 0.03);
+    vec3 c1 = cells(q + S), c2 = cells(q * 2.1 + S + 3.0);
+    float puff = smoothstep(1.0, 0.0, c1.x) * 0.55 + smoothstep(0.9, 0.0, c2.x) * 0.3;
+    float cn = fbm3(vec3(q * 0.8, TIME * 0.12 + S)) * 0.5 + 0.5;
+    cloud = clamp(puff * 1.1 + 0.45 * cn - 0.1 + 0.25 * DEPTH, 0.0, 1.0);
+    // flashes: a patch of it lit up from within now and then, flickering
+    vec3 fc = cells(sq(PX) * 0.3 + S + 9.0);
+    float fph = fract(TIME * 0.45 + fc.z * 7.0);
+    float flick = smoothstep(0.0, 0.04, fph) * (1.0 - smoothstep(0.04, 0.2, fph));
+    lit = flick * smoothstep(0.65, 0.0, fc.x) * smoothstep(0.0, 0.6, fc.y - fc.x) * cloud;   // (faded to nothing at its patch's edge: no hard-edged wedge lit)
+    z = max(z, z * 0.0);
+  }
+  float m = shape(0.12, 0.0);
+  float core = clamp(z.x * 1.2, 0.0, 1.0) * m * live, glow = clamp(z.y, 0.0, 1.0) * m * live;
+  // the flash where it starts, and a bloom of the colour round it
+  vec2 jj = jet();
+  float src = 0.0, bloom = 0.0;
+  if (!LAST) {
+    src = ((uKind == 2 || uKind == 3) ? exp(-dot(jj, jj) / 0.2) : exp(-R * R * 30.0)) * (1.0 - smoothstep(0.0, 0.5, T));
+    bloom = ((uKind == 2 || uKind == 3) ? exp(-dot(jj, jj) / 1.5) : exp(-R * R * 6.0)) * (1.0 - smoothstep(0.0, 0.6, T));
+  }
+  // over the map: a faint charge in the colour, and the bolts' halo darker than the map so they read on bright ground
+  float charge = (LAST ? 0.06 + 0.06 * (fbm3(vec3(sq(PX) * 0.6, TIME * 0.4 + S)) * 0.5 + 0.5) : 0.0) * shape(0.2, 0.0);
+  float a = max(charge, max(glow * 0.55, max(core, max(bloom * 0.45, src))));
+  vec3 col = mix(uCore * 0.8, mix(uCore, uEdge, 0.6), smoothstep(0.3, 1.0, glow));
+  col = mix(col, vec3(1.0), max(core, src));
+  // the storm cloud under the bolts: dark slate, its tops paler, glowing where a flash lights it
+  if (cloud > 0.0) {
+    vec3 cc = mix(mix(uDeep, vec3(0.16, 0.17, 0.22), 0.6), mix(uDeep, vec3(0.55, 0.58, 0.66), 0.5), cloud * 0.6);
+    cc = mix(cc, mix(uCore, uEdge, 0.5), lit);
+    float ca = shape(0.08, 0.0) * (0.45 + 0.45 * cloud);
+    col = mix(cc, col, max(core, glow * 0.6)); a = max(a, ca);
+  }
+  // the light it adds
+  vec3 light = uCore * (glow * 0.9 + bloom * 0.6 + lit * 0.8) + mix(uEdge, vec3(1.0), 0.6) * (core + src + lit * 0.3);
+  emit2(col, a, light);
+}
+
+vec3 vramp(float h) {
+  if (LAST && uOn < 0.5) { h = clamp(h, 0.0, 1.0); vec3 slate = vec3(0.14, 0.15, 0.2); return mix(mix(slate * 0.6, mix(uDeep, slate, 0.6), smoothstep(0.1, 0.5, h)), mix(uDeep, vec3(0.62, 0.65, 0.74), 0.55), smoothstep(0.5, 1.0, h)); }
+  return ramp5(h, vec3(0.03, 0.04, 0.1), vec3(1.0));
+}
+/** Lightning, on the shared volume: a crackling flash of plasma that splits into forked bolts and dies to wisps; lasting, a churning storm cloud lit from inside as bolts crackle across it. */
+void main() {
+  setup();
+  if (uKind == 4) { oldMain(); return; }
+  bool storm = LAST && uOn < 0.5;
+  vHeatMul = storm ? 1.0 : 0.62; vFlash = 0.5;
+  vTurb = storm ? 0.3 : 0.6; vWarp = storm ? 2.0 : 2.4; vSpeed = storm ? 0.6 : 2.0; vSharp = 2.4; vGrow = 18.0; vDense = 0.35; vCooled = 0.1; vCoolAt = 0.7;
+  vSmokeCol = vec3(0.14, 0.15, 0.2); vSmoke = 0.7; vLight = storm ? 0.0 : 0.7; vFlicker = storm ? 0.0 : 0.4; vLastHeat = storm ? 1.0 : 0.35; vRing = 0.8; vRise = 0.04;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a; vec3 light = v.light;
+  if (storm) a = max(a, shape(0.1, 0.1 * v.n) * 0.55);
+  // bolts over it
+  float rch = reach(16.0) * 1.03, w = uUnit * 0.028;
+  vec2 z = vec2(0.0);
+  float live = LAST ? 1.0 : 1.0 - smoothstep(0.5, 0.9, T);
+  if (!LAST && uKind == 3) {
+    vec2 aa = uOrigin, b = uOrigin + vec2(uFar * rch, 0.0);
+    z = max(zap(aa, b, S, 0.025, w * 1.3, 6.0), max(zap(aa, b, S + 1.0, 0.045, w * 0.8, 7.0) * 0.75, zap(aa, b, S + 2.0, 0.06, w * 0.6, 8.0) * 0.55));
+    z = max(z, splinters(aa, b, S, 0.025, w * 1.2, 6.0, 6));
+  } else if (!LAST && uKind == 2) {
+    for (int k = 0; k < 4 + uZ; k++) { float fk = float(k); float ang = (fk / 3.0 - 0.5) * 0.7 + (hash1(S + fk) - 0.5) * 0.15;
+      z = max(z, forked(uOrigin, uOrigin + vec2(cos(ang), sin(ang)) * uFar * rch * (0.8 + 0.2 * hash1(S * 3.0 + fk)), S + fk * 9.0, 0.07, w, 5.0)); }
+  } else if (!LAST) {
+    for (int k = 0; k < 6 + uZ; k++) { float fk = float(k); float ang = (fk + 0.4 * hash1(S + fk)) / 6.0 * 6.2831853;
+      z = max(z, forked(uOrigin, uOrigin + vec2(cos(ang), sin(ang)) * uFar * rch * (0.75 + 0.25 * hash1(S * 3.0 + fk)), S + fk * 9.0, 0.08, w, 5.0)); }
+  } else {
+    z = max(arcs(sq(PX), 2.4, uOn > 0.5 ? 0.6 : 0.4, 0.0, w, 1.0), arcs(sq(PX) + 7.3, 1.3, 0.3, 0.0, w * 0.6, 1.0) * 0.7);
+  }
+  float m = shape(0.12, 0.0);
+  float stutter = 0.88 + 0.12 * noise(vec3(TIME * 6.0, S, 0.0));   // (a gentle waver, never a strobe)
+  float core = clamp(z.x * 1.2, 0.0, 1.0) * m * live * stutter, glow = clamp(z.y, 0.0, 1.0) * m * live * (0.8 + 0.2 * stutter);
+  // the storm lit from inside where it flashes: near the bolts, and in patches now and then
+  if (storm) {
+    vec3 fc = cells(sq(PX) * 0.3 + S + 9.0);
+    float fph2 = fract(TIME * 0.45 + fc.z * 7.0);
+    float flick = smoothstep(0.0, 0.04, fph2) * (1.0 - smoothstep(0.04, 0.2, fph2));
+    float lit = clamp(flick * smoothstep(0.65, 0.0, fc.x) * smoothstep(0.0, 0.6, fc.y - fc.x) * 0.8 + glow * 1.5, 0.0, 1.0) * smoothstep(0.2, 0.8, v.heat + 0.3);   // (a soft round glow inside its patch, never reaching its edge: no hard-edged band lit)
+    col = mix(col, mix(uCore, uEdge, 0.6), lit * 0.8); light += uCore * lit * 0.8;
+  }
+  col = mix(col, mix(uCore, uEdge, 0.6), glow * 0.7); a = max(a, glow * 0.55);
+  col = mix(col, vec3(1.0), core); a = max(a, core);
+  light += uCore * glow * 0.9 + mix(uEdge, vec3(1.0), 0.6) * core;
+  if (!storm) vSparks(col, a, light, 0, 24, vec3(1.0), uCore, 0.5);
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var THUNDER = VOL + `
+/** Thunder: a blinding ball of sound that swells, then bursts into a great faint dome with a bright rim, dust and sparks flung out; lasting, booms that pulse out. */
+void oldMain() {
+  setup();
+  bool dir = uKind == 2 || uKind == 3;
+  float d = uKind == 4 ? abs(wallUV().y) / max(wallHalf() * 2.5, 0.1) : dir ? G : R;
+  float n = fbm3(vec3(sq(PX) * 0.7, TIME * 0.8 + S));
+  float m = uKind == 4 ? smoothstep(1.0, 0.8, d) : shape(0.05, 0.0);
+  vec3 col = uCore; float a = 0.0; vec3 light = vec3(0.0);
+  float t = LAST ? fract(TIME * 0.5) : T;
+  // 1: the ball, swelling white-hot with a rim of its colour
+  float ballR = (dir ? 0.22 : 0.45) * smoothstep(0.0, 0.22, t);
+  float pop = smoothstep(0.22, 0.32, t);
+  float bd = dir ? length(jet()) / max(uFar / uUnit, 0.01) : R;
+  float ball = smoothstep(ballR + 0.02, ballR - 0.04, bd + 0.03 * n) * (1.0 - pop);
+  float rim = exp(-pow((bd - ballR) / 0.04, 2.0)) * (1.0 - pop) * step(0.01, ballR);
+  // 2: the shock, racing out from where it burst: a thin bright rim, the air behind streaked with dust
+  float front = 0.3 + 0.78 * (1.0 - exp(-max(t - 0.22, 0.0) * 6.0));
+  float after = pop * (1.0 - smoothstep(0.55, 1.0, t));
+  float shock = exp(-pow((d - front) / 0.025, 2.0)) * after;
+  float inside = smoothstep(front + 0.02, front - 0.08, d) * after;
+  vec3 sA = dir ? vec3(jet().y * 4.0, G * 3.0 - t * 6.0, S) : vec3(DIR * 7.0, R * 2.0 - t * 5.0 + S);
+  float dust = pow(1.0 - abs(noise(sA)), 6.0) * inside * smoothstep(0.1, 0.6, d / max(front, 0.01));
+  float haze = inside * (0.12 + 0.1 * n);
+  // sparks flung out ahead
+  vec2 mo = motes(uUnit * 0.35, uUnit * 0.045, vec2(0.0), 0.45, 0.4);
+  float sp = mo.x * smoothstep(front + 0.12, front - 0.3, d) * after;
+  col = mix(uCore, mix(uEdge, vec3(1.0), 0.4), 0.4 + 0.6 * n);
+  a = max(haze, dust * 0.5);
+  col = mix(col, mix(uEdge, vec3(1.0), 0.7), max(dust, shock));
+  a = max(a, shock * 0.8);
+  col = mix(col, vec3(1.0), ball); a = max(a, ball);
+  col = mix(col, uCore, rim * (1.0 - ball)); a = max(a, rim);
+  col = mix(col, vec3(1.0), sp); a = max(a, sp);
+  // the light: the ball's blaze, the rim's shine, sparks
+  float bloom = exp(-pow(max(bd - ballR, 0.0) / 0.12, 2.0)) * (1.0 - pop) * step(0.01, ballR);
+  light = vec3(1.0) * ball * 0.6 + uCore * (rim * 0.8 + bloom * 0.6) + mix(uEdge, vec3(1.0), 0.5) * (shock * 0.5 + sp * 0.6 + dust * 0.25);
+  if (LAST) {
+    // between booms, the air keeps rippling with sound, and a second boom is always on its way
+    float t2 = fract(TIME * 0.5 + 0.5);
+    float front2 = 0.3 + 0.78 * (1.0 - exp(-max(t2 - 0.22, 0.0) * 6.0));
+    float shock2 = exp(-pow((d - front2) / 0.025, 2.0)) * smoothstep(0.22, 0.32, t2) * (1.0 - smoothstep(0.55, 1.0, t2));
+    float hum = (0.1 + 0.08 * (0.5 + 0.5 * sin(d * 40.0 - TIME * 8.0))) * (0.7 + 0.3 * n);
+    col = mix(col, mix(uEdge, vec3(1.0), 0.6), shock2); a = max(a, max(shock2 * 0.8, hum));
+    light += mix(uEdge, vec3(1.0), 0.5) * shock2 * 0.5 + uCore * hum * 0.4;
+  }
+  a *= m * (LAST ? aura(0.45) : 1.0);
+  light *= m;
+  emit2(col, a, light);
+}
+
+vec3 vramp(float h) { return ramp5(h, vec3(0.06, 0.06, 0.1), vec3(1.0)); }
+/** Thunder, on the shared volume: a blinding thump that bursts out as a rolling wall of air and dust, shock rings racing out ahead; lasting, booms that roll out again and again; a wall, a rolling band of it booming out of both sides. */
+void main() {
+  setup();
+  vTurb = 0.36; vWarp = 2.2; vSpeed = 1.3; vGrow = 15.0; vDense = 0.3; vCooled = 0.12; vCoolAt = 0.6; vSharp = 1.6; vRing = 1.6; vSoft = 0.7;
+  vSmokeCol = mix(vec3(0.62, 0.58, 0.52), uDeep, 0.25); vSmoke = 0.8; vHeatMul = 0.85; vLight = 0.6; vLastHeat = 0.45; vFlicker = 0.25; vRag = 0.18;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a; vec3 light = v.light;
+  // shock rings racing out (instant), or pulsing out every so often (lasting)
+  float rings = 0.0;
+  for (int k = 0; k < 3 + uZ; k++) {
+    float fk = float(k);
+    float ph = LAST ? fract(TIME * 0.45 + fk / 3.0) : clamp((T - fk * 0.08) / 0.55, 0.0, 1.0);
+    float at = (uKind == 2 || uKind == 3) ? G : R;
+    if (uKind == 4) at = abs(wallUV().y) / max(wallHalf() * 5.0, 0.5);
+    float rr = 1.0 - pow(1.0 - ph, 2.0);
+    float wob = 0.02 * noise(vec3(DIR * 4.0, fk + S));
+    rings += exp(-pow((at - rr * 1.02 + wob) / (0.012 + 0.03 * ph), 2.0)) * (1.0 - ph) * (ph > 0.0 ? 1.0 : 0.0) * (1.0 - fk * 0.25);
+  }
+  rings *= uKind == 4 ? smoothstep(1.0, 0.3, abs(wallUV().y) / max(wallHalf() * 5.0, 0.5)) : shape(0.3, 0.0);
+  vec3 rc = mix(uEdge, vec3(1.0), 0.5);
+  col = mix(col, rc, clamp(rings, 0.0, 1.0) * 0.85); a = max(a, clamp(rings, 0.0, 1.0) * 0.75); light += rc * rings * 0.5;
+  vSparks(col, a, light, 0, 30, mix(uEdge, vec3(1.0), 0.6), vec3(0.6, 0.55, 0.5), 0.6);
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var ACID = VOL + `
+// a spray of acid: a glossy stream from the source fanning into a fine spray of droplets, hissing as it lands
+void acidJet() {
+  setup();
+  vec2 j = jet();
+  float len = LAST ? 1.0 : reach(6.0) * 1.05;
+  float flow = TIME * (LAST ? 2.5 : 6.0);
+  float n = fbm(vec3(j.x * 0.55 - flow, j.y * 1.3, S + TIME * 0.5));
+  float spread = uKind == 2 ? 1.0 : 0.0;
+  float reachM = smoothstep(len + 0.06, len - 0.1, G + 0.08 * n);
+  // the stream: glossy and thick by the source, thinning out
+  float stream = smoothstep(0.0, 0.3, SD + (uKind == 3 ? 0.7 : 0.35) * n - 0.15 * G) * reachM * (1.0 - smoothstep(0.35, 0.95, G) * 0.75);
+  // the spray: fine droplets streaming out along it, denser by its middle
+  vec2 save = PX; PX -= vec2(TIME * uUnit * (LAST ? 2.0 : 5.5), 0.0);
+  vec2 d1 = motes(uUnit * 0.16, uUnit * 0.045, vec2(1.5, 0.0), 0.5, 0.85);
+  vec2 d2 = motes(uUnit * 0.28, uUnit * 0.07, vec2(1.0, 0.0), 0.7, 0.7);
+  PX = save;
+  float spray = max(d1.x, d2.x) * smoothstep(-0.25, 0.25, SD + 0.3 * n) * reachM * smoothstep(0.05, 0.4, G);
+  float liquid = max(stream, smoothstep(0.25, 0.7, spray));
+  float e = 0.05;
+  float gx = fbm3(vec3((j.x + e) * 0.55 - flow, j.y * 1.3, S)) - fbm3(vec3(j.x * 0.55 - flow, (j.y + e) * 1.3, S));
+  float gloss = pow(clamp(0.5 + gx * 10.0, 0.0, 1.0), 5.0);
+  vec3 col = mix(uDeep, uCore, 0.6 + 0.4 * n);
+  col = mix(col, uEdge, smoothstep(0.2, 0.9, n) * 0.5);
+  col = mix(col, vec3(1.0), gloss * 0.55 * stream);
+  float a = liquid * 0.95;
+  // a haze of fumes over the spray, thickening where it lands
+  float fm = fbm3(vec3(sq(PX) * 0.5 - vec2(TIME * 0.5, 0.0), TIME * 0.3 + S)) * 0.5 + 0.5;
+  float fa = smoothstep(-0.15, 0.25, SD + 0.2 * fm) * fm * (0.18 + 0.25 * G) * reachM * (LAST ? 1.0 : smoothstep(0.1, 0.5, T));
+  col = mix(col, mix(uEdge, vec3(0.92), 0.4), fa * (1.0 - a)); a = max(a, fa);
+  if (!LAST) a *= 1.0 - smoothstep(0.8, 1.0, T);
+  emit(col, a);
+}
+// a wall of acid, seen from above: a seething glossy band oozing out of both sides, bubbles bursting in it
+void acidWall() {
+  setup();
+  vec2 w = wallUV(); float hw = wallHalf(), side = abs(w.y);
+  float ooze = fbm3(vec3(w.x * 1.4, (w.y > 0.0 ? 0.0 : 3.0) + TIME * 0.15, S)) * 0.5 + 0.5;
+  float reachOut = hw * (1.0 + 1.4 * ooze * ooze) + 0.05;
+  float n = fbm(vec3(sq(PX) * 0.9, TIME * 0.5 + S));
+  float body = smoothstep(reachOut, reachOut * 0.8, side + 0.08 * n);
+  vec3 c = cells(sq(PX) * 2.4 + S);
+  float ph = fract(TIME * 0.7 + c.z * 7.0);
+  float bub = smoothstep(0.05, 0.0, abs(c.x - (0.08 + 0.3 * ph))) * (1.0 - ph) * step(0.45, c.z) * body * smoothstep(0.0, 0.12, c.y - c.x);
+  float e = 0.05;
+  float gl = pow(clamp(0.5 + (fbm3(vec3(sq(PX) * 0.9 + vec2(e, 0.0), TIME * 0.5 + S)) - fbm3(vec3(sq(PX) * 0.9 + vec2(0.0, e), TIME * 0.5 + S))) * 10.0, 0.0, 1.0), 5.0);
+  vec3 col = mix(uDeep, uCore, 0.55 + 0.45 * n);
+  col = mix(col, uEdge, smoothstep(0.3, 0.9, n) * 0.5);
+  col = mix(col, vec3(1.0), gl * 0.5 * body);
+  col = mix(col, mix(uEdge, vec3(1.0), 0.6), bub);
+  col = mix(col, uDeep * 0.7, smoothstep(reachOut * 0.75, reachOut, side) * 0.6);
+  emit(col, max(body * 0.93, bub));
+}
+/** Acid: a splash of glossy green that spreads, bubbles and hisses; lasting, a bubbling pool; a spray from a cone or line; a dripping wall. */
+void oldMain() {
+  if (uKind == 2 || uKind == 3) { acidJet(); return; }
+  if (uKind == 4) { acidWall(); return; }
+  setup();
+  float rch = reach(8.0);
+  vec2 q = sq(PX) * 0.7;
+  float n = fbm(vec3(q, S + TIME * (LAST ? 0.25 : 0.6)));
+  float n2 = fbm3(vec3(q * 2.2, S + 4.0 + TIME * 0.4));
+  // the liquid: blobby, thicker towards its heart, flung out in droplets at its front
+  float lq = n + 0.55 * smoothstep(0.0, 0.5, DEPTH) - 0.15 + (LAST ? 0.15 : 0.0);
+  float body = smoothstep(0.02, 0.08, lq) * shape(0.05, 0.08 * n) * front(rch * (1.0 + 0.2 * n2), 0.05);
+  // gloss: light from the top left catching its ripples
+  float e = 0.04;
+  float nx = fbm(vec3(q + vec2(e, 0.0), S + TIME * (LAST ? 0.25 : 0.6))) - n;
+  float ny = fbm(vec3(q + vec2(0.0, e), S + TIME * (LAST ? 0.25 : 0.6))) - n;
+  float gloss = pow(clamp(0.5 + (nx - ny) * 18.0, 0.0, 1.0), 6.0);
+  vec3 col = mix(uDeep, uCore, smoothstep(0.02, 0.35, lq));
+  col = mix(col, uEdge, smoothstep(0.3, 0.9, n2 + 0.3 * lq) * 0.6);
+  col = mix(col, uDeep * 0.7, smoothstep(0.12, 0.02, lq) * 0.8);
+  col = mix(col, vec3(1.0), gloss * 0.7);
+  float a = body * (0.75 + 0.25 * n2);
+  // bubbles: rings that swell and pop
+  vec3 c = cells(sq(PX) * 2.2 + S);
+  float ph = fract(TIME * 0.7 + c.z * 7.0);
+  float br = 0.08 + 0.3 * ph;
+  float bub = smoothstep(0.05, 0.0, abs(c.x - br)) * (1.0 - ph) * step(0.45, c.z) * body * smoothstep(0.0, 0.12, c.y - c.x);   // (faded at its patch's edge: no ring cut straight)
+  col = mix(col, mix(uEdge, vec3(1.0), 0.6), bub); a = max(a, bub);
+  // fumes
+  float fm = fbm3(vec3(sq(PX) * 0.4 - vec2(0.0, TIME * 0.2), TIME * 0.3 + S)) * 0.5 + 0.5;
+  float fa = shape(0.2, 0.0) * fm * 0.25 * (LAST ? 1.0 : smoothstep(0.2, 0.6, T));
+  col = mix(col, mix(uCore, vec3(0.9), 0.5), fa * (1.0 - a)); a = max(a, fa);
+  a *= life(0.04, 0.7) * aura(0.3);
+  emit(col, a);
+}
+
+vec3 vramp(float h) { return ramp5(h, vec3(0.05, 0.08, 0.02), mix(uEdge, vec3(1.0, 1.0, 0.85), 0.6)); }
+/** Acid, on the shared volume: a splash of bubbling acid, glossy and churning, droplets flung out and sizzling; fumes rising off it; lasting, a seething pool, bubbles swelling and popping. */
+void main() {
+  setup();
+  vTurb = 0.38; vWarp = 0.7; vSharp = 1.0; vSpeed = LAST ? 0.35 : 0.7; vCooled = 0.7; vCoolAt = 1.0; vLastHeat = 0.7; vFlicker = 0.0; vFlash = 0.3; vRing = 0.3; vRag = 0.16;
+  vSmokeCol = mix(uDeep, vec3(0.5, 0.55, 0.4), 0.5); vSmoke = 0.35; vLight = 0.2; vRise = 0.03;
+  Vol v = volume();
+  // liquid: its edge crisp, its body one glossy pool (deeper colour where it's deeper), not billows
+  float liq = smoothstep(0.18, 0.32, v.a);
+  float deep = smoothstep(0.1, 0.9, v.heat);
+  vec3 col = mix(mix(uDeep, uCore, 0.35), mix(uCore, uEdge, 0.35), deep);
+  float a = max(liq * 0.88, v.a * (1.0 - liq) * 0.6); vec3 light = v.light * 0.5;
+  // its rim: a darker meniscus, a bright line just inside it
+  float rim = smoothstep(0.18, 0.3, v.a) * smoothstep(0.55, 0.3, v.a);
+  col = mix(col, uDeep * 0.6, rim * 0.6);
+  // gloss: the surface catching the light, its ripples moving
+  float e = 0.05; vec2 q = (uKind == 4 ? wallUV() : sq(PX)) * 1.1;
+  float h0 = fbm3(vec3(q, TIME * 0.5 + S)) + v.n * 0.4, hx = fbm3(vec3(q + vec2(e, 0.0), TIME * 0.5 + S)) + v.n * 0.4, hy = fbm3(vec3(q + vec2(0.0, e), TIME * 0.5 + S)) + v.n * 0.4;
+  vec3 nrm = normalize(vec3((h0 - hx) / e, (h0 - hy) / e, 1.6));
+  vec3 rf = reflect(vec3(0.0, 0.0, -1.0), nrm);
+  float spec = pow(max(dot(rf, normalize(vec3(-0.4, 0.5, 0.75))), 0.0), 40.0) + 0.35 * pow(max(dot(rf, normalize(vec3(0.5, -0.3, 0.8))), 0.0), 12.0);
+  spec *= liq;
+  col = mix(col, vec3(1.0, 1.0, 0.92), clamp(spec, 0.0, 1.0) * 0.85); light += vec3(1.0) * spec * 0.35;
+  // bubbles swelling and popping
+  vec3 c = cells(q * 1.6 + S + floor(TIME * 0.0));
+  float ph = fract(TIME * (0.5 + hash1(c.z * 3.0)) + c.z * 9.0);
+  float br = 0.12 + 0.25 * ph;
+  float bub = smoothstep(0.03, 0.0, abs(c.x - br)) * step(ph, 0.85) * step(0.4, hash1(c.z * 5.0)) * smoothstep(0.3, 0.6, v.heat);
+  col = mix(col, mix(uEdge, vec3(1.0), 0.6), bub * 0.8); a = max(a, bub * 0.8 * v.body);
+  vSparks(col, a, light, LAST ? 2 : 0, LAST ? 16 : 40, mix(uEdge, vec3(1.0), 0.3), uDeep, LAST ? 0.6 : 1.1);
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var POISON = VOL + `
+#define GLOWING 0.0
+/** Poison (and mist): a billowing cloud of round, lumpy puffs, lit from above, rolling out and churning. */
+void oldMain() {
+  setup();
+  float rch = LAST ? 1.2 : reach(4.5) * 1.1;
+  vec2 drift = vec2(TIME * 0.06, TIME * 0.03);
+  if (uKind == 2 || uKind == 3) drift = vec2(-TIME * (LAST ? 0.4 : 1.4), 0.0);
+  vec2 q = (uKind == 4 ? wallUV() : sq(PX)) * 0.55 + drift;
+  if (uKind == 2 || uKind == 3) q = jet() * vec2(0.5, 0.8) + drift;
+  // puffs: round lumps of different sizes, each bulging up in the middle
+  vec3 c1 = cells(q + S);
+  vec3 c2 = cells(q * 2.1 + S + 3.0);
+  vec3 c3 = cells(q * 4.3 + S + 6.0);
+  float puff = smoothstep(1.0, 0.0, c1.x) * 0.5 + smoothstep(0.9, 0.0, c2.x) * 0.3 + smoothstep(0.8, 0.0, c3.x) * 0.2;
+  float n = fbm(vec3(q * 0.8, TIME * 0.15 + S)) * 0.5 + 0.5;
+  float dens = clamp(puff * 1.25 + 0.35 * n - 0.15 + 0.3 * DEPTH, 0.0, 1.0);
+  // its edge: scalloped by the puffs
+  float m = smoothstep(-0.06, 0.12, SD + 0.22 * (puff - 0.5) + 0.08 * (n - 0.5)) * smoothstep(rch + 0.05, rch - 0.15, G + 0.12 * (1.0 - puff));
+  if (uKind == 4) { float hw = wallHalf(); float rOut = hw * (1.2 + 1.6 * puff); m = smoothstep(rOut, rOut * 0.65, abs(wallUV().y)); dens = clamp(dens + 0.2, 0.0, 1.0); }
+  // lit from the top: each puff light on top, shadowed underneath
+  vec3 u1 = cells(q + S + vec2(0.0, -0.18));
+  float top = clamp((c1.x - u1.x) * 2.5 + 0.5, 0.0, 1.0);
+  float lit = clamp(0.35 + 0.75 * top * smoothstep(0.9, 0.2, c1.x) + 0.25 * n, 0.0, 1.0);
+  vec3 sick = mix(uCore, vec3(dot(uCore, vec3(0.33))), 0.35);
+  vec3 col = mix(uDeep, sick, smoothstep(0.1, 0.8, dens));
+  col = mix(col, mix(uEdge, vec3(0.9, 0.95, 0.75), 0.3), lit * 0.4);
+  col *= 0.8 + 0.3 * lit;
+  // a fine grain through it, like JB2A's
+  float grain = noise(vec3(sq(PX) * 6.0, TIME * 0.8 + S)) * 0.5 + 0.5;
+  col *= 0.92 + 0.16 * grain;
+  float a = m * (0.3 + 0.5 * dens);
+  a *= life(0.08, 0.6) * aura(0.35);
+  // a burst of mist (Misty Step): it swirls and glows as it goes
+  vec3 light = vec3(0.0);
+  if (!LAST && uKind != 2 && uKind != 3 && uKind != 4) {
+    float sw = fbm3(vec3(vec2(cos(atan(REL.y, REL.x) + TIME * 2.0), sin(atan(REL.y, REL.x) + TIME * 2.0)) * 1.5 + R * 2.0, TIME + S)) * 0.5 + 0.5;
+    light = mix(uCore, uEdge, sw) * smoothstep(0.45, 0.9, dens * sw + 0.2) * m * (1.0 - smoothstep(0.3, 0.9, T)) * GLOWING;
+  }
+  emit2(col, a, light);
+}
+
+vec3 vramp(float h) { return ramp5(h, uDeep * 0.35, mix(uEdge, vec3(1.0), 0.25)); }
+/** Poison, on the shared volume: great soft billows of choking gas, rolling and curling over each other, darker in their folds, spores drifting in it. */
+void main() {
+  setup();
+  bool jetK = uKind == 2 || uKind == 3;
+  vTurb = 0.4; vWarp = 3.2; vSpeed = jetK ? 1.3 : 0.55; vSharp = 1.7; vGrow = jetK ? 11.0 : 5.5; vDense = 0.5; vCooled = 0.6; vCoolAt = 1.0; vFlash = 0.1; vRing = 0.0; vRag = 0.55;
+  vLastHeat = 0.7; vFlicker = 0.0; vSmoke = 0.9; vSmokeCol = mix(uDeep, uCore, 0.3) * 0.7; vLight = 0.1; vRise = 0.06; vSoft = 0.3;
+  Vol v = volume();
+  // gas: wisps and curls, thin where it thins, never a solid lump
+  float wisp = smoothstep(0.15, 0.75, v.heat);
+  vec3 col = v.col; float a = v.a * (0.28 + 0.5 * wisp); vec3 light = v.light;
+  // spray (a cone or line): a fine mist of droplets streaming out
+  if (jetK) {
+    vec2 j = jet();
+    float streak = pow(max(noise(vec3(j.x * 0.9 - TIME * 7.0, j.y * 9.0, S)), 0.0), 2.0) * 2.5;
+    float fine = pow(max(noise(vec3(j.x * 2.5 - TIME * 10.0, j.y * 18.0, S + 3.0)), 0.0), 3.0) * 4.0;
+    float sprayOn = smoothstep(-0.1, 0.15, SD) * smoothstep(reach(6.0) * 1.05 + 0.05, reach(6.0) - 0.1, G) * (LAST ? 1.0 : 1.0 - smoothstep(0.55, 0.9, T));
+    float spray = clamp(streak + fine, 0.0, 1.0) * sprayOn;
+    col = mix(col, mix(uCore, uEdge, 0.6), spray * 0.8); a = max(a, spray * 0.55);
+  }
+  vSparks(col, a, light, jetK && !LAST ? 0 : 2, jetK ? 48 : 22, mix(uEdge, vec3(1.0), 0.4), uCore, jetK ? 0.35 : 0.45);
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var NECROTIC = VOL + `
+vec3 vramp(float h) { h = clamp(h, 0.0, 1.0); vec3 c = mix(vec3(0.015, 0.02, 0.015), mix(uEdge, uDeep, 0.5), smoothstep(0.05, 0.4, h)); c = mix(c, uCore * 0.85, smoothstep(0.45, 0.8, h)); return mix(c, mix(uCore, vec3(0.9, 1.0, 0.85), 0.5), smoothstep(0.85, 1.05, h)); }
+// wisps of life being drawn in: thin glowing streaks spiralling in to 'to' (squares, round it), 'n' of them round
+float drain(vec2 rel, float n, float speed, float twist) {
+  float r = length(rel), ang = atan(rel.y, rel.x);
+  float sp = ang + twist / (0.6 + r) + 3.14159265 / n;   // spiralling: the nearer the heart, the more they've turned (none along the middle)
+  float k = sp / 6.2831853 * n;
+  float idk = floor(k + 0.5), off = (k - idk) / n * 6.2831853 * r;
+  float id = mod(idk, n);                             // (the same streak either side of where the angle wraps round)
+  float h = hash1(id * 3.7 + S);
+  // each a broken streak, its pieces racing inwards
+  float run = fract(r * (0.8 + 0.5 * h) + TIME * speed * (0.8 + 0.4 * h) + h * 7.0);
+  // a bright head racing in, a long fading tail behind it
+  float piece = speed < 0.0 ? smoothstep(1.0, 0.97, run) * pow(run, 2.2) : smoothstep(0.0, 0.03, run) * pow(1.0 - run, 2.2);   // (flowing out: its head leads, outermost)
+  float w = 0.02 + 0.025 * r;
+  return smoothstep(w, 0.0, abs(off)) * piece;
+}
+/** Necrotic: the life drawn out of everything in it: a pall of black smoke settling over it, sickly wisps of life streaming in to its heart, a cold glow there; the ground greying as it withers. */
+void main() {
+  setup();
+  bool jetK = uKind == 2 || uKind == 3;
+  vTurb = 0.4; vWarp = 2.2; vSwirl = -1.6; vSpeed = LAST ? 0.5 : 0.8; vSharp = 2.2; vCooled = 0.3; vCoolAt = 0.95; vFlash = 0.0; vRing = 0.0; vRag = 0.4;
+  vSmoke = 1.6; vSmokeCol = vec3(0.03, 0.035, 0.03); vLight = 0.45; vLastHeat = 0.55; vFlicker = 0.1; vRise = -0.04; vHeatMul = 0.85;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a; vec3 light = v.light;
+  // the wisps of life, streaming in from its edge to its heart (a cone or line: back to where it starts)
+  vec2 rel = jetK ? jet() * vec2(1.0, 2.0) : REL / max(uUnit, 1.0);
+  float on = LAST ? 1.0 : smoothstep(0.15, 0.35, T) * (1.0 - smoothstep(0.75, 1.0, T));
+  // (not on a line: squeezed into it, they ran down its middle as a dashed line)
+  float wisp = uKind == 4 || uKind == 3 ? 0.0 : drain(rel, jetK ? 7.0 : 11.0, jetK ? -0.9 : 0.6, jetK ? 0.0 : 1.8) * on * shape(0.2, 0.0);
+  vec3 wc = mix(uCore, vec3(0.85, 1.0, 0.8), 0.35);
+  col = mix(col, wc, wisp * 0.9); a = max(a, wisp * 0.85); light += uCore * wisp * 0.7;
+  // the cold glow at its heart, as it feeds (round ones and where a cone or line starts)
+  float heart = uKind == 4 ? 0.0 : exp(-dot(rel, rel) / (jetK ? 0.15 : 0.5 + 0.02 * uFar / uUnit)) * on * (0.7 + 0.3 * sin(TIME * 5.0));
+  col = mix(col, wc, heart * 0.7); a = max(a, heart * 0.7); light += uCore * heart * 0.6;
+  // the ground withering: drained to grey under it
+  if (uKind != 4) { float wither = shape(0.1, 0.0) * 0.18 * (LAST ? 1.0 : smoothstep(0.3, 0.7, T) * (1.0 - smoothstep(0.85, 1.0, T))); col = mix(vec3(0.32, 0.33, 0.3), col, clamp(a * 1.4, 0.0, 1.0)); a = max(a, wither); }
+  vSparks(col, a, light, jetK ? (LAST ? 2 : 0) : 3, 34, wc, uCore, 0.45);
+  a *= aura(0.4);
+  emit2(col, a, light);
+}`;
+var ELDRITCH = VOL + `
+/** Necrotic: black tendrils writhing out from a sickly glowing heart, a haze of the colour round them, motes of death drifting; cones and lines reach with them, walls sprout them from both sides. */
+// the tendrils at this point: (how much it's in one, how near its edge); 'base' the point they grow from, 'way' (zero: all round)
+vec2 tendrils(vec2 base, float n, float len, float way, float spread) {
+  vec2 rel = (PX - base) / max(uUnit, 1.0);
+  float r = length(rel), ang = atan(rel.y, rel.x);
+  float best = 0.0, edge = 0.0;
+  float sect = floor((ang + 3.14159) / 6.2831853 * n);
+  for (int k = -1; k <= 1 + uZ; k++) {
+    float id = mod(sect + float(k), n);
+    float aim = way != 0.0 ? way + (hash1(id * 2.3 + S) - 0.5) * spread : (id + 0.5 + (hash1(id * 3.1 + S) - 0.5) * 0.5) / n * 6.2831853 - 3.14159;
+    float L = len * (0.6 + 0.4 * hash1(id * 7.7 + S));
+    float u = r / max(L, 0.01);
+    if (u > 1.0) continue;
+    float writhe = sin(r * 2.6 - TIME * (1.8 + hash1(id) * 1.4) + id * 2.0) * 0.32 * u + sin(r * 5.3 + TIME * 2.3 + id) * 0.09 * u;
+    float da = atan(sin(ang - aim - writhe / max(r, 0.3)), cos(ang - aim - writhe / max(r, 0.3)));
+    float across = abs(da) * r;
+    float width = (0.22 + 0.1 * hash1(id * 5.0 + S)) * pow(1.0 - u, 0.7) + 0.02;
+    float inT = smoothstep(width, width * 0.6, across);
+    if (inT > best) { best = inT; edge = smoothstep(width * 0.5, width, across); }
+  }
+  return vec2(best, edge);
+}
+void oldMain() {
+  setup();
+  float grow = LAST ? 1.0 : smoothstep(0.0, 0.3, T) * (1.0 - 0.3 * smoothstep(0.55, 0.95, T));
+  vec2 t = vec2(0.0);
+  float reachSq = uFar / max(uUnit, 1.0);
+  if (uKind == 2 || uKind == 3) {
+    t = tendrils(uOrigin, uKind == 2 ? 7.0 : 3.0, reachSq * grow * 1.05, 0.0001, uKind == 2 ? 0.8 : 0.08);
+  } else if (uKind == 4) {
+    // from points along the wall's line, out of either side
+    vec2 w = wallUV(); float cell = floor(w.x / 1.2);
+    float side = w.y > 0.0 ? 1.0 : -1.0;
+    vec2 lp = vec2(fract(w.x / 1.2) - 0.5, abs(w.y) / 1.2);
+    float r = length(lp) * 1.2, ang = atan(lp.y, lp.x);
+    float aim = 1.5708 + (hash1(cell * 3.3 + side + S) - 0.5) * 0.9;
+    float writhe = sin(r * 2.6 - TIME * 2.0 + cell) * 0.35 * r;
+    float across = abs(atan(sin(ang - aim - writhe), cos(ang - aim - writhe))) * r;
+    float L = wallHalf() * 2.0 + 0.8 * hash1(cell * 7.1 + side + S);
+    float u = r / L, width = 0.2 * pow(max(1.0 - u, 0.0), 0.7);
+    float band = smoothstep(wallHalf() + 0.05, wallHalf() - 0.05, abs(w.y));
+    t = vec2(max(band, step(u, 1.0) * smoothstep(width, width * 0.6, across)), smoothstep(width * 0.5, width, across) * (1.0 - band));
+  } else {
+    t = tendrils(uOrigin, uOn > 0.5 ? 8.0 : 14.0, reachSq * grow * (uOn > 0.5 ? 1.3 : 1.0), 0.0, 0.0);
+  }
+  float m = (uKind == 4 ? 1.0 : shape(0.3, 0.0));
+  float tend = t.x * m;
+  // its heart: a swirl of the colour, glowing (round ones), and a haze of it round the tendrils
+  vec2 p = REL / max(uFar, 1.0);
+  float sw = fbm3(vec3(vec2(cos(atan(p.y, p.x) + TIME * 0.8), sin(atan(p.y, p.x) + TIME * 0.8)) * 2.0 + length(p) * 3.0, TIME * 0.4 + S)) * 0.5 + 0.5;
+  float heart = (uKind == 0 || uKind == 1) ? smoothstep(0.32, 0.0, length(p)) * (0.6 + 0.4 * sw) * grow : 0.0;
+  float haze = t.y * tend * 0.0 + smoothstep(0.0, 0.6, tend) * (1.0 - tend) * 0.0;
+  float halo = (1.0 - t.x) * smoothstep(0.0, 1.0, tendrils(uOrigin + vec2(0.0), 14.0, reachSq * grow * 1.1, 0.0, 0.0).x) * 0.0;
+  vec3 col = mix(uDeep * 0.6, uDeep, t.y);
+  col = mix(col, uCore, t.y * 0.8);
+  float a = tend;
+  col = mix(col, mix(uCore, uEdge, 0.3), heart * (1.0 - tend * 0.5)); a = max(a, heart * 0.9);
+  // the glow of the colour round each tendril (drawn as added light), and motes of death drifting up
+  vec2 mo = motes(uUnit * 0.6, uUnit * 0.06, vec2(0.1, -0.9), LAST ? 2.5 : 1.2, 0.4);
+  float mote = mo.x * m * grow;
+  col = mix(col, uCore, mote * (1.0 - a)); a = max(a, mote * 0.8);
+  vec3 light = uCore * (t.y * tend * 0.7 + heart * 0.6 + mote * 0.4);
+  if (!LAST) a *= 1.0 - smoothstep(0.75, 1.0, T);
+  a *= aura(0.4);
+  emit2(col, a, light);
+}
+
+vec3 vramp(float h) { h = clamp(h, 0.0, 1.0); vec3 c = mix(vec3(0.02, 0.01, 0.03), uDeep * 0.5 + uCore * 0.1, smoothstep(0.05, 0.35, h)); c = mix(c, uCore, smoothstep(0.4, 0.75, h)); return mix(c, mix(uCore, vec3(1.0), 0.45), smoothstep(0.8, 1.05, h)); }
+/** Eldritch (Hunger and Arms of Hadar, Black Tentacles): a swirling burst of black smoke, the colour glowing in its folds, tendrils writhing out of it, motes drawn in. */
+void main() {
+  setup();
+  vTurb = 0.4; vWarp = 2.4; vSwirl = 2.2; vSpeed = LAST ? 0.6 : 1.0; vSharp = 2.0; vCooled = 0.35; vCoolAt = 0.95; vFlash = 0.6; vRing = 0.0;
+  vSmoke = 1.3; vSmokeCol = vec3(0.04, 0.03, 0.05); vLight = 0.5; vLastHeat = 0.6; vFlicker = 0.08; vRise = -0.03;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a; vec3 light = v.light;
+  // tendrils writhing out of it
+  float grow = LAST ? 1.0 : smoothstep(0.0, 0.3, T) * (1.0 - 0.3 * smoothstep(0.55, 0.95, T));
+  float reachSq = uFar / max(uUnit, 1.0);
+  vec2 t = vec2(0.0);
+  if (uKind == 2 || uKind == 3) t = tendrils(uOrigin, uKind == 2 ? 7.0 : 3.0, reachSq * grow * 1.05, 0.0001, uKind == 2 ? 0.8 : 0.08);
+  else if (uKind != 4) t = tendrils(uOrigin, uOn > 0.5 ? 8.0 : 12.0, reachSq * grow * (uOn > 0.5 ? 1.3 : 1.05), 0.0, 0.0);
+  float tend = t.x * (uKind == 4 ? 0.0 : shape(0.35, 0.0)) * (LAST ? 1.0 : 1.0 - smoothstep(0.75, 1.0, T));
+  vec3 tc = mix(vec3(0.03, 0.02, 0.04), uCore * 0.9, t.y * 0.8);
+  col = mix(col, tc, tend); a = max(a, tend); light += uCore * t.y * tend * 0.6;
+  vSparks(col, a, light, 3, 30, mix(uCore, vec3(1.0), 0.3), uCore, 0.5);
+  a *= aura(0.4);
+  emit2(col, a, light);
+}`;
+var RADIANT = VOL + `
+// a wall of light: a bright line down its middle, beams streaming out of either side, motes rising off it
+void radiantWall() {
+  setup();
+  vec2 w = wallUV(); float hw = wallHalf(), side = abs(w.y);
+  float breathe = 0.85 + 0.15 * sin(TIME * 1.6);
+  float core = exp(-pow(side / max(hw * 0.5, 0.05), 2.0)) * breathe;
+  float beams = smoothstep(0.45, 0.95, noise(vec3(w.x * 2.2, TIME * 0.35, S)) * 0.5 + 0.5) * exp(-side / max(hw * 2.2, 0.1));
+  float glow = exp(-side / max(hw * 1.2, 0.1));
+  vec2 mo = motes(uUnit * 0.5, uUnit * 0.045, vec2(0.0, 0.9), 2.4, 0.5);
+  float mote = mo.x * smoothstep(hw * 3.0, hw, side);
+  vec3 col = mix(uCore, mix(uEdge, vec3(1.0), 0.6), core);
+  float a = max(max(core * 0.85, glow * 0.25), max(beams * 0.35, mote * 0.8));
+  vec3 light = mix(uEdge, vec3(1.0), 0.5) * (core * 0.8 + mote * 0.6) + uCore * (beams * 0.6 + glow * 0.3);
+  emit2(col, a, light);
+}
+/** Radiant: a column of holy light seen from above: a starburst at its heart, soft rings of light, a bright rim, motes and spirits drifting; a beam along a line or cone. */
+void oldMain() {
+  if (uKind == 4) { radiantWall(); return; }
+  setup();
+  bool dir = uKind == 2 || uKind == 3;
+  float rch = reach(7.0);
+  float m = shape(0.06, 0.0) * front(rch, 0.06);
+  float t = LAST ? 1.0 : T;
+  float breathe = 0.85 + 0.15 * sin(TIME * 1.6);
+  vec2 j = jet();
+  // the heart: a star of light, long thin spikes and a soft core
+  vec2 hp = dir ? j : REL / uUnit;
+  float hr = length(hp);
+  float ang = atan(hp.y, hp.x);
+  float spikes = pow(abs(cos(ang * 2.0)), 60.0) * exp(-hr * 1.1) + pow(abs(cos(ang * 2.0 + 0.785)), 90.0) * exp(-hr * 1.8) * 0.7;
+  float core = exp(-hr * hr * 2.2);
+  float heart = (core + spikes) * (LAST ? breathe : 1.0 - smoothstep(0.4, 0.9, t));
+  // rings of light (round ones), or the beam (a line or cone): soft, slowly breathing
+  float rings = 0.0, beam = 0.0;
+  if (dir) {
+    float across = abs(j.y) / max(uKind == 2 ? 0.25 + G * 2.0 : uFar * 0.001 + 0.5, 0.1);
+    beam = exp(-across * across * 3.0) * smoothstep(-0.1, 0.2, SD) * (0.6 + 0.4 * noise(vec3(j.x * 0.8 - TIME * 3.0, 0.0, S)));
+  } else {
+    for (int k = 0; k < 3 + uZ; k++) { float fk = float(k); float at = 0.35 + 0.25 * fk + 0.03 * sin(TIME * (0.7 + fk * 0.3) + fk); rings += exp(-pow((R - at) / (0.03 + 0.015 * fk), 2.0)) * (0.5 - 0.1 * fk); }
+    rings *= breathe;
+  }
+  float rim = exp(-pow(SD / 0.035, 2.0)) * (dir ? 0.5 : 1.0);
+  // light filling it, finer rays turning slowly through it
+  float rays = dir ? 0.0 : smoothstep(0.55, 1.0, rayN(16.0, TIME * 0.05)) * 0.25;
+  float fill = m * (0.12 + 0.1 * exp(-R * R * 2.0) + rays);
+  // motes drifting up, and spirits gliding round (an aura)
+  vec2 mo = motes(uUnit * 0.5, uUnit * 0.045, vec2(0.0, 0.9), 2.4, 0.5);
+  float spirit = 0.0;
+  if (uSee > 0.5 || (LAST && !dir)) {
+    float sa = atan(REL.y, REL.x) - TIME * 0.5;
+    float band = exp(-pow((R - 0.62 - 0.12 * sin(sa * 3.0 + TIME)) / 0.05, 2.0));
+    spirit = band * smoothstep(0.6, 0.95, noise(vec3(sa * 2.0, TIME * 0.3, S))) * 0.9;
+  }
+  vec3 col = mix(uCore, uEdge, 0.4);
+  float a = fill;
+  a = max(a, m * (rings * 0.55 + beam * 0.5 + rim * 0.75 + mo.x * 0.8 + spirit * 0.7));
+  a = max(a, heart * 0.8 * shape(0.3, 0.0));
+  col = mix(col, mix(uEdge, vec3(1.0), 0.6), clamp(rings + rim + heart + spirit, 0.0, 1.0));
+  vec3 light = (mix(uEdge, vec3(1.0), 0.5) * (heart * 0.9 + rim * 0.5 + mo.x * 0.6 + spirit * 0.5) + uCore * (rings * 0.6 + beam * 0.8 + rays * m * 0.5)) * (LAST ? 1.0 : 1.0 - smoothstep(0.6, 1.0, t));
+  light *= max(m, heart);
+  if (!LAST) a *= 1.0 - smoothstep(0.7, 1.0, t);
+  a *= aura(0.4);
+  emit2(col, a, light);
+}
+
+vec3 vramp(float h) { return ramp5(h, mix(uDeep, uCore, 0.5) * 0.8, vec3(1.0)); }
+/** Radiant, on the shared volume: a soft blaze of holy light, rays streaming out of it, its heart white, motes rising; lasting, a column of light, its rays turning slowly. */
+void main() {
+  setup();
+  if (uKind == 4) { radiantWall(); return; }
+  vTurb = 0.3; vWarp = 1.0; vSpeed = 0.6; vSharp = 0.7; vCooled = 0.4; vCoolAt = 0.95; vFlash = 1.2; vRing = 1.2; vSmoke = 0.0; vLight = 0.9; vLastHeat = 0.85; vHeatMul = 0.85; vFlicker = 0.06; vSoft = 0.6; vRise = 0.0;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a * 0.85; vec3 light = v.light;
+  // rays of light out of it
+  float ry = (uKind == 2 || uKind == 3) ? pow(0.5 + 0.5 * sin(jet().y * 5.0 + noise(vec3(jet().y * 2.0, TIME * 0.5, S)) * 3.0), 6.0) * smoothstep(-0.1, 0.2, SD)
+           : rays(9.0, 16.0, 0.0) * (0.35 + 0.65 * smoothstep(0.3, 0.8, noise(vec3(atan(REL.y, REL.x) * 3.0, TIME * 0.7, S)) * 0.5 + 0.5)) * smoothstep(1.05, 0.15, R) * smoothstep(0.0, 0.25, R);
+  float on = (LAST ? 0.8 : smoothstep(0.0, 0.15, T) * (1.0 - smoothstep(0.6, 1.0, T))) * shape(0.2, 0.0);
+  ry *= on * (0.35 + 0.65 * v.body);
+  vec3 rc = mix(uEdge, vec3(1.0), 0.6);
+  col = mix(col, rc, ry * 0.4); a = max(a, ry * 0.3); light += rc * ry * 0.5;
+  vSparks(col, a, light, 2, 30, vec3(1.0), uEdge, 0.5);
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var FORCE = VOL + `
+// force through a cone, line or wall: a plane of hexagons, lit by the front sweeping out (each cell flaring as it
+// passes, then going out one by one); a wall, a barrier of them with bright edges and a sheen running along it
+void forceShape() {
+  setup();
+  bool wall = uKind == 4;
+  vec2 q = wall ? wallUV() : jet();
+  vec2 hx = hexes(q * (wall ? 1.8 : 1.3) + vec2(S));
+  float lines = smoothstep(0.07, 0.0, hx.x);
+  float front = LAST ? 9.0 : reach(5.0) * 1.05;
+  float d = wall ? 0.0 : G;
+  float passed = smoothstep(front + 0.03, front - 0.03, d);
+  float flare = wall ? 0.0 : exp(-pow((d - front) / 0.07, 2.0)) * (LAST ? 0.0 : 1.0);
+  float out1 = LAST ? 1.0 : 1.0 - smoothstep(0.45 + 0.4 * hx.y, 0.55 + 0.4 * hx.y, T);
+  float m = (wall ? smoothstep(wallHalf() * 1.05 + 0.03, wallHalf() * 1.05 - 0.03, abs(q.y)) : shape(0.03, 0.0)) * passed * out1;
+  float lit = 0.5 + 0.5 * sin(hx.y * 30.0 + TIME * 3.0 - d * 6.0);
+  float sheen = wall ? exp(-pow(fract(q.x * 0.12 - TIME * 0.25) - 0.5, 2.0) * 80.0) : 0.0;
+  float beam = uKind == 3 ? exp(-pow(q.y / 0.12, 2.0)) * (0.6 + 0.4 * sin(q.x * 3.0 - TIME * 10.0)) : 0.0;
+  float edge = wall ? smoothstep(0.05, 0.0, abs(abs(q.y) - wallHalf())) : exp(-pow(SD / 0.04, 2.0));
+  vec3 col = mix(uCore, uEdge, lit * 0.4);
+  float a = m * (0.06 + 0.08 * lit * lit);
+  col = mix(col, mix(uCore, uEdge, 0.6), lines); a = max(a, m * lines * (0.3 + 0.3 * lit));
+  col = mix(col, vec3(1.0), clamp(flare + sheen + beam, 0.0, 1.0) * 0.6); a = max(a, (flare * shape(0.1, 0.0) + (sheen + beam + edge * 0.7) * m));
+  vec3 light = mix(uEdge, vec3(1.0), 0.5) * (flare * shape(0.1, 0.0) * 0.8 + (sheen * 0.5 + beam * 0.7 + edge * 0.4 + lines * lit * 0.25) * m);
+  emit2(col, a, light);
+}
+/** Force: shimmering planes of hexagons, a shockwave as it lands, its edges bright like glass. */
+void oldMain() {
+  if (uKind == 2 || uKind == 3 || uKind == 4) { forceShape(); return; }
+  setup();
+  float rch = reach(10.0);
+  vec2 hx = hexes(sq(PX) * 1.4 + vec2(S));
+  float lit = 0.5 + 0.5 * sin(hx.y * 30.0 + TIME * 3.0 - R * 6.0);
+  float m = shape(0.03, 0.0) * front(rch, 0.04);
+  float lines = smoothstep(0.06, 0.0, hx.x);
+  vec3 col = mix(uCore, uEdge, lit * 0.5);
+  float a = m * (0.08 + 0.1 * lit * lit);
+  col = mix(col, mix(uCore, uEdge, 0.6), lines * (0.5 + 0.5 * lit)); a = max(a, m * lines * (0.35 + 0.3 * lit));
+  // its edge, like the edge of glass
+  float edge = exp(-pow(SD / 0.035, 2.0)) * (uKind == 3 ? 0.6 : 1.0);
+  col = mix(col, vec3(1.0), edge * 0.6); a = max(a, edge * 0.9 * front(rch, 0.04));
+  // the blow landing: a shockwave out
+  if (!LAST) {
+    float sw = exp(-pow((G - reach(6.0) * 1.05) / (0.03 + 0.05 * T), 2.0)) * (1.0 - smoothstep(0.1, 0.5, T)) * shape(0.1, 0.0);
+    col = mix(col, vec3(1.0), sw * 0.7); a = max(a, sw);
+  } else {
+    // a slow shimmer sweeping across it
+    float sweep = exp(-pow(fract(dot(sq(PX), vec2(0.07, 0.05)) - TIME * 0.18) - 0.5, 2.0) * 60.0) * m;
+    col = mix(col, vec3(1.0), sweep * 0.5); a = max(a, sweep * 0.5);
+  }
+  a *= life(0.02, 0.6) * aura(0.4);
+  emit(col, a);
+}
+
+vec3 vramp(float h) { return ramp5(h, uDeep * 0.4, vec3(1.0)); }
+/** Force, on the shared volume: a hammer of energy bursting out, a shockwave racing ahead, a shell of hexagons flashing where it strikes; lasting, a shimmering wall of hexagons. */
+void main() {
+  setup();
+  if (LAST || uKind == 4) { oldMain(); return; }
+  vTurb = 0.5; vWarp = 0.9; vSpeed = 1.4; vSharp = 1.6; vGrow = 16.0; vDense = 0.35; vCooled = 0.12; vCoolAt = 0.7; vRing = 2.0; vSmoke = 0.0; vLight = 0.7; vSoft = 0.5; vRag = 0.15;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a; vec3 light = v.light;
+  vec2 hx = hexes(sq(PX) * 1.6);
+  float edge = smoothstep(0.06, 0.0, hx.x);
+  float sweep = (uKind == 2 || uKind == 3) ? G : R;
+  float wave = exp(-pow((sweep - reach(6.0) * 1.02) / 0.12, 2.0)) * (1.0 - smoothstep(0.5, 0.9, T));
+  float br = smoothstep(0.49, 0.51, T);                 // when the shell shatters
+  float hexL = edge * (wave + 0.15 * v.body * (1.0 - smoothstep(0.3, 0.8, T))) * shape(0.1, 0.0) * (0.6 + 0.4 * hx.y) * (1.0 - br);
+  vec3 hc = mix(uEdge, vec3(1.0), 0.5);
+  col = mix(col, hc, clamp(hexL, 0.0, 1.0)); a = max(a, clamp(hexL, 0.0, 1.0) * 0.9); light += hc * hexL * 0.6;
+  // the shell of hexagons shattering: just before, cracks flash along every edge; then each hexagon breaks into three
+  // wedges, and every wedge flies out from the heart on its own, tumbling (its face catching the light as it turns),
+  // spreading apart from its neighbours, fading out
+  float crackFlash = smoothstep(0.42, 0.5, T) * (1.0 - smoothstep(0.5, 0.56, T));
+  col = mix(col, vec3(1.0), edge * crackFlash * shape(0.1, 0.0)); a = max(a, edge * crackFlash * shape(0.1, 0.0)); light += vec3(1.0) * edge * crackFlash * 0.6;
+  if (T > 0.5) {
+    const float SC = 1.6;                               // (hexagons a square across: as the shell drew them)
+    vec2 Q = (PX - uOrigin) / max(uUnit, 1.0) * SC;
+    float tt = (T - 0.5) / 0.5;
+    // where this point might have come from: back in along its way out, about as far as the shards have gone
+    float push = 1.0 + 1.1 * tt, ease0 = 1.0 - pow(1.0 - tt, 2.0);
+    vec2 g0 = (Q - (length(Q) > 0.01 ? normalize(Q) : vec2(0.0)) * ease0 * 1.0) / push;
+    vec2 hx0 = hexes(g0);
+    const vec2 kk = vec2(1.0, 1.7320508);
+    vec2 aa = mod(g0, kk) - kk * 0.5, bb = mod(g0 - kk * 0.5, kk) - kk * 0.5;
+    vec2 near = g0 - (dot(aa, aa) < dot(bb, bb) ? aa : bb);     // the centre of the hexagon it was in
+    float shard = 0.0, face = 0.0, rim = 0.0;
+    for (int n = 0; n < 19 + uZ; n++) {
+      // (it and the two rings of hexagons round it)
+      float fn = float(n);
+      vec2 off = n == 0 ? vec2(0.0) : n < 7 ? vec2(cos((fn - 1.0) * 1.0472), sin((fn - 1.0) * 1.0472)) : n < 13 ? 2.0 * vec2(cos((fn - 7.0) * 1.0472), sin((fn - 7.0) * 1.0472)) : 1.7320508 * vec2(cos((fn - 13.0) * 1.0472 + 0.5236), sin((fn - 13.0) * 1.0472 + 0.5236));
+      vec2 C = near + off;
+      // (snapped to the lattice, and named by whole numbers: the same hexagon for every point of it)
+      vec2 ij = vec2(floor(C.x * 2.0 + 0.5), floor(C.y / 0.8660254 + 0.5));
+      C = vec2(ij.x * 0.5, ij.y * 0.8660254);
+      float h = hash1(ij.x * 17.31 + ij.y * 91.73 + S);
+      // only hexagons that were in it
+      vec2 at = uOrigin + C / SC * uUnit;
+      if (field(at).a < 0.5) continue;
+      float tc = clamp((T - 0.5 - h * 0.06) / 0.5, 0.0, 1.0); if (tc <= 0.0) continue;
+      vec2 way = length(C) > 0.01 ? normalize(C) : vec2(1.0, 0.0);
+      for (int w = 0; w < 3 + uZ; w++) {
+        float fw = float(w);
+        float mid = (fw + 0.5) * 2.0944 + h * 6.2831853;          // its wedge's middle, an angle
+        vec2 wdir = vec2(cos(mid), sin(mid));
+        float hw = fract(h * 7.31 + fw * 0.37);
+        // flying: out from the heart (faster for the far ones), apart from its fellows, slowing; turning as it goes
+        float ease = 1.0 - pow(1.0 - tc, 2.0);
+        vec2 move = way * (length(C) * 1.1 * tc + (0.6 + 0.8 * hw) * ease) + wdir * 0.35 * ease;
+        float spin = (hw - 0.5) * 7.0 * ease;
+        vec2 l = Q - (C + move);
+        l = mat2(cos(-spin), -sin(-spin), sin(-spin), cos(-spin)) * l / (1.0 - 0.35 * tc);   // (shrinking as it goes)
+        // inside the hexagon, and inside this wedge (its sector), short of the cracks between them
+        vec2 la = abs(l);
+        float e = 0.5 - max(dot(la, normalize(kk)), la.x);
+        if (e < 0.0) continue;
+        float an = atan(l.y, l.x) - h * 6.2831853;
+        float sect = mod(an, 6.2831853) / 2.0944;
+        if (floor(sect) != fw) continue;
+        float fs = fract(sect);
+        float cut = min(fs, 1.0 - fs) * 2.0944 * length(l);       // how far from the cracks
+        float inS = smoothstep(0.0, 0.02, e) * smoothstep(0.0, 0.025, cut - 0.01) * (1.0 - tc * tc);
+        if (inS > shard) {
+          shard = inS;
+          face = 0.5 + 0.5 * cos(spin * 2.5 + h * 9.0 + fw);
+          rim = smoothstep(0.05, 0.0, min(e, cut)) * inS;
+        }
+      }
+    }
+    vec3 sc = mix(mix(uCore, uDeep, 0.3), mix(uEdge, vec3(1.0), 0.6), face);
+    col = mix(col, sc, shard * 0.85); a = max(a, shard * (0.3 + 0.4 * face));
+    col = mix(col, vec3(1.0), rim * 0.7); a = max(a, rim * 0.9);
+    light += mix(uEdge, vec3(1.0), 0.5) * (shard * face * face * 0.6 + rim * 0.5);
+  }
+  vSparks(col, a, light, 0, 20, vec3(1.0), uCore, 0.5);
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var PSYCHIC = VOL + `
+// a mind blast: waves of psychic force racing out from the source, each a bright crest over a dark trough, the air
+// between shivering with static; colours splitting at the crests
+void mindBlast() {
+  setup();
+  bool wall = uKind == 4;
+  float d = wall ? abs(wallUV().y) / max(wallHalf() * 3.0, 0.1) : G;
+  float speed = LAST ? 0.8 : 3.2;
+  float lane = wall ? wallUV().x : (uKind == 2 ? (ACROSS - 0.5) * 12.0 : jet().y * 2.0);
+  float wob = 0.03 * sin(lane * 2.0 + TIME * 3.0) + 0.02 * noise(vec3(lane * 1.5, TIME * 2.0, S));
+  float ph = (d + wob) * (wall ? 5.0 : 7.0) - TIME * speed;
+  float wave = sin(ph * 6.2831853);
+  float crest = smoothstep(0.55, 0.95, wave), trough = smoothstep(-0.4, -0.95, wave);
+  float rch = LAST ? 1.2 : reach(4.0) * 1.1;
+  float m = (wall ? smoothstep(1.0, 0.7, d) : smoothstep(-0.05, 0.15, SD + 0.1 * noise(vec3(lane, TIME, S)))) * smoothstep(rch + 0.05, rch - 0.1, d) * (1.0 - (LAST ? 0.0 : smoothstep(0.65, 1.0, T)));
+  float fade = 1.0 - 0.6 * d;
+  float stat = smoothstep(0.7, 0.95, noise(vec3(sq(PX) * 6.0, floor(TIME * 20.0) + S))) * 0.6;
+  vec3 col = mix(uDeep, uCore, 0.5);
+  col = mix(col, uDeep * 0.5, trough * 0.6);
+  col = mix(col, mix(uCore, uEdge, 0.6), crest);
+  // the colours splitting either side of each crest
+  float split = smoothstep(0.5, 0.95, sin((ph + 0.06) * 6.2831853)) - crest * 0.5;
+  col += vec3(-0.1, 0.25, 0.3) * max(split, 0.0) * 0.6;
+  float a = m * fade * (0.18 + 0.55 * crest + 0.25 * trough + stat * 0.3);
+  vec3 light = mix(uCore, uEdge, 0.5) * crest * m * fade * 0.7 + vec3(1.0) * stat * m * 0.25;
+  // the source: a flash where the mind lashes out
+  if (!wall) { float src = exp(-dot(jet(), jet()) / 0.3) * (LAST ? 0.5 + 0.5 * sin(TIME * 4.0) : 1.0 - smoothstep(0.0, 0.5, T)); light += mix(uEdge, vec3(1.0), 0.5) * src; a = max(a, src * 0.8); }
+  emit2(col, a, light);
+}
+/** Psychic: rippling, twisting bands of pink and violet that pulse inward and out; a shiver of sparks; a mind blast through cones, lines and walls. */
+void oldMain() {
+  if (uKind == 2 || uKind == 3 || uKind == 4) { mindBlast(); return; }
+  setup();
+  float rch = reach(7.0);
+  vec2 w = vec2(fbm3(vec3(sq(PX) * 0.4, TIME * 0.3 + S)), fbm3(vec3(sq(PX) * 0.4 + 9.0, TIME * 0.3 + S)));
+  float ang = atan(REL.y, REL.x);
+  float spiral = sin(ang * 3.0 + R * 14.0 - TIME * 4.0 + w.x * 4.0);
+  float bands = sin(G * 22.0 - TIME * 5.0 + w.y * 5.0);
+  float pat = 0.5 + 0.5 * (uKind == 0 || uKind == 1 ? mix(spiral, bands, 0.4) : bands);
+  float m = shape(0.06, 0.06 * w.x) * front(rch * (1.0 + 0.1 * w.y), 0.06);
+  vec3 col = mix(uCore, uEdge, smoothstep(0.3, 1.0, pat));
+  col = mix(col, uDeep, smoothstep(0.35, 0.0, pat) * 0.6);
+  float a = m * (0.3 + 0.55 * smoothstep(0.2, 0.9, pat));
+  // a pulse rushing in to the mind at its heart
+  float pin = exp(-pow((R - (1.0 - fract(TIME * 0.9))) / 0.05, 2.0)) * m;
+  col = mix(col, vec3(1.0, 0.9, 1.0), pin * 0.6); a = max(a, pin * 0.7);
+  vec2 mo = motes(uUnit * 0.45, uUnit * 0.05, vec2(0.0), 0.6, 0.35);
+  float k = mo.x * shape(0.1, 0.0);
+  col = mix(col, vec3(1.0), k); a = max(a, k);
+  a *= life(0.04, 0.6) * aura(0.3);
+  emit(col, a);
+}
+
+vec3 vramp(float h) { return ramp5(h, uDeep * 0.3, mix(uEdge, vec3(1.0), 0.6)); }
+/** Psychic, on the shared volume: a swirling vortex of mind-stuff spiralling out, waves of thought rippling ahead of it, flickering. */
+void main() {
+  setup();
+  if (uKind == 4) { oldMain(); return; }
+  vTurb = 0.45; vWarp = 2.8; vSwirl = 4.0; vSpeed = 1.1; vSharp = 1.7; vCooled = 0.3; vCoolAt = 0.9; vFlash = 0.8; vRing = 0.0; vSmoke = 0.5; vSmokeCol = uDeep * 0.5; vLight = 0.6; vLastHeat = 0.6; vFlicker = 0.2; vSoft = 0.4;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a; vec3 light = v.light;
+  // ripples of thought racing out
+  float at = (uKind == 2 || uKind == 3) ? G : R;
+  float rip = pow(0.5 + 0.5 * sin(at * 28.0 - TIME * (LAST ? 5.0 : 12.0) + v.n * 3.0), 10.0) * shape(0.2, 0.0);
+  rip *= LAST ? 0.45 : smoothstep(0.0, 0.1, T) * (1.0 - smoothstep(0.55, 0.95, T)) * smoothstep(reach(6.0) + 0.05, reach(6.0) - 0.2, at);
+  vec3 rc = mix(uEdge, vec3(1.0), 0.4);
+  col = mix(col, rc, rip * 0.7); a = max(a, rip * 0.6); light += rc * rip * 0.5;
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var HEALING = VOL + `
+vec3 vramp(float h) { h = clamp(h, 0.0, 1.0); return mix(mix(uCore, uEdge, 0.15), mix(uEdge, vec3(1.0, 1.0, 0.92), 0.6), smoothstep(0.2, 0.95, h)); }
+/** Healing: a warm glow welling up round its heart, soft and see-through in its middle; motes of light spiralling up round it, little stars of light winking; a gentle ring of it breathing out. */
+void main() {
+  setup();
+  vTurb = 0.32; vWarp = 1.2; vSpeed = 0.45; vSharp = 0.8; vGrow = 7.0; vDense = 0.9; vCooled = 0.55; vCoolAt = 1.0; vFlash = 0.9; vRing = 0.6;
+  vSmoke = 0.0; vLight = 0.8; vLastHeat = 0.55; vFlicker = 0.05; vSoft = 0.85; vRise = 0.12; vHeatMul = 0.85;
+  Vol v = volume();
+  vec3 col = v.col; float a = v.a * 0.5;
+  vec3 light = v.light;
+  // motes of light spiralling up round it
+  float on = LAST ? 1.0 : smoothstep(0.05, 0.2, T) * (1.0 - smoothstep(0.7, 1.0, T));
+  // (rising, each swaying a little its own way: nothing turns as a whole)
+  vec2 save = PX; PX = PX + vec2(sin(PX.y / uUnit * 2.0 + TIME * 1.3) * uUnit * 0.08, 0.0);
+  vec2 mo = motes(uUnit * 0.45, uUnit * 0.06, vec2(0.0, -0.9), LAST ? 2.2 : 1.1, 0.45);
+  PX = save;
+  float k = mo.x * shape(0.25, 0.0) * on;
+  // little four-pointed stars winking
+  vec2 cq = fract(PX / (uUnit * 0.9) + S) - 0.5; float ch = hash1(dot(floor(PX / (uUnit * 0.9) + S), vec2(3.1, 7.3)));
+  float wink = pow(max(sin(TIME * 2.0 + ch * 30.0), 0.0), 8.0) * step(0.7, ch);
+  float star = (smoothstep(0.03, 0.0, abs(cq.x)) * smoothstep(0.22, 0.0, abs(cq.y)) + smoothstep(0.03, 0.0, abs(cq.y)) * smoothstep(0.22, 0.0, abs(cq.x))) * wink * shape(0.2, 0.0) * on;
+  vec3 wc = mix(uEdge, vec3(1.0), 0.6);
+  col = mix(col, wc, clamp(k + star, 0.0, 1.0)); a = max(a, clamp(k + star, 0.0, 1.0));
+  light += wc * (k * 0.8 + star * 0.9);
+  // a gentle ring breathing out
+  float ring = exp(-pow((G - fract(TIME * (LAST ? 0.3 : 0.8)) * 1.02) / 0.04, 2.0)) * shape(0.15, 0.0) * on * 0.6;
+  col = mix(col, wc, ring); a = max(a, ring * 0.6); light += uEdge * ring * 0.4;
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var WARD = `
+/** Ward: a circle of protection drawn in light: rings and runes turning, the school's sigil at its heart, a shield of hexagons rippling; a band of runes along a line or wall, arcs of them sweeping out a cone. */
+void main() {
+  setup();
+  float rch = reach(8.0);
+  float m = shape(0.03, 0.0) * front(rch, 0.05);
+  float lw = 1.4 / max(uFar, 1.0);
+  float lines = 0.0;
+  if (uKind == 0 || uKind == 1) {
+    float rr = R;
+    lines = max(lines, smoothstep(lw * 2.0, 0.0, abs(rr - 0.92)) + smoothstep(lw * 1.5, 0.0, abs(rr - 0.7)));
+    lines = max(lines, sigilRing(0.81, 0.1, TIME * 0.012));
+    if (uSchool > -0.5) lines = max(lines, sigil(REL / max(uFar, 1.0) / 0.5, uSchool, 0.055));
+  } else if (uKind == 4) {
+    vec2 w = wallUV(); float hw = wallHalf();
+    lines = max(smoothstep(0.05, 0.0, abs(abs(w.y) - hw * 0.85)), sigilStrip(vec2(w.x * 1.2 - TIME * 0.3, w.y / max(hw * 1.4, 0.1))) * step(abs(w.y), hw * 0.75));
+  } else {
+    vec2 j = jet();
+    if (uKind == 3) lines = max(smoothstep(0.06, 0.0, abs(DEPTH - 0.08) * 2.0), sigilStrip(vec2(j.x * 1.2 - TIME * 0.6, j.y / 0.55)));
+    else { float arcs = fract(G * 4.0 - TIME * 0.6); lines = smoothstep(0.08, 0.0, abs(arcs - 0.5) - 0.02) * 0.6; lines = max(lines, sigilStrip(vec2((ACROSS - 0.5) * 24.0, (arcs - 0.5) * 1.6)) * step(abs(arcs - 0.5), 0.32)); }
+  }
+  lines *= m;
+  vec2 hx = hexes(sq(PX) * 1.1 + vec2(S));
+  float ripple = 0.5 + 0.5 * sin(R * 18.0 - TIME * 2.5);
+  float hexL = smoothstep(0.05, 0.0, hx.x) * (0.25 + 0.5 * ripple) * m;
+  float fill = m * (0.1 + 0.08 * ripple);
+  float edge = exp(-pow(SD / 0.035, 2.0)) * front(rch, 0.05);
+  vec3 col = mix(uDeep, uCore, 0.6);
+  float a = max(fill, hexL * 0.35);
+  col = mix(col, uCore, max(hexL, lines) * 0.8); a = max(a, lines * 0.9);
+  col = mix(col, uEdge, edge * 0.6); a = max(a, edge * 0.7);
+  vec3 light = mix(uCore, uEdge, 0.5) * (lines * 0.8 + edge * 0.5 + hexL * 0.25);
+  if (!LAST) { float fl = exp(-R * R * 6.0) * (1.0 - smoothstep(0.0, 0.3, T)); light += vec3(1.0) * fl; a = max(a, fl * 0.6 * shape(0.3, 0.0)); a *= 1.0 - smoothstep(0.65, 1.0, T); }
+  a *= aura(0.5);
+  emit2(col, a, light);
+}`;
+var ARCANE = `
+/** Arcane: a magic circle of light: rings, circles orbiting inside, the eight schools' sigils round it and its own at its heart, sparkles; a stream of arcane light along a line, a cone, a wall. */
+void main() {
+  setup();
+  float rch = reach(8.0);
+  float m = shape(0.05, 0.0) * front(rch, 0.06);
+  float lw = 1.4 / max(uFar, 1.0);
+  float lines = 0.0;
+  float n = fbm3(vec3(sq(PX) * 0.5, TIME * 0.35 + S)) * 0.5 + 0.5;
+  if (uKind == 0 || uKind == 1) {
+    vec2 p = REL / max(uFar, 1.0);
+    lines = smoothstep(lw * 2.2, 0.0, abs(R - 0.92)) + smoothstep(lw * 1.4, 0.0, abs(R - 0.84));
+    // circles orbiting inside it, each at its own pace, as a spell being shaped
+    for (int k = 0; k < 4 + uZ; k++) {
+      float fk = float(k);
+      float a = TIME * (0.25 + 0.12 * fk) * (mod(fk, 2.0) < 0.5 ? 1.0 : -1.0) + fk * 1.7;
+      float orbit = 0.3 + 0.12 * fk, size = 0.2 - 0.03 * fk;
+      lines = max(lines, smoothstep(lw * 1.6, 0.0, ringD(p, vec2(cos(a), sin(a)) * orbit, size)));
+    }
+    lines = max(lines, smoothstep(lw * 1.5, 0.0, ringD(p, vec2(0.0), 0.62)));
+    lines = max(lines, sigilRing(0.73, 0.075, -TIME * 0.015));
+    if (uSchool > -0.5) lines = max(lines, sigil(p / 0.3, uSchool, 0.06));
+  } else if (uKind == 4) {
+    vec2 w = wallUV(); float hw = wallHalf();
+    lines = max(smoothstep(0.04, 0.0, abs(abs(w.y) - hw * 0.8)), sigilStrip(vec2(w.x * 1.2 + TIME * 0.4, w.y / max(hw * 1.3, 0.1))) * step(abs(w.y), hw * 0.7));
+  } else {
+    vec2 j = jet();
+    float stream = pow(1.0 - abs(noise(vec3(j.x * 0.4 - TIME * 3.0, j.y * 3.0, S))), 8.0);
+    lines = stream * 0.8;
+    if (uKind == 3) lines = max(lines, sigilStrip(vec2(j.x * 1.2 - TIME * 1.2, j.y / 0.55)) * 0.8);
+  }
+  lines = clamp(lines, 0.0, 1.0) * m;
+  vec3 col = mix(uDeep, uCore, 0.5 + 0.4 * n);
+  float a = m * (0.12 + 0.12 * n);
+  col = mix(col, uCore, lines * 0.8); a = max(a, lines * 0.9);
+  vec2 rp = vec2(cos(TIME * 0.4) * REL.x - sin(TIME * 0.4) * REL.y, sin(TIME * 0.4) * REL.x + cos(TIME * 0.4) * REL.y);
+  vec2 save = PX; PX = uOrigin + rp;
+  vec2 mo = motes(uUnit * 0.45, uUnit * 0.045, vec2(0.0), 1.2, 0.45);
+  PX = save;
+  float k = mo.x * m; col = mix(col, vec3(1.0), k); a = max(a, k);
+  vec3 light = mix(uCore, uEdge, 0.4) * (lines * 0.9 + n * m * 0.12) + vec3(1.0) * k * 0.7;
+  if (!LAST) { float fl = exp(-R * R * 6.0) * (1.0 - smoothstep(0.0, 0.3, T)); light += vec3(1.0) * fl; a = max(a, fl * 0.6 * shape(0.3, 0.0)); a *= 1.0 - smoothstep(0.65, 1.0, T); }
+  a *= aura(0.45);
+  emit2(col, a, light);
+}`;
+var DARK = `
+/** Darkness: a pall of black that rolls out and swallows the light, a faint sheen where it moves. */
+void main() {
+  setup();
+  float rch = reach(5.0);
+  vec2 q = sq(PX) * 0.35 + vec2(TIME * 0.04, -TIME * 0.03);
+  vec2 w = vec2(fbm3(vec3(q, TIME * 0.1 + S)), fbm3(vec3(q + 4.1, TIME * 0.1 + S)));
+  float d = fbm(vec3(q + w * 1.5, TIME * 0.08 + S)) * 0.5 + 0.5;
+  float m = shape(0.1, 0.15 * (d - 0.5)) * front(rch * (0.95 + 0.25 * d), 0.1);
+  if (uKind == 4) { float hw = wallHalf(); float rOut = hw * (1.1 + 1.4 * d); m = smoothstep(rOut, rOut * 0.6, abs(wallUV().y)); }
+  float dens = clamp(0.55 + 0.6 * d + 0.3 * DEPTH, 0.0, 1.0);
+  float sheen = smoothstep(0.55, 0.75, d) * (1.0 - smoothstep(0.75, 0.9, d));
+  vec3 col = mix(uDeep, uCore, sheen * 0.6);
+  float a = m * dens * 0.95;
+  // tendrils reaching at its edge
+  float ten = smoothstep(0.6, 0.85, ridge(vec3(sq(PX) * 0.9 + w, TIME * 0.2 + S))) * smoothstep(0.3, 0.0, SD) * smoothstep(-0.12, -0.02, SD) * front(rch, 0.1);
+  a = max(a, ten * 0.8);
+  a *= life(0.08, 0.65) * aura(0.4);
+  emit(col, a);
+}`;
+var WATER = `
+/** Water: a glossy surface catching the light, ripples and foam; a splash that bursts out in a crown of droplets; a rushing stream; a wall of churning water. */
+void main() {
+  setup();
+  bool dir = uKind == 2 || uKind == 3;
+  float rch = reach(6.0);
+  vec2 q = sq(PX);
+  vec2 flowV = dir ? vec2(TIME * (LAST ? 1.2 : 3.5), 0.0) : vec2(TIME * 0.12, TIME * 0.05);
+  if (uKind == 4) { vec2 w = wallUV(); q = vec2(w.x, w.y); flowV = vec2(TIME * 0.6, 0.0); }
+  // the surface: travelling waves of a few sizes and ways (their slopes worked out exactly: cheap, and smooth)
+  vec2 qq = q - flowV;
+  float warp = noise(vec3(qq * 0.35, TIME * 0.2 + S)) * 1.5;
+  float h1 = 0.0, h2 = 0.0; vec2 grad = vec2(0.0);
+  for (int k = 0; k < 5 + uZ; k++) {
+    float fk = float(k);
+    float a = fk * 2.39996 + S;
+    vec2 dv = vec2(cos(a), sin(a));
+    float fr = 1.1 + fk * 0.75, amp = 0.5 / (1.0 + fk * 0.9);
+    float ph = dot(qq, dv) * fr + TIME * (0.9 + fk * 0.35) + warp * (1.0 + fk * 0.3);
+    h1 += sin(ph) * amp; grad += dv * cos(ph) * amp * fr;
+  }
+  h2 = h1 * 0.5;
+  vec3 nrm = normalize(vec3(-grad * 0.9, 1.0));
+  float spec = pow(max(dot(nrm, normalize(vec3(-0.4, 0.5, 0.75))), 0.0), 40.0);
+  float glint = pow(max(dot(nrm, normalize(vec3(0.3, -0.2, 0.93))), 0.0), 120.0);
+  // light dancing on the bottom: fine bright threads
+  float c1 = abs(sin((q.x + h1 * 0.8) * 2.3 + TIME * 0.8) + sin((q.y + h2 * 0.8) * 2.1 - TIME * 0.6) * 0.8);
+  float caustic = smoothstep(0.12, 0.0, c1) * 0.35;
+  // rings spreading where drops fall
+  vec3 rc = cells(q * 0.7 + S);
+  float rph = fract(TIME * 0.35 + rc.z * 5.0);
+  float ripple = smoothstep(0.04, 0.0, abs(rc.x - rph * 0.6)) * (1.0 - rph) * step(0.5, rc.z) * smoothstep(0.0, 0.15, rc.y - rc.x);
+  caustic = max(caustic, ripple * 0.6);
+  float hw = uKind == 4 ? wallHalf() : 0.0;
+  float edgeN = noise(vec3(q * 1.3, TIME * 0.6 + S)) * 0.7;
+  float m = uKind == 4 ? smoothstep(hw * (1.4 + 0.5 * edgeN), hw * (1.0 + 0.3 * edgeN), abs(wallUV().y)) : shape(0.04, 0.05 * edgeN) * front(rch * (1.0 + 0.06 * edgeN), 0.05);
+  float deep = uKind == 4 ? 1.0 - abs(wallUV().y) / max(hw * 1.4, 0.01) : smoothstep(0.0, 0.5, DEPTH);
+  vec3 col = mix(mix(uCore, uEdge, 0.35), uDeep, deep * 0.7);
+  col = mix(col, mix(uEdge, vec3(1.0), 0.5), caustic * (1.0 - deep * 0.6));
+  col = mix(col, vec3(1.0), spec * 0.7);
+  float a = m * (0.55 + 0.3 * deep);
+  // foam round its edge (and on the crests of a stream)
+  float foamN = noise(vec3(q * 3.0, TIME * 0.9 + S + 6.0)) * 0.35 + noise(vec3(q * 6.5, TIME * 1.2 + S)) * 0.2 + 0.5;
+  float edgeBand = uKind == 4 ? smoothstep(hw * 0.6, hw * 1.3, abs(wallUV().y)) : exp(-pow(SD / 0.08, 2.0));
+  float foam = m * edgeBand * smoothstep(0.45, 0.7, foamN);
+  if (dir) foam = max(foam, m * smoothstep(0.62, 0.8, foamN + h1 * 0.5) * 0.8);
+  col = mix(col, vec3(1.0), foam * 0.9); a = max(a, foam);
+  vec3 light = vec3(1.0) * (spec * 0.35 + glint * 0.8) * m + mix(uEdge, vec3(1.0), 0.5) * caustic * m * 0.15;
+  // a splash (instant, round): a crown of droplets bursting out, a ring of foam, the water slapping down
+  if (!LAST && !dir && uKind != 4) {
+    float crown = reach(9.0) * 1.05;
+    float ringF = exp(-pow((R - crown) / (0.03 + 0.04 * T), 2.0)) * (1.0 - smoothstep(0.3, 0.75, T));
+    vec2 save = PX; PX = uOrigin + REL / max(0.2, crown);
+    vec2 dr = motes(uUnit * 0.22, uUnit * 0.04, vec2(0.0), 0.6, 0.7);
+    PX = save;
+    float drops = dr.x * smoothstep(crown + 0.15, crown - 0.05, R) * smoothstep(crown - 0.35, crown - 0.05, R) * (1.0 - smoothstep(0.35, 0.8, T));
+    col = mix(col, vec3(1.0), max(ringF, drops)); a = max(a, max(ringF, drops) * shape(0.3, 0.0));
+    light += vec3(1.0) * (ringF * 0.3 + drops * 0.5);
+    a *= 1.0 - smoothstep(0.75, 1.0, T) * (1.0 - smoothstep(0.0, 0.4, DEPTH) * 0.0);
+  }
+  if (dir && !LAST) {
+    // the front of the rush, a white crest of spray
+    float crest = exp(-pow((G - rch) / 0.05, 2.0)) * shape(0.2, 0.0) * (1.0 - smoothstep(0.4, 0.8, T));
+    col = mix(col, vec3(1.0), crest); a = max(a, crest);
+    a *= 1.0 - smoothstep(0.8, 1.0, T);
+  }
+  a *= aura(0.35);
+  emit2(col, a, light);
+}`;
+var NATURE = `
+// plants: a leafy rosette in some cells of a grid 'gap' squares across, each sprouting when 'born' says (0..1 of its
+// growth), its leaves fanning open; (how much leaf, how lit, flower)
+vec3 plants(vec2 q, float gap, float born) {
+  vec2 g = q / gap, i = floor(g); vec3 best = vec3(0.0);
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 id = i + vec2(float(x), float(y));
+    float h = hash1(dot(id, vec2(17.1, 31.7)) + S);
+    if (h > 0.7) continue;
+    vec2 c = (id + 0.2 + 0.6 * vec2(hash1(h * 3.1), hash1(h * 5.7))) * gap;
+    float due = hash1(h * 9.9) * 0.3;
+    float g0 = clamp((born - due) / 0.45, 0.0, 1.0);
+    if (g0 <= 0.0) continue;
+    float sizeL = gap * (0.32 + 0.2 * hash1(h * 4.4)) * (1.0 - pow(1.0 - g0, 3.0));
+    vec2 rel = q - c; float r = length(rel); if (r > sizeL * 1.05) continue;
+    float lobes = 5.0 + floor(hash1(h * 6.6) * 3.0);
+    float sway = sin(TIME * 1.1 + h * 20.0) * 0.06;
+    float ang = atan(rel.y, rel.x) + h * 6.28 + sway;
+    float sect = floor(ang / 6.2831853 * lobes + 0.5);
+    float aim = sect / lobes * 6.2831853;
+    float da = atan(sin(ang - aim), cos(ang - aim));
+    float u = r / sizeL;
+    float halfW = 0.55 / lobes * 6.2831853 * 0.5 * sin(3.14159 * clamp(u, 0.0, 1.0)) * 1.1;
+    float inL = smoothstep(halfW, halfW * 0.7, abs(da)) * step(u, 1.0);
+    float rib = smoothstep(0.12, 0.0, abs(da) / max(halfW, 0.01)) * 0.5;
+    float lit = 0.6 + 0.4 * sin(aim + 0.8) - rib;
+    if (inL > best.x) best = vec3(inL, lit, 0.0);
+  }
+  return best;
+}
+// brambles: arching canes in a grid 'gap' squares across, each a bent bow of woody stem with sharp thorns along its
+// outer side, growing out along itself as 'born' lets it; (cane, thorn, how lit)
+vec3 brambles(vec2 q, float gap, float born) {
+  vec2 g = q / gap, i = floor(g); vec3 best = vec3(0.0);
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 id = i + vec2(float(x), float(y));
+    for (int k = 0; k < 2 + uZ; k++) {
+      float h = hash1(dot(id, vec2(13.7, 7.9)) + float(k) * 31.0 + S);
+      vec2 c = (id + vec2(hash1(h * 2.3), hash1(h * 5.1))) * gap;
+      float R = gap * (0.55 + 0.6 * hash1(h * 7.7));
+      float a0 = hash1(h * 9.3) * 6.2831853, span = 1.6 + 1.6 * hash1(h * 4.1);
+      float due = hash1(h * 3.3) * 0.35;
+      float grown = clamp((born - due) / 0.5, 0.0, 1.0); if (grown <= 0.0) continue;
+      vec2 rel = q - c; float r = length(rel);
+      float an = mod(atan(rel.y, rel.x) - a0 + 6.2831853, 6.2831853);
+      if (an > span * grown) continue;
+      float w = gap * 0.045 * (1.0 - 0.5 * an / span);
+      float d = r - R * (1.0 + 0.14 * sin(an * 2.3 + h * 9.0) + 0.05 * sin(an * 7.1 + h * 3.0));
+      float cane = smoothstep(w, w * 0.5, abs(d));
+      // thorns: every so far along its outer side, a hooked spike pointing out (and on along it)
+      float step_ = gap * 0.22, along = an * R;
+      float u = mod(along + hash1(h) * step_, step_) - step_ * 0.5;
+      float tl = gap * 0.15, tw = gap * 0.035;
+      float hh = d - w * 0.6;
+      float hook = u + hh * 0.5;                                  // (leaning along the cane)
+      float thorn = step(0.0, hh) * smoothstep(0.004, 0.0, abs(hook) - tw * max(1.0 - hh / tl, 0.0)) * step(hh, tl);
+      float lit = 0.5 + 0.5 * clamp(-d / max(w, 0.001), -1.0, 1.0);
+      if (max(cane, thorn) > max(best.x, best.y)) best = vec3(cane, thorn, lit);
+    }
+  }
+  return best;
+}
+// grass: blades in a grid 'gap' squares across, each from its root out its own way, swaying, as long as 'born' lets it
+// (how much blade, how far up it this point is)
+vec2 grass(vec2 q, float gap, float born, float salt) {
+  vec2 g = q / gap, i = floor(g); vec2 best = vec2(0.0);
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 id = i + vec2(float(x), float(y));
+    float h = hash1(dot(id, vec2(17.3, 41.9)) + S + salt);
+    vec2 root = (id + 0.15 + 0.7 * vec2(hash1(h * 2.1), hash1(h * 4.7))) * gap;
+    float due = hash1(h * 8.3) * 0.35;
+    float g0 = clamp((born - due) / 0.5, 0.0, 1.0); if (g0 <= 0.0) continue;
+    float ang = h * 6.2831853 + sin(TIME * 1.4 + root.x * 1.3 + root.y) * 0.18;
+    vec2 dv = vec2(cos(ang), sin(ang));
+    float len = gap * (1.2 + 1.3 * hash1(h * 5.5)) * (1.0 - pow(1.0 - g0, 2.0));
+    vec2 rel = q - root; float u = clamp(dot(rel, dv) / max(len, 0.001), 0.0, 1.0);
+    // a slight curve, and tapering to a point
+    vec2 nrm = vec2(-dv.y, dv.x);
+    float bend = u * u * gap * 0.35 * (hash1(h * 9.1) - 0.5);
+    float d = length(rel - dv * u * len - nrm * bend);
+    float w = gap * 0.13 * (1.0 - u);
+    float on = smoothstep(w + 0.005, w * 0.5, d) * step(0.0, dot(rel, dv) + 0.01);
+    if (on > best.x) best = vec2(on, u);
+  }
+  return best;
+}
+// flowers: some cells of a grid 'gap' across hold one, opening as 'born' lets it: (petal, centre, which colour)
+vec3 flowers(vec2 q, float gap, float born, float share) {
+  vec2 g = q / gap, i = floor(g); vec3 best = vec3(0.0);
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 id = i + vec2(float(x), float(y));
+    float h = hash1(dot(id, vec2(23.7, 11.3)) + S + 7.0);
+    if (h > share) continue;
+    vec2 c = (id + 0.25 + 0.5 * vec2(hash1(h * 3.3), hash1(h * 6.1))) * gap;
+    float due = hash1(h * 4.4) * 0.3;
+    float g0 = clamp((born - due - 0.25) / 0.45, 0.0, 1.0); if (g0 <= 0.0) continue;
+    float size = gap * (0.22 + 0.12 * hash1(h * 7.7)) * smoothstep(0.0, 1.0, g0);
+    vec2 rel = q - c; float r = length(rel), ang = atan(rel.y, rel.x) + h * 6.28 + sin(TIME * 0.9 + h * 10.0) * 0.08;
+    float petals = 5.0 + floor(hash1(h * 2.2) * 2.0);
+    float edge = size * (0.55 + 0.45 * abs(cos(ang * petals * 0.5)));
+    float petal = smoothstep(edge, edge * 0.85, r);
+    float mid = smoothstep(size * 0.28, size * 0.2, r);
+    if (petal > best.x) best = vec3(petal, mid, hash1(h * 13.0));
+  }
+  return best;
+}
+/** Nature: things growing up out of the ground and spreading out from its heart: an overgrowth of grass, leafy plants, vines and flowers; or just vines, thorny brambles, a carpet of flowers, or long grass (its form). */
+void main() {
+  setup();
+  int mode = int(uMode + 0.5);
+  float grow = LAST ? smoothstep(0.0, 3.0, TIME) : reach(3.0);
+  vec2 q = uKind == 4 ? wallUV() : sq(PX);
+  float wob = fbm3(vec3(q * 0.6, S)) * 0.5 + 0.5;
+  // where it has reached, and how long ago (the nearer the heart, or the wall's line, the sooner)
+  float from = uKind == 4 ? abs(q.y) / max(wallHalf() * 3.0, 0.5) : G;
+  float born = grow * 1.35 - from * 0.9 + (wob - 0.5) * 0.15;
+  float m = uKind == 4 ? smoothstep(1.0, 0.6, from) : shape(0.06, 0.08 * (wob - 0.5));
+  float wGrass = mode == 4 ? 1.0 : mode == 3 ? 0.6 : mode == 0 ? 0.8 : mode == 1 ? 0.3 : 0.2;
+  float wVine = mode == 1 ? 1.0 : mode == 2 ? 1.0 : mode == 0 ? 0.8 : 0.0;
+  float wPlant = mode == 0 ? 1.0 : mode == 1 ? 0.5 : 0.0;
+  float wFlower = mode == 3 ? 0.75 : mode == 0 ? 0.18 : mode == 4 ? 0.04 : 0.0;
+  bool thorny = mode == 2;
+  // the ground under it: a wash of green (so it reads as difficult ground), mossy
+  float moss = smoothstep(-0.2, 0.3, born) * m;
+  vec3 col = mix(uDeep * 0.7, uCore * 0.8, wob);
+  float a = moss * (0.22 + 0.12 * wob);
+  vec3 light = vec3(0.0);
+  // grass: two layers of blades, the far darker
+  if (wGrass > 0.0) {
+    vec2 g1 = grass(q, mode == 4 ? 0.2 : 0.28, born, 0.0), g2 = grass(q + 1.7, mode == 4 ? 0.15 : 0.22, born - 0.1, 3.0);
+    float k2 = g2.x * m * wGrass, k1 = g1.x * m * wGrass;
+    col = mix(col, mix(uDeep, uCore, 0.5 + 0.5 * g2.y), k2 * 0.9); a = max(a, k2 * 0.85);
+    col = mix(col, mix(uCore, uEdge, g1.y * 0.8), k1); a = max(a, k1);
+  }
+  // vines (and brambles): ridges of noise warped so they twist and curl, round like stems
+  if (thorny) {
+    // brambles: woody canes arching every which way, sharp pale thorns along them, a shadow under each
+    vec3 b = brambles(q, 0.9, born) * m;
+    vec3 sh = brambles(q + vec2(-0.05, 0.06), 0.9, born) * m;
+    float shadow = max(sh.x, sh.y) * (1.0 - max(b.x, b.y));
+    col = mix(col, vec3(0.05, 0.05, 0.03), shadow * 0.6); a = max(a, shadow * 0.45);
+    vec3 wood = mix(vec3(0.16, 0.12, 0.07), mix(vec3(0.38, 0.3, 0.17), uCore * 0.7, 0.35), b.z);
+    col = mix(col, wood, b.x); a = max(a, b.x);
+    vec3 spike = mix(vec3(0.55, 0.48, 0.36), vec3(0.95, 0.9, 0.78), b.z);
+    col = mix(col, spike, b.y); a = max(a, b.y);
+  } else if (wVine > 0.0) {
+    vec2 w = vec2(fbm3(vec3(q * 0.35, S)), fbm3(vec3(q * 0.35 + 4.0, S)));
+    vec2 vq = q * (thorny ? 0.75 : 0.55) + w * 1.6;
+    float e = 0.02;
+    float n0 = noise(vec3(vq, S + 2.0)), nx = noise(vec3(vq + vec2(e, 0.0), S + 2.0)), ny = noise(vec3(vq + vec2(0.0, e), S + 2.0));
+    float d1 = abs(n0) / max(length(vec2(nx - n0, ny - n0)) / e, 0.2) / 0.55;
+    float W1 = thorny ? 0.09 : 0.11;
+    // each vine reaches out as it grows: shown where it has been born
+    float vb = smoothstep(0.0, 0.2, born - 0.1 * noise(vec3(vq * 2.0, S)));
+    float vine = smoothstep(W1, W1 * 0.7, d1) * m * vb * wVine;
+    float rnd = clamp(1.0 - d1 / W1, 0.0, 1.0);
+    vec3 vc = thorny ? mix(vec3(0.2, 0.15, 0.08), mix(uDeep, uCore, 0.4), rnd) : mix(uDeep * 0.8, uCore, rnd);
+    vc = mix(vc, uEdge, smoothstep(0.6, 1.0, rnd) * 0.4);
+    // a shadow beside it
+    col = mix(col, uDeep * 0.3, smoothstep(W1 * 1.9, W1, d1) * m * vb * wVine * 0.4 * (1.0 - vine));
+    a = max(a, smoothstep(W1 * 1.9, W1, d1) * m * vb * wVine * 0.3);
+    col = mix(col, vc, vine); a = max(a, vine);
+    // thorns along them (brambles: many, long; vines: a few) and leaves (vines)
+    float tn = noise(vec3(q * (thorny ? 7.0 : 9.0), S + 9.0));
+    float thorn = smoothstep(W1 * (thorny ? 2.4 : 1.6), W1, d1) * (1.0 - vine) * smoothstep(thorny ? 0.35 : 0.6, thorny ? 0.65 : 0.85, tn) * m * vb;
+    col = mix(col, thorny ? vec3(0.85, 0.8, 0.6) * 0.7 : uDeep * 0.5, thorn); a = max(a, thorn);
+    if (!thorny) {
+      vec3 lc = cells(q * 2.6 + S);
+      float near = smoothstep(W1 * 3.5, W1 * 1.3, d1) * (1.0 - vine);
+      float leaf = smoothstep(0.38, 0.22, length((fract(q * 2.6 + S) - 0.5 - (vec2(hash1(lc.z * 9.0), hash1(lc.z * 7.0)) - 0.5) * 0.4) * vec2(1.0, 2.2))) * step(0.45, lc.z) * near * m * smoothstep(0.1, 0.4, born);
+      col = mix(col, mix(uCore, uEdge, 0.3 + 0.5 * lc.z), leaf); a = max(a, leaf);
+    }
+  }
+  // leafy plants
+  if (wPlant > 0.0) {
+    vec3 pl = plants(q, 1.1, born) * m;
+    col = mix(col, mix(uDeep, mix(uCore, uEdge, 0.4), pl.y), pl.x); a = max(a, pl.x);
+  }
+  // flowers opening
+  if (wFlower > 0.0) {
+    vec3 fl = flowers(q, mode == 3 ? 0.55 : 0.8, born, wFlower) * m;
+    vec3 pc = mix(uEdge, mix(vec3(1.0, 0.95, 0.98), uEdge, 0.4), step(0.5, fl.z));
+    pc = mix(pc, vec3(1.0, 0.85, 0.35), step(0.85, fl.z));
+    col = mix(col, pc, fl.x); a = max(a, fl.x);
+    col = mix(col, vec3(1.0, 0.85, 0.3), fl.y); a = max(a, fl.y);
+    light += pc * fl.x * 0.08;
+  }
+  // a stir of seeds and pollen (lasting)
+  vec2 mo = motes(uUnit * 0.6, uUnit * 0.035, vec2(0.15, -0.2), 3.0, LAST ? 0.25 : 0.0);
+  col = mix(col, mix(uEdge, vec3(1.0), 0.6), mo.x * m * 0.7); a = max(a, mo.x * m * 0.6);
+  if (!LAST) a *= 1.0 - smoothstep(0.85, 1.0, T);
+  a *= aura(0.45);
+  emit2(col, a, light);
+}`;
+var EARTH = `
+/** Earth: the ground broken into raised slabs, lit from above, dark cracks between; a quake that splits the ground out from its heart, rubble and dust thrown up; a wall of stone blocks. */
+void main() {
+  setup();
+  vec2 q = uKind == 4 ? wallUV() : sq(PX);
+  float rch = reach(5.5);
+  vec3 light3 = normalize(vec3(-0.5, 0.6, 0.65));
+  vec3 col; float a;
+  if (uKind == 4) {
+    // a wall of stone: courses of blocks along it, mortar between, each block lit on its top-left edge
+    float hw = wallHalf();
+    float rowH = max(hw * 0.7, 0.25);
+    float row = floor((q.y + hw * 2.0) / rowH);
+    vec2 b = vec2(q.x * 1.4 + row * 0.5 * 1.0, (q.y + hw * 2.0) / rowH);
+    vec2 f = fract(b), id = floor(b);
+    float edge = min(min(f.x, 1.0 - f.x) * 0.7, min(f.y, 1.0 - f.y));
+    float tone = 0.75 + 0.25 * hash1(dot(id, vec2(7.1, 3.3)) + S);
+    float lit = smoothstep(0.0, 0.12, f.y) * 0.15 - smoothstep(0.88, 1.0, f.y) * 0.25 + smoothstep(0.0, 0.1, f.x) * 0.1;
+    float jagged = hw * (1.0 + 0.25 * abs(jag3(q.x * 3.0 + (q.y > 0.0 ? 0.0 : 9.0))));
+    float body = smoothstep(jagged + 0.04, jagged - 0.04, abs(q.y));
+    col = mix(uDeep, uCore, tone + lit);
+    col = mix(col, uDeep * 0.5, smoothstep(0.07, 0.02, edge));
+    col *= 0.9 + 0.2 * (fbm3(vec3(q * 3.0, S)) * 0.5 + 0.5);
+    emit(col, body);
+    return;
+  }
+  // slabs: each tilted a little its own way, lit from the top left
+  vec3 c = cells(q * 0.85 + S);
+  float gap = c.y - c.x;
+  vec2 tilt = (vec2(hash1(c.z * 13.0), hash1(c.z * 29.0)) - 0.5) * 0.9;
+  float lift = LAST ? 1.0 : smoothstep(0.0, 0.25, T) * (1.0 - 0.6 * smoothstep(0.4, 0.9, T));
+  float shade = clamp(0.62 + dot(normalize(vec3(tilt * lift, 1.0)), light3) * 0.45, 0.0, 1.2);
+  float bevel = smoothstep(0.02, 0.12, gap);
+  float crack = 1.0 - smoothstep(0.015, 0.06, gap);
+  float grain = fbm3(vec3(q * 2.5, S + 3.0)) * 0.5 + 0.5;
+  // the quake: fissures splitting out from its heart (instant), the ground broken where it has reached
+  float fiss = 0.0, branch = 0.0, glowC = 0.0;
+  {
+    float spread = LAST ? smoothstep(0.0, 2.5, TIME) * 1.05 : rch;
+    // main cracks: jagged lines out from the heart, thinning as they go; branches splitting off further out
+    vec2 cp = uKind == 3 ? vec2(G * 4.0, (ACROSS - 0.5) * 3.0) : REL / max(uUnit, 1.0);
+    float cr = uKind == 3 ? G * uFar / uUnit : length(cp);
+    float ca = uKind == 3 ? (ACROSS - 0.5) * 3.0 : atan(cp.y, cp.x);
+    for (int set = 0; set < 2 + uZ; set++) {
+      float n = set == 0 ? 7.0 : 15.0, start = set == 0 ? 0.0 : 0.35;
+      float sect = floor((ca + 3.14159) / 6.2831853 * n);
+      for (int k = -1; k <= 1 + uZ; k++) {
+        float id = mod(sect + float(k), n) + float(set) * 40.0;
+        float aim = (mod(sect + float(k), n) + 0.5 + (hash1(id * 3.7 + S) - 0.5) * 0.8) / n * 6.2831853 - 3.14159;
+        float bend = (noise(vec3(cr * 1.6, id, S)) + 0.4 * noise(vec3(cr * 5.0, id + 9.0, S))) * 0.9 / max(cr, 0.4);
+        float off = abs(atan(sin(ca - aim - bend), cos(ca - aim - bend))) * cr;
+        float len = (0.55 + 0.45 * hash1(id * 1.3 + S)) * uFar / uUnit;
+        float u = cr / max(len, 0.01);
+        float wdt = 0.09 * (1.0 - u) * (set == 0 ? 1.0 : 0.6) + 0.015;
+        float on = smoothstep(wdt, wdt * 0.4, off) * step(u, 1.0) * step(start * uFar / uUnit, cr) * smoothstep(spread + 0.02, spread - 0.06, G);
+        if (set == 0) fiss = max(fiss, on); else branch = max(branch, on * hash1(id * 8.1 + S) * 1.4);
+      }
+    }
+    branch = min(branch, 1.0);
+    float pulse = LAST ? 0.65 + 0.35 * sin(TIME * 1.6 - G * 6.0) : 1.0 - smoothstep(0.5, 1.0, T);
+    glowC = max(fiss, branch * 0.7) * pulse;
+    fiss = max(fiss, branch * 0.8);
+  }
+  float m = shape(0.05, 0.08 * (grain - 0.5)) * (LAST ? 1.0 : smoothstep(rch + 0.05, rch - 0.1, G + 0.1 * grain));
+  if (m < 0.01) { crack = 0.0; fiss = 0.0; }
+  col = mix(uDeep, uCore, 0.45 + 0.4 * grain) * shade;
+  col = mix(col, uEdge, (1.0 - bevel) * 0.25 * step(0.5, dot(tilt, vec2(-1.0, 1.0)) + 0.5));
+  col = mix(col, uDeep * 0.35, crack);
+  col = mix(col, uDeep * 0.25, fiss);
+  col = mix(col, mix(uEdge, vec3(1.0, 0.8, 0.45), 0.6), smoothstep(0.2, 0.9, glowC));
+  a = m * (0.75 + 0.2 * crack);
+  // rubble thrown up, and dust
+  vec2 mo = motes(uUnit * 0.4, uUnit * 0.07, vec2(0.2, -0.5), LAST ? 3.0 : 0.8, LAST ? 0.15 : 0.35);
+  float rub = mo.x * shape(0.15, 0.0) * (LAST ? 0.6 : smoothstep(0.0, 0.3, T) * (1.0 - smoothstep(0.5, 0.9, T)));
+  col = mix(col, uDeep * 0.6, rub); a = max(a, rub);
+  float dust = fbm3(vec3(q * 0.4 + vec2(TIME * 0.1, -TIME * 0.15), TIME * 0.3 + S)) * 0.5 + 0.5;
+  float da = shape(0.2, 0.1 * dust) * dust * (LAST ? 0.15 : 0.5 * smoothstep(0.05, 0.3, T) * (1.0 - smoothstep(0.55, 1.0, T)));
+  vec3 dustC = mix(uEdge, vec3(0.85, 0.8, 0.72), 0.5);
+  col = a > 0.01 ? mix(col, dustC, da * (1.0 - a * 0.5)) : dustC; a = max(a, da);
+  if (!LAST) a *= 1.0 - smoothstep(0.8, 1.0, T);
+  a *= aura(0.4);
+  emit2(col, a, mix(uEdge, vec3(1.0, 0.7, 0.3), 0.5) * glowC * m * 0.7);
+}`;
+var WIND = `
+/** Wind: streaks of air rushing and swirling, dust and leaves carried along. */
+void main() {
+  setup();
+  float rch = reach(6.0);
+  // which way the air flows: out along a line or cone, swirling round a round one
+  vec2 flow = uKind == 2 || uKind == 3 ? vec2(1.0, 0.0) : (uKind == 4 ? vec2(0.0, -1.0) : DIR);
+  vec2 side = vec2(-flow.y, flow.x);
+  // (round ones: along each spoke out from the middle, and round it, so the streaks run straight out)
+  vec2 p = (uKind == 0 || uKind == 1) ? vec2(R * uFar / uUnit, atan(REL.y, REL.x) * 3.0) : vec2(dot(sq(PX), flow), dot(sq(PX), side));
+  bool radial = uKind == 0 || uKind == 1;
+  float st = radial ? noise(vec3(DIR * 6.0, p.x * 0.35 - TIME * 2.2 + S)) : noise(vec3(p.x * 0.35 - TIME * 2.2, p.y * 4.0, S));
+  float st2 = radial ? noise(vec3(DIR * 11.0 + 3.0, p.x * 0.6 - TIME * 3.0 + S)) : noise(vec3(p.x * 0.6 - TIME * 3.0, p.y * 7.0 + 3.0, S + 1.0));
+  float streak = smoothstep(0.12, 0.45, st) * 0.75 + smoothstep(0.2, 0.5, st2) * 0.5;
+  float m = shape(0.1, 0.0) * front(rch, 0.08);
+  vec3 col = mix(mix(uDeep, uCore, 0.5), vec3(1.0), smoothstep(0.4, 1.1, streak));
+  float a = m * (0.1 + 0.6 * streak);
+  vec2 save = PX; PX = PX - flow * TIME * uUnit * 1.5;
+  vec2 mo = motes(uUnit * 0.7, uUnit * 0.05, vec2(0.0), 1.5, 0.3);
+  PX = save;
+  float k = mo.x * m;
+  col = mix(col, vec3(0.55, 0.5, 0.4), k * 0.7); a = max(a, k * 0.7);
+  a *= life(0.05, 0.65) * aura(0.4);
+  emit(col, a);
+}`;
+var WEB = `
+// a thread from a to b, sagging a little to one side: (how much thread, how far along)
+vec2 thread(vec2 q, vec2 a, vec2 b, float sag, float w) {
+  vec2 ab = b - a; float L = max(length(ab), 0.001); vec2 d = ab / L, nr = vec2(-d.y, d.x);
+  float u = clamp(dot(q - a, d) / L, 0.0, 1.0);
+  float off = dot(q - a, nr) - sag * L * 4.0 * u * (1.0 - u);
+  float dd = length(vec2((dot(q - a, d) / L - u) * L, off));
+  return vec2(smoothstep(w, w * 0.3, dd), u);
+}
+// the web: anchor points scattered over it; threads strung from each to its neighbours (spun out from the heart:
+// each only once 'spun' has reached both its ends), finer threads crossing between, and here and there an orb
+float webAt(vec2 q, float spun, out float glint) {
+  vec2 g = q / 1.4, i = floor(g); float lines = 0.0; glint = 0.0;
+  vec2 pts[9]; float born[9];
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 id = i + vec2(float(x), float(y));
+    float h = hash1(dot(id, vec2(7.31, 3.17)) + S);
+    vec2 c = (id + 0.2 + 0.6 * vec2(hash1(h * 2.7), hash1(h * 5.9))) * 1.4;
+    int k = (y + 1) * 3 + (x + 1);
+    pts[k] = c;
+    // when the web reaches this anchor: from the heart (or the wall's line) out
+    vec2 cpx = c * uUnit;
+    float far = uKind == 4 ? abs(c.y) / max(wallHalf() * 3.0, 0.5) : length(cpx - uOrigin) / max(uFar, 1.0);
+    born[k] = spun * 1.4 - far;
+  }
+  for (int k = 0; k < 9 + uZ; k++) {
+    for (int k2 = 0; k2 < 9 + uZ; k2++) {
+      if (k2 <= k) continue;
+      vec2 a = pts[k], b = pts[k2];
+      float L = length(b - a); if (L > 2.3) continue;
+      float hk = hash1(float(k * 9 + k2) + dot(a, vec2(1.3, 2.1)));
+      if (hk < 0.25) continue;
+      // spun out from the anchor reached first, along to the other
+      float b0 = min(born[k], born[k2]);
+      float along = clamp(max(born[k], born[k2]) / 0.25, 0.0, 1.0);
+      if (along <= 0.0) continue;
+      vec2 from = born[k] >= born[k2] ? a : b, to = born[k] >= born[k2] ? b : a;
+      vec2 th = thread(q, from, to, (hk - 0.6) * 0.15, 0.04);
+      float shown = th.x * step(th.y, along) * smoothstep(-0.1, 0.1, b0 + 0.25);
+      lines = max(lines, shown * (0.7 + 0.3 * hk));
+      // dew beads along it
+      glint = max(glint, shown * step(0.93, fract(th.y * L * 3.0 + hk * 7.0)) * step(0.5, hk));
+    }
+  }
+  // finer threads criss-crossing between (a sheet), where it is thick
+  float sheet = smoothstep(0.3, 0.7, fbm3(vec3(q * 0.5, S + 2.0)) * 0.5 + 0.5);
+  vec2 fq = q * 5.0;
+  float fine = max(smoothstep(0.05, 0.0, abs(fract(dot(fq, vec2(0.8, 0.6)) + noise(vec3(fq * 0.3, S)) * 0.6) - 0.5) / 5.0 * 5.0 - 0.0) , smoothstep(0.05, 0.0, abs(fract(dot(fq, vec2(-0.5, 0.86)) + noise(vec3(fq * 0.3, S + 4.0)) * 0.6) - 0.5)));
+  lines = max(lines, fine * sheet * 0.6 * smoothstep(0.3, 0.9, spun * 1.4 - (uKind == 4 ? 0.0 : G)));
+  return lines;
+}
+/** Web: thick sheets of sticky web spun out from its heart: threads strung anchor to anchor, finer threads criss-crossing between them in sheets, dew glinting, each casting a faint shadow. */
+void main() {
+  setup();
+  float spun = LAST ? smoothstep(0.0, 3.0, TIME) : smoothstep(0.0, 0.7, T);
+  vec2 q = uKind == 4 ? wallUV() : sq(PX);
+  float m = uKind == 4 ? smoothstep(wallHalf() * 3.0, wallHalf() * 1.8, abs(q.y)) : shape(0.06, 0.0);
+  float glint, g2;
+  float web = webAt(q, spun, glint);
+  float shadow = webAt(q + vec2(-0.06, 0.07), spun, g2);
+  // cottony clumps where it's thickest
+  float cot = smoothstep(0.6, 0.85, fbm3(vec3(q * 0.9, S)) * 0.5 + 0.5) * 0.4 * smoothstep(0.6, 1.0, spun);
+  vec3 col = mix(uCore, uEdge, 0.7);
+  float a = m * max(web, cot);
+  col = mix(uDeep * 0.5, col, smoothstep(0.0, 0.3, web + cot));
+  a = max(a, m * shadow * 0.28 * (1.0 - web));
+  float gl = glint * m * (0.6 + 0.4 * sin(TIME * 3.0 + q.x * 5.0));
+  col = mix(col, vec3(1.0), gl); a = max(a, gl);
+  if (!LAST) a *= 1.0 - smoothstep(0.85, 1.0, T);
+  a *= aura(0.5);
+  emit2(col, a, vec3(1.0) * gl * 0.4);
+}`;
+var SWARM = `
+// the flow the swarm rides: a slowly turning swirl (curl of noise), so it streams and eddies
+vec2 flowAt(vec2 q) {
+  float e = 0.15;
+  float n = noise(vec3(q * 0.35, TIME * 0.15 + S));
+  float nx = noise(vec3((q + vec2(e, 0.0)) * 0.35, TIME * 0.15 + S)), ny = noise(vec3((q + vec2(0.0, e)) * 0.35, TIME * 0.15 + S));
+  return vec2(ny - n, -(nx - n)) / e;
+}
+// one layer of critters: each in a cell of a grid 'size' across, carried along the flow, buzzing; (body, wings)
+vec2 critters(vec2 q, float size, float speed, float salt, float share) {
+  vec2 body = vec2(0.0);
+  vec2 v0 = flowAt(q);
+  // carried along: look back up the flow, so each one travels with it
+  vec2 qq = q - v0 * TIME * speed * 0.6;
+  vec2 g = qq / size, i = floor(g);
+  for (int y = -1; y <= 1 + uZ; y++) for (int x = -1; x <= 1 + uZ; x++) {
+    vec2 id = i + vec2(float(x), float(y));
+    float h = hash1(dot(id, vec2(12.9, 78.2)) + salt + S);
+    if (h > share) continue;
+    float ph = TIME * (3.0 + 4.0 * fract(h * 7.0)) + h * 6.28;
+    vec2 c = id + 0.5 + vec2(cos(ph), sin(ph * 1.37)) * 0.25 + (vec2(hash1(h * 3.0), hash1(h * 5.0)) - 0.5) * 0.4;
+    vec2 v = normalize(v0 + vec2(-sin(ph), cos(ph * 1.37)) * 0.6 + 0.001);
+    vec2 d = (g - c) * size;
+    vec2 l = vec2(dot(d, v), dot(d, vec2(-v.y, v.x)));
+    float s = size * 0.12;
+    body.x = max(body.x, smoothstep(1.0, 0.55, length(l / vec2(s * 1.5, s * 0.6))));
+    body.y = max(body.y, smoothstep(1.0, 0.2, length((l - vec2(s * 0.15, 0.0)) / vec2(s * 0.7, s * 1.7))) * (0.5 + 0.5 * sin(TIME * 70.0 + h * 9.0)));
+  }
+  return body;
+}
+/** Swarm: a seething cloud of critters streaming and eddying on swirling currents, thickest in moving clumps, each a dark body on a blur of wings, their shadows under them. */
+void main() {
+  setup();
+  float rch = reach(4.5);
+  vec2 q = uKind == 4 ? wallUV() : sq(PX);
+  // where it's thick: clumps drifting with the flow
+  vec2 drift = flowAt(q) * 0.5;
+  float thick = fbm3(vec3(q * 0.45 - drift * TIME * 0.3, TIME * 0.25 + S)) * 0.5 + 0.5;
+  float m = (uKind == 4 ? smoothstep(wallHalf() * 2.4, wallHalf() * 1.2, abs(q.y)) : shape(0.12, 0.15 * (thick - 0.5))) * front(rch, 0.1);
+  float share = mix(0.35, 0.95, smoothstep(0.3, 0.75, thick));
+  vec2 c1 = critters(q, 0.7, 1.0, 0.0, share);
+  vec2 c2 = critters(q + 3.1, 0.5, 1.4, 5.0, share * 0.9);
+  vec2 sh = critters(q + vec2(-0.09, 0.11), 0.7, 1.0, 0.0, share);
+  float body = max(c1.x, c2.x * 0.85) * m, wing = max(c1.y, c2.y) * m * 0.55;
+  // the haze of the swarm: a dark blur of far-off ones
+  float haze = m * smoothstep(0.3, 0.8, thick) * 0.45;
+  vec3 col = mix(uDeep, uCore, 0.25);
+  float a = haze;
+  col = mix(col, uDeep * 0.3, sh.x * m * 0.5); a = max(a, sh.x * m * 0.3);
+  col = mix(col, mix(uEdge, vec3(1.0), 0.5), wing * (1.0 - body)); a = max(a, wing * 0.5);
+  col = mix(col, uDeep * 0.25, body); a = max(a, body);
+  if (!LAST) a *= 1.0 - smoothstep(0.8, 1.0, T);
+  a *= aura(0.4);
+  emit(col, a);
+}`;
+var ILLUSION = `
+/** Illusion: a shimmer like oil on water, colours sliding across it, glints that come and go. */
+void main() {
+  setup();
+  float rch = reach(7.0);
+  vec2 q = (uKind == 4 ? wallUV() : sq(PX)) * 0.5;
+  float n = fbm(vec3(q + vec2(TIME * 0.05, 0.0), TIME * 0.25 + S));
+  float m = (uKind == 4 ? smoothstep(wallHalf() * 1.6, wallHalf() * 0.9, abs(wallUV().y)) : shape(0.08, 0.06 * n)) * front(rch, 0.08);
+  vec3 iri = hue(n * 1.2 + G * 0.6 + TIME * 0.06 + S);
+  vec3 col = mix(mix(uCore, uEdge, 0.5), iri, 0.45);
+  float band = 0.5 + 0.5 * sin(n * 12.0 + TIME * 1.5);
+  float a = m * (0.2 + 0.35 * band);
+  vec2 mo = motes(uUnit * 0.5, uUnit * 0.05, vec2(0.0), 1.4, 0.35);
+  float k = mo.x * m; col = mix(col, vec3(1.0), k); a = max(a, k);
+  vec3 light = iri * band * m * 0.1 + vec3(1.0) * k * 0.5;
+  a *= life(0.04, 0.6) * aura(0.35);
+  emit2(col, a, light);
+}`;
+var PORTAL = `
+// a rift along a line or a wall: a slit of void, its lips blazing, sparks spilling off them
+void rift() {
+  setup();
+  bool wall = uKind == 4;
+  vec2 w = wall ? wallUV() : jet();
+  float hw = wall ? wallHalf() : 0.5;
+  float open = LAST ? 1.0 : smoothstep(0.0, 0.25, T) * (1.0 - smoothstep(0.7, 0.95, T));
+  float lip = hw * open * (0.75 + 0.35 * noise(vec3(w.x * 1.2, TIME * 0.7, S)));
+  float side = abs(w.y);
+  float inside = smoothstep(lip + 0.03, lip - 0.05, side) * (wall ? 1.0 : smoothstep(-0.2, 0.0, SD + 0.3));
+  float rimN = noise(vec3(w.x * 2.0, TIME * 2.0, S)) * 0.5 + 0.5;
+  float rim = exp(-pow((side - lip) / (0.04 + 0.04 * rimN), 2.0)) * step(0.01, open);
+  float halo = exp(-max(side - lip, 0.0) * 4.0) * (1.0 - inside) * step(0.01, open) * 0.6;
+  vec2 st = motes(uUnit * 0.3, uUnit * 0.025, vec2(-0.6, 0.0), 2.5, 0.35);
+  vec3 col = mix(uDeep * 0.25, uCore * 0.4, fbm3(vec3(w * 1.2 - vec2(TIME * 0.3, 0.0), S)) * 0.5 + 0.5);
+  float a = inside * 0.92;
+  col = mix(col, vec3(1.0), st.x * inside);
+  col = mix(col, mix(uCore, uEdge, rimN), rim); a = max(a, rim);
+  col = mix(col, uCore, halo * (1.0 - a)); a = max(a, halo * 0.45);
+  vec3 light = mix(uCore, uEdge, rimN) * (rim * 0.9 + halo * 0.5) + vec3(1.0) * st.x * inside * 0.5;
+  emit2(col, a, light);
+}
+/** Portal: a rift of dark void, stars turning in its depths, its rim blazing; it opens and closes in a flash (a teleport). */
+void main() {
+  if (uKind == 3 || uKind == 4) { rift(); return; }
+  setup();
+  bool dir = uKind == 2 || uKind == 3;
+  float t = LAST ? 0.5 : T;
+  float open = LAST ? 1.0 : smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.7, 0.95, t));
+  float d = dir ? G : R;
+  float rad = (dir ? 1.0 : 0.92) * open;
+  float edgeN = fbm3(vec3(DIR * 2.0, TIME * 0.8 + S)) * 0.08;
+  float inside = smoothstep(rad + 0.02, rad - 0.04, d + edgeN) * shape(0.05, 0.0);
+  // the void: dark, swirling in, its stars turning
+  float ang = atan(REL.y, REL.x);
+  float swirl = fbm3(vec3(vec2(cos(ang - TIME * 0.6 + log(max(R, 0.05)) * 2.0), sin(ang - TIME * 0.6 + log(max(R, 0.05)) * 2.0)) * 1.5, TIME * 0.2 + S));
+  vec3 deep = mix(uDeep * 0.25, uCore * 0.45, smoothstep(-0.2, 0.6, swirl) * smoothstep(0.0, rad, d));
+  vec2 save = PX; float sr = TIME * 0.5 / (0.25 + R); PX = uOrigin + vec2(cos(sr) * REL.x - sin(sr) * REL.y, sin(sr) * REL.x + cos(sr) * REL.y) * (1.0 + 0.15 * fract(TIME * 0.2));
+  vec2 st = motes(uUnit * 0.3, uUnit * 0.025, vec2(0.0), 2.5, 0.35);
+  PX = save;
+  // the rim: blazing, flickering tongues of light licking in and out
+  float rimN = noise(vec3(ang * 3.0 / 6.2831853 * 6.0, TIME * 2.0, S)) * 0.5 + 0.5;
+  float rim = exp(-pow((d - rad + edgeN) / (0.025 + 0.03 * rimN), 2.0)) * step(0.02, open);
+  float halo = exp(-max(d - rad, 0.0) * 10.0) * (1.0 - inside) * step(0.02, open) * smoothstep(-0.2, 0.0, SD);
+  // the flash of it opening (instant: arriving, leaving)
+  float flash = LAST ? 0.0 : exp(-R * R * 6.0) * (1.0 - smoothstep(0.0, 0.2, t)) + exp(-R * R * 4.0) * smoothstep(0.75, 0.85, t) * (1.0 - smoothstep(0.85, 1.0, t));
+  vec3 col = deep; float a = inside * 0.9;
+  col = mix(col, vec3(1.0), st.x * inside);
+  col = mix(col, mix(uCore, uEdge, rimN), rim); a = max(a, rim);
+  col = mix(col, uCore, halo * (1.0 - a)); a = max(a, halo * 0.45);
+  col = mix(col, vec3(1.0), flash); a = max(a, flash * shape(0.3, 0.0));
+  vec3 light = mix(uCore, uEdge, rimN) * (rim * 0.9 + halo * 0.5) + vec3(1.0) * (flash + st.x * inside * 0.5);
+  a *= aura(0.6);
+  emit2(col, a, light);
+}`;
+var PRISMATIC = `
+/** Prismatic: bands of every colour racing out and shifting, sparkling. */
+void main() {
+  setup();
+  float rch = reach(7.0);
+  float n = fbm3(vec3(sq(PX) * 0.4, TIME * 0.4 + S));
+  float m = shape(0.06, 0.05 * n) * front(rch * (1.0 + 0.1 * n), 0.06);
+  float h = G * 2.2 - TIME * 0.5 + n * 0.6 + (uKind == 2 || uKind == 3 ? ACROSS * 0.5 : 0.0);
+  vec3 col = mix(hue(h), vec3(1.0), 0.15);
+  float band = 0.5 + 0.5 * sin(h * 6.2831853 * 3.5);
+  float a = m * (0.45 + 0.35 * band);
+  vec2 mo = motes(uUnit * 0.45, uUnit * 0.05, vec2(0.0, -0.4), 1.0, 0.4);
+  float k = mo.x * m; col = mix(col, vec3(1.0), k); a = max(a, k);
+  if (!LAST) { float fl = exp(-R * R * 8.0) * (1.0 - smoothstep(0.0, 0.3, T)); col = mix(col, vec3(1.0), fl); a = max(a, fl * shape(0.3, 0.0)); }
+  a *= life(0.04, 0.65) * aura(0.35);
+  emit(col, a);
+}`;
+var TIME = `
+/** Time: a great clock of light: rings, ticks, hands sweeping round, golden sand streaming; Haste runs it fast, Slow backwards, Time Stop holds it. */
+void main() {
+  setup();
+  // (a clock's hands run the other way to the angle here: forwards, as a clock goes)
+  float tt = -TIME * uTempo;
+  float held = 1.0 - smoothstep(0.0, 0.05, abs(uTempo));
+  float rch = reach(8.0);
+  float m = shape(0.04, 0.0) * front(rch, 0.06);
+  float lw = 1.6 / max(uFar, 1.0);
+  float lines = 0.0;
+  bool round = uKind == 0 || uKind == 1;
+  float ang = atan(REL.y, REL.x) / 6.2831853 + 0.5;
+  if (round) {
+    lines = smoothstep(lw * 2.2, 0.0, abs(R - 0.9)) + smoothstep(lw * 1.4, 0.0, abs(R - 0.62)) + smoothstep(lw, 0.0, abs(R - 0.3));
+    float ticks = step(fract(ang * 60.0), 0.22) * smoothstep(0.035, 0.02, abs(R - 0.83)) + step(fract(ang * 12.0), 0.07) * smoothstep(0.06, 0.045, abs(R - 0.79));
+    float inner = step(fract(ang * 12.0 - tt * 0.08), 0.12) * smoothstep(0.04, 0.025, abs(R - 0.55));
+    // (each starts at a time of its own, so a held one shows a time of its own)
+    float hand = smoothstep(lw * 2.0, 0.0, abs(fract(ang - tt * 0.2 + hash1(S * 3.1 + 1.0) + 0.5) - 0.5) * 6.2831853 * R) * step(R, 0.78);
+    float hand2 = smoothstep(lw * 3.5, 0.0, abs(fract(ang - tt * 0.03 + hash1(S * 5.7 + 2.0) + 0.5) - 0.5) * 6.2831853 * R) * step(R, 0.5);
+    lines = clamp(lines + ticks + inner + hand + hand2, 0.0, 1.0);
+  } else if (uKind == 4) {
+    vec2 w = wallUV(); float hw = wallHalf();
+    lines = smoothstep(0.05, 0.0, abs(abs(w.y) - hw * 0.8)) + step(fract(w.x * 2.0 - tt * 0.5), 0.1) * step(abs(w.y), hw * 0.6);
+  } else {
+    lines = step(fract(G * 14.0 - tt * 0.6), 0.08) * 0.7 + smoothstep(0.05, 0.0, abs(DEPTH - 0.06));
+  }
+  lines *= m;
+  // sand: golden grains streaming round it, the way its time runs (held still, they hang)
+  float st = tt * 0.35 / (0.3 + R);
+  vec2 rp = vec2(cos(st) * REL.x - sin(st) * REL.y, sin(st) * REL.x + cos(st) * REL.y);
+  vec2 save = PX; PX = round ? uOrigin + rp : PX - vec2(tt * uUnit * 1.2, 0.0);
+  float keepT = TIME; TIME = held > 0.5 ? 0.37 : TIME;
+  vec2 sand = motes(uUnit * 0.38, uUnit * 0.04, vec2(0.0), 2.0, 0.5);
+  TIME = keepT; PX = save;
+  // a ripple through it, as if time itself bent
+  float rip = 0.5 + 0.5 * sin(R * 20.0 - tt * 2.0);
+  float shimmer = held > 0.5 ? 0.5 + 0.5 * sin(TIME * 6.0 + R * 30.0) : 1.0;
+  vec3 col = mix(uDeep, uCore, 0.5 + 0.2 * rip);
+  float a = m * (0.1 + 0.07 * rip);
+  col = mix(col, uDeep, lines * 0.7); a = max(a, lines * 0.85);
+  col = mix(col, uEdge, sand.x * m); a = max(a, sand.x * m * 0.9);
+  vec3 light = (mix(uEdge, vec3(1.0), 0.3) * lines * 0.8 + uEdge * sand.x * m * 0.7 + uCore * rip * m * 0.08) * shimmer;
+  if (!LAST) { float fl = exp(-R * R * 6.0) * (1.0 - smoothstep(0.0, 0.3, T)); light += vec3(1.0) * fl; a = max(a, fl * 0.5 * shape(0.3, 0.0)); a *= 1.0 - smoothstep(0.7, 1.0, T); }
+  a *= aura(0.5);
+  emit2(col, a, light);
+}`;
+var MARK = `
+// a glyph's stroke: how near to the segment a-b (squares), 'w' thick
+float stroke(vec2 p, vec2 a, vec2 b, float w) { return smoothstep(w, w * 0.4, seg(p, a, b)); }
+// a five-pointed star, 'r' across, at p
+float star5(vec2 p, float r) { float an = atan(p.y, p.x), d = length(p); float k = cos(3.14159 / 5.0) / cos(mod(an + 3.14159 / 2.0, 6.2831853 / 5.0) - 3.14159 / 5.0); return smoothstep(r * mix(0.45, 1.0, k * k * k) + 0.01, r * mix(0.45, 1.0, k * k * k) - 0.01, d); }
+// a heart, 'r' across, at p (point down)
+float heart(vec2 p, float r) { p /= r; p.x = abs(p.x); float lobe = length(p - vec2(0.3, 0.2)) - 0.32; float tip = max(p.x * 0.85 - p.y * 0.55 - 0.32, -p.y - 0.75); tip = max(tip, p.y - 0.25); float d = min(lobe, tip); return smoothstep(0.05, -0.02, d); }
+// a sword (point up), 'h' long, at p
+float sword(vec2 p, float h) {
+  vec2 q = p / h;
+  float blade = smoothstep(0.012, 0.0, abs(q.x) - 0.055 * (1.0 - smoothstep(0.55, 0.85, q.y))) * step(-0.18, q.y) * step(q.y, 0.85);
+  float guard = smoothstep(0.012, 0.0, abs(q.y + 0.2) - 0.025) * step(abs(q.x), 0.2);
+  float grip = smoothstep(0.012, 0.0, abs(q.x) - 0.03) * step(-0.42, q.y) * step(q.y, -0.2);
+  float pom = smoothstep(0.05, 0.035, length(q - vec2(0.0, -0.46)));
+  return max(max(blade, guard), max(grip, pom));
+}
+// a quaver (music note), 'h' tall, at p
+float note(vec2 p, float h) {
+  vec2 q = p / h;
+  float head = smoothstep(0.02, 0.0, length((q - vec2(-0.12, -0.38)) * vec2(1.0, 1.5)) - 0.16);
+  float stem = smoothstep(0.03, 0.01, abs(q.x - 0.03)) * step(-0.38, q.y) * step(q.y, 0.5);
+  float flag = smoothstep(0.03, 0.0, abs(q.x - 0.03 - 0.25 * (0.5 - q.y)) - 0.02) * step(0.1, q.y) * step(q.y, 0.5);
+  return max(head, max(stem, flag));
+}
+
+// ---- things a spell conjures (uThing): spirits circling, daggers whirling, floating lights, a sphere of fire, a
+// spectral weapon, a great spectral hand ----
+// smooth union: a and b blended over 'k'
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+// a tapering capsule from a (radius ra) to b (radius rb)
+float sdTaper(vec2 p, vec2 a, vec2 b, float ra, float rb) {
+  vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - mix(ra, rb, h);
+}
+// a finger from its knuckle 'k', pointing along 'dir' (radians from up), 'len' long, curling by 'curl' (0..1): two
+// joints, each bending further, tapering to a rounded tip
+float sdFinger(vec2 p, vec2 k, float dir, float len, float w, float curl) {
+  // (a grip, seen from above: the fingers fold down towards you, so they look shorter, bending only a little)
+  float a1 = dir, a2 = dir + curl * 0.15, a3 = dir + curl * 0.3;
+  float f = 1.0 - 0.6 * curl;
+  vec2 j1 = k + vec2(-sin(a1), cos(a1)) * len * 0.45 * f;
+  vec2 j2 = j1 + vec2(-sin(a2), cos(a2)) * len * 0.32 * f;
+  vec2 tp = j2 + vec2(-sin(a3), cos(a3)) * len * 0.23 * f;
+  float d = sdTaper(p, k, j1, w, w * 0.9);
+  d = smin(d, sdTaper(p, j1, j2, w * 0.9, w * 0.82), 0.015);
+  d = smin(d, sdTaper(p, j2, tp, w * 0.82, w * 0.72), 0.012);
+  return d;
+}
+// a hand, palm towards you, fingers up: a palm wider at the knuckles, rounded off at its heel (no wrist), four
+// tapering jointed fingers fanned a little (curling into a grip by 'curl'), a thumb set low and out; smoothly joined
+// how full the hand is: 0 slender (a grip), 1 broad and friendly (a great spell hand)
+float HAND_FULL = 0.0;
+float sdHand(vec2 p, float curl) {
+  // the palm: rounded, wider at the knuckles than the wrist
+  vec2 q = p - vec2(0.0, -0.08);
+  float wTop = mix(0.165, 0.19, HAND_FULL), wBot = mix(0.13, 0.17, HAND_FULL), hh = 0.16;
+  float wy = mix(wBot, wTop, clamp((q.y + hh) / (2.0 * hh), 0.0, 1.0));
+  vec2 b = vec2(abs(q.x) - wy, abs(q.y) - hh);
+  float d = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - 0.05;
+  // (a spell's great hand: a wrist and forearm too, fading out where it ends)
+  if (HAND_FULL > 0.5) d = smin(d, sdTaper(p, vec2(0.0, -0.22), vec2(0.02, -0.7), 0.125, 0.11), 0.06);
+  // the fingers
+  for (int i = 0; i < 4 + uZ; i++) {
+    float fi = float(i), x = (-0.14 + fi * 0.093) * mix(1.0, 1.22, HAND_FULL);
+    float len = (fi == 1.0 ? 0.42 : fi == 2.0 ? 0.4 : fi == 0.0 ? 0.37 : 0.3) * mix(1.0, 1.08, HAND_FULL);
+    float w = (fi == 3.0 ? 0.033 : 0.039) * mix(1.0, 1.25, HAND_FULL);
+    vec2 k = vec2(x, 0.13 - abs(fi - 1.5) * 0.03);
+    d = smin(d, sdFinger(p, k, (1.5 - fi) * mix(0.13, 0.1, HAND_FULL), len, w, curl), 0.022);
+  }
+  // the thumb: from low on the palm's side, out and up, two joints
+  vec2 t0 = vec2(mix(0.14, 0.17, HAND_FULL), -0.1);
+  float ta = -0.9 + curl * 0.6;
+  vec2 t1 = t0 + vec2(-sin(ta), cos(ta)) * mix(0.17, 0.18, HAND_FULL);
+  vec2 t2 = t1 + vec2(-sin(ta + 0.35 + curl * 0.5), cos(ta + 0.35 + curl * 0.5)) * mix(0.15, 0.15, HAND_FULL);
+  d = smin(d, sdTaper(p, t0, t1, 0.058 * mix(1.0, 1.25, HAND_FULL), 0.046 * mix(1.0, 1.25, HAND_FULL)), 0.035);
+  d = smin(d, sdTaper(p, t1, t2, 0.046 * mix(1.0, 1.25, HAND_FULL), 0.038 * mix(1.0, 1.25, HAND_FULL)), 0.012);
+  return d;
+}
+void thingMain(int kind) {
+  vec2 rel = REL / max(uUnit, 1.0);
+  float far = uFar / max(uUnit, 1.0);
+  float r = length(rel), ang = atan(rel.y, rel.x);
+  float on = LAST ? 1.0 : smoothstep(0.0, 0.12, T) * (1.0 - smoothstep(0.8, 1.0, T));
+  vec3 c1 = uCore, c2 = mix(uEdge, vec3(1.0), 0.45);
+  vec3 col = c1; float a = 0.0; vec3 light = vec3(0.0);
+  float inside = shape(0.05, 0.0);
+  if (kind == 1) {
+    // spirits circling it: wisps with bright heads and long trails, bobbing in and out; a faint glow of the ground
+    float wash = inside * (0.1 + 0.05 * sin(TIME * 1.5 + r * 3.0));
+    float rim = exp(-pow(SD / 0.05, 2.0)) * 0.5;
+    col = c1; a = max(wash, rim * 0.6); light += c1 * rim * 0.4;
+    for (int i = 0; i < 6 + uZ; i++) {
+      float fi = float(i);
+      float sp = 0.9 + 0.25 * hash1(fi + S);
+      float a0 = TIME * sp + fi * 1.047;
+      float orbit = far * (0.62 + 0.12 * sin(TIME * 1.3 + fi * 2.0));
+      vec2 hp = vec2(cos(a0), sin(a0)) * orbit;
+      float head = exp(-dot(rel - hp, rel - hp) / (0.02 * far));
+      float behind = mod(a0 - ang, 6.2831853);
+      float wob = sin(behind * 9.0 - TIME * 6.0 + fi) * 0.025 * far * behind;
+      float trail = exp(-pow((r - orbit + wob) / ((0.05 + 0.05 * behind) * far), 2.0)) * exp(-behind * 1.6) * step(behind, 2.4);
+      float g = max(head, trail * 0.85);
+      col = mix(col, mix(c1, c2, head), g); a = max(a, g * 0.9); light += mix(c1, c2, head) * g * 0.7;
+    }
+  } else if (kind == 2) {
+    // daggers whirling: each tumbling round its own little circle, catching the light
+    vec3 steel = mix(vec3(0.82, 0.85, 0.9), c2, 0.15);
+    float streak = pow(max(noise(vec3(ang * 3.0, r * 2.0 - TIME * 2.0, S)), 0.0), 2.0) * inside * 0.3;
+    col = mix(col, steel, streak); a = max(a, streak);
+    for (int i = 0; i < 9 + uZ; i++) {
+      float fi = float(i);
+      vec2 c = (vec2(hash1(fi * 3.1 + S), hash1(fi * 5.7 + S)) - 0.5) * far * 0.9;
+      float sp = 3.0 + 2.0 * hash1(fi * 7.7 + S), a0 = TIME * sp + fi;
+      vec2 hp = c + vec2(cos(a0), sin(a0)) * far * 0.22;
+      float spin = TIME * 9.0 + fi * 2.0;
+      vec2 q = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * (rel - hp) / max(far * 0.9, 0.3);
+      float blade = smoothstep(0.012, 0.0, abs(q.y) - 0.04 * (1.0 - clamp(q.x / 0.3, 0.0, 1.0))) * step(-0.02, q.x) * step(q.x, 0.3);
+      float hilt = smoothstep(0.01, 0.0, abs(q.y) - 0.02) * step(-0.16, q.x) * step(q.x, -0.02) + smoothstep(0.01, 0.0, abs(q.x + 0.02) - 0.012) * step(abs(q.y), 0.07);
+      float shine = 0.5 + 0.5 * sin(spin * 2.0);
+      col = mix(col, mix(steel * 0.8, vec3(1.0), shine), blade); a = max(a, blade);
+      col = mix(col, vec3(0.3, 0.22, 0.15), clamp(hilt, 0.0, 1.0) * (1.0 - blade)); a = max(a, clamp(hilt, 0.0, 1.0));
+      light += vec3(1.0) * blade * shine * 0.4;
+    }
+  } else if (kind == 3) {
+    // floating lights, bobbing and weaving, each in a halo
+    for (int i = 0; i < 4 + uZ; i++) {
+      float fi = float(i);
+      vec2 hp = vec2(sin(TIME * (0.7 + 0.2 * fi) + fi * 1.7), cos(TIME * (0.6 + 0.15 * fi) + fi * 2.3)) * far * 0.55;
+      float d2 = dot(rel - hp, rel - hp);
+      float core = exp(-d2 / 0.006), halo = exp(-d2 / 0.08) * (0.8 + 0.2 * sin(TIME * 7.0 + fi * 3.0));
+      col = mix(col, mix(c1, vec3(1.0), core), max(core, halo * 0.5)); a = max(a, max(core, halo * 0.45));
+      light += mix(c1, vec3(1.0), core) * (core + halo * 0.8);
+    }
+  } else if (kind == 4) {
+    // a sphere of fire, rolling: churning flame wrapped round a ball, its edge darker, flames licking off it
+    float R = far * 0.85, rr = r / R;
+    float z = sqrt(max(1.0 - rr * rr, 0.0));
+    vec3 nrm = vec3(rel / R, z);
+    float rot = TIME * 0.9;
+    vec3 sp = vec3(nrm.x * cos(rot) - nrm.z * sin(rot), nrm.y, nrm.x * sin(rot) + nrm.z * cos(rot));
+    float n = fbm(sp * 2.5 + vec3(0.0, -TIME * 0.4, S)), n2 = fbm3(sp * 6.0 + vec3(TIME, 0.0, S));
+    float heat = clamp(0.45 + 0.7 * n + 0.35 * n2, 0.0, 1.0) * (0.55 + 0.6 * z);
+    float ball = smoothstep(1.02, 0.98, rr);
+    float tongue = smoothstep(1.35, 1.0, rr + 0.25 * (noise(vec3(ang * 3.0, TIME * 2.0, S)) * 0.5 + 0.5)) * (1.0 - ball) * 0.9;
+    float h = max(heat * ball, tongue * (0.5 + 0.4 * n2));
+    vec3 fc = mix(mix(vec3(0.12, 0.05, 0.03), uDeep, smoothstep(0.05, 0.3, h)), uCore, smoothstep(0.3, 0.55, h));
+    fc = mix(fc, mix(uHot, vec3(1.0, 0.95, 0.8), 0.4), smoothstep(0.65, 1.0, h));
+    col = fc; a = max(ball, smoothstep(0.1, 0.4, tongue * h * 2.0));
+    light += fc * smoothstep(0.5, 0.9, h) * 0.7 + uCore * exp(-max(rr - 1.0, 0.0) * 6.0) * (1.0 - ball) * 0.3;
+  } else if (kind == 5) {
+    // a spectral weapon, hovering: a great blade of light bobbing, now and then swinging
+    float bob = sin(TIME * 2.0) * 0.06 * far;
+    float swing = pow(max(sin(TIME * 0.9), 0.0), 8.0) * 1.2;
+    vec2 q = rel - vec2(0.0, bob);
+    q = mat2(cos(swing), -sin(swing), sin(swing), cos(swing)) * q;
+    float sw = sword(q, far * 1.5);
+    float halo = smoothstep(0.0, 1.0, sword(q / 1.12, far * 1.5)) * (1.0 - sw);
+    col = mix(c1, c2, sw); a = max(sw * 0.85, halo * 0.35); light += mix(c1, c2, 0.5) * (sw * 0.7 + halo * 0.5);
+  } else {
+    if (uHandOn > 0.5) {
+      // the great hand, after JB2A's: a solid hand in its colour, softly shaded, its outline and lines drawn dark, a
+      // fuzzy glow of magic round it, its shadow beside it on the ground; it bobs gently, breathing
+      float S3 = max(far * 1.0, 0.3) * (1.0 + 0.015 * sin(TIME * 2.2));   // (the picture fills its area)
+      vec2 hq = (rel - vec2(0.0, sin(TIME * 1.6) * 0.03 * far)) / S3;
+      vec2 uv = vec2(hq.x * 0.5 + 0.5, 0.5 - hq.y * 0.5);
+      vec4 tx = textureLod(uHandTex, clamp(uv, 0.0, 1.0), 0.0);
+      float inPic = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+      float dd = mix(1.0, (tx.r - 0.5) / 3.0 * 2.0, inPic);      // (in the hand's own units, 2 across)
+      vec2 suv = uv + vec2(0.06, -0.07);
+      float sd2 = (textureLod(uHandTex, clamp(suv, 0.0, 1.0), 0.0).r - 0.5) / 3.0 * 2.0;
+      float shadow = smoothstep(0.06, -0.08, sd2) * 0.4 * smoothstep(0.98, 0.86, suv.y) * step(0.0, suv.x) * step(suv.x, 1.0) * step(0.0, suv.y) * step(suv.y, 1.0);
+      float wrist = smoothstep(0.98, 0.86, uv.y);                    // (fading a little where the wrist ends)
+      float body = smoothstep(0.01, -0.01, dd) * wrist;
+      float halo = exp(-max(dd, 0.0) / 0.09) * smoothstep(0.28, 0.12, dd) * (0.55 + 0.45 * (noise(vec3(hq * 9.0, TIME * 0.7 + S)) * 0.5 + 0.5)) * (1.0 - body) * wrist;
+      vec3 light1 = mix(uCore, uEdge, 0.55), mid1 = mix(uDeep, uCore, 0.75);
+      vec3 hc = mix(mid1, light1, smoothstep(0.1, 0.95, tx.b));
+      float ink = smoothstep(0.25, 0.75, tx.g) * inPic;
+      hc = mix(hc, vec3(0.03, 0.04, 0.08), ink);
+      col = mix(vec3(0.04, 0.04, 0.06), uCore, halo);
+      a = max(shadow * (1.0 - halo), halo * 0.75);
+      col = mix(col, hc, body); a = max(a, body * 0.95);
+      col = mix(col, vec3(0.03, 0.04, 0.08), ink * (1.0 - body) * wrist); a = max(a, ink * wrist);
+      light += uCore * halo * 0.9 + light1 * body * 0.15;
+    } else {
+    // a great spectral hand, made of glowing magic: see-through, brightest at its rim as light through a ghost, energy
+    // swirling slowly inside it, its heel trailing away into wisps of magic rather than ending, sparkles about it, a
+    // soft shadow under it; it bobs, and now and then closes into a grip
+    HAND_FULL = 1.0;
+    float curl = pow(max(sin(TIME * 0.7), 0.0), 6.0) * 0.8;
+    float bob = sin(TIME * 1.6) * 0.035;
+    float S2 = max(far * 1.55, 0.5);
+    mat2 tiltM = mat2(0.97, 0.24, -0.24, 0.97);
+    vec2 q = tiltM * ((rel - vec2(0.0, bob * far)) / S2);
+    float d = sdHand(q, curl);
+    vec2 qs = tiltM * ((rel - vec2(0.1 * far, -0.2 * far - bob * far * 0.5)) / S2);
+    float shadow = smoothstep(0.08, -0.06, sdHand(qs, curl)) * 0.3 * smoothstep(-0.5, -0.1, qs.y);
+    // its heel melts away downward: the hand fades out below the palm, into wisps
+    float heel = smoothstep(-0.78, -0.5, q.y + 0.06 * noise(vec3(q * 7.0, TIME * 0.6 + S)));   // (its forearm fading out)
+    float body = smoothstep(0.01, -0.012, d) * heel;
+    float rimL = exp(-pow(d / 0.014, 2.0)) * heel;                       // light at its edge (a fresnel glow)
+    float inner = smoothstep(0.0, -0.09, d);                              // how deep inside it
+    // energy flowing inside it, up towards the fingers
+    float flow = fbm3(vec3(q * 4.0 + vec2(0.0, -TIME * 0.35), TIME * 0.25 + S)) * 0.5 + 0.5;
+    float swirl = pow(flow, 2.0);
+    // wisps of magic streaming from its heel, curling away
+    vec2 wq = q - vec2(0.02, -0.6);
+    float wispN = fbm3(vec3(wq.x * 5.0 + sin(wq.y * 6.0 + TIME) * 0.4, wq.y * 2.5 + TIME * 0.8, S + 3.0)) * 0.5 + 0.5;
+    float wisps = smoothstep(0.45, 0.75, wispN) * smoothstep(0.32 + 0.35 * max(-wq.y, 0.0), 0.04, abs(wq.x + 0.1 * sin(wq.y * 5.0 + TIME * 1.3))) * smoothstep(-0.8, -0.3, wq.y) * smoothstep(0.15, -0.1, wq.y);
+    vec3 deep = mix(uDeep, uCore, 0.55), mid = mix(uCore, uEdge, 0.35), bright = mix(uEdge, vec3(1.0), 0.55);
+    vec3 hc = mix(deep, mid, clamp(swirl * 1.2 + 0.25 * (1.0 - inner), 0.0, 1.0));
+    hc = mix(hc, bright, pow(flow, 5.0) * 0.6 * inner);                 // bright threads of it
+    hc = mix(hc, mix(mid, bright, 0.55), rimL * 0.8);
+    // its rounded form: lit from above left
+    hc = mix(hc, bright, smoothstep(0.1, 0.5, q.y - q.x * 0.6) * inner * 0.25);
+    vec2 mo = motes(uUnit * 0.3, uUnit * 0.04, vec2(0.0, -0.4), 1.2, 0.3);
+    float spark = mo.x * (smoothstep(0.15, -0.02, d + 0.05) * (1.0 - body * 0.6) + smoothstep(0.25, 0.0, length(q - vec2(0.02, -0.68))) * 1.5);
+    float halo = exp(-max(d, 0.0) / 0.05) * (1.0 - body) * heel;
+    col = mix(uDeep * 0.4, mid, halo);
+    a = max(shadow, halo * 0.5);
+    col = mix(col, mix(mid, bright, wispN * 0.7), wisps); a = max(a, wisps * 0.75);
+    col = mix(col, hc, body); a = max(a, body * (0.62 + 0.2 * swirl + 0.18 * rimL));
+    col = mix(col, vec3(1.0), spark); a = max(a, spark);
+    light += mid * (halo * 0.8 + body * 0.25 + wisps * 0.5) + bright * (rimL * 0.7 + spark);
+    }
+  }
+  a = clamp(a, 0.0, 1.0) * on * edgeFade();
+  emit2(col, a, light * on);
+}
+/** A mark on a creature, for a spell that blesses, curses, marks or charms one (its kind: see markOf): a glowing blade
+ * circling it (Magic Weapon), a hunter's reticle, sleep's drifting Zs, stars of a daze, hearts, dread, a blessing's
+ * rising motes, a curse's sinking ones, music notes, a shell of force. */
+void main() {
+  setup();
+  if (uThing > 0.5) { thingMain(int(uThing + 0.5)); return; }
+  int kind = int(uMark + 0.5);
+  vec2 rel = REL / max(uUnit, 1.0);
+  float rt = uFar / max(uUnit, 1.0) * 0.77;           // the creature's own reach (its token's edge)
+  float r = length(rel), ang = atan(rel.y, rel.x);
+  float on = LAST ? 1.0 : smoothstep(0.0, 0.12, T) * (1.0 - smoothstep(0.8, 1.0, T));
+  vec3 c1 = uCore, c2 = mix(uEdge, vec3(1.0), 0.4);
+  float m = 0.0, glow = 0.0; vec3 col = c1;
+  float ring = exp(-pow((r - rt * 1.02) / 0.05, 2.0)) * (0.4 + 0.25 * sin(TIME * 2.5));
+  if (kind == 1) {
+    // a glowing blade circling it, sparkles trailing
+    float a0 = TIME * 1.3;
+    vec2 at = vec2(cos(a0), sin(a0)) * rt * 0.98;
+    vec2 tang = vec2(-sin(a0), cos(a0));
+    vec2 q = rel - at; q = vec2(dot(q, vec2(tang.y, -tang.x)), dot(q, tang));
+    float sw = sword(q.yx * vec2(-1.0, 1.0), min(rt * 0.6, 0.55));
+    float trail = exp(-pow((r - rt * 0.98) / 0.05, 2.0)) * exp(-mod(a0 - ang, 6.2831853) * 1.4);
+    m = max(sw, trail * 0.6); glow = trail + sw;
+    col = mix(c1, c2, sw);
+    m = max(m, ring * 0.6);
+  } else if (kind == 2) {
+    // a reticle: four brackets closing in and turning, a dot at its heart
+    float turn = TIME * 0.6 + (LAST ? 0.0 : (1.0 - smoothstep(0.0, 0.3, T)) * 2.0);
+    float tight = LAST ? 1.0 : 0.7 + 0.3 * smoothstep(0.0, 0.3, T);
+    vec2 q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * rel;
+    float R2 = rt * 1.12 / tight;
+    float brk = 0.0;
+    for (int k = 0; k < 4 + uZ; k++) {
+      float a = float(k) * 1.5708; vec2 d = vec2(cos(a), sin(a)), n = vec2(-d.y, d.x);
+      vec2 c = d * R2;
+      brk = max(brk, stroke(q, c + n * 0.18, c - n * 0.18, 0.035));
+      brk = max(brk, stroke(q, c + n * 0.18, c + n * 0.18 - d * 0.14, 0.035));
+      brk = max(brk, stroke(q, c - n * 0.18, c - n * 0.18 - d * 0.14, 0.035));
+    }
+    float cross = (stroke(rel, vec2(-0.1, 0.0), vec2(0.1, 0.0), 0.02) + stroke(rel, vec2(0.0, -0.1), vec2(0.0, 0.1), 0.02)) * 0.0;
+    m = max(brk, cross); glow = brk; col = mix(c1, c2, 0.5);
+  } else if (kind == 3 || kind == 5 || kind == 9 || kind == 4) {
+    // things drifting up off it (Zs, hearts, notes) or circling over it (a daze's stars)
+    for (int i = 0; i < 4 + uZ; i++) {
+      float fi = float(i);
+      vec2 p; float size, fade = 1.0;
+      if (kind == 4) {
+        float a = TIME * 2.2 + fi * 1.5708;
+        p = vec2(cos(a) * rt * 0.75, rt * 0.55 + sin(a) * rt * 0.25);
+        size = 0.13 + 0.03 * sin(a);
+      } else {
+        float cyc = 2.4, ph = fract(TIME / cyc + fi / 4.0);
+        p = vec2((hash1(fi * 3.1 + floor(TIME / cyc + fi / 4.0)) - 0.5) * rt * 0.9 + sin(ph * 6.0 + fi) * 0.08, rt * 0.3 + ph * rt * 1.3);
+        size = (kind == 3 ? 0.15 : 0.13) * (0.7 + 0.6 * ph);
+        fade = smoothstep(0.0, 0.15, ph) * (1.0 - smoothstep(0.6, 1.0, ph));
+      }
+      vec2 q = rel - p;
+      float g = 0.0;
+      if (kind == 3) { vec2 z = q / size; g = max(max(stroke(z, vec2(-0.5, 0.5), vec2(0.5, 0.5), 0.14), stroke(z, vec2(0.5, 0.5), vec2(-0.5, -0.5), 0.14)), stroke(z, vec2(-0.5, -0.5), vec2(0.5, -0.5), 0.14)); }
+      else if (kind == 4) g = star5(q, size);
+      else if (kind == 5) g = heart(q, size);
+      else g = note(q, size * 2.2);
+      m = max(m, g * fade);
+    }
+    glow = m; col = kind == 3 ? mix(c2, vec3(1.0), 0.5) : mix(c1, c2, 0.4);
+  } else if (kind == 7 || kind == 8) {
+    // a blessing: motes of light rising off it, chevrons lifting; a curse: dark motes sinking, chevrons pressing down
+    float up = kind == 7 ? 1.0 : -1.0;
+    vec2 save = PX; PX = PX - vec2(0.0, -up * TIME * uUnit * 0.5);
+    vec2 mo = motes(uUnit * 0.3, uUnit * 0.05, vec2(0.0), 1.6, 0.5);
+    PX = save;
+    float near = smoothstep(rt * 1.35, rt * 0.9, r);
+    float chev = 0.0;
+    for (int i = 0; i < 2 + uZ; i++) {
+      float ph = fract(TIME * 0.5 + float(i) * 0.5);
+      float y = up * (rt * 0.2 + ph * rt * 0.8);
+      vec2 q = vec2(abs(rel.x), (rel.y - y) * up);
+      chev = max(chev, smoothstep(0.035, 0.0, abs(q.y - (0.22 - q.x * 0.8) * 0.5)) * step(q.x, 0.25) * smoothstep(0.0, 0.2, ph) * (1.0 - smoothstep(0.6, 1.0, ph)));
+    }
+    m = max(mo.x * near, chev * 0.9); m = max(m, ring * 0.5);
+    glow = m; col = kind == 7 ? mix(c1, c2, 0.5) : mix(uDeep, c1, 0.5);
+  } else if (kind == 6) {
+    // dread: dark wisps clawing in round it, trembling
+    float shake = sin(TIME * 40.0) * 0.01;
+    float wisp = pow(max(noise(vec3(ang * 3.0, r * 4.0 + TIME * 3.0, S)), 0.0), 2.0) * 3.0;
+    float band = smoothstep(rt * 1.4, rt * 1.0, r + shake) * smoothstep(rt * 0.75, rt * 0.95, r);
+    m = clamp(wisp * band, 0.0, 1.0) * 0.85; glow = m * 0.4; col = mix(vec3(0.05), uDeep, 0.5);
+  } else if (kind == 11) {
+    // a flourish as they cast: a circle of light at their feet, swelling and fading, motes lifting off it
+    float t = LAST ? fract(TIME * 0.5) : T;
+    float R2 = rt * (0.9 + 0.5 * smoothstep(0.0, 0.5, t));
+    float c = exp(-pow((r - R2) / 0.035, 2.0)) + exp(-pow((r - R2 * 0.8) / 0.02, 2.0)) * 0.7;
+    float ticks = step(fract(ang / 6.2831853 * 24.0 + TIME * 0.3), 0.15) * exp(-pow((r - R2 * 0.9) / 0.03, 2.0));
+    vec2 mo = motes(uUnit * 0.25, uUnit * 0.04, vec2(0.0, -1.2), 0.9, 0.5);
+    float lift = mo.x * smoothstep(R2 * 1.1, R2 * 0.6, r);
+    float fade = (1.0 - smoothstep(0.4, 0.9, t)) * smoothstep(0.0, 0.08, t);
+    m = (max(c, ticks) + lift) * fade; glow = m; col = mix(c1, c2, 0.5);
+  } else if (kind == 12) {
+    // chains wrapped round it, links catching the light, rattling taut
+    float shake = sin(TIME * 30.0) * 0.004 * (LAST ? 0.3 : 1.0);
+    float links = 0.0;
+    for (int k = 0; k < 2 + uZ; k++) {
+      float tilt = k == 0 ? 0.45 : -0.45;
+      vec2 q = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * rel;
+      q.y *= 2.6;                                         // a loop round it, seen slanting
+      float rr = length(q), an = atan(q.y, q.x);
+      float u = an / 6.2831853 * 26.0, cell = floor(u), fu = fract(u) - 0.5;
+      vec2 l = vec2(fu * 0.42, (rr - rt * 1.02 + shake) * (mod(cell, 2.0) < 0.5 ? 1.0 : 2.2));
+      float ring = abs(length(l * vec2(1.0, 2.0)) - 0.12) - 0.04;
+      links = max(links, smoothstep(0.02, 0.0, ring));
+    }
+    m = links; glow = links * 0.3; col = mix(vec3(0.38, 0.4, 0.44), c2, 0.2);
+  } else if (kind == 13) {
+    // a blow of light: a flash on it, a shaft of light down onto it, a ring bursting out
+    float t = T;
+    float flash = exp(-r * r / (0.05 * rt * rt + 0.01)) * (1.0 - smoothstep(0.0, 0.35, t));
+    float ringR = rt * (0.6 + 1.0 * (1.0 - exp(-t * 6.0)));
+    float rg = exp(-pow((r - ringR) / (0.04 + 0.05 * t), 2.0)) * (1.0 - smoothstep(0.1, 0.6, t));
+    float rays = pow(max(sin(ang * 8.0 + 1.3), 0.0), 12.0) * smoothstep(rt * 1.6, 0.0, r) * (1.0 - smoothstep(0.05, 0.4, t));
+    m = clamp(flash + rg + rays * 0.8, 0.0, 1.0); glow = m; col = mix(c2, vec3(1.0), flash);
+  } else if (kind == 14) {
+    // growing (or shrinking): rings swelling out from it, arrows pointing out at its edge
+    float ph = fract(TIME * 0.6);
+    float rg = exp(-pow((r - rt * (0.7 + 0.6 * ph)) / 0.04, 2.0)) * (1.0 - ph);
+    float arrows = 0.0;
+    for (int k = 0; k < 4 + uZ; k++) {
+      float a = float(k) * 1.5708 + 0.785; vec2 d = vec2(cos(a), sin(a)), n = vec2(-d.y, d.x);
+      vec2 c = d * rt * (1.05 + 0.08 * sin(TIME * 4.0));
+      arrows = max(arrows, max(stroke(rel, c, c - d * 0.12 + n * 0.09, 0.025), stroke(rel, c, c - d * 0.12 - n * 0.09, 0.025)));
+    }
+    m = max(rg, arrows); glow = m; col = mix(c1, c2, 0.5);
+  } else if (kind == 15) {
+    // blinded: a dark fog winding round its head, a closed eye over it
+    float fog = smoothstep(0.35, 0.8, noise(vec3(ang * 2.0 - TIME * 0.8, r * 3.0, S)) * 0.5 + 0.5) * smoothstep(rt * 1.25, rt * 0.95, r) * smoothstep(rt * 0.5, rt * 0.85, r);
+    vec2 e = rel - vec2(0.0, rt * 0.72);
+    float lid = smoothstep(0.03, 0.0, abs(length(e * vec2(1.0, 2.2) + vec2(0.0, 0.18)) - 0.22) - 0.01) * step(e.y, -0.0 + 0.02) * step(abs(e.x), 0.22);
+    float lash = 0.0;
+    for (int k = -1; k <= 1 + uZ; k++) { float x = float(k) * 0.1; lash = max(lash, stroke(e, vec2(x, -0.1 + 0.02 * abs(float(k))), vec2(x * 1.4, -0.17), 0.018)); }
+    m = max(fog * 0.75, max(lid, lash)); glow = max(lid, lash) * 0.5; col = mix(vec3(0.06, 0.06, 0.08), c2, max(lid, lash));
+  } else if (kind == 16) {
+    // deafened: sound waves either side of it, struck through, fading in and out
+    float waves = 0.0;
+    for (int sgn = 0; sgn < 2 + uZ; sgn++) {
+      vec2 q = (vec2(sgn == 0 ? rel.x : -rel.x, rel.y) - vec2(rt * 0.62, 0.0)) / max(rt * 1.4, 0.3);
+      float rr = length(q + vec2(0.25, 0.0)), aa = atan(q.y, q.x + 0.25);
+      for (int k = 0; k < 3 + uZ; k++) {
+        float R2 = 0.28 + float(k) * 0.12, ph = fract(TIME * 0.8 - float(k) * 0.33);
+        waves = max(waves, smoothstep(0.025, 0.0, abs(rr - R2)) * step(abs(aa), 0.75) * (0.3 + 0.7 * (1.0 - ph)));
+      }
+      waves = max(waves, stroke(q, vec2(-0.02, -0.22), vec2(0.42, 0.22), 0.025));
+    }
+    m = waves; glow = waves * 0.5; col = mix(c1, c2, 0.5);
+  } else if (kind == 17) {
+    // exhaustion: drops of sweat falling off it, a heavy dull haze sinking round it
+    float drops = 0.0;
+    for (int i = 0; i < 4 + uZ; i++) {
+      float fi = float(i), ph = fract(TIME * 0.5 + fi * 0.25);
+      vec2 p0 = vec2((hash1(fi + floor(TIME * 0.5 + fi * 0.25)) - 0.5) * rt * 1.4, rt * 0.9 - ph * rt * 1.2);
+      vec2 q = (rel - p0) / max(rt * 0.13, 0.05);
+      float d = length(vec2(q.x, q.y + 0.4 * max(q.y, 0.0))) - 0.6 + 0.3 * max(q.y, 0.0);
+      drops = max(drops, smoothstep(0.1, -0.1, d) * smoothstep(0.0, 0.15, ph) * (1.0 - smoothstep(0.7, 1.0, ph)));
+    }
+    float haze = smoothstep(rt * 1.3, rt * 0.9, r) * smoothstep(rt * 0.6, rt * 0.95, r) * (0.25 + 0.15 * sin(TIME * 1.2 - r * 6.0));
+    m = max(drops, haze); glow = drops * 0.4; col = mix(vec3(0.45, 0.35, 0.25), vec3(0.75, 0.9, 1.0), drops);
+  } else if (kind == 18) {
+    // grappled: two great hands (the Arcane Hand's) reaching in from either side and gripping it, squeezing now and
+    // then, a glow of magic round them
+    float squeeze = 0.04 * pow(max(sin(TIME * 2.0), 0.0), 4.0);
+    float hands = 0.0, ink = 0.0, shade = 0.0, halo = 0.0;
+    for (int k = 0; k < 2 + uZ; k++) {
+      float sgn = k == 0 ? 1.0 : -1.0;
+      vec2 w = vec2(rel.x * sgn, rel.y) - vec2(rt * (0.8 - squeeze), rt * 0.05);
+      vec2 hq = vec2(w.y, -w.x) / max(rt * 0.52, 0.2);                    // (its fingers pointing in at it)
+      if (uHandOn > 0.5) {
+        vec2 uv = vec2(hq.x * 0.5 + 0.5, 0.5 - hq.y * 0.5);
+        float inPic = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+        vec4 tx = textureLod(uHandTex, clamp(uv, 0.0, 1.0), 0.0);
+        float dd = mix(1.0, (tx.r - 0.5) / 3.0 * 2.0, inPic);
+        float fade = smoothstep(0.98, 0.6, uv.y + 0.08 * noise(vec3(hq * 6.0, TIME * 0.5 + S)));   // (its wrist melting away)
+        float b = smoothstep(0.012, -0.012, dd) * fade;
+        if (b > hands) { hands = b; shade = tx.b; }
+        ink = max(ink, smoothstep(0.25, 0.75, tx.g) * inPic * fade);
+        halo = max(halo, exp(-max(dd, 0.0) / 0.08) * smoothstep(0.28, 0.12, dd) * fade);
+      } else {
+        float d = sdHand(hq * 0.8 + vec2(0.0, 0.12), 0.5);
+        hands = max(hands, smoothstep(0.01, -0.01, d)); ink = max(ink, exp(-pow(d / 0.015, 2.0)));
+      }
+    }
+    vec3 hc = mix(mix(uDeep, c1, 0.75), mix(c1, uEdge, 0.55), smoothstep(0.1, 0.95, shade));
+    col = mix(c1, hc, hands); col = mix(col, vec3(0.03, 0.04, 0.08), ink);
+    m = max(max(hands * 0.95, ink), halo * (1.0 - hands) * 0.6); glow = halo * 0.7 + hands * 0.1;
+  } else if (kind == 19) {
+    // incapacitated: a slow spiral turning over its head, wobbling
+    vec2 q = rel - vec2(0.0, rt * 0.95);
+    float rr = length(q), aa = atan(q.y, q.x) - TIME * 1.5;
+    float sp = smoothstep(0.03, 0.0, abs(fract(rr / 0.07 - aa / 6.2831853) - 0.5) * 0.07 - 0.004) * step(rr, 0.24);
+    m = sp; glow = sp * 0.5; col = mix(c1, c2, 0.6);
+  } else if (kind == 20) {
+    // invisible: a ripple of bent light round its edge, flowing, faint sparkles in it
+    float n = noise(vec3(ang * 4.0 + TIME, r * 6.0 - TIME * 2.0, S));
+    float rim = exp(-pow((r - rt * (1.0 + 0.04 * n)) / 0.04, 2.0)) * (0.35 + 0.35 * n);
+    vec2 mo = motes(uUnit * 0.25, uUnit * 0.03, vec2(0.0), 1.8, 0.35);
+    float sp = mo.x * smoothstep(rt * 1.15, rt * 0.6, r);
+    m = max(rim, sp * 0.8); glow = m; col = vec3(0.92, 0.95, 1.0);
+  } else if (kind == 21) {
+    // paralysed: held rigid: a band of light locked round it, slowly brightening and dimming (never flashing), stiff
+    // bars across it like a cage, a few specks creeping round
+    float slow = 0.6 + 0.4 * sin(TIME * 1.2);
+    float band = exp(-pow((r - rt * 0.98) / 0.035, 2.0)) * slow;
+    float bars = smoothstep(0.02, 0.0, abs(fract(ang / 6.2831853 * 16.0) - 0.5) * 6.2831853 / 16.0 * r) * smoothstep(rt * 1.08, rt * 1.0, r) * smoothstep(rt * 0.82, rt * 0.9, r) * 0.55;
+    float creep = 0.0;
+    for (int i = 0; i < 3 + uZ; i++) { float a0 = TIME * 0.4 + float(i) * 2.094; vec2 p0 = vec2(cos(a0), sin(a0)) * rt * 0.98; creep = max(creep, exp(-dot(rel - p0, rel - p0) / 0.003)); }
+    m = max(max(band, bars), creep); glow = m * 0.6; col = mix(c1, c2, max(band, creep));
+  } else if (kind == 22) {
+    // petrified: grey stone creeping over its edge, cracked, the cracks darker
+    vec3 cc = cells(rel * 7.0 + S);
+    float crack = smoothstep(0.06, 0.0, cc.y - cc.x);
+    float creep = LAST ? 1.0 : smoothstep(0.0, 0.5, T);
+    float band = smoothstep(rt * 1.08, rt * 1.0, r) * smoothstep(rt * (1.0 - 0.45 * creep), rt * (1.0 - 0.45 * creep) + 0.06, r);
+    float tone = 0.45 + 0.2 * hash1(cc.z * 9.0);
+    m = band * 0.85; glow = 0.0; col = mix(vec3(tone), vec3(0.18), crack);
+  } else if (kind == 23) {
+    // poisoned: sickly green bubbles rising off it and popping, a green haze round it
+    vec3 g1 = vec3(0.35, 0.75, 0.25), g2 = vec3(0.75, 1.0, 0.5);
+    float bub = 0.0;
+    for (int i = 0; i < 5 + uZ; i++) {
+      float fi = float(i), ph = fract(TIME * 0.6 + fi * 0.2);
+      vec2 p0 = vec2((hash1(fi * 3.0 + floor(TIME * 0.6 + fi * 0.2)) - 0.5) * rt * 1.5, -rt * 0.4 + ph * rt * 1.5);
+      float R2 = 0.035 + 0.05 * ph;
+      bub = max(bub, smoothstep(0.015, 0.0, abs(length(rel - p0) - R2)) * (1.0 - smoothstep(0.8, 1.0, ph)));
+    }
+    float haze = smoothstep(rt * 1.3, rt * 0.9, r) * smoothstep(rt * 0.5, rt * 0.95, r) * (0.25 + 0.2 * (noise(vec3(rel * 4.0, TIME * 0.6 + S)) * 0.5 + 0.5));
+    m = max(bub, haze); glow = bub * 0.5; col = mix(g1, g2, bub);
+  } else if (kind == 24) {
+    // prone: knocked flat: a puff of dust round its feet, chevrons pressing down
+    float dust = smoothstep(rt * 1.3, rt * 0.9, length(rel * vec2(1.0, 1.8) + vec2(0.0, rt * 0.6))) * (0.3 + 0.3 * (noise(vec3(rel * 5.0, TIME * 0.5 + S)) * 0.5 + 0.5));
+    float chev = 0.0;
+    for (int i = 0; i < 2 + uZ; i++) {
+      float ph = fract(TIME * 0.7 + float(i) * 0.5), y = rt * 1.1 - ph * rt * 0.6;
+      vec2 q = vec2(abs(rel.x), y - rel.y);
+      chev = max(chev, smoothstep(0.03, 0.0, abs(q.y - (0.18 - q.x * 0.8) * 0.5)) * step(q.x, 0.2) * smoothstep(0.0, 0.2, ph) * (1.0 - smoothstep(0.6, 1.0, ph)));
+    }
+    m = max(dust, chev); glow = chev * 0.5; col = mix(vec3(0.6, 0.52, 0.42), c2, chev);
+  } else if (kind == 25) {
+    // frozen: encased in ice, as the cold looks are: a crust of faceted plates round it, each tilted to the light,
+    // white cracks between, frost on its rim, a cold mist, glints
+    vec3 ice1 = vec3(0.45, 0.68, 0.88), ice2 = vec3(0.92, 0.97, 1.0);
+    vec3 cc = cells(rel * 6.0 + S);
+    vec2 tilt = vec2(hash1(cc.z * 13.0), hash1(cc.z * 29.0)) - 0.5;
+    float shine = clamp(0.55 + dot(tilt, vec2(-0.7, 0.7)) * 1.1, 0.0, 1.0);
+    float crack = smoothstep(0.05, 0.0, cc.y - cc.x);
+    float crust = smoothstep(rt * 1.1, rt * 1.0, r + 0.03 * noise(vec3(ang * 5.0, S, 0.0))) * smoothstep(rt * 0.45, rt * 0.7, r);
+    float rimF = exp(-pow((r - rt * 1.02) / 0.05, 2.0)) * (0.6 + 0.4 * (noise(vec3(ang * 9.0, S, 1.0)) * 0.5 + 0.5));
+    float sweep = pow(0.5 + 0.5 * sin(dot(rel, vec2(3.0, 2.0)) - TIME * 1.2 + cc.z * 3.0), 14.0) * crust;
+    vec2 mo = motes(uUnit * 0.22, uUnit * 0.03, vec2(0.0), 1.4, 0.35);
+    float glint = mo.x * smoothstep(rt * 1.3, rt * 0.6, r);
+    float mist = smoothstep(rt * 1.35, rt * 1.0, r) * (1.0 - crust) * (0.25 + 0.15 * (noise(vec3(rel * 3.0, TIME * 0.4 + S)) * 0.5 + 0.5));
+    col = mix(mix(ice1 * 0.75, ice1, shine), ice2, max(crack * 0.8, max(rimF, sweep)));
+    col = mix(col, ice2, glint);
+    m = max(max(crust * (0.55 + 0.25 * shine), rimF), max(glint, mist)); glow = glint + sweep * 0.5 + rimF * 0.3;
+  } else if (kind == 26) {
+    // slowed: thick rings sinking slowly in on it, an hourglass over it, its sand trickling
+    float ph = fract(TIME * 0.25);
+    float ring = exp(-pow((r - rt * (1.35 - 0.4 * ph)) / 0.05, 2.0)) * smoothstep(0.0, 0.3, ph) * (1.0 - ph);
+    vec2 q = (rel - vec2(0.0, rt * 1.05)) / 0.16;
+    float glass = max(stroke(q, vec2(-0.6, 0.8), vec2(0.6, 0.8), 0.12), stroke(q, vec2(-0.6, -0.8), vec2(0.6, -0.8), 0.12));
+    glass = max(glass, max(stroke(q, vec2(-0.5, 0.8), vec2(0.5, -0.8), 0.1), stroke(q, vec2(0.5, 0.8), vec2(-0.5, -0.8), 0.1)));
+    float sand = step(abs(q.x), 0.06) * step(-0.75, q.y) * step(q.y, 0.0) * step(0.5, fract(q.y * 4.0 + TIME * 1.5));
+    m = max(ring * 0.8, max(glass, sand)); glow = m * 0.5; col = mix(c1, c2, 0.5);
+  } else if (kind == 27) {
+    // hasted: streaks of speed whooshing round it, a bright glint racing along them
+    float st = 0.0;
+    for (int k = 0; k < 3 + uZ; k++) {
+      float fk = float(k), a0 = TIME * 5.0 + fk * 2.094;
+      float behind = mod(a0 - ang, 6.2831853);
+      float R2 = rt * (1.05 + 0.08 * fk);
+      st = max(st, exp(-pow((r - R2) / 0.025, 2.0)) * exp(-behind * 2.0) * step(behind, 1.6));
+    }
+    m = st; glow = st; col = mix(c1, vec3(1.0), st);
+  } else if (kind == 28) {
+    // burning: flames licking up round its edge, embers lifting off them
+    float flick = noise(vec3(ang * 4.0, r * 5.0 - TIME * 4.0, S)) * 0.5 + 0.5;
+    float h = smoothstep(rt * (1.05 + 0.3 * flick), rt * 0.9, r) * smoothstep(rt * 0.65, rt * 0.9, r) * (0.5 + 0.8 * flick);
+    vec3 fc = mix(vec3(0.6, 0.1, 0.02), vec3(1.0, 0.55, 0.1), smoothstep(0.2, 0.7, h));
+    fc = mix(fc, vec3(1.0, 0.92, 0.6), smoothstep(0.75, 1.1, h));
+    vec2 mo = motes(uUnit * 0.3, uUnit * 0.035, vec2(0.0, -1.0), 1.0, 0.4);
+    float emb = mo.x * smoothstep(rt * 1.5, rt * 0.8, r);
+    m = max(smoothstep(0.1, 0.5, h), emb); glow = h + emb; col = mix(fc, vec3(1.0, 0.8, 0.4), emb);
+  } else if (kind == 29) {
+    // bleeding: drops of red falling from it
+    float drops = 0.0;
+    for (int i = 0; i < 4 + uZ; i++) {
+      float fi = float(i), ph = fract(TIME * 0.7 + fi * 0.25);
+      vec2 p0 = vec2((hash1(fi + floor(TIME * 0.7 + fi * 0.25) * 3.0) - 0.5) * rt * 1.3, -rt * 0.3 - ph * rt * 0.8);
+      vec2 q = (rel - p0) / max(rt * 0.14, 0.05);
+      float d = length(vec2(q.x, q.y + 0.4 * max(q.y, 0.0))) - 0.6 + 0.3 * max(q.y, 0.0);
+      drops = max(drops, smoothstep(0.1, -0.1, d) * smoothstep(0.0, 0.1, ph) * (1.0 - smoothstep(0.75, 1.0, ph)));
+    }
+    m = drops; glow = 0.0; col = vec3(0.6, 0.05, 0.05);
+  } else if (kind == 30) {
+    // bark skin: rough bark grown over it, its ridges running round, darker in the grooves, moss in the cracks
+    float grow = LAST ? 1.0 : smoothstep(0.0, 0.5, T);
+    float ridge = abs(sin(ang * 20.0 + noise(vec3(rel * 6.0, S)) * 4.0 + r * 8.0));
+    float band = smoothstep(rt * 1.08, rt * 1.0, r) * smoothstep(rt * (1.0 - 0.4 * grow), rt * (1.0 - 0.4 * grow) + 0.05, r);
+    vec3 bark = mix(vec3(0.22, 0.15, 0.08), vec3(0.48, 0.35, 0.2), smoothstep(0.1, 0.9, ridge));
+    float moss = smoothstep(0.65, 0.85, noise(vec3(rel * 9.0, S + 2.0)) * 0.5 + 0.5) * (1.0 - ridge);
+    m = band * 0.9; glow = 0.0; col = mix(bark, vec3(0.35, 0.5, 0.2), moss * 0.7);
+  } else if (kind == 31) {
+    // aloft: lifted on the air: a soft shadow below it, wisps of wind curling round it, a feather now and then drifting
+    float sh = smoothstep(rt * 0.85, rt * 0.45, length((rel + vec2(-rt * 0.12, rt * 0.3)) * vec2(1.0, 1.5))) * 0.2;
+    float wis = 0.0;
+    for (int k = 0; k < 3 + uZ; k++) {
+      float fk = float(k), a0 = TIME * 1.4 + fk * 2.094;
+      float behind = mod(a0 - ang, 6.2831853);
+      float R2 = rt * (1.02 + 0.06 * sin(TIME * 2.0 + fk * 3.0) + 0.05 * behind);
+      wis = max(wis, exp(-pow((r - R2) / 0.03, 2.0)) * exp(-behind * 1.4) * step(behind, 2.2));
+    }
+    float ph = fract(TIME * 0.35);
+    vec2 fp = vec2(sin(ph * 9.0) * rt * 0.3 + rt * 0.5, rt * 0.9 - ph * rt * 1.6);
+    vec2 fq = mat2(cos(ph * 6.0), -sin(ph * 6.0), sin(ph * 6.0), cos(ph * 6.0)) * (rel - fp) / max(rt * 0.12, 0.03);
+    float feather = smoothstep(1.0, 0.8, length(fq * vec2(2.6, 0.9))) * smoothstep(0.0, 0.15, ph) * (1.0 - smoothstep(0.7, 1.0, ph));
+    col = mix(vec3(0.05), vec3(0.95, 0.97, 1.0), max(wis, feather)); m = max(sh, max(wis * 0.8, feather * 0.85)); glow = wis * 0.6 + feather * 0.3;
+  } else if (kind == 32) {
+    // sight: an eye of light opening over it, a ring of vision sweeping round it
+    vec2 e = (rel - vec2(0.0, rt * 0.72)) / max(rt * 0.28, 0.06);
+    float open = LAST ? 0.9 + 0.1 * sin(TIME * 1.3) : smoothstep(0.0, 0.3, T);
+    float lid = abs(e.y) - 0.45 * open * (1.0 - e.x * e.x);
+    float eye = smoothstep(0.08, -0.02, lid) * step(abs(e.x), 1.0);
+    float outline = smoothstep(0.08, 0.0, abs(lid)) * step(abs(e.x), 1.0);
+    float iris = smoothstep(0.38, 0.3, length(e)) * eye, pupil = smoothstep(0.17, 0.12, length(e)) * eye;
+    float sweep = exp(-pow((r - rt * 1.0) / 0.03, 2.0)) * pow(0.5 + 0.5 * cos(ang - TIME * 1.5), 6.0);
+    col = mix(c2, c1, iris); col = mix(col, uDeep * 0.4, pupil); col = mix(col, vec3(1.0), outline * 0.6);
+    m = max(max(eye * 0.85, outline), sweep); glow = outline * 0.5 + sweep + iris * 0.3;
+  } else if (kind == 33) {
+    // water: a sheath of water round it, ripples running round it, bubbles rising
+    float wave = exp(-pow((r - rt * (1.0 + 0.03 * sin(ang * 6.0 - TIME * 3.0))) / 0.05, 2.0));
+    float bub = 0.0;
+    for (int i = 0; i < 6 + uZ; i++) {
+      float fi = float(i), ph = fract(TIME * 0.45 + fi / 6.0);
+      vec2 p0 = vec2((hash1(fi * 3.0 + floor(TIME * 0.45 + fi / 6.0)) - 0.5) * rt * 1.4 + sin(ph * 8.0 + fi) * 0.04, -rt * 0.6 + ph * rt * 1.6);
+      bub = max(bub, smoothstep(0.012, 0.0, abs(length(rel - p0) - (0.025 + 0.03 * ph))) * (1.0 - smoothstep(0.85, 1.0, ph)));
+    }
+    vec3 wc = mix(vec3(0.25, 0.55, 0.85), vec3(0.85, 0.95, 1.0), wave);
+    col = mix(wc, vec3(1.0), bub); m = max(wave * 0.75, bub); glow = wave * 0.4 + bub * 0.5;
+  } else if (kind == 34) {
+    // changing shape: motes of magic spiralling in on it, a swirl closing round it, a flash as it changes
+    float t = LAST ? fract(TIME * 0.3) : T;
+    float spiral = smoothstep(0.03, 0.0, abs(fract(ang / 6.2831853 * 3.0 + r * 2.5 - TIME * 1.2) - 0.5) * 0.2) * smoothstep(rt * 1.3, rt * 0.4, r) * (1.0 - smoothstep(0.5, 0.8, t));
+    vec2 save = PX; float sr = -TIME * 2.0 / (0.3 + r); vec2 rr = PX - uOrigin;
+    PX = uOrigin + vec2(cos(sr) * rr.x - sin(sr) * rr.y, sin(sr) * rr.x + cos(sr) * rr.y);
+    vec2 mo = motes(uUnit * 0.25, uUnit * 0.04, vec2(0.0), 1.0, 0.45);
+    PX = save;
+    float flash = exp(-r * r / (0.08 * rt * rt + 0.01)) * smoothstep(0.45, 0.6, t) * (1.0 - smoothstep(0.6, 0.85, t));
+    col = mix(c1, c2, spiral); col = mix(col, vec3(1.0), flash);
+    m = max(max(spiral * 0.7, mo.x * smoothstep(rt * 1.3, rt * 0.3, r)), flash); glow = m;
+  } else {
+    // a shell of force round it: hexagons flashing as it forms, then a faint shimmer, its edge bright
+    vec2 hx = hexes(rel * 4.0);
+    float shellR = rt * 1.12;
+    float inS = smoothstep(shellR + 0.03, shellR - 0.03, r);
+    float flash = LAST ? 0.3 + 0.2 * sin(TIME * 2.0 + hx.y * 6.0) : 1.0 - smoothstep(0.1, 0.5, T);
+    float lines = smoothstep(0.06, 0.0, hx.x) * inS * (0.3 + 0.7 * flash) * smoothstep(rt * 0.5, shellR, r);
+    float edge = exp(-pow((r - shellR) / 0.035, 2.0));
+    m = max(lines * 0.8, edge * 0.9); m = max(m, inS * 0.08); glow = lines + edge; col = mix(c1, c2, 0.5 + 0.5 * edge);
+  }
+  float a = clamp(m, 0.0, 1.0) * on;
+  emit2(col, a, mix(c1, c2, 0.5) * clamp(glow, 0.0, 1.0) * on * 0.7);
+}`;
+var BOLT = VOL + `
+vec3 vramp(float h) {
+  bool darkK = uFam == 6.0 || uFam == 7.0 || uFam == 12.0;
+  return darkK ? ramp5(h * 0.9, vec3(0.02, 0.02, 0.03), mix(uCore, vec3(1.0), 0.4)) : ramp5(h, uDeep * 0.5, vec3(1.0, 1.0, 0.95));
+}
+// a crooked line from a to b (squares), its kinks crawling: how near this point is to it (core, glow)
+vec2 zig(vec2 q, vec2 a, vec2 b, float seed, float amp, float w) {
+  vec2 ab = b - a; float L = max(length(ab), 0.01); vec2 d = ab / L, nr = vec2(-d.y, d.x);
+  float u = dot(q - a, d) / L, v = dot(q - a, nr);
+  if (u < -0.1 || u > 1.1) return vec2(0.0);
+  float uc = clamp(u, 0.0, 1.0);
+  float k = floor(TIME * 14.0);
+  float j = 0.0, f = 1.0;
+  for (int i = 0; i < 4 + uZ; i++) { float N = 5.0 * pow(2.3, float(i)); float x = uc * N; float i0 = floor(x); float fr = fract(x);
+    j += mix(hash1(i0 * 1.7 + seed + k * 3.1 + float(i) * 11.0), hash1((i0 + 1.0) * 1.7 + seed + k * 3.1 + float(i) * 11.0), fr) * 2.0 * f - f; f *= 0.5; }
+  float env = sin(3.14159 * uc);
+  float dd = length(vec2((u - uc) * L, v - j * amp * L * env * 0.25));
+  return vec2(exp(-dd / w), exp(-dd / (w * 5.0)) * 0.7 + exp(-dd / (w * 14.0)) * 0.3);
+}
+
+// ---- a weapon attack's swing or shot (bolt kinds 5 on): steel, catching the light, sparks where it lands ----
+// sparks flying out from where it lands, at 't0' (0..1 of its time)
+float hitSparks(vec2 rel, float t0) {
+  float t = (T - t0) / 0.3; if (t <= 0.0 || t >= 1.0) return 0.0;
+  float s = 0.0;
+  for (int i = 0; i < 9 + uZ; i++) {
+    float fi = float(i), ang = hash1(fi * 3.1 + S) * 6.2831853, sp = 0.4 + 0.5 * hash1(fi * 7.3 + S);
+    vec2 dv = vec2(cos(ang), sin(ang));
+    float along = dot(rel, dv), across = abs(dot(rel, vec2(-dv.y, dv.x)));
+    float head = sp * (1.0 - pow(1.0 - t, 2.0)), len = 0.12 * (1.0 - t);
+    s = max(s, smoothstep(0.02, 0.0, across) * step(head - len, along) * step(along, head) * (1.0 - t));
+  }
+  return s;
+}
+void strike(int kind, vec2 j, vec2 end, float L, inout vec3 col, inout float a, inout vec3 light) {
+  vec3 steel = mix(vec3(0.84, 0.87, 0.92), uEdge, 0.12), glint = vec3(1.0);
+  // (a blow in reach: drawn half again a square's size, so it reads over a token)
+  if (kind <= 9) j = end + (j - end) / 1.5;
+  vec2 rel = j - end;
+  // a dark wash under the strokes so they read on a pale floor
+  float under = 0.0;
+  float ease;
+  if (kind == 5) {
+    // a blade's swing: a crescent swept across the target from the attacker's side, its edge bright, a fading trail
+    vec2 piv = end - vec2(0.55, 0.0); vec2 pr = j - piv;
+    float r = length(pr), ang = atan(pr.y, pr.x);
+    float t = clamp((T - 0.04) / 0.26, 0.0, 1.0); ease = 1.0 - pow(1.0 - t, 3.0);
+    float a0 = 1.25, a1 = -1.25, head = mix(a0, a1, ease);
+    float behind = ang - head;                            // (the trail: angles it has already swept)
+    float inArc = step(0.0, behind) * step(ang, a0);
+    float R = 0.78, w = 0.15 * exp(-behind * 1.3);
+    float band = smoothstep(w, w * 0.3, abs(r - R)) * inArc * exp(-behind * 1.2);
+    under = smoothstep(w * 2.2, w, abs(r - R)) * inArc * exp(-behind * 1.2) * 0.35;
+    float edge = smoothstep(0.035, 0.0, abs(r - R - w * 0.6)) * inArc * exp(-behind * 2.0);
+    float fade = 1.0 - smoothstep(0.35, 0.75, T);
+    col = mix(col, steel, band * fade); a = max(a, band * 0.75 * fade);
+    col = mix(col, glint, edge * fade); a = max(a, edge * fade);
+    light += glint * (edge * 0.6 + band * 0.2) * fade;
+  } else if (kind == 6) {
+    // a thrust: a point driven in along the line, a streak behind it
+    float t = clamp((T - 0.04) / 0.18, 0.0, 1.0); ease = 1.0 - pow(1.0 - t, 2.0);
+    float hx = mix(end.x - 1.3, end.x + 0.1, ease), back = hx - j.x;
+    float streak = smoothstep(0.05, 0.0, abs(j.y)) * step(0.0, back) * exp(-back * 2.5) * step(back, 1.2);
+    float tip = exp(-dot(j - vec2(hx, 0.0), j - vec2(hx, 0.0)) / 0.006);
+    under = smoothstep(0.12, 0.04, abs(j.y)) * step(0.0, back) * exp(-back * 2.5) * step(back, 1.2) * 0.3;
+    float fade = 1.0 - smoothstep(0.3, 0.6, T);
+    col = mix(col, steel, streak * fade); a = max(a, streak * 0.8 * fade);
+    col = mix(col, glint, tip * fade); a = max(a, tip * fade); light += glint * (tip + streak * 0.3) * fade;
+  } else if (kind == 7) {
+    // a blunt blow: it lands with a thump, a ring of force and a puff of dust, the ground cracking under it
+    float t = clamp((T - 0.15) / 0.5, 0.0, 1.0);
+    float r = length(rel);
+    float ring = exp(-pow((r - 0.85 * (1.0 - exp(-t * 6.0))) / (0.03 + 0.05 * t), 2.0)) * (1.0 - t) * step(0.0, T - 0.15);
+    float dust = smoothstep(0.75 * (0.4 + t), 0.2, r + 0.15 * fbm3(vec3(rel * 4.0, t * 3.0 + S))) * smoothstep(0.0, 0.1, t) * (1.0 - smoothstep(0.4, 1.0, t)) * 0.6;
+    float ang = atan(rel.y, rel.x), sect = floor((ang + 3.14159) / 6.2831853 * 7.0);
+    float aim = (sect + 0.5 + (hash1(sect + S) - 0.5) * 0.6) / 7.0 * 6.2831853 - 3.14159;
+    float crack = smoothstep(0.03, 0.0, abs(atan(sin(ang - aim - jag3(r * 8.0 + sect) * 0.15), cos(ang - aim - jag3(r * 8.0 + sect) * 0.15))) * r) * step(r, 0.55 * smoothstep(0.0, 0.2, t)) * (1.0 - smoothstep(0.5, 1.0, t)) * step(0.0, T - 0.15);
+    // the blow coming in: a blur from the attacker's side, just before it lands
+    float come = smoothstep(0.0, 0.15, T) * (1.0 - step(0.15, T));
+    float blur = exp(-dot(j - vec2(end.x - 0.6 * (1.0 - come), 0.0), j - vec2(end.x - 0.6 * (1.0 - come), 0.0)) / 0.04) * come;
+    vec3 dustC = vec3(0.6, 0.55, 0.48);
+    col = mix(col, dustC, dust); a = max(a, dust);
+    col = mix(col, vec3(0.15, 0.12, 0.1), crack * 0.8); a = max(a, crack * 0.7);
+    col = mix(col, steel, max(ring, blur) * 0.9); a = max(a, max(ring * 0.8, blur * 0.6)); light += glint * ring * 0.4;
+  } else if (kind == 8) {
+    // claws: three tearing strokes raked across it, one after another
+    float fade = 1.0 - smoothstep(0.4, 0.8, T);
+    vec2 q = mat2(0.8, -0.6, 0.6, 0.8) * rel;            // raked on a slant
+    for (int i = 0; i < 3 + uZ; i++) {
+      float fi = float(i);
+      float t = clamp((T - 0.04 - fi * 0.035) / 0.14, 0.0, 1.0);
+      float off = (fi - 1.0) * 0.17;
+      float u = (q.x + 0.55) / 1.1;                          // 0..1 along the stroke
+      float curve = off + 0.08 * sin(u * 3.14159);
+      float w = 0.05 * sin(clamp(u, 0.0, 1.0) * 3.14159) + 0.006;
+      float on = smoothstep(w, w * 0.3, abs(q.y - curve)) * step(0.0, u) * step(u, t);
+      under = max(under, smoothstep(w * 3.0, w, abs(q.y - curve)) * step(0.0, u) * step(u, t) * 0.4);
+      float glow = exp(-abs(q.y - curve) / 0.06) * step(0.0, u) * step(u, t) * 0.5;
+      col = mix(col, mix(steel, glint, on), max(on, glow * 0.6) * fade); a = max(a, max(on, glow * 0.5) * fade);
+      light += glint * on * 0.4 * fade;
+    }
+  } else if (kind == 9) {
+    // a bite: two rows of teeth snapping shut on it
+    float t = clamp((T - 0.05) / 0.16, 0.0, 1.0); ease = t * t;
+    float gap = mix(0.5, 0.02, ease);
+    float fade = 1.0 - smoothstep(0.35, 0.7, T);
+    float teeth = 0.0;
+    for (int k = 0; k < 2 + uZ; k++) {
+      float sgn = k == 0 ? 1.0 : -1.0;
+      vec2 q = vec2(rel.x, rel.y * sgn);
+      float jawY = gap + 0.25 * q.x * q.x;                  // each jaw a curve, its teeth pointing in
+      float tooth = abs(fract(q.x * 5.0) - 0.5) * 2.0;        // zig-zag
+      float edge = jawY - 0.07 * (1.0 - tooth);
+      teeth = max(teeth, smoothstep(0.02, 0.0, abs(q.y - edge) - 0.016) * step(abs(q.x), 0.55));
+      under = max(under, smoothstep(0.08, 0.0, abs(q.y - edge) - 0.016) * step(abs(q.x), 0.6) * 0.35);
+    }
+    float snap = exp(-dot(rel, rel) / 0.05) * smoothstep(0.85, 1.0, t) * (1.0 - smoothstep(0.25, 0.45, T));
+    col = mix(col, glint, teeth * fade); a = max(a, teeth * fade);
+    col = mix(col, glint, snap); a = max(a, snap * 0.8); light += glint * (teeth * 0.3 * fade + snap * 0.6);
+  } else {
+    // shots: an arrow (10), a thrown weapon tumbling (11), a crossbow bolt (12), a sling stone or bullet (13); each
+    // flying from the attacker to the target; an arrow or bolt then stuck in it a moment
+    float fly = kind == 10 ? 0.22 : kind == 12 ? 0.16 : kind == 13 ? 0.12 : 0.3;
+    float t = clamp(T / fly, 0.0, 1.0);
+    float hx = mix(0.3, end.x - (kind == 10 || kind == 12 ? 0.12 : 0.0), t);
+    vec2 p = j - vec2(hx, 0.0);
+    float stay = 1.0 - smoothstep(0.65, 0.9, T);
+    float flying = 1.0 - step(1.0, t);
+    vec3 wood = vec3(0.36, 0.25, 0.15), iron = vec3(0.22, 0.22, 0.24);
+    if (kind == 10 || kind == 12) {
+      bool bolt = kind == 12;
+      float L = bolt ? 0.5 : 0.8, th = bolt ? 0.022 : 0.016;
+      // the shaft, its head (a dark iron point ahead), its fletching (two vanes swept back at its tail)
+      float shaft = smoothstep(th, th * 0.5, abs(p.y)) * step(-L, p.x) * step(p.x, 0.0);
+      float hl = bolt ? 0.1 : 0.13, hw = bolt ? 0.05 : 0.045;
+      float head = smoothstep(0.008, 0.0, abs(p.y) - hw * (1.0 - clamp(p.x / hl, 0.0, 1.0))) * step(0.0, p.x) * step(p.x, hl);
+      float fl = bolt ? 0.12 : 0.2, fw = bolt ? 0.04 : 0.055;
+      float u = (p.x + L) / fl;                            // 0 at its tail, 1 where the vanes begin
+      float vane = step(0.0, u) * step(u, 1.0) * step(th * 0.5, abs(p.y)) * smoothstep(0.006, 0.0, abs(p.y) - (th + fw * clamp(1.0 - u * 0.8, 0.0, 1.0)) * smoothstep(1.0, 0.75, u));
+      vec3 vaneC = bolt ? vec3(0.3, 0.28, 0.25) : mix(vec3(0.75, 0.15, 0.12), vec3(0.95, 0.92, 0.88), step(0.5, fract(u * 2.0)));
+      float trail = smoothstep(0.03, 0.0, abs(j.y)) * step(j.x, hx - L) * exp(-(hx - L - j.x) * (bolt ? 1.2 : 2.5)) * flying * (bolt ? 0.8 : 0.35);
+      vec3 trailC = bolt ? vec3(1.0, 0.75, 0.35) : vec3(1.0);
+      col = mix(col, trailC, trail); a = max(a, trail * 0.6); light += trailC * trail * (bolt ? 0.6 : 0.1);
+      float body = max(shaft, vane) * stay;
+      col = mix(col, mix(wood, vaneC, vane), body); a = max(a, body);
+      col = mix(col, mix(iron, vec3(0.8), smoothstep(-0.02, 0.02, p.y) * 0.3), head * stay); a = max(a, head * stay);
+    } else if (kind == 13) {
+      // a bullet or sling stone: a hot glowing slug, a long tracer streak behind it, a flash where it was loosed
+      float slug = exp(-dot(p, p) / 0.0025) * flying;
+      float streak = smoothstep(0.035, 0.0, abs(j.y)) * step(j.x, hx) * exp(-(hx - j.x) * 2.2) * flying;
+      float flash = exp(-dot(j - vec2(0.3, 0.0), j - vec2(0.3, 0.0)) / 0.02) * (1.0 - smoothstep(0.0, 0.1, T));
+      vec3 hot = vec3(1.0, 0.8, 0.35);
+      col = mix(col, hot, max(streak * 0.8, flash)); a = max(a, max(streak * 0.7, flash));
+      col = mix(col, vec3(1.0, 0.97, 0.85), slug); a = max(a, slug);
+      light += hot * (streak * 0.7 + flash + slug);
+    } else {
+      float spin = TIME * 25.0 * flying;
+      vec2 q = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * p;
+      float blade = smoothstep(0.012, 0.0, abs(q.y) - 0.035 * (1.0 - clamp(q.x / 0.22, 0.0, 1.0))) * step(-0.02, q.x) * step(q.x, 0.22);
+      float hilt = smoothstep(0.01, 0.0, abs(q.y) - 0.02) * step(-0.14, q.x) * step(q.x, -0.02);
+      float shape_ = max(blade, hilt);
+      col = mix(col, mix(vec3(0.3, 0.22, 0.15), steel, blade), shape_ * stay); a = max(a, shape_ * stay);
+      float blur = exp(-dot(p, p) / 0.03) * 0.35 * flying;
+      col = mix(col, steel, blur * (1.0 - shape_)); a = max(a, blur * (1.0 - shape_) * 0.5);
+      col = mix(col, glint, blade * stay * 0.5); light += glint * blade * 0.3 * stay;
+    }
+  }
+  col = mix(col, vec3(0.08, 0.07, 0.07), under * (1.0 - a)); a = max(a, under);
+  // sparks where it lands
+  float landAt = kind == 5 ? 0.16 : kind == 6 ? 0.18 : kind == 7 ? 0.15 : kind == 8 ? 0.1 : kind == 9 ? 0.2 : kind == 10 ? 0.22 : kind == 12 ? 0.16 : kind == 13 ? 0.12 : 0.3;
+  float sp = hitSparks(rel, landAt);
+  col = mix(col, vec3(1.0, 0.95, 0.8), sp); a = max(a, sp); light += vec3(1.0, 0.9, 0.7) * sp * 0.6;
+}
+/** A bolt shot at one creature, by its kind: an orb streaking along with a churning trail and bursting where it hits
+ * (most); a beam that lances out, holds and fades (rays, Disintegrate, Eldritch Blast); three darts weaving in (Magic
+ * Missile); a crackling stroke of lightning. Its colours and its burst are its kind's. */
+void main() {
+  setup();
+  int kind = int(uBolt + 0.5);
+  vec2 j = jet();
+  float L = uFar / max(uUnit, 1.0);
+  vec2 end = vec2(L, 0.0);
+  vec3 col = vec3(0.0); float a = 0.0; vec3 light = vec3(0.0);
+  float arrive = kind == 2 || kind == 4 ? 0.12 : 0.36;      // when it reaches its target
+  float ti = clamp((T - arrive) / (1.0 - arrive), 0.0, 1.0);
+  bool fireK = uFam == 0.0, coldK = uFam == 1.0, darkK = uFam == 6.0 || uFam == 7.0 || uFam == 12.0;
+  // the burst where it hits: a little churning ball, swelling and fading (after it arrives)
+  if (T > arrive && kind < 5) {
+    vec2 rel = j - end; float r = length(rel);
+    float R1 = (kind == 3 ? 0.5 : 0.85) * (1.0 - exp(-ti * 9.0));
+    float n = fbm(vec3(rel * 2.2 / max(R1, 0.2), ti * 5.0 + S)), n2 = fbm3(vec3(rel * 5.0, ti * 7.0 + S));
+    float body = smoothstep(R1 * (1.0 + 0.3 * n), R1 * 0.6, r) * (1.0 - smoothstep(0.35, 0.85, ti));
+    float heat = body * (0.35 + 0.9 * clamp(0.5 + n + 0.5 * n2, 0.0, 1.0)) * mix(1.15, 0.25, smoothstep(0.0, 0.7, ti));
+    heat += exp(-r * r / 0.03) * (1.0 - smoothstep(0.0, 0.25, ti)) * 1.2;
+    float ring = exp(-pow((r - R1 * 1.15) / 0.05, 2.0)) * (1.0 - smoothstep(0.0, 0.4, ti));
+    float smoke = (fireK || darkK) ? smoothstep(R1 * 1.3, R1 * 0.5, r + 0.2 * n2) * smoothstep(0.2, 0.5, ti) * (1.0 - smoothstep(0.7, 1.0, ti)) * 0.7 : 0.0;
+    vec3 bc = vramp(heat);
+    float ba = clamp(smoothstep(0.05, 0.45, heat) * 1.3, 0.0, 1.0);
+    vec3 smokeC = darkK ? vec3(0.03, 0.04, 0.03) : vec3(0.12, 0.1, 0.09);
+    bc = mix(smokeC, bc, clamp(ba * 1.5, 0.0, 1.0)); ba = max(ba, smoke);
+    col = bc; a = ba; light = vramp(heat) * smoothstep(0.4, 0.9, heat) * 0.8;
+    vec3 rc = mix(vramp(1.0), vec3(1.0), 0.4);
+    col = mix(col, rc, ring * 0.8); a = max(a, ring * 0.8); light += rc * ring * 0.5;
+  }
+  if (kind == 1) {
+    // an orb streaking along, its trail churning behind it
+    float u = clamp(T / arrive, 0.0, 1.0);
+    float head = L * (u * u * 0.35 + u * 0.65);
+    float live = 1.0 - step(1.0, u);
+    vec2 hp = vec2(head, 0.0);
+    float behind = head - j.x;
+    float n = fbm(vec3(j.x * 1.6 - TIME * 9.0, j.y * 4.0, S)), n2 = fbm3(vec3(j.x * 4.0 - TIME * 14.0, j.y * 9.0, S + 3.0));
+    float tw = 0.3 * exp(-max(behind, 0.0) * 0.5) + 0.03;
+    float trail = smoothstep(tw, tw * 0.2, abs(j.y + n * 0.12 * min(behind, 1.5))) * step(0.0, behind) * exp(-max(behind, 0.0) / (coldK ? 0.8 : 1.4)) * live;
+    float d = length(j - hp);
+    float orb = exp(-d * d / 0.06) * live;
+    float heat = trail * (0.5 + 0.8 * clamp(0.5 + n + 0.6 * n2, 0.0, 1.0)) * exp(-max(behind, 0.0) * 0.35) + orb * 1.4;
+    vec3 c = vramp(heat); float ca = clamp(smoothstep(0.04, 0.4, heat) * 1.3, 0.0, 1.0);
+    col = mix(col, c, ca); a = max(a, ca);
+    light += vramp(heat) * smoothstep(0.35, 0.9, heat) * 0.9 + uCore * exp(-d * d / 0.25) * live * 0.4;
+    // specks shed off it
+    vec2 save = PX; PX = PX + vec2(TIME * uUnit * 3.0, 0.0);
+    vec2 mo = motes(uUnit * 0.25, uUnit * 0.035, vec2(0.0), 0.5, 0.35);
+    PX = save;
+    float k = mo.x * smoothstep(1.6, 0.0, behind) * step(0.0, behind) * smoothstep(0.5, 0.1, abs(j.y)) * live;
+    col = mix(col, mix(vramp(0.9), vec3(1.0), 0.5), k); a = max(a, k); light += vramp(0.9) * k * 0.5;
+  } else if (kind == 2) {
+    // a beam lancing out to it, holding, then thinning and gone
+    float reachB = L * smoothstep(0.0, arrive, T);
+    float on = smoothstep(0.0, 0.04, T) * (1.0 - smoothstep(0.55, 0.85, T));
+    float thin = 1.0 - 0.7 * smoothstep(0.45, 0.85, T);
+    float inB = smoothstep(-0.45, -0.05, j.x) * smoothstep(reachB + 0.1, reachB - 0.05, j.x);
+    float wob = noise(vec3(j.x * 3.0 - TIME * 20.0, S, TIME * 3.0)) * 0.03;
+    // strands wound round it (Eldritch Blast and its like crackle; others ripple)
+    float tw1 = sin(j.x * 9.0 - TIME * 30.0) * 0.09 * thin, tw2 = sin(j.x * 9.0 - TIME * 30.0 + 3.14159) * 0.09 * thin;
+    float core = exp(-pow((j.y - wob) / (0.035 * thin), 2.0));
+    float glow = exp(-abs(j.y - wob) / (0.16 * thin));
+    float strands = (exp(-pow((j.y - tw1) / 0.02, 2.0)) + exp(-pow((j.y - tw2) / 0.02, 2.0))) * (0.6 + 0.4 * noise(vec3(j.x * 6.0, TIME * 10.0, S)));
+    float src = exp(-dot(j, j) / 0.05) * on;
+    float b = inB * on;
+    vec3 c = mix(uCore, mix(uEdge, vec3(1.0), 0.4), glow);
+    float ca = clamp((glow * 0.6 + strands * 0.7) * b + src, 0.0, 1.0);
+    col = mix(col, c, ca); a = max(a, ca);
+    col = mix(col, vec3(1.0), clamp(core * b + src, 0.0, 1.0)); a = max(a, clamp(core * b, 0.0, 1.0));
+    light += uCore * (glow * 0.9 + strands * 0.6) * b + vec3(1.0) * (core * b + src) * 0.8;
+  } else if (kind == 3) {
+    // three darts weaving in, one after another
+    for (int i = 0; i < 3 + uZ; i++) {
+      float fi = float(i);
+      float u = clamp((T - fi * 0.06) / 0.32, 0.0, 1.0);
+      if (u <= 0.0 || u >= 1.0) continue;
+      float side = (fi - 1.0) * 0.9 + (hash1(S + fi) - 0.5) * 0.4;
+      // where it is, and its path (an arc out to the side and back)
+      float x = L * u;
+      vec2 hp = vec2(x, side * sin(3.14159 * u) * min(L * 0.25, 1.5));
+      float back = 0.0;
+      for (int k = 0; k < 6 + uZ; k++) {
+        float uk = max(u - float(k) * 0.02, 0.0);
+        vec2 pk = vec2(L * uk, side * sin(3.14159 * uk) * min(L * 0.25, 1.5));
+        float dk = length(j - pk);
+        back = max(back, exp(-dk * dk / (0.012 + 0.004 * float(k))) * (1.0 - float(k) / 6.0));
+      }
+      float d = length(j - hp);
+      float head = exp(-d * d / 0.008);
+      vec3 c = mix(uCore, mix(uEdge, vec3(1.0), 0.6), back);
+      col = mix(col, c, back * 0.9); a = max(a, back * 0.9);
+      col = mix(col, vec3(1.0), head); a = max(a, head);
+      light += uCore * back * 0.8 + vec3(1.0) * head * 0.6 + uCore * exp(-d * d / 0.1) * 0.3;
+    }
+  } else if (kind >= 5) {
+    strike(kind, j, end, L, col, a, light);
+  } else {
+    // a stroke of lightning, crackling and flickering, forks splintering off it
+    float on = smoothstep(0.0, 0.03, T) * (1.0 - smoothstep(0.5, 0.8, T));
+    float reachZ = smoothstep(0.0, arrive, T);
+    vec2 z = zig(j, vec2(0.0), end * reachZ, S, 0.35, 0.03);
+    z = max(z, zig(j, vec2(0.0), end * reachZ, S + 9.0, 0.5, 0.018) * 0.6);
+    for (int i = 0; i < 3 + uZ; i++) {
+      float fi = float(i), u0 = 0.25 + 0.2 * fi;
+      float tick = floor(TIME * 12.0 + fi);
+      vec2 p0 = end * reachZ * u0;
+      vec2 p1 = p0 + vec2(0.6, (hash1(tick + fi * 7.0 + S) - 0.5) * 1.6) * min(L * 0.25, 1.2);
+      z = max(z, zig(j, p0, p1, S + fi * 5.0 + tick, 0.5, 0.015) * 0.6 * step(0.35, hash1(tick * 3.0 + fi)));
+    }
+    float stutter = 0.88 + 0.12 * noise(vec3(TIME * 6.0, S, 0.0));   // (a gentle waver, never a strobe)
+    float core = clamp(z.x * 1.2, 0.0, 1.0) * on * stutter, glow = clamp(z.y, 0.0, 1.0) * on;
+    col = mix(col, mix(uCore, uEdge, 0.6), glow * 0.7); a = max(a, glow * 0.55);
+    col = mix(col, vec3(1.0), core); a = max(a, core);
+    light += uCore * glow * 0.9 + mix(uEdge, vec3(1.0), 0.6) * core;
+  }
+  if (T > 0.92) a *= 1.0 - smoothstep(0.92, 1.0, T);
+  emit2(col, a, light);
+}`;
+var MIST = POISON.replace("#define GLOWING 0.0", "#define GLOWING 0.9");
+var PROGRAMS = { mist: MIST, dark: DARK, water: WATER, nature: NATURE, earth: EARTH, wind: WIND, web: WEB, swarm: SWARM, illusion: ILLUSION, portal: PORTAL, prismatic: PRISMATIC, time: TIME, fire: FIRE, cold: COLD, lightning: LIGHTNING, thunder: THUNDER, acid: ACID, poison: POISON, necrotic: NECROTIC, eldritch: ELDRITCH, radiant: RADIANT, force: FORCE, psychic: PSYCHIC, healing: HEALING, ward: WARD, arcane: ARCANE };
+var VARIANTS = {
+  fire: [["Orange", "#ff6a1a", "#ffd04a"], ["Red", "#d8261a", "#ff8a3a"], ["Blue", "#2f6bff", "#a8e4ff"], ["Green", "#2fbf3a", "#d4ff7a"], ["Purple", "#8a3cff", "#ff9af0"], ["Black", "#3a1a2a", "#ff5a1a"]],
+  cold: [["Ice blue", "#8ad1f8", "#eaf8ff"], ["Deep blue", "#3a7bd8", "#cfe8ff"], ["White", "#cfdce6", "#ffffff"], ["Teal", "#3fc1c9", "#dafffb"], ["Purple", "#9a8aff", "#efe9ff"]],
+  lightning: [["Blue", "#3a8bff", "#e0f0ff"], ["Purple", "#9a5cff", "#f0e0ff"], ["Yellow", "#ffd23a", "#fffbe0"], ["Green", "#3aff7a", "#e0ffe8"], ["Red", "#ff3a4a", "#ffe0e0"], ["Dark", "#5a2aa8", "#c8b0ff"]],
+  thunder: [["Blue", "#6c7bff", "#d0d5ff"], ["Teal", "#3fc1d9", "#d8fbff"], ["Purple", "#a06cff", "#eadcff"], ["White", "#aab4c8", "#ffffff"], ["Orange", "#ff8a3a", "#ffe2c8"]],
+  acid: [["Green", "#7fd32a", "#e0ff8a"], ["Yellow", "#d8d22a", "#fffaa0"], ["Teal", "#2ad3a0", "#b0ffe8"], ["Orange", "#e8942a", "#ffd88a"], ["Purple", "#a03ad8", "#f0a0ff"]],
+  poison: [["Green", "#4caf50", "#b5e07a"], ["Yellow", "#a8a83a", "#e8e890"], ["Purple", "#7a4aa8", "#c8a8e8"], ["Brown", "#7a6a3a", "#c8b890"], ["Dark green", "#2a5a2a", "#7aa86a"]],
+  necrotic: [["Sickly green", "#7ad85a", "#0c1a0c"], ["Grave green", "#3aa86a", "#0e2a1a"], ["Bone", "#d8d4b8", "#141410"], ["Blood", "#c83a3a", "#1a0808"], ["Purple", "#9a5ad8", "#140a1e"]],
+  eldritch: [["Purple", "#6b3fa0", "#1e1230"], ["Green", "#3aa86a", "#0e2a1a"], ["Red", "#a82a3a", "#2a0a10"], ["Black", "#3a3a4a", "#08080c"], ["Blue", "#3a5aa8", "#0a1430"]],
+  radiant: [["Gold", "#ffd54a", "#fff6c8"], ["White", "#e8e8e0", "#ffffff"], ["Silver moon", "#b8d0ff", "#f4f8ff"], ["Rose", "#ffa8c8", "#fff0f6"], ["Sun orange", "#ffa83a", "#fff0c8"]],
+  force: [["Violet", "#9a7bff", "#e6deff"], ["Blue", "#4a8aff", "#dceaff"], ["Green", "#4adf8a", "#dcffe8"], ["Pink", "#ff6ad0", "#ffe0f6"], ["Gold", "#e8c04a", "#fff4d0"], ["White", "#dfe6f2", "#ffffff"]],
+  psychic: [["Pink", "#e055c8", "#ffc4f2"], ["Purple", "#8a3cff", "#e0c8ff"], ["Teal", "#2ac8c8", "#c8ffff"], ["Red", "#e0304a", "#ffc8d0"], ["Green", "#5ad84a", "#d8ffc8"]],
+  mist: [["White", "#c9d1d8", "#eef2f5"], ["Grey", "#8a9098", "#d0d4d8"], ["Blue", "#9ab8d8", "#e0ecf8"], ["Green", "#a8c8a0", "#e8f4e0"], ["Purple", "#b0a0d0", "#ece6f8"]],
+  dark: [["Black", "#2a1640", "#050208"], ["Purple", "#4a1a6a", "#0a0410"], ["Blue", "#1a2a5a", "#02040a"], ["Red", "#5a1a1a", "#0a0202"], ["Green", "#1a4a2a", "#020a04"]],
+  water: [["Blue", "#2f86d6", "#bfe6ff"], ["Teal", "#1fb0b0", "#c0fff4"], ["Deep sea", "#1a4a9a", "#8ac0f0"], ["Green", "#3a9a6a", "#c0f0d0"], ["Murky", "#5a6a4a", "#b8c0a0"]],
+  nature: [["Overgrowth", "#4caf3a", "#c8f08a", 0], ["Vines", "#3f9a2e", "#b8e878", 1], ["Thorns", "#3a6a2a", "#a8c878", 2], ["Flowers", "#4caf3a", "#ffb8d8", 3], ["Grass", "#5abf3a", "#d8f890", 4], ["Autumn", "#a8642a", "#f0c060", 0], ["Dark", "#2a4a2a", "#7aa860", 0], ["Frost", "#5a8a7a", "#d0f0e8", 0]],
+  arcane: [["Purple", "#9a5cff", "#efe0ff"], ["Blue", "#5aa9ff", "#e6f3ff"], ["Green", "#4adf8a", "#e0ffe8"], ["White", "#c8d0e0", "#ffffff"], ["Yellow", "#ffd23a", "#fff8d8"]],
+  healing: [["Green", "#5fd35f", "#f4ffd0"], ["Gold", "#ffd25a", "#fffbe0"], ["Blue", "#5ab8ff", "#e0f4ff"], ["Pink", "#ff8ac8", "#fff0f8"], ["White", "#d8e8d8", "#ffffff"]],
+  ward: [["Gold", "#e8b83a", "#fff4d0"], ["Blue", "#4fa3ff", "#e2f1ff"], ["Green", "#3ac88a", "#d8fff0"], ["Purple", "#8a5cff", "#ece0ff"], ["Red", "#e04a4a", "#ffe0e0"]],
+  illusion: [["Lilac", "#b388ff", "#ffe9fb"], ["Rainbow", "#ff88c8", "#88e8ff"], ["Blue", "#88b0ff", "#e8f0ff"], ["Gold", "#e8c070", "#fff8e0"], ["Green", "#88e0a8", "#efffe8"]],
+  portal: [["Purple", "#7a3cff", "#e8dcff"], ["Blue", "#3a7aff", "#dce8ff"], ["Green", "#2ad86a", "#d8ffe4"], ["Orange", "#ff8a2a", "#ffe4c8"], ["Red", "#e02a3a", "#ffd8dc"]],
+  web: [["White", "#d9d9d2", "#ffffff"], ["Grey", "#9a9a90", "#e0e0d8"], ["Black", "#3a3a3a", "#a0a0a0"], ["Green", "#a8c890", "#e8ffd8"], ["Red", "#c86a6a", "#ffd8d8"]],
+  wind: [["White", "#cfe3ee", "#ffffff"], ["Dust", "#c8b48a", "#f0e6d0"], ["Blue", "#8ab8e8", "#e8f4ff"], ["Green", "#a8d8a0", "#ecffe8"], ["Grey", "#9aa4ae", "#e4e8ec"]],
+  earth: [["Brown", "#8a6a45", "#d8c3a0"], ["Grey stone", "#7a7a78", "#cfcfca"], ["Red rock", "#a0543a", "#e8b8a0"], ["Sand", "#c8a870", "#f0e0b8"], ["Dark", "#4a3a2a", "#a08a70"]],
+  swarm: [["Insects", "#3a3420", "#8a7a40"], ["Locusts", "#5a5a2a", "#b0a850"], ["Bees", "#4a3a10", "#e8b830"], ["Spiders", "#2a2a2a", "#7a7a7a"], ["Rats", "#4a3a30", "#9a8a7a"]],
+  prismatic: [["Rainbow", "#ff5fa2", "#7fe0ff"], ["Pastel", "#ffb8d8", "#b8f0ff"], ["Fire and ice", "#ff6a2a", "#6ab8ff"], ["Dusk", "#8a3cff", "#ff8a3a"], ["Aurora", "#3affa8", "#8a5aff"]],
+  time: [["Teal", "#3fc1c9", "#f3e3a1"], ["Gold", "#e8b83a", "#fff4d0"], ["Blue", "#4a7aff", "#dce8ff"], ["Silver", "#a8b0c0", "#ffffff"], ["Purple", "#8a5cff", "#ece0ff"]]
+};
+var MAGIC_VARIANTS = [["Arcane blue", "#4f8cff", "#d8e8ff"], ["Violet", "#8a5cff", "#ece0ff"], ["Green", "#3ac86a", "#d8ffe4"], ["Gold", "#e8b83a", "#fff4d0"], ["Red", "#e0404a", "#ffd8dc"], ["White", "#c8d0dc", "#ffffff"], ["Shadow", "#3a2a4a", "#9a8ab0"]];
+function variantsFor(name, style) {
+  return markOf(name) || thingOf(name) ? MAGIC_VARIANTS : VARIANTS[style] ?? [];
+}
+var SCHOOLS2 = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
+function schoolNo(school) {
+  const s = String(school ?? "").trim().toLowerCase();
+  if (!s) return -1;
+  const i = SCHOOLS2.findIndex((x) => x === s || x.startsWith(s) || s.length === 1 && x[0] === s || s === "v" && x === "evocation");
+  return i;
+}
+function natureModeOf(name) {
+  const n = String(name ?? "").toLowerCase();
+  if (/thorn|spike|bramble|briar/.test(n)) return 2;
+  if (/vine|entangl|grasp|tendril|ensnar|root/.test(n)) return 1;
+  if (/flower|blossom|bloom|petal|druidcraft|garden/.test(n)) return 3;
+  if (/grass|meadow|field|pass without trace/.test(n)) return 4;
+  return 0;
+}
+var STRIKES = ["slash", "thrust", "smash", "claw", "bite", "arrow", "thrown", "bolt", "bullet"];
+function thingOf(name) {
+  const n = String(name ?? "").toLowerCase();
+  if (/spirit guardians|guardian spirits|\bspirits\b/.test(n)) return 1;
+  if (/cloud of daggers|daggers|blade (?:storm|swarm)|whirling blades/.test(n)) return 2;
+  if (/dancing lights|\bwisps?\b|will-o|\blights\b/.test(n)) return 3;
+  if (/flaming sphere|sphere of fire|fire sphere|\bball of fire\b/.test(n)) return 4;
+  if (/spiritual weapon|arcane sword|mordenkainen'?s sword|spectral (?:weapon|blade|sword)|\bsword of\b/.test(n)) return 5;
+  if (/arcane hand|bigby|interposing hand|clenched fist|forceful hand|grasping hand|\bmage hand\b|spectral hand/.test(n)) return 6;
+  return 0;
+}
+function markOf(name) {
+  const n = String(name ?? "").toLowerCase();
+  if (/divine smite|\bsmite\b|sneak attack|\bstunning strike|\bsmiting\b/.test(n)) return 13;
+  if (/heat metal/.test(n)) return 28;
+  if (/irresistible dance/.test(n)) return 9;
+  if (/hideous laughter/.test(n)) return 19;
+  if (/resilient sphere|mind blank|nondetection|sequester|intellect fortress|blade ward/.test(n)) return 10;
+  if (/telekinesis/.test(n)) return 18;
+  if (/barkskin|bark ?skin|\bwooden\b/.test(n)) return 30;
+  if (/stoneskin|stone ?skin|investiture of stone/.test(n)) return 22;
+  if (/\bfly\b|\bflying\b|levitat|feather fall|wind walk|airborne|\baloft\b|hover/.test(n)) return 31;
+  if (/\bjump\b|longstrider|expeditious|alacrity|zephyr|\bdash\b|\bspeedy\b/.test(n)) return 27;
+  if (/darkvision|see invisibility|true seeing|beast sense|clairvoyan|foresight|prescience|arcane eye|witch sight|\bsight\b/.test(n)) return 32;
+  if (/water breathing|water walk|\bwet\b|\bdrenched\b|\bsoaked\b|air bubble|underwater|submerged/.test(n)) return 33;
+  if (/polymorph|shapechang|animal shapes|alter self|otherworldly guise|transform|wild shape/.test(n)) return 34;
+  if (/freedom of movement/.test(n)) return 7;
+  if (/magic weapon|shillelagh|elemental weapon|holy weapon|divine favou?r|true strike|magic stone|weapon of|blessed weapon|spirit shroud/.test(n)) return 1;
+  if (/enlarge|reduce|\bgrow(?:th)?\b|\bshrink/.test(n)) return 14;
+  if (/\bgrappl/.test(n)) return 18;
+  if (/\bchains?\b|manacle|shackle|\bbind(?:ing)?\b|restrain|hold person|hold monster|\bfetter|entangled/.test(n)) return 12;
+  if (/\bblind/.test(n)) return 15;
+  if (/\bdeaf|\bsilenc/.test(n)) return 16;
+  if (/exhaust|\bfatigu|\btired/.test(n)) return 17;
+  if (/incapacitat/.test(n)) return 19;
+  if (/invisib|\bunseen\b|\bhidden\b|ethereal/.test(n)) return 20;
+  if (/paraly/.test(n)) return 21;
+  if (/petrif|\bstone\b|flesh to stone/.test(n)) return 22;
+  if (/poison|\bsicken|\bnause|\bdiseas/.test(n)) return 23;
+  if (/\bprone\b|knocked down|\btripped/.test(n)) return 24;
+  if (/frozen|\bfreez|\bchilled\b|\bfrostbit/.test(n)) return 25;
+  if (/\bslow(?:ed)?\b/.test(n)) return 26;
+  if (/\bhaste(?:d)?\b|\bquickened\b/.test(n)) return 27;
+  if (/burning|on fire|\bignit|\baflame|\bscorch/.test(n)) return 28;
+  if (/bleed|\bwound(?:ed)?\b|bloodied/.test(n)) return 29;
+  if (/hunter'?s mark|\bhex\b|\bmarked\b|\bmark of\b|\bquarry\b/.test(n)) return 2;
+  if (/\bsleep|asleep|slumber|unconscious|\bdrowsy|\bdying\b|\bstable\b|\bstabili[sz]ed\b/.test(n)) return 3;
+  if (/\bstun|\bdaze|confus|befuddl|\bdizzy|surprised/.test(n)) return 4;
+  if (/\bcharm|\bdominat|suggestion|\bfriends\b|enthrall|\bbeguil/.test(n)) return 5;
+  if (/\bfear\b|frighten|\bterror|\bdread|\bscare/.test(n)) return 6;
+  if (/\bbless(?:ed)?\b|\baid\b|heroism|guidance|\bresistance\b|beacon of hope|enhance ability|motivational|\bboon\b|inspiring/.test(n)) return 7;
+  if (/\bbaned?\b|\bcurse|\bhexed\b|\bmalison/.test(n)) return 8;
+  if (/bardic|inspiration|\binspired\b|song of|countercharm|\bmusic|\bmelody/.test(n)) return 9;
+  if (/\bshield(?:ed)?\b|mage armou?r|shield of faith|protection from|sanctuary|warding bond|\bward\b/.test(n)) return 10;
+  return 0;
+}
+function boltKindOf(name, style) {
+  const n = String(name ?? "").toLowerCase();
+  if (/magic missile|scorching ray|\bdarts?\b/.test(n)) return 3;
+  if (style === "lightning") return 4;
+  if (/disintegrat|eldritch blast|\bray\b|\bray of|\bbeam\b|\blance\b/.test(n)) return 2;
+  return 1;
+}
+function tempoOf(name) {
+  const n = String(name ?? "").toLowerCase();
+  if (/time stop|temporal stasis|stasis|hold monster|hold person/.test(n)) return 0;
+  if (/\bslow(?:ing|ed)?\b|weight of years|reverse|rewind|undo|temporal shunt/.test(n)) return -0.45;
+  if (/haste|expeditious|longstrider|quicken|swift|celerity/.test(n)) return 2.2;
+  return 1;
+}
+function hasShader(style) {
+  return !!PROGRAMS[style] && !!gpu();
+}
+var shared;
+var UNIFORMS = ["uField", "uT", "uP", "uSeed", "uRes", "uUnit", "uOrigin", "uFar", "uKind", "uSee", "uOn", "uCore", "uEdge", "uHot", "uDeep", "uTempo", "uAlong", "uClosed", "uSchool", "uMode", "uSigils", "uSigilsOn", "uBolt", "uFam", "uMark", "uThing", "uHandTex", "uHandOn"];
+function gpu() {
+  if (shared !== void 0) return shared;
+  shared = null;
+  try {
+    if (typeof document === "undefined") return null;
+    const canvas = createEl("canvas");
+    canvas.width = canvas.height = 256;
+    const gl = canvas.getContext("webgl2", { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: true, depth: false, stencil: false });
+    if (!gl) return null;
+    const buf = gl.createBuffer();
+    if (!buf) return null;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    canvas.addEventListener("webglcontextlost", (ev) => {
+      ev.preventDefault();
+      shared = void 0;
+    });
+    const par = !!gl.getExtension("KHR_parallel_shader_compile");
+    shared = { gl, canvas, progs: /* @__PURE__ */ new Map(), making: /* @__PURE__ */ new Map(), par, buf, fb: null, pics: [], fw: 0, fh: 0 };
+  } catch {
+    shared = null;
+  }
+  return shared;
+}
+function target(g, w, h) {
+  const gl = g.gl;
+  if (g.fb && g.fw >= w && g.fh >= h) return g.fb;
+  if (g.fb) gl.deleteFramebuffer(g.fb);
+  for (const t of g.pics) gl.deleteTexture(t);
+  g.fw = Math.max(g.fw, w, 64);
+  g.fh = Math.max(g.fh, h, 64);
+  const fb = gl.createFramebuffer();
+  if (!fb) return null;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  g.pics = [0, 1].map((i) => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, g.fw, g.fh);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+    return t;
+  });
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  g.fb = ok ? fb : null;
+  return g.fb;
+}
+var pictures = /* @__PURE__ */ new Map();
+function picture(g, src) {
+  if (pictures.has(src) || typeof Image === "undefined") return pictures.get(src) ?? null;
+  pictures.set(src, null);
+  const img = new Image();
+  img.onload = () => {
+    const gl = g.gl, t = gl.createTexture();
+    if (!t) return;
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    pictures.set(src, t);
+  };
+  img.src = src;
+  return null;
+}
+var sigils = (g) => picture(g, SIGILS_PNG);
+function sourceOf(key) {
+  return key === "bolt" ? BOLT : key === "mark" ? MARK : PROGRAMS[key];
+}
+function startMaking(g, key, salt = "") {
+  const src = sourceOf(key);
+  if (!src) return null;
+  const gl = g.gl;
+  const v = gl.createShader(gl.VERTEX_SHADER), f = gl.createShader(gl.FRAGMENT_SHADER), p = gl.createProgram();
+  if (!v || !f || !p) return null;
+  gl.shaderSource(v, VERT);
+  gl.compileShader(v);
+  const test = globalThis.__sfxShaderSalt ?? "";
+  gl.shaderSource(f, COMMON + src + salt + test);
+  gl.compileShader(f);
+  gl.attachShader(p, v);
+  gl.attachShader(p, f);
+  gl.linkProgram(p);
+  return { p, v, f };
+}
+function finish(g, key, m) {
+  const gl = g.gl;
+  let out = null;
+  if (gl.getProgramParameter(m.p, gl.LINK_STATUS)) {
+    const u = {};
+    for (const n of UNIFORMS) u[n] = gl.getUniformLocation(m.p, n);
+    out = { p: m.p, loc: gl.getAttribLocation(m.p, "p"), u };
+  } else {
+    console.warn("Combat+ HD look:", key, gl.getShaderInfoLog(m.f) || gl.getProgramInfoLog(m.p));
+    gl.deleteProgram(m.p);
+  }
+  gl.deleteShader(m.v);
+  gl.deleteShader(m.f);
+  return out;
+}
+function program(g, key) {
+  if (g.progs.has(key)) return g.progs.get(key) ?? null;
+  let m = g.making.get(key);
+  if (!m) {
+    const made = startMaking(g, key);
+    if (!made) {
+      g.progs.set(key, null);
+      return null;
+    }
+    m = made;
+    g.making.set(key, m);
+  }
+  if (g.par && !g.gl.getProgramParameter(m.p, 37297)) return null;
+  g.making.delete(key);
+  const out = finish(g, key, m);
+  g.progs.set(key, out);
+  return out;
+}
+var SHADER_KEYS = [...Object.keys(PROGRAMS), "bolt", "mark"];
+function warmShaders() {
+  const g = gpu();
+  if (!g || !g.par) return;
+  for (const k of SHADER_KEYS) if (!g.progs.has(k) && !g.making.has(k)) {
+    const m = startMaking(g, k);
+    if (m) g.making.set(k, m);
+    else g.progs.set(k, null);
+  }
+  const left = new Set(SHADER_KEYS);
+  const step = () => {
+    for (const k of left) {
+      if (!g.progs.has(k)) continue;
+      left.delete(k);
+      const pr = g.progs.get(k);
+      if (pr) drawOnce(g, pr);
+      break;
+    }
+    for (const k of left) if (!g.progs.has(k)) program(g, k);
+    if (left.size) window.setTimeout(step, 120);
+  };
+  window.setTimeout(step, 120);
+}
+function drawOnce(g, pr) {
+  const gl = g.gl, fb = target(g, 4, 4);
+  if (!fb) return;
+  gl.useProgram(pr.p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.viewport(0, 0, 4, 4);
+  gl.bindBuffer(gl.ARRAY_BUFFER, g.buf);
+  gl.enableVertexAttribArray(pr.loc);
+  gl.vertexAttribPointer(pr.loc, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.readBuffer(gl.COLOR_ATTACHMENT0);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+function fieldOf(geo, w, h, k, onCreature2) {
+  const c = createEl("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  const inside = new Float32Array(w * h);
+  if (g) {
+    g.translate(w / 2, h / 2);
+    g.scale(k, k);
+    g.fillStyle = "#fff";
+    g.strokeStyle = "#fff";
+    geo.path(g);
+    if (geo.kind === "wall") {
+      g.lineWidth = Math.max(2 / k, geo.thick ?? 1);
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      g.stroke();
+    } else if (onCreature2) {
+      g.lineWidth = Math.max(2 / k, Math.min(geo.w, geo.h) * 0.2);
+      g.stroke();
+    } else g.fill();
+    const a = g.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < inside.length; i++) inside[i] = (a[i * 4 + 3] ?? 0) / 255;
+  }
+  const dist = (on, edgeOut) => {
+    const big = 1e6, d2 = new Float32Array(w * h);
+    for (let i = 0; i < d2.length; i++) d2[i] = on(i) ? big : 0;
+    const pass = (back) => {
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+        const x = back ? w - 1 - xx : xx, y = back ? h - 1 - yy : yy, i = y * w + x;
+        if (!d2[i]) continue;
+        const sx = back ? 1 : -1, sy = back ? 1 : -1;
+        let m = d2[i];
+        const nx = x + sx, ny = y + sy;
+        const at2 = (cx, cy, step) => {
+          if (cx < 0 || cy < 0 || cx >= w || cy >= h) {
+            if (edgeOut) m = Math.min(m, step);
+            return;
+          }
+          m = Math.min(m, d2[cy * w + cx] + step);
+        };
+        at2(nx, y, 1);
+        at2(x, ny, 1);
+        at2(nx, ny, 1.414);
+        at2(x - sx, ny, 1.414);
+        d2[i] = m;
+      }
+    };
+    pass(false);
+    pass(true);
+    return d2;
+  };
+  const d = dist((i) => inside[i] > 0.5, true);
+  const out = dist((i) => inside[i] <= 0.5, false);
+  let deepest = 1;
+  for (let i = 0; i < d.length; i++) if (d[i] > deepest) deepest = d[i];
+  const lead = geo.kind === "cone" || geo.kind === "line";
+  const origin = lead ? { x: w / 2 - geo.w / 2 * k, y: h / 2 } : { x: w / 2, y: h / 2 };
+  const far = Math.max(1, (lead ? geo.w : geo.kind === "box" ? Math.hypot(geo.w, geo.h) / 2 : geo.kind === "wall" ? (geo.thick ?? 10) / 2 : geo.reach) * k);
+  let along = null, side = null, total = 0;
+  if (geo.kind === "wall" && geo.line && geo.line.length > 1) {
+    const pts = geo.line.map((p) => ({ x: w / 2 + p.x * k, y: h / 2 + p.y * k }));
+    const segs = [];
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i].x - pts[i - 1].x, dy = pts[i].y - pts[i - 1].y, len = Math.hypot(dx, dy);
+      if (len > 0) {
+        segs.push({ ax: pts[i - 1].x, ay: pts[i - 1].y, dx, dy, len, from: total });
+        total += len;
+      }
+    }
+    along = new Float32Array(w * h);
+    side = new Float32Array(w * h);
+    const half = Math.max(1, (geo.thick ?? 10) / 2 * k);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let best = Infinity, at2 = 0, sd = 0;
+      segs.forEach((sg, si) => {
+        const raw3 = ((x + 0.5 - sg.ax) * sg.dx + (y + 0.5 - sg.ay) * sg.dy) / (sg.len * sg.len);
+        const t = Math.max(0, Math.min(1, raw3));
+        const qx = sg.ax + sg.dx * t, qy = sg.ay + sg.dy * t, d2 = (x + 0.5 - qx) ** 2 + (y + 0.5 - qy) ** 2;
+        if (d2 < best) {
+          best = d2;
+          at2 = sg.from + t * sg.len;
+          void si;
+          sd = ((x + 0.5 - sg.ax) * sg.dy - (y + 0.5 - sg.ay) * sg.dx < 0 ? -1 : 1) * Math.sqrt(d2);
+        }
+      });
+      along[y * w + x] = total > 0 ? at2 / total : 0;
+      side[y * w + x] = Math.min(1, Math.abs(sd) / (half * 6)) * (sd < 0 ? -1 : 1);
+    }
+  }
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, o = ((h - 1 - y) * w + x) * 4;
+    const dx = x + 0.5 - origin.x, dy = y + 0.5 - origin.y;
+    let from = Math.hypot(dx, dy) / far;
+    if (geo.kind === "wall") from = side ? Math.abs(side[i]) : 1 - Math.min(1, d[i] / Math.max(1, deepest));
+    const across = along ? along[i] : geo.kind === "line" ? 0.5 + dy / Math.max(1, geo.h * k) : geo.kind === "cone" ? 0.5 + Math.atan2(dy, Math.max(1e-3, dx)) / Math.PI : (Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1;
+    data[o] = Math.round((side ? (inside[i] > 0.5 ? 0.65 : 0.1) + (side[i] < 0 ? 0 : 0.25) : inside[i]) * 255);
+    data[o + 1] = Math.round(Math.min(1, from) * 255);
+    data[o + 2] = Math.round(Math.max(0, Math.min(1, across)) * 255);
+    const sd = inside[i] > 0.5 ? d[i] / deepest : -Math.min(1e5, out[i]) / deepest;
+    data[o + 3] = Math.round(Math.max(0, Math.min(1, 0.5 + 0.5 * sd)) * 255);
+  }
+  return { data, origin: { x: origin.x, y: h - origin.y }, far, along: total };
+}
+var KIND = { round: 0, box: 1, cone: 2, line: 3, wall: 4 };
+var GLOWS = /* @__PURE__ */ new Set(["mist", "water", "fire", "lightning", "thunder", "radiant", "force", "psychic", "arcane", "ward", "healing", "portal", "prismatic", "time", "cold", "illusion", "earth", "necrotic", "eldritch"]);
+var MOST = 320;
+var FIELD = 160;
+var FLOWING = /* @__PURE__ */ new Set(["water", "fire", "wind"]);
+var drawing = /* @__PURE__ */ new Map();
+function busy(now) {
+  let n = 0;
+  for (const [k, at2] of drawing) {
+    if (now - at2 > 1e3) drawing.delete(k);
+    else n++;
+  }
+  return n;
+}
+var FULL = 8;
+var ShaderLook = class {
+  constructor(geo, style, pal, o) {
+    this.geo = geo;
+    this.style = style;
+    this.pal = pal;
+    this.o = o;
+    const W = geo.w + geo.pad * 2, H = geo.h + geo.pad * 2;
+    const k = Math.min(1, MOST / Math.max(W, H, 1));
+    this.canvas = createEl("canvas");
+    this.canvas.width = Math.max(4, Math.round(W * k));
+    this.canvas.height = Math.max(4, Math.round(H * k));
+    this.g = this.canvas.getContext("2d");
+    this.unit = Math.max(2, o.cellPx * k);
+    this.seed = seedOf(o.seed) % 1e3 / 1e3;
+    const kf = Math.min(1, FIELD / Math.max(W, H, 1));
+    const fw = Math.max(4, Math.round(W * kf)), fh = Math.max(4, Math.round(H * kf));
+    const f = fieldOf(geo, fw, fh, kf, o.onCreature);
+    const toCanvas = this.canvas.width / fw;
+    this.origin = { x: f.origin.x * toCanvas, y: f.origin.y * toCanvas };
+    this.far = f.far * toCanvas;
+    this.along = f.along * toCanvas;
+    this.closed = geo.kind === "wall" && !!geo.closed;
+    if (GLOWS.has(style)) {
+      this.glow = createEl("canvas");
+      this.glow.width = this.canvas.width;
+      this.glow.height = this.canvas.height;
+      this.gg = this.glow.getContext("2d");
+    }
+    const gp = gpu();
+    if (gp) {
+      const gl = gp.gl;
+      this.tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, f.data);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+  }
+  geo;
+  style;
+  pal;
+  o;
+  canvas;
+  /** It times its own burst and fade: the painter leaves its opacity and size alone. */
+  ownTiming = true;
+  g;
+  tex = null;
+  origin;
+  far;
+  along;
+  /** A wall that is a ring. */
+  closed;
+  unit;
+  /** The light it adds, drawn added over the map (its kinds that glow); null for those that don't. */
+  glow = null;
+  gg = null;
+  seed;
+  last = -1;
+  gone = false;
+  /**
+   * Draws it `t` seconds after it began (`reveal` is ignored: it times its own burst or sweep); false when nothing
+   * changed (a lasting one is drawn 30 times a second, but flowing ones (water, fire, wind) and instant ones every frame;
+   * an instant one, once over, no more).
+   */
+  draw(t, _reveal = 1) {
+    if (this.gone || !this.g) return false;
+    let rate = this.o.instant || FLOWING.has(this.style) ? 60 : 30;
+    if (!this.o.instant) {
+      const now = performance.now();
+      drawing.set(this, now);
+      const n = busy(now);
+      if (n > FULL) rate = Math.max(12, rate * FULL / n);
+    }
+    const frame = Math.floor(t * rate);
+    if (frame === this.last) return false;
+    this.last = frame;
+    const gp = gpu(), pr = gp ? program(gp, this.o.bolt && this.geo.kind === "line" ? "bolt" : this.o.mark && this.o.onCreature || this.o.thing ? "mark" : this.style) : null;
+    if (!gp || !pr || !this.tex) return false;
+    const p = this.o.instant ? Math.min(1, t / Math.max(0.1, this.o.seconds)) : -1;
+    const gl = gp.gl, w = this.canvas.width, h = this.canvas.height;
+    if (gp.canvas.width < w || gp.canvas.height < h) {
+      gp.canvas.width = Math.max(gp.canvas.width, w);
+      gp.canvas.height = Math.max(gp.canvas.height, h);
+    }
+    gl.viewport(0, 0, w, h);
+    gl.disable(gl.BLEND);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(pr.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gp.buf);
+    gl.enableVertexAttribArray(pr.loc);
+    gl.vertexAttribPointer(pr.loc, 2, gl.FLOAT, false, 0, 0);
+    const fb = target(gp, w, h);
+    if (!fb) return false;
+    const sg = sigils(gp);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, sg);
+    const hd = this.o.thing === 6 || this.o.onCreature && this.o.mark === 18 ? picture(gp, HAND_PNG) : null;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, hd);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    const u = pr.u, c = (x) => [x[0] / 255, x[1] / 255, x[2] / 255];
+    gl.uniform1i(u.uField, 0);
+    gl.uniform1f(u.uT, t);
+    gl.uniform1f(u.uP, p);
+    gl.uniform1f(u.uSeed, this.seed);
+    gl.uniform2f(u.uRes, w, h);
+    gl.uniform1f(u.uUnit, this.unit);
+    gl.uniform2f(u.uOrigin, this.origin.x, this.origin.y);
+    gl.uniform1f(u.uFar, this.far);
+    gl.uniform1i(u.uKind, KIND[this.geo.kind]);
+    gl.uniform1f(u.uSee, this.o.see ? 1 : 0);
+    gl.uniform1f(u.uOn, this.o.onCreature ? 1 : 0);
+    gl.uniform3f(u.uCore, ...c(this.pal.core));
+    gl.uniform3f(u.uEdge, ...c(this.pal.edge));
+    gl.uniform3f(u.uHot, ...c(this.pal.hot));
+    gl.uniform3f(u.uDeep, ...c(this.pal.deep));
+    gl.uniform1f(u.uTempo, this.o.tempo ?? 1);
+    gl.uniform1f(u.uAlong, Math.max(1, this.along));
+    gl.uniform1f(u.uClosed, this.closed ? 1 : 0);
+    gl.uniform1f(u.uSchool, schoolNo(this.o.school));
+    gl.uniform1f(u.uMode, this.o.mode ?? 0);
+    gl.uniform1f(u.uBolt, this.geo.kind === "line" ? this.o.bolt ?? 0 : 0);
+    gl.uniform1f(u.uFam, STYLES.indexOf(this.style));
+    gl.uniform1f(u.uMark, this.o.onCreature ? this.o.mark ?? 0 : 0);
+    gl.uniform1f(u.uThing, this.o.thing ?? 0);
+    gl.uniform1i(u.uSigils, 1);
+    gl.uniform1f(u.uSigilsOn, sg ? 1 : 0);
+    gl.uniform1i(u.uHandTex, 2);
+    gl.uniform1f(u.uHandOn, hd ? 1 : 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.viewport(0, 0, w, h);
+    gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
+    gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    for (const [i, g] of [[0, this.g], [1, this.gg]]) {
+      if (!g) continue;
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+      gl.readBuffer(gl.COLOR_ATTACHMENT0 + i);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      g.clearRect(0, 0, w, h);
+      g.drawImage(gp.canvas, 0, gp.canvas.height - h, w, h, 0, 0, w, h);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (this.o.instant && p >= 1) this.gone = true;
+    return true;
+  }
+  /** Lets go of what it holds on the graphics card. */
+  dispose() {
+    drawing.delete(this);
+    this.gone = true;
+    const gp = gpu();
+    if (gp && this.tex) gp.gl.deleteTexture(this.tex);
+  }
+};
+
 // src/pixi.ts
 var kits = /* @__PURE__ */ new WeakMap();
 function kitOf(viewport) {
@@ -4818,7 +8801,7 @@ function drawnCanvas(e, w, h) {
   const glow = Math.max(w, h) * 0.03;
   if (e.outline) {
     g.beginPath();
-    if (e.shape === "radius" || e.shape === "emanation") g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
+    if (e.shape === "radius" || e.shape === "emanation" && !e.square) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
     else if (e.shape === "cone") {
       coneLocal(e, w, h).forEach((p, i) => {
         if (i) g.lineTo(p.x, p.y);
@@ -4841,7 +8824,7 @@ function drawnCanvas(e, w, h) {
     g.stroke();
     return c;
   }
-  if (e.shape === "radius" || e.shape === "emanation") {
+  if (e.shape === "radius" || e.shape === "emanation" && !e.square) {
     const r = Math.min(w, h) / 2;
     const rg = g.createRadialGradient(0, 0, 0, 0, 0, r);
     rg.addColorStop(0, rgba(c1, 0.42));
@@ -4854,7 +8837,7 @@ function drawnCanvas(e, w, h) {
     g.beginPath();
     g.arc(0, 0, r, 0, Math.PI * 2);
     g.fill();
-  } else if (e.shape === "cube") {
+  } else if (e.shape === "cube" || e.shape === "emanation") {
     const rg = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) / 2);
     rg.addColorStop(0, rgba(c1, 0.55));
     rg.addColorStop(0.8, rgba(c2, 0.45));
@@ -5043,6 +9026,8 @@ var PixiPainter = class _PixiPainter {
   asked = false;
   /** Drawn looks in the Pixel style (chunky pixels and pixel sprites) rather than the smooth one. */
   pixel = false;
+  /** Drawn looks in the HD style (drawn live on the graphics card), where a kind has one (else Smooth). */
+  hd = false;
   /** Pixels to a grid square, in the Pixel style. */
   pixelsPerSquare = 8;
   /** The map's square (world pixels), as the effect being placed now has it. */
@@ -5070,7 +9055,7 @@ var PixiPainter = class _PixiPainter {
       if (!s) continue;
       const tok = e.token ? this.world.token(e.map, e.token) : null;
       if (e.token && !tok) continue;
-      const look = [e.file ?? "", e.file || e.outline ? "" : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : ""), e.colour, e.colour2 ?? "", e.shape, e.closed ? 1 : 0, e.outline ? e.id === AIM ? "a" : "o" : "", onCreature(e) ? "c" : "", this.overTokens(e) ? "t" : "", e.shape === "wall" ? JSON.stringify(e.points ?? []) + (e.width ?? "") : ""].join("|");
+      const look = [e.file ?? "", e.file || e.outline ? "" : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ":hd" : ""), e.colour, e.colour2 ?? "", e.shape, e.closed ? 1 : 0, e.outline ? e.id === AIM ? "a" : "o" : "", onCreature(e) ? "c" : "", this.overTokens(e) ? "t" : "", e.shape === "wall" ? JSON.stringify(e.points ?? []) + (e.width ?? "") : ""].join("|");
       let it = this.items.get(e.id);
       if (it && it.look !== look) {
         this.drop(e.id);
@@ -5091,7 +9076,8 @@ var PixiPainter = class _PixiPainter {
         a *= Math.max(0, 1 - (now - it.outAt) / FADE_MS);
         animating = true;
       } else it.outAt = null;
-      if (!e.lasting && it.drawn) {
+      if (!e.lasting && it.drawn && it.pix?.look instanceof ShaderLook) animating = true;
+      else if (!e.lasting && it.drawn) {
         const t = Math.min(1, (now - e.started) / DRAWN_MS);
         a *= t < 0.18 ? t / 0.18 : t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.45);
         if (it.pix) {
@@ -5354,6 +9340,39 @@ var PixiPainter = class _PixiPainter {
    */
   dress(it, e, geo, at2) {
     const style = styleOf(e), pal = paletteOf(e, style);
+    if (this.hd && !this.pixel && hasShader(style)) {
+      const see2 = e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== "wall";
+      const look = new ShaderLook(geo, style, pal, { instant: !e.lasting, see: see2, onCreature: onCreature(e), seconds: DRAWN_MS / 1e3, cellPx: this.cellPx, seed: e.id, tempo: tempoOf(e.name), school: e.school, mode: style === "nature" ? natureModeOf(e.name) : 0, bolt: e.bolt ? e.strike ? STRIKES.indexOf(e.strike) + 5 : boltKindOf(e.name, style) : 0, mark: onCreature(e) ? e.flourish ? 11 : markOf(e.name) : 0, thing: !e.bolt && !e.flourish && !e.condition ? thingOf(e.name) : 0 });
+      const t0 = performance.now() - Math.max(0, Date.now() - e.started);
+      look.draw(Math.max(0, (performance.now() - t0) / 1e3));
+      const tex = this.kit.texture(look.canvas);
+      const sp = new this.kit.Sprite(tex);
+      sp.anchor.set(0.5);
+      sp.label = "sfx-hd";
+      sp.width = geo.w + geo.pad * 2;
+      sp.height = geo.h + geo.pad * 2;
+      sp.x = at2.x;
+      sp.y = at2.y;
+      it.node.addChild(sp);
+      it.sprites = [sp];
+      let glowTex;
+      if (look.glow) {
+        glowTex = this.kit.texture(look.glow);
+        const gs = new this.kit.Sprite(glowTex);
+        gs.anchor.set(0.5);
+        gs.blendMode = "add";
+        gs.label = "sfx-hd-glow";
+        gs.width = sp.width;
+        gs.height = sp.height;
+        gs.x = sp.x;
+        gs.y = sp.y;
+        it.node.addChild(gs);
+        it.sprites.push(gs);
+      }
+      it.pix = { look, tex, t0, reveal: 1, glowTex };
+      this.spin();
+      return;
+    }
     if (this.pixel) {
       const on = onCreature(e);
       const look = new PixelLook(geo, style, pal, { cell: this.cellPx / Math.max(2, this.pixelsPerSquare), instant: !e.lasting, see: e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== "wall", onCreature: on, icon: on ? iconOf(e, style) : null, seed: e.id });
@@ -5471,6 +9490,7 @@ var PixiPainter = class _PixiPainter {
   }
   /** Takes a drawn look's moving parts off (made again with its body). */
   undress(it) {
+    if (it.pix?.look instanceof ShaderLook) it.pix.look.dispose();
     it.pix = void 0;
     const r = it.rich;
     if (!r) return;
@@ -5503,7 +9523,10 @@ var PixiPainter = class _PixiPainter {
     for (const it of this.items.values()) {
       if (it.pix && !it.node.destroyed) {
         any = true;
-        if (it.pix.look.draw((now - it.pix.t0) / 1e3, it.pix.reveal)) it.pix.tex.source?.update?.();
+        if (it.pix.look.draw((now - it.pix.t0) / 1e3, it.pix.reveal)) {
+          it.pix.tex.source?.update?.();
+          it.pix.glowTex?.source?.update?.();
+        }
         continue;
       }
       const r = it.rich;
@@ -5632,6 +9655,7 @@ function areaOf2(e, b, all3 = false, wall) {
     case "emanation": {
       const r = b.w / 2;
       if (!(r > 0)) return null;
+      if (e.shape === "emanation" && e.square && !e.token) return { shape: "square", points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
       const pts = [{ x: r1(b.cx), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }];
       if (e.shape === "emanation" && e.token) return { shape: "circle", points: pts, color, follows: e.token, aura: Math.max(0, e.size) };
       return { shape: "circle", points: pts, color };
@@ -5718,7 +9742,7 @@ function effectFromArea(e, a, ppf, cell) {
       return null;
   }
 }
-var ATLAS_LOOK = { fire: "fire", cold: "frost", lightning: "lightning", poison: "mist", mist: "mist", radiant: "radiance", healing: "radiance", necrotic: "shadow", dark: "shadow" };
+var ATLAS_LOOK = { fire: "fire", cold: "frost", lightning: "lightning", poison: "mist", mist: "mist", radiant: "radiance", healing: "radiance", necrotic: "shadow", eldritch: "shadow", dark: "shadow" };
 function lookOf(spell) {
   if (!spell) return null;
   const name = String(spell.name ?? "");
@@ -7307,12 +11331,12 @@ function storedFrom(path, fm, resolve) {
   const origin = String(get(fm, "origin") ?? "").toLowerCase();
   const blocks = String(get(fm, "walls") ?? "").toLowerCase();
   const tg = String(get(fm, "target") ?? "").toLowerCase();
-  const target = (tg === "on" || tg === "self") && shape === "emanation" ? "on" : tg === "bolt" && shape === "line" ? "bolt" : void 0;
+  const target2 = (tg === "on" || tg === "self") && shape === "emanation" ? "on" : tg === "bolt" && shape === "line" ? "bolt" : void 0;
   const area = {
     shape,
-    size: target === "on" && Number(get(fm, "size")) >= 0 ? scaled(Number(get(fm, "size")) || 0, k) : scaled(numOf(get(fm, "size"), fromFeet(shape === "line" || shape === "wall" ? 30 : 15) / k), k),
-    ...target ? { target } : {},
-    ...tg === "self" && target === "on" ? { self: true } : {},
+    size: target2 === "on" && Number(get(fm, "size")) >= 0 ? scaled(Number(get(fm, "size")) || 0, k) : scaled(numOf(get(fm, "size"), fromFeet(shape === "line" || shape === "wall" ? 30 : 15) / k), k),
+    ...target2 ? { target: target2 } : {},
+    ...tg === "self" && target2 === "on" ? { self: true } : {},
     ...shape === "line" ? { width: scaled(numOf(get(fm, "width"), square() / k), k) } : shape === "wall" ? { width: scaled(numOf(get(fm, "width"), fromFeet(1) / k), k) } : {},
     ...shape === "cone" && Number(get(fm, "angle")) > 0 ? { angle: Number(get(fm, "angle")) } : {},
     ...shape === "wall" && Number(get(fm, "ring")) > 0 ? { ring: scaled(Number(get(fm, "ring")), k) } : {},
@@ -7661,7 +11685,7 @@ function storeMatters(now, before) {
   return false;
 }
 var isCanvas = (c) => !!c && typeof c.instanceOf === "function" && c.instanceOf(HTMLCanvasElement);
-var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", drawnStyle: "smooth", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", drawnStyle: "hd", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 var byName = new Intl.Collator();
 function changedAt(f) {
   const st = f.stat;
@@ -7728,6 +11752,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
     const installed = Object.keys(loaded).length > 0;
     const firstBases = !("bases" in loaded);
     if (this.settings.coneAngle === CONE_ANGLE) this.settings.coneAngle = 0;
+    if (this.settings.drawnStyle !== "hd") this.settings.drawnStyle = "hd";
     basesReady(this);
     const old = this.settings;
     if ("repo" in old || "spells" in old) {
@@ -7846,16 +11871,12 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
     flip("toggle-online", "Atlas Online view on or off", () => this.settings.online, (v) => {
       this.settings.online = v;
     }, (v) => v ? "Atlas Online view: only what online players see." : "Atlas Online view off: animations and drawn effects shown.");
-    flip("toggle-pixel-look", "Combat+ look: Pixel or Smooth", () => this.settings.drawnStyle === "pixel", (v) => {
-      this.settings.drawnStyle = v ? "pixel" : "smooth";
-    }, (v) => `${v ? "Pixel" : "Smooth"} look.`);
     flip("toggle-effects", "Spell effects (animations) on or off", () => this.settings.animations, (v) => {
       this.settings.animations = v;
     }, (v) => `spell effects ${v ? "on" : "off"}.`);
-    for (const [k, v] of [["atlas", "Atlas Effects (works with Online)"], ["drawn", "Combat+ (Smooth)"], ["pixel", "Combat+ (Pixel)"], ["jb2a", "JB2A"], ["blfx", "BLFX, then JB2A"], ["blfxdrawn", "BLFX, then Combat+\u2019s own"]])
+    for (const [k, v] of [["atlas", "Atlas Effects (works with Online)"], ["drawn", "Combat+"], ["jb2a", "JB2A"], ["blfx", "BLFX, then JB2A"], ["blfxdrawn", "BLFX, then Combat+\u2019s own"]])
       this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => {
-        if (k === "drawn" || k === "pixel") this.settings.drawnStyle = k === "pixel" ? "pixel" : "smooth";
-        void this.setStyle(k === "pixel" ? "drawn" : k).then(() => new import_obsidian5.Notice(`Combat+: ${v}.`));
+        void this.setStyle(k).then(() => new import_obsidian5.Notice(`Combat+: ${v}.`));
       } });
     flip("toggle-aim-preview", "Show players the area while you aim, on or off", () => this.settings.showAim, (v) => {
       this.settings.showAim = v;
@@ -8006,9 +12027,9 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       const at2 = tabAt(ev);
       if (!at2) return;
       this.dodgeLights(at2.t, at2.p);
-      const target = ev.target;
+      const target2 = ev.target;
       const sel = this.selected?.ids.length === 1 ? this.effects.find((e) => e.id === this.selected.ids[0]) : null;
-      const step = target?.closest?.("[data-step]");
+      const step = target2?.closest?.("[data-step]");
       if (step && sel) {
         stopAll(ev);
         const before = this.snapshot();
@@ -8017,7 +12038,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
         this.changed();
         return;
       }
-      const handle = target?.closest?.(".sfx-ctl");
+      const handle = target2?.closest?.(".sfx-ctl");
       if (handle && sel) {
         stopAll(ev);
         this.dragging = { tab: at2.t, id: sel.id, start: at2.p, startX: ev.clientX, startY: ev.clientY, orig: JSON.parse(JSON.stringify(sel)), moved: false, handle: handle.dataset.handle ?? "", before: this.snapshot() };
@@ -8398,6 +12419,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
     if (badge) badge.textContent = n ? String(n) : "";
   }
   onunload() {
+    window.clearTimeout(this.recheckSoon);
     window.clearTimeout(this.condTimer);
     this.placing?.stop();
     this.manualPick?.();
@@ -9006,11 +13028,11 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       this.dmReturn = null;
       return;
     }
-    const busy = !!this.placing || [...r.cards].some((id) => {
+    const busy2 = !!this.placing || [...r.cards].some((id) => {
       const c = this.settings.caught.find((x) => x.id === id);
       return !!c?.roll && !this.cardDone(c);
     });
-    if (busy) {
+    if (busy2) {
       r.quiet = 0;
       return;
     }
@@ -10444,12 +14466,12 @@ ${text}`);
     const step = () => {
       this.loop = 0;
       this.frame();
-      const busy = !!this.placing || !!this.dragging || this.lightMoving.size > 0 || this.effects.some((e) => !e.lasting);
+      const busy2 = !!this.placing || !!this.dragging || this.lightMoving.size > 0 || this.effects.some((e) => !e.lasting);
       if (!this.effects.length && !this.placing) {
         this.clearPainters();
         return;
       }
-      if (!this.loop && (busy || this.still < 6)) this.loop = window.requestAnimationFrame(step);
+      if (!this.loop && (busy2 || this.still < 6)) this.loop = window.requestAnimationFrame(step);
     };
     this.loop = window.requestAnimationFrame(step);
   }
@@ -10566,13 +14588,19 @@ ${text}`);
           pp = new PixiPainter(kit, t.viewport, t.renderer, world, (path) => this.readFile(path), () => this.wake(), giveUp);
           this.pixiPainters.set(t.view, pp);
         }
-        pp.pixel = this.settings.drawnStyle === "pixel";
+        pp.pixel = false;
+        pp.hd = true;
+        if (pp.hd && !this.warmed) {
+          this.warmed = true;
+          warmShaders();
+        }
         pp.pixelsPerSquare = this.settings.pixelsPerSquare > 1 ? this.settings.pixelsPerSquare : 8;
         const px = pp, map = this.mapOf(t), pl2 = this.placing;
         const aim = this.settings.showAim && pl2 && pl2.tab.view === t.view ? pl2.preview : null;
         let fine = true;
+        const auras = pp.hd ? this.conditionAuras(t, map, now) : [];
         try {
-          px.paint(drawn, now, out, map, aim, this.settings.aimLook);
+          px.paint(auras.length ? [...drawn, ...auras] : drawn, now, out, map, aim, this.settings.aimLook);
         } catch (e) {
           fine = false;
           giveUp(e);
@@ -10910,6 +14938,37 @@ ${text}`);
   assetsOf(t) {
     const a = call(t.view.serviceManager, "getAssetService");
     return a && typeof a.getCollectionSettings === "function" ? a : null;
+  }
+  /** Each condition's aura as first seen on a token (its id: token and condition), so it carries on smoothly. */
+  auraSince = /* @__PURE__ */ new Map();
+  /**
+   * Combat+ (HD): an aura on each token for each of its conditions that has one (Charmed: hearts; Restrained: chains;
+   * Burning: flames…), drawn while it has it. Not saved, not counted: only drawn.
+   */
+  conditionAuras(t, map, now) {
+    if (!this.settings.conditionAuras) return [];
+    const st = t.store.getState?.();
+    const tokens = st?.objects?.tokens ?? {};
+    const ids = Object.keys(tokens);
+    if (!ids.length) return [];
+    const defs = this.conditionDefs(t);
+    const out = [], seen = /* @__PURE__ */ new Set();
+    for (const id of ids) {
+      const tok = tokens[id];
+      const conds = Array.isArray(tok?.conditions) ? tok.conditions.map(String) : [];
+      for (const c of conds) {
+        if (c === IN_SPELL_ID) continue;
+        const d = defs.find((x) => x.id === c);
+        if (!d || !markOf(d.name)) continue;
+        const key = `cond:${id}:${c}`;
+        seen.add(key);
+        if (!this.auraSince.has(key)) this.auraSince.set(key, now);
+        const colour = typeof d.color === "string" && /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : "#c9b8ff";
+        out.push({ id: key, map, name: d.name, shape: "emanation", size: 0, at: { x: tok.x ?? 0, y: tok.y ?? 0 }, token: id, on: true, lasting: true, condition: true, colour, colour2: "#ffffff", started: this.auraSince.get(key) ?? now });
+      }
+    }
+    for (const k of [...this.auraSince.keys()]) if (!seen.has(k) && ids.some((i) => k.startsWith(`cond:${i}:`))) this.auraSince.delete(k);
+    return out;
   }
   /** The conditions of the open map's collection (its game system's, and the DM's own). */
   conditionDefs(t = this.atlasTab()) {
@@ -11424,34 +15483,34 @@ ${text}`);
    * After a targeted spell lands on a creature: it's pushed from (or pulled towards) the caster, and a bolt that
    * leaps on goes from it to the nearest others in reach of it (each its own bolt).
    */
-  afterTarget(t, pending, target, caster, casterId) {
-    if (target && pending.roll && this.settings.rolling && !this.rollsFor(t, casterId) && casterId && !this.toldPlayers) {
+  afterTarget(t, pending, target2, caster, casterId) {
+    if (target2 && pending.roll && this.settings.rolling && !this.rollsFor(t, casterId) && casterId && !this.toldPlayers) {
       this.toldPlayers = true;
       new import_obsidian5.Notice(`Combat+: ${this.tokenName(t, casterId)} is a player character and rolling is set to NPCs only, so they roll their own. Settings \u2192 Rolling \u2192 Everyone rolls for them too.`, 8e3);
     }
     const m0 = pending.more;
-    const rolled = !!(target && this.rollsFor(t, casterId) && pending.roll);
-    if (target && this.rollsFor(t, casterId) && pending.roll) {
+    const rolled = !!(target2 && this.rollsFor(t, casterId) && pending.roll);
+    if (target2 && this.rollsFor(t, casterId) && pending.roll) {
       const after = pending.roll.after;
       const rid = uid();
-      void this.rollOn(t, rid, pending.name, pending.roll, [target], casterId).then((roll) => {
-        if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target], roll), 350);
+      void this.rollOn(t, rid, pending.name, pending.roll, [target2], casterId).then((roll) => {
+        if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target2], roll), 350);
         if (!after) return;
         const o = roll?.rows[0]?.outcome;
         if (after.onHit && (o === "miss" || o === "fumble")) return;
-        void this.rollOn(t, uid(), `${pending.name}: ${after.near ? "burst" : "save"}`, after, this.near(t, target, after.near ?? 0), casterId);
+        void this.rollOn(t, uid(), `${pending.name}: ${after.near ? "burst" : "save"}`, after, this.near(t, target2, after.near ?? 0), casterId);
       });
     }
     const m = pending.more;
-    if (!m || !target) return;
-    const k = this.tokenOf(t, target);
+    if (!m || !target2) return;
+    const k = this.tokenOf(t, target2);
     if (!k) return;
     if (m.chain && pending.area.target === "bolt") {
       const ppf = pxPerFoot(this.scaleOf(t)), reach = (m.chainRange ?? 6 * square()) * ppf;
       const toks = t.store.getState()?.objects?.tokens ?? {};
       const near = [];
       for (const id of Object.keys(toks)) {
-        if (id === target) continue;
+        if (id === target2) continue;
         const o = this.tokenOf(t, id);
         if (!o) continue;
         if (caster && Math.hypot(o.x - caster.x, o.y - caster.y) <= o.r + 1) continue;
@@ -11466,7 +15525,7 @@ ${text}`);
       }, 220 + i * 90));
     }
     if (m.push && caster && !rolled) window.setTimeout(() => {
-      if (this.shove(t, target, caster, m.push ?? 0)) this.wake();
+      if (this.shove(t, target2, caster, m.push ?? 0)) this.wake();
     }, 350);
   }
   /**
@@ -11854,13 +15913,13 @@ ${text}`);
     const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
     if (!t) return;
     const caster = await this.statsOfToken(t, c.by);
-    const target = await this.rollTarget(t, k, c.by ? this.tokenOf(t, c.by) : null, c.map);
+    const target2 = await this.rollTarget(t, k, c.by ? this.tokenOf(t, c.by) : null, c.map);
     const spec = c.spec;
-    const more = withThrower(this.throwerFor(t, c.by, c.name), () => rollAgainst(spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? "normal", slot: c.slot ?? null, ...c.by ? { casterConds: this.condNames(t, c.by) } : {} }));
+    const more = withThrower(this.throwerFor(t, c.by, c.name), () => rollAgainst(spec, caster, [target2], { level: c.level ?? null, edge: c.edge ?? "normal", slot: c.slot ?? null, ...c.by ? { casterConds: this.condNames(t, c.by) } : {} }));
     const row = more.rows[0];
     if (!row) return;
     c.roll.rows.push(row);
-    c.tokens.push({ id: k, name: target.name });
+    c.tokens.push({ id: k, name: target2.name });
     this.saveSoon();
     this.wake();
   }
@@ -11919,8 +15978,8 @@ ${text}`);
    * The roll an element of Atlas's dice belongs to: a roll's card (its toast, the players' rolls too), an entry of its
    * dice log, or a roll in the table's log (Atlas Online): its total, who rolled it, what for, and its dice.
    */
-  rollAt(target) {
-    const el = target?.closest?.(".atlas-dice-toast, .dice-log-entry, .atlas-online-log__row--roll");
+  rollAt(target2) {
+    const el = target2?.closest?.(".atlas-dice-toast, .dice-log-entry, .atlas-online-log__row--roll");
     if (!el) return null;
     const txt = (sel) => (el.querySelector(sel)?.textContent ?? "").replace(/\s+/g, " ").trim();
     const pick = (...sels) => sels.map(txt).find(Boolean) ?? "";
@@ -12144,6 +16203,8 @@ ${text}`);
   }
   /** Atlas's dice results showing: the cards placed again in a moment (they move back up once those go). */
   recheckSoon = 0;
+  /** HD's looks asked to be made ready. */
+  warmed = false;
   /** How far down Atlas's dice results reach on each page (0: none showing), as last measured. */
   toastBottom = /* @__PURE__ */ new WeakMap();
   /**
@@ -13234,7 +17295,7 @@ ${text}`);
       const map = this.mapOf(tab);
       const sc = this.scaleOf(tab);
       const p = aims2 || needsCaster ? q : inRange(q);
-      const base = { id, map, ...casterToken ? { rollBy: casterToken } : {}, name: pending.name, shape: a.shape, size: a.size, ...a.width ? { width: a.width } : {}, ...a.shape === "cone" ? { angle: a.angle ?? this.coneAngle(), ...this.coneRound() ? { coneRound: true } : {} } : {}, ...a.sticks && !a.lasting ? { sticks: true, ...pending.stickFile ? { stickFile: pending.stickFile } : {} } : {}, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, lasting: a.lasting, started: Date.now(), ...pending.file ? { file: pending.file } : {}, ...pending.light && id !== "preview" ? { light: { ...pending.light } } : {}, ...condsOf(pending) };
+      const base = { id, map, ...casterToken ? { rollBy: casterToken } : {}, name: pending.name, shape: a.shape, size: a.size, ...a.shape === "emanation" && this.settings.squareEmanations ? { square: true } : {}, ...a.width ? { width: a.width } : {}, ...a.shape === "cone" ? { angle: a.angle ?? this.coneAngle(), ...this.coneRound() ? { coneRound: true } : {} } : {}, ...a.sticks && !a.lasting ? { sticks: true, ...pending.stickFile ? { stickFile: pending.stickFile } : {} } : {}, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, lasting: a.lasting, started: Date.now(), ...pending.file ? { file: pending.file } : {}, ...pending.light && id !== "preview" ? { light: { ...pending.light } } : {}, ...condsOf(pending) };
       const c = this.placing?.caster;
       if (needsCaster && !c) {
         const tok = this.tokenAt(tab, p);
@@ -13571,6 +17632,10 @@ ${text}`);
   /** A targeted spell's effect cast (a bolt: its animation in the length nearest the distance, fetched from JB2A the first time it's needed). */
   castTarget(fx, pending) {
     if (pending.plain && pending.roll?.kind !== "heal" && !(this.settings.attackAnims && pending.area.target === "bolt")) return;
+    if (pending.plain && fx.bolt && !pending.file) {
+      const types = (pending.roll?.damage ?? []).map((d) => d.type.toLowerCase()).filter(Boolean);
+      if (types.every((t) => /^(?:bludgeoning|piercing|slashing)$/.test(t))) fx.strike = strikeOf(pending.name, !!pending.roll?.ranged || fx.size > (pending.roll?.reach ?? 5) + 5);
+    }
     if (fx.bolt && pending.file) {
       const want = nearestLength(pending.file, this.files, fx.size / Math.max(1e-6, fromFeet(1)));
       void (async () => {
@@ -13655,25 +17720,25 @@ ${text}`);
     return out;
   }
   /** A targeted spell cast straight on a creature (picked from the Cast menu), from its caster. */
-  castOnTarget(t, pending, target, caster) {
-    if (this.entryOf(t, target)) {
+  castOnTarget(t, pending, target2, caster) {
+    if (this.entryOf(t, target2)) {
       this.last = pending;
       const first2 = pending.sequence?.length ? this.stepOf(pending, 0, {}) : pending;
-      if (!first2.roll || !this.rollsFor(t, caster)) new import_obsidian5.Notice(`Combat+: ${first2.name} on ${this.tokenName(t, target)} (no token on the map).`);
-      this.afterTarget(t, first2, target, null, caster);
+      if (!first2.roll || !this.rollsFor(t, caster)) new import_obsidian5.Notice(`Combat+: ${first2.name} on ${this.tokenName(t, target2)} (no token on the map).`);
+      this.afterTarget(t, first2, target2, null, caster);
       return;
     }
-    const k = this.tokenOf(t, target);
+    const k = this.tokenOf(t, target2);
     if (!k) return;
     const c = caster ? this.tokenOf(t, caster) : null;
     this.last = pending;
     if (!pending.plain) this.settings.recent = [pending, ...this.settings.recent.filter((r) => r.name !== pending.name || r.key !== pending.key)].slice(0, RECENT);
     this.saveSoon();
-    const first = pending.sequence?.length ? this.stepOf(pending, 0, { feet: this.feetBetween(t, caster, target) }) : pending;
-    const fx = this.targetEffect(t, first, c ? { x: c.x, y: c.y } : null, uid(), { x: k.x, y: k.y }, target);
+    const first = pending.sequence?.length ? this.stepOf(pending, 0, { feet: this.feetBetween(t, caster, target2) }) : pending;
+    const fx = this.targetEffect(t, first, c ? { x: c.x, y: c.y } : null, uid(), { x: k.x, y: k.y }, target2);
     if (!fx) return;
     this.castTarget(fx, first);
-    this.afterTarget(t, first, target, c ? { x: c.x, y: c.y } : null, caster);
+    this.afterTarget(t, first, target2, c ? { x: c.x, y: c.y } : null, caster);
     const total = pending.sequence?.length ? pending.sequence.length : pending.more && ((pending.more.count ?? 1) > 1 || pending.more.steps?.length) ? countAt(pending.more, this.levelOf(t, caster)) : 0;
     if (total > 1) this.castAt(t, pending, caster, 1);
   }
@@ -13728,7 +17793,7 @@ ${text}`);
       say();
       this.wake();
     };
-    const finish = () => {
+    const finish2 = () => {
       const path = pts.filter((p, i) => i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 0.5);
       this.placing?.stop();
       if (path.length >= 2) this.cast(wall(uid(), path, false));
@@ -13750,7 +17815,7 @@ ${text}`);
       e.stopPropagation();
       e.stopImmediatePropagation();
       if (e.button === 2) {
-        if (pts.length >= 2) finish();
+        if (pts.length >= 2) finish2();
         else this.placing.stop();
         return;
       }
@@ -13763,13 +17828,13 @@ ${text}`);
       }
       const last = pts[pts.length - 1];
       if (last && Math.hypot(q.x - last.x, q.y - last.y) < 1) {
-        finish();
+        finish2();
         return;
       }
       pts.push(q);
       next = q;
       if (pathLength(pts) >= max() - 0.5) {
-        finish();
+        finish2();
         return;
       }
       show();
@@ -13787,7 +17852,7 @@ ${text}`);
         this.placing?.stop();
       } else if (e.key === "Enter") {
         e.preventDefault();
-        finish();
+        finish2();
       } else if (e.key === "Backspace" && pts.length) {
         e.preventDefault();
         pts.pop();
@@ -13888,10 +17953,16 @@ ${text}`);
   }
   cast(e) {
     if (e.file && (!this.settings.animations || this.settings.noJb2a && this.isPack(e.file))) delete e.file;
+    if (!e.school) {
+      const n = e.name.toLowerCase();
+      const c = [...this.noteChoices, ...this.srdChoices].find((x) => x.name.toLowerCase() === n && x.entry?.school);
+      if (c?.entry?.school) e.school = c.entry.school;
+    }
     this.fitCone(e, this.atlasTabs().find((x) => this.mapOf(x) === e.map) ?? null);
     window.setTimeout(() => this.bars(), 0);
     const before = this.snapshot();
     this.effects.push(e);
+    this.flourish(e);
     if (e.lasting) {
       this.commit(before);
       this.saveSoon();
@@ -13901,6 +17972,18 @@ ${text}`);
       this.catchPending();
     }
     this.wake();
+  }
+  /** When each caster last flourished (one flourish for a spell cast at several creatures). */
+  flourished = /* @__PURE__ */ new Map();
+  /** Combat+ (HD): a caster's flourish as they cast a spell (a circle of light at their feet, a second). */
+  flourish(e) {
+    const by = e.caster ?? e.rollBy;
+    if (!by || e.flourish || e.strike || e.outline || e.id === "preview" || e.id.startsWith("preview") || !hasShader("arcane") || this.styleNow() !== "drawn") return;
+    if (e.token === by && e.on) return;
+    const now = Date.now();
+    if (now - (this.flourished.get(by) ?? 0) < 1500) return;
+    this.flourished.set(by, now);
+    this.effects.push({ id: uid(), map: e.map, name: e.name, shape: "emanation", size: 0, at: { ...e.at }, token: by, on: true, flourish: true, colour: e.colour, ...e.colour2 ? { colour2: e.colour2 } : {}, lasting: false, started: now });
   }
   end(id) {
     this.endMany([id]);
@@ -14213,6 +18296,18 @@ function lookPicker(anim, colourEl, c) {
     const match = ml.createEl("input", { type: "checkbox" });
     match.checked = !c.colour2;
     ml.appendText("Outer matches inner");
+    const picks = variantsFor(c.name, styleOf({ name: c.name, colour: c.colour, ...c.colour2 ? { colour2: c.colour2 } : {}, ...c.look ? { look: c.look } : {}, ...c.roll ? { roll: c.roll } : {} }));
+    if (picks.length) {
+      const pr = row.createDiv({ cls: "sfx-swatches sfx-picks" });
+      pr.createSpan({ cls: "sfx-label sfx-flush", text: "Quick colours" });
+      for (const [name, a1, a2] of picks) {
+        const b = pr.createEl("button", { cls: "sfx-pick", attr: { "aria-label": name, title: name } });
+        b.style.setProperty("--a", a1);
+        b.style.setProperty("--b", a2);
+        if (c.colour.toLowerCase() === a1.toLowerCase() && (c.colour2 ?? "").toLowerCase() === a2.toLowerCase()) b.addClass("is-on");
+        b.onclick = () => c.set({ colour: a1, colour2: a2 }, true);
+      }
+    }
     k.oninput = () => {
       sample.style.setProperty("--c", k.value);
       if (match.checked) {
@@ -14727,7 +18822,8 @@ var CastModal = class extends import_obsidian5.Modal {
       this.saved = `Saved in ${st.path}`;
     } else if (c) {
       const entry = await P.noteEntry(c);
-      const a = entry ? areaOf(entry) ?? targetOf(entry) ?? fallbackArea(entry) : null;
+      const touchMark = entry && /^touch/i.test(String(entry.range ?? "").trim()) && markOf(entry.name) > 0;
+      const a = entry ? areaOf(entry) ?? targetOf(entry) ?? (touchMark ? { shape: "emanation", size: 0, from: "caster", target: "on", lasting: !/^instant/i.test(String(entry.duration ?? "")) } : fallbackArea(entry)) : null;
       const preset = c.ability ? P.settings.abilities[P.abilityKey(c.name)] : void 0;
       let r = entry ? inUnitsNow(preset ?? P.settings.remember[entry.key]) : void 0;
       if (preset && r && a && !preset.own) {
@@ -15239,9 +19335,9 @@ var CastModal = class extends import_obsidian5.Modal {
     sp.onclick = () => new NameModal(this.app, this.choice ? `${this.name} (${describe(this.area)})` : this.name, async (name) => {
       await keep(sp, { name, ...this.choice?.entry ? { entry: this.choice.entry } : {} }, true);
     }).open();
-    const target = st?.path ?? this.choice?.notePath;
+    const target2 = st?.path ?? this.choice?.notePath;
     const store = this.choice?.ability ? createEl("button") : foot.createEl("button", { text: st ? "Save changes" : "Save" });
-    store.title = target ? `From now on, ${this.name} is cast like this (kept in ${target}, as its effect-\u2026 properties)` : `Keeps this as a spell of your own: a note in ${P.storageFolder()}`;
+    store.title = target2 ? `From now on, ${this.name} is cast like this (kept in ${target2}, as its effect-\u2026 properties)` : `Keeps this as a spell of your own: a note in ${P.storageFolder()}`;
     store.onclick = () => {
       void keep(store, { name: this.name, ...st ? { stored: st } : {}, ...this.choice?.entry ? { entry: this.choice.entry } : {}, ...this.choice?.notePath ? { notePath: this.choice.notePath } : {} }, st ? st.menu : !this.choice);
     };
@@ -15870,17 +19966,16 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     } });
     top.push({
       name: "Animation style",
-      desc: "Atlas Effects: only Atlas\u2019s own areas, as online players see them. Combat+: its own drawn animations, nothing to download. JB2A and BLFX: free animation packs, each animation fetched the first time it\u2019s used. For another mix, set the packs under Animations.",
+      desc: "Atlas Effects: only Atlas\u2019s own areas, as online players see them. Combat+: its own animations, drawn live on your graphics card, nothing to download. JB2A and BLFX: free animation packs, each animation fetched the first time it\u2019s used. For another mix, set the packs under Animations.",
       render: (st) => {
         st.addDropdown((d) => {
-          d.addOption("atlas", "Atlas Effects (works with Online)").addOption("drawn", "Combat+ (Smooth)").addOption("pixel", "Combat+ (Pixel)").addOption("jb2a", "JB2A").addOption("blfx", "BLFX, then JB2A").addOption("blfxdrawn", "BLFX, then Combat+\u2019s own");
+          d.addOption("atlas", "Atlas Effects (works with Online)").addOption("drawn", "Combat+").addOption("jb2a", "JB2A").addOption("blfx", "BLFX, then JB2A").addOption("blfxdrawn", "BLFX, then Combat+\u2019s own");
           const now = p.styleNow();
           if (now === "custom") d.addOption("custom", "Custom (set below)");
-          d.setValue(now === "drawn" && s.drawnStyle === "pixel" ? "pixel" : now).onChange((v) => {
+          d.setValue(now).onChange((v) => {
             if (v === "custom") return;
             void (async () => {
-              if (v === "pixel" || v === "drawn") s.drawnStyle = v === "pixel" ? "pixel" : "smooth";
-              await p.setStyle(v === "pixel" ? "drawn" : v);
+              await p.setStyle(v);
               this.redraw();
             })();
           });
@@ -15940,31 +20035,14 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     });
     anims.push({
       name: "Where none of them has one",
-      desc: "Combat+ draws it (Smooth, or Pixel like an old game), or Atlas Effects shows just Atlas\u2019s own area. A spell saved with an animation always plays that one.",
+      desc: "Combat+ draws it, or Atlas Effects shows just Atlas\u2019s own area. A spell saved with an animation always plays that one.",
       render: (st) => {
-        st.addDropdown((d) => d.addOption("smooth", "Combat+ (Smooth)").addOption("pixel", "Combat+ (Pixel)").addOption("atlas", "Atlas Effects").setValue(s.restLook === "atlas" ? "atlas" : s.drawnStyle).onChange((v) => {
+        st.addDropdown((d) => d.addOption("drawn", "Combat+").addOption("atlas", "Atlas Effects").setValue(s.restLook === "atlas" ? "atlas" : "drawn").onChange((v) => {
           void (async () => {
-            if (v === "atlas") s.restLook = "atlas";
-            else {
-              s.restLook = "drawn";
-              s.drawnStyle = v === "pixel" ? "pixel" : "smooth";
-            }
+            s.restLook = v === "atlas" ? "atlas" : "drawn";
             await p.save();
             p.wake();
             this.redraw();
-          })();
-        }));
-      }
-    });
-    if (s.drawnStyle === "pixel") anims.push({
-      name: "Pixels to a square",
-      desc: "Fewer is chunkier.",
-      render: (st) => {
-        st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).onChange((v) => {
-          void (async () => {
-            s.pixelsPerSquare = v;
-            await p.save();
-            p.wake();
           })();
         }));
       }
@@ -16064,6 +20142,12 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
         })();
       }));
     } });
+    map.push(toggle("Condition auras", "Combat+: tokens show their conditions round them: hearts when charmed, chains when restrained, flames when burning, and the rest.", () => s.conditionAuras, (v) => {
+      s.conditionAuras = v;
+    }));
+    map.push(toggle("Square emanations", "Areas round a creature (an emanation, an aura) are squares along the grid, not circles: who\u2019s caught counts the same way. Atlas shows auras that follow a creature round.", () => s.squareEmanations, (v) => {
+      s.squareEmanations = v;
+    }));
     map.push(toggle("Areas go through walls", "Off: areas stop at walls (each spell can still go through, in its cast window).", () => s.throughWalls, (v) => {
       s.throughWalls = v;
     }));

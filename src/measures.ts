@@ -62,6 +62,8 @@ export function areaOf(e: Effect, b: Box, all = false, wall?: { points: Point[];
     case 'emanation': {
       const r = b.w / 2;
       if (!(r > 0)) return null;
+      // a square one not round a creature: Atlas's square (round a creature, Atlas's auras are round)
+      if (e.shape === 'emanation' && e.square && !e.token) return { shape: 'square', points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
       const pts = [{ x: r1(b.cx), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }];
       // round a creature it follows: an aura (it follows them in Atlas too)
       if (e.shape === 'emanation' && e.token) return { shape: 'circle', points: pts, color, follows: e.token, aura: Math.max(0, e.size) };
@@ -155,7 +157,7 @@ export function effectFromArea(e: Effect, a: AreaShape, ppf: number, cell: numbe
  * wash).
  */
 /** Each drawn look's nearest of Atlas's looks (none where Atlas has nothing like it). */
-const ATLAS_LOOK: Partial<Record<Style, AreaLook>> = { fire: 'fire', cold: 'frost', lightning: 'lightning', poison: 'mist', mist: 'mist', radiant: 'radiance', healing: 'radiance', necrotic: 'shadow', dark: 'shadow' };
+const ATLAS_LOOK: Partial<Record<Style, AreaLook>> = { fire: 'fire', cold: 'frost', lightning: 'lightning', poison: 'mist', mist: 'mist', radiant: 'radiance', healing: 'radiance', necrotic: 'shadow', eldritch: 'shadow', dark: 'shadow' };
 
 export function lookOf(spell: { name?: string; descFull?: string; damageInflict?: unknown } | null | undefined): AreaLook | null {
   if (!spell) return null;

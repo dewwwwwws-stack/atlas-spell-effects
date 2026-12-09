@@ -9,7 +9,8 @@ import { jb2aFiles, fetchJb2a, fetchAll } from './jb2a';
 import { blfxFiles, fetchBlfx, blfxMissing, writeBlfxCredit, blfxSpell, blfxAttack } from './blfx';
 import { measureArt, hasReach, type Trim } from './trim';
 import { kitOf, PixiPainter, forgetBlobs, type AimLook } from './pixi';
-import { lookThumb } from './looks';
+import { lookThumb, strikeOf, styleOf } from './looks';
+import { markOf, variantsFor, warmShaders, hasShader } from './shader';
 import { pixelThumb } from './pixel';
 import { areaOf as atlasAreaOf, wallMore, areaKey, effectFromArea, lookOf, areaCarries, atlasLightOf, toolShapeOf, AREA_LOOKS, LOOK_NAMES, LOOK_COLOURS, type AreaShape, type AreaLook } from './measures';
 import { moreOf, countAt, hasMore, terrainCost, type More } from './more';
@@ -58,7 +59,7 @@ interface Settings {
   showAim: boolean;                // the players see where a spell is aimed, before it is cast
   aimLook: AimLook;                // how: its outline, filled in, or its animation
   /** How Combat+'s own drawn looks are drawn: smooth and glowing, or chunky pixels with pixel sprites. */
-  drawnStyle: 'smooth' | 'pixel';
+  drawnStyle: 'smooth' | 'pixel' | 'hd';
   /** With animation packs: a spell none of them has an animation for, drawn by Combat+ ('drawn', in drawnStyle) or shown as Atlas's own area alone ('atlas'). */
   restLook: 'drawn' | 'atlas';
   /** Pixels to a grid square, in the Pixel style. */
@@ -103,6 +104,10 @@ interface Settings {
   /** Spells drawn over the tokens: none (all under them), the instant ones and bolts, or all. */
   above: 'none' | 'instant' | 'all';
   markCreatures: boolean;          // "In a spell" and a spell's conditions on the creatures inside it
+  /** Combat+ (HD): an aura on each token for each of its conditions (Charmed, Restrained, Burning…). */
+  conditionAuras: boolean;
+  /** Emanations drawn and counted square, along the grid (as the 2024 rules on a grid), not round. */
+  squareEmanations: boolean;
   showRounds: boolean;             // how long each lasting spell has been up, by Atlas's initiative, beside it
   /** Every spell's and ability's area goes through walls (each one's own choice aside). */
   throughWalls: boolean;
@@ -186,7 +191,7 @@ export function storeMatters(now: unknown, before: unknown): boolean {
 /** A canvas, whichever window it's in (a popped-out one's too). */
 const isCanvas = (c: unknown): c is HTMLCanvasElement => !!c && typeof (c as Node).instanceOf === 'function' && (c as Node).instanceOf(HTMLCanvasElement);
 
-const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', drawnStyle: 'smooth', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', drawnStyle: 'hd', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 
 /** A spell to pick in the cast window: a saved one, or a spell note (from a Base or found in the vault). */
 export interface Choice { key: string; name: string; source: 'stored' | 'note'; entry?: SpellEntry; stored?: StoredSpell; notePath?: string; /** A creature's ability from a statblock (Fire Breath), not a spell. */ ability?: boolean; /** Whose ability it is (its creature's name). */ owner?: string; /** A built-in SRD spell (no note of its own). */ srd?: boolean }
@@ -274,6 +279,8 @@ export default class AtlasSpellEffects extends Plugin {
     const firstBases = !('bases' in loaded);
     // the old default (5e's) gives way to Atlas's game system; an angle someone chose stays
     if (this.settings.coneAngle === CONE_ANGLE) this.settings.coneAngle = 0;
+    // (Combat+'s Smooth and Pixel looks gave way to HD: whoever had one has HD now)
+    if (this.settings.drawnStyle !== 'hd') this.settings.drawnStyle = 'hd';
     basesReady(this);
     // an older version's spell list from GitHub: gone (spells come from your vault)
     const old = this.settings as unknown as Record<string, unknown>;
@@ -330,10 +337,9 @@ export default class AtlasSpellEffects extends Plugin {
     flip('toggle-rolling', 'Rolling on or off', () => this.settings.rolling, (v) => { this.settings.rolling = v; }, (v) => `rolling ${v ? `on (${this.settings.rollWho === 'npcs' ? 'NPCs only' : 'everyone'})` : 'off'}.`, () => this.rescanStatblocks());
     this.addCommand({ id: 'rolling-who', name: 'Rolling for everyone or NPCs only', callback: () => { void (async () => { this.settings.rollWho = this.settings.rollWho === 'npcs' ? 'all' : 'npcs'; await this.save(); this.rescanStatblocks(); new Notice(`Combat+: rolling for ${this.settings.rollWho === 'npcs' ? 'NPCs only' : 'everyone'}${this.settings.rolling ? '' : ' (rolling is off)'}.`); })(); } });
     flip('toggle-online', 'Atlas Online view on or off', () => this.settings.online, (v) => { this.settings.online = v; }, (v) => v ? 'Atlas Online view: only what online players see.' : 'Atlas Online view off: animations and drawn effects shown.');
-    flip('toggle-pixel-look', 'Combat+ look: Pixel or Smooth', () => this.settings.drawnStyle === 'pixel', (v) => { this.settings.drawnStyle = v ? 'pixel' : 'smooth'; }, (v) => `${v ? 'Pixel' : 'Smooth'} look.`);
     flip('toggle-effects', 'Spell effects (animations) on or off', () => this.settings.animations, (v) => { this.settings.animations = v; }, (v) => `spell effects ${v ? 'on' : 'off'}.`);
-    for (const [k, v] of [['atlas', 'Atlas Effects (works with Online)'], ['drawn', 'Combat+ (Smooth)'], ['pixel', 'Combat+ (Pixel)'], ['jb2a', 'JB2A'], ['blfx', 'BLFX, then JB2A'], ['blfxdrawn', 'BLFX, then Combat+’s own']] as const)
-      this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => { if (k === 'drawn' || k === 'pixel') this.settings.drawnStyle = k === 'pixel' ? 'pixel' : 'smooth'; void this.setStyle(k === 'pixel' ? 'drawn' : k).then(() => new Notice(`Combat+: ${v}.`)); } });
+    for (const [k, v] of [['atlas', 'Atlas Effects (works with Online)'], ['drawn', 'Combat+'], ['jb2a', 'JB2A'], ['blfx', 'BLFX, then JB2A'], ['blfxdrawn', 'BLFX, then Combat+’s own']] as const)
+      this.addCommand({ id: `style-${k}`, name: `Animation style: ${v}`, callback: () => { void this.setStyle(k).then(() => new Notice(`Combat+: ${v}.`)); } });
     flip('toggle-aim-preview', 'Show players the area while you aim, on or off', () => this.settings.showAim, (v) => { this.settings.showAim = v; }, (v) => `players ${v ? 'see' : 'don’t see'} the area while you aim.`);
     flip('toggle-walls', 'Areas go through walls, on or off', () => this.settings.throughWalls, (v) => { this.settings.throughWalls = v; }, (v) => `areas ${v ? 'go through' : 'stop at'} walls.`);
     flip('toggle-auto-close', 'Close cards once applied, on or off', () => this.settings.autoClose, (v) => { this.settings.autoClose = v; }, (v) => `cards ${v ? 'close themselves once applied' : 'stay until closed'}.`);
@@ -744,6 +750,7 @@ export default class AtlasSpellEffects extends Plugin {
   }
 
   onunload(): void {
+    window.clearTimeout(this.recheckSoon);
     window.clearTimeout(this.condTimer);
     this.placing?.stop();
     this.manualPick?.();
@@ -2525,11 +2532,15 @@ export default class AtlasSpellEffects extends Plugin {
         // Atlas's canvas went wrong for effects once: drawn over it from then on (as before)
         const giveUp = (e: unknown) => { this.noCanvas.add(t.viewport); this.pixiPainters.get(t.view)?.stop(); this.pixiPainters.delete(t.view); console.error('Combat+: drawing in Atlas’s canvas went wrong; drawing over it instead', e); this.wake(); };
         if (!pp) { pp = new PixiPainter(kit, t.viewport, t.renderer, world, (path) => this.readFile(path), () => this.wake(), giveUp); this.pixiPainters.set(t.view, pp); }
-        pp.pixel = this.settings.drawnStyle === 'pixel'; pp.pixelsPerSquare = this.settings.pixelsPerSquare > 1 ? this.settings.pixelsPerSquare : 8;
+        // (Combat+'s look is HD; Smooth only where HD can't run: a computer whose graphics can't, Pixel no more)
+        pp.pixel = false; pp.hd = true;
+        // (HD's looks made ready in the background as soon as it's chosen: not when the first spell of a kind is cast)
+        if (pp.hd && !this.warmed) { this.warmed = true; warmShaders(); } pp.pixelsPerSquare = this.settings.pixelsPerSquare > 1 ? this.settings.pixelsPerSquare : 8;
         const px = pp, map = this.mapOf(t), pl = this.placing;
         const aim = this.settings.showAim && pl && pl.tab.view === t.view ? pl.preview : null;
         let fine = true;
-        try { px.paint(drawn, now, out, map, aim, this.settings.aimLook); } catch (e) { fine = false; giveUp(e); }
+        const auras = pp.hd ? this.conditionAuras(t, map, now) : [];
+        try { px.paint(auras.length ? [...drawn, ...auras] : drawn, now, out, map, aim, this.settings.aimLook); } catch (e) { fine = false; giveUp(e); }
         if (fine) { inCanvas = true; mine = drawn.filter((e) => !PixiPainter.wants(e)); }
       }
       let p = this.painters.get(t.view); if (!p) { p = new Painter(this.tabSurface(t), world); this.painters.set(t.view, p); }
@@ -2815,6 +2826,34 @@ export default class AtlasSpellEffects extends Plugin {
   private assetsOf(t: Tab): AtlasAssets | null {
     const a = call<AtlasAssets>(t.view.serviceManager, 'getAssetService');
     return a && typeof a.getCollectionSettings === 'function' ? a : null;
+  }
+
+  /** Each condition's aura as first seen on a token (its id: token and condition), so it carries on smoothly. */
+  private auraSince = new Map<string, number>();
+  /**
+   * Combat+ (HD): an aura on each token for each of its conditions that has one (Charmed: hearts; Restrained: chains;
+   * Burning: flames…), drawn while it has it. Not saved, not counted: only drawn.
+   */
+  private conditionAuras(t: Tab, map: string, now: number): Effect[] {
+    if (!this.settings.conditionAuras) return [];
+    const st = t.store.getState?.();
+    const tokens = (st?.objects?.tokens ?? {}) as Record<string, { x?: number; y?: number; conditions?: unknown[]; hidden?: boolean }>;
+    const ids = Object.keys(tokens); if (!ids.length) return [];
+    const defs = this.conditionDefs(t) as (ConditionDef & { color?: string })[];
+    const out: Effect[] = [], seen = new Set<string>();
+    for (const id of ids) {
+      const tok = tokens[id]; const conds = Array.isArray(tok?.conditions) ? tok.conditions.map(String) : [];
+      for (const c of conds) {
+        if (c === IN_SPELL_ID) continue;
+        const d = defs.find((x) => x.id === c); if (!d || !markOf(d.name)) continue;
+        const key = `cond:${id}:${c}`; seen.add(key);
+        if (!this.auraSince.has(key)) this.auraSince.set(key, now);
+        const colour = typeof d.color === 'string' && /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#c9b8ff';
+        out.push({ id: key, map, name: d.name, shape: 'emanation', size: 0, at: { x: tok.x ?? 0, y: tok.y ?? 0 }, token: id, on: true, lasting: true, condition: true, colour, colour2: '#ffffff', started: this.auraSince.get(key) ?? now });
+      }
+    }
+    for (const k of [...this.auraSince.keys()]) if (!seen.has(k) && ids.some((i) => k.startsWith(`cond:${i}:`))) this.auraSince.delete(k);
+    return out;
   }
 
   /** The conditions of the open map's collection (its game system's, and the DM's own). */
@@ -3809,6 +3848,8 @@ export default class AtlasSpellEffects extends Plugin {
 
   /** Atlas's dice results showing: the cards placed again in a moment (they move back up once those go). */
   private recheckSoon = 0;
+  /** HD's looks asked to be made ready. */
+  private warmed = false;
   /** How far down Atlas's dice results reach on each page (0: none showing), as last measured. */
   private toastBottom = new WeakMap<Document, number>();
   /**
@@ -4630,7 +4671,7 @@ export default class AtlasSpellEffects extends Plugin {
     const shapeAt = (q: Point, id: string): Effect | null => {
       const map = this.mapOf(tab); const sc = this.scaleOf(tab);
       const p = aims || needsCaster ? q : inRange(q);
-      const base = { id, map, ...(casterToken ? { rollBy: casterToken } : {}), name: pending.name, shape: a.shape, size: a.size, ...(a.width ? { width: a.width } : {}), ...(a.shape === 'cone' ? { angle: a.angle ?? this.coneAngle(), ...(this.coneRound() ? { coneRound: true } : {}) } : {}), ...(a.sticks && !a.lasting ? { sticks: true, ...(pending.stickFile ? { stickFile: pending.stickFile } : {}) } : {}), colour: pending.colour, ...(pending.colour2 ? { colour2: pending.colour2 } : {}), ...(pending.alpha ? { alpha: pending.alpha } : {}), lasting: a.lasting, started: Date.now(), ...(pending.file ? { file: pending.file } : {}), ...(pending.light && id !== 'preview' ? { light: { ...pending.light } } : {}), ...condsOf(pending) };
+      const base = { id, map, ...(casterToken ? { rollBy: casterToken } : {}), name: pending.name, shape: a.shape, size: a.size, ...(a.shape === 'emanation' && this.settings.squareEmanations ? { square: true } : {}), ...(a.width ? { width: a.width } : {}), ...(a.shape === 'cone' ? { angle: a.angle ?? this.coneAngle(), ...(this.coneRound() ? { coneRound: true } : {}) } : {}), ...(a.sticks && !a.lasting ? { sticks: true, ...(pending.stickFile ? { stickFile: pending.stickFile } : {}) } : {}), colour: pending.colour, ...(pending.colour2 ? { colour2: pending.colour2 } : {}), ...(pending.alpha ? { alpha: pending.alpha } : {}), lasting: a.lasting, started: Date.now(), ...(pending.file ? { file: pending.file } : {}), ...(pending.light && id !== 'preview' ? { light: { ...pending.light } } : {}), ...condsOf(pending) };
       const c = this.placing?.caster;
       if (needsCaster && !c) {
         // before the caster is chosen: show the area on whatever is under the pointer
@@ -4864,6 +4905,12 @@ export default class AtlasSpellEffects extends Plugin {
     // a plain attack: only its roll (afterTarget), nothing on the map (unless attacks are animated)
     // (animated: an attack's swing or shot only, from the attacker; not a save at one creature)
     if (pending.plain && pending.roll?.kind !== 'heal' && !(this.settings.attackAnims && pending.area.target === 'bolt')) return;
+    // a plain weapon attack with no animation file: drawn (Combat+ HD) as its weapon's swing or shot (a magical one's
+    // damage type still shoots its bolt)
+    if (pending.plain && fx.bolt && !pending.file) {
+      const types = (pending.roll?.damage ?? []).map((d) => d.type.toLowerCase()).filter(Boolean);
+      if (types.every((t) => /^(?:bludgeoning|piercing|slashing)$/.test(t))) fx.strike = strikeOf(pending.name, !!pending.roll?.ranged || fx.size > (pending.roll?.reach ?? 5) + 5);
+    }
     if (fx.bolt && pending.file) {
       const want = nearestLength(pending.file, this.files, fx.size / Math.max(1e-6, fromFeet(1)));
       // (fetched from JB2A first if it isn't in the vault yet: a melee swing has one length, so it's the same file)
@@ -5102,13 +5149,28 @@ export default class AtlasSpellEffects extends Plugin {
 
   cast(e: Effect): void {
     if (e.file && (!this.settings.animations || (this.settings.noJb2a && this.isPack(e.file)))) delete e.file;
+    // its school (its sigil in the HD look), from its spell's note or the SRD
+    if (!e.school) { const n = e.name.toLowerCase(); const c = [...this.noteChoices, ...this.srdChoices].find((x) => x.name.toLowerCase() === n && x.entry?.school); if (c?.entry?.school) e.school = c.entry.school; }
     this.fitCone(e, this.atlasTabs().find((x) => this.mapOf(x) === e.map) ?? null);
     window.setTimeout(() => this.bars(), 0);
     const before = this.snapshot();
     this.effects.push(e);
+    this.flourish(e);
     if (e.lasting) { this.commit(before); this.saveSoon(); }
     if (!e.lasting || e.push) { this.toCatch.set(e.id, Date.now()); this.catchPending(); }
     this.wake();
+  }
+
+  /** When each caster last flourished (one flourish for a spell cast at several creatures). */
+  private flourished = new Map<string, number>();
+  /** Combat+ (HD): a caster's flourish as they cast a spell (a circle of light at their feet, a second). */
+  private flourish(e: Effect): void {
+    const by = e.caster ?? e.rollBy;
+    if (!by || e.flourish || e.strike || e.outline || e.id === 'preview' || e.id.startsWith('preview') || !hasShader('arcane') || this.styleNow() !== 'drawn') return;
+    if (e.token === by && e.on) return;                    // (on the caster itself: that is its look)
+    const now = Date.now(); if (now - (this.flourished.get(by) ?? 0) < 1500) return;
+    this.flourished.set(by, now);
+    this.effects.push({ id: uid(), map: e.map, name: e.name, shape: 'emanation', size: 0, at: { ...e.at }, token: by, on: true, flourish: true, colour: e.colour, ...(e.colour2 ? { colour2: e.colour2 } : {}), lasting: false, started: now });
   }
 
   end(id: string): void { this.endMany([id]); }
@@ -5368,6 +5430,18 @@ function lookPicker(anim: HTMLElement, colourEl: HTMLElement, c: LookCtx): void 
     const k2 = sw.createEl('input', { type: 'color', value: c.colour2 ?? c.colour }); k2.title = 'The colour at its edge';
     k2.disabled = !c.colour2;
     const ml = sw.createEl('label', { cls: 'sfx-toggle' }); const match = ml.createEl('input', { type: 'checkbox' }); match.checked = !c.colour2; ml.appendText('Outer matches inner');
+    // quick picks: its kind's colours (JB2A's colours of it, as it were), each inner and outer
+    const picks = variantsFor(c.name, styleOf({ name: c.name, colour: c.colour, ...(c.colour2 ? { colour2: c.colour2 } : {}), ...(c.look ? { look: c.look } : {}), ...(c.roll ? { roll: c.roll } : {}) }));
+    if (picks.length) {
+      const pr = row.createDiv({ cls: 'sfx-swatches sfx-picks' });
+      pr.createSpan({ cls: 'sfx-label sfx-flush', text: 'Quick colours' });
+      for (const [name, a1, a2] of picks) {
+        const b = pr.createEl('button', { cls: 'sfx-pick', attr: { 'aria-label': name, title: name } });
+        b.style.setProperty('--a', a1); b.style.setProperty('--b', a2);
+        if (c.colour.toLowerCase() === a1.toLowerCase() && (c.colour2 ?? '').toLowerCase() === a2.toLowerCase()) b.addClass('is-on');
+        b.onclick = () => c.set({ colour: a1, colour2: a2 }, true);
+      }
+    }
     k.oninput = () => { sample.style.setProperty('--c', k.value); if (match.checked) { k2.value = k.value; } c.set({ colour: k.value }, false); };
     k2.oninput = () => { sample.style.setProperty('--c2', k2.value); c.set({ colour2: k2.value }, false); };
     match.onchange = () => {
@@ -5675,7 +5749,10 @@ class CastModal extends Modal {
       this.saved = `Saved in ${st.path}`;
     } else if (c) {
       const entry = await P.noteEntry(c);
-      const a = entry ? areaOf(entry) ?? targetOf(entry) ?? fallbackArea(entry) : null;
+      // (a Touch spell with a look of its own on a creature, its text naming a weapon or the like, not a creature:
+      // Magic Weapon, Shillelagh: on the creature you click, not a spot placed by hand)
+      const touchMark = entry && /^touch/i.test(String(entry.range ?? '').trim()) && markOf(entry.name) > 0;
+      const a = entry ? areaOf(entry) ?? targetOf(entry) ?? (touchMark ? { shape: 'emanation' as const, size: 0, from: 'caster' as const, target: 'on' as const, lasting: !/^instant/i.test(String(entry.duration ?? '')) } : fallbackArea(entry)) : null;
       // an ability: its saved preset (by name, for every statblock), with this statblock's own shape and size
       const preset = c.ability ? P.settings.abilities[P.abilityKey(c.name)] : undefined;
       let r = entry ? inUnitsNow(preset ?? P.settings.remember[entry.key]) : undefined;
@@ -6428,14 +6505,12 @@ class EffectSettings extends PluginSettingTab {
     } });
     top.push({
       name: 'Animation style',
-      desc: 'Atlas Effects: only Atlas’s own areas, as online players see them. Combat+: its own drawn animations, nothing to download. JB2A and BLFX: free animation packs, each animation fetched the first time it’s used. For another mix, set the packs under Animations.',
+      desc: 'Atlas Effects: only Atlas’s own areas, as online players see them. Combat+: its own animations, drawn live on your graphics card, nothing to download. JB2A and BLFX: free animation packs, each animation fetched the first time it’s used. For another mix, set the packs under Animations.',
       render: (st) => { st.addDropdown((d) => {
-        d.addOption('atlas', 'Atlas Effects (works with Online)').addOption('drawn', 'Combat+ (Smooth)').addOption('pixel', 'Combat+ (Pixel)').addOption('jb2a', 'JB2A').addOption('blfx', 'BLFX, then JB2A').addOption('blfxdrawn', 'BLFX, then Combat+’s own');
+        d.addOption('atlas', 'Atlas Effects (works with Online)').addOption('drawn', 'Combat+').addOption('jb2a', 'JB2A').addOption('blfx', 'BLFX, then JB2A').addOption('blfxdrawn', 'BLFX, then Combat+’s own');
         const now = p.styleNow(); if (now === 'custom') d.addOption('custom', 'Custom (set below)');
-        // (Combat+'s two looks: one style, drawn smooth or in pixels)
-        d.setValue(now === 'drawn' && s.drawnStyle === 'pixel' ? 'pixel' : now).onChange((v) => { if (v === 'custom') return; void (async () => {
-          if (v === 'pixel' || v === 'drawn') s.drawnStyle = v === 'pixel' ? 'pixel' : 'smooth';
-          await p.setStyle(v === 'pixel' ? 'drawn' : v as 'atlas' | 'drawn' | 'jb2a' | 'blfx' | 'blfxdrawn'); this.redraw();
+        d.setValue(now).onChange((v) => { if (v === 'custom') return; void (async () => {
+          await p.setStyle(v as 'atlas' | 'drawn' | 'jb2a' | 'blfx' | 'blfxdrawn'); this.redraw();
         })(); });
       }); },
     });
@@ -6465,16 +6540,11 @@ class EffectSettings extends PluginSettingTab {
     });
     anims.push({
       name: 'Where none of them has one',
-      desc: 'Combat+ draws it (Smooth, or Pixel like an old game), or Atlas Effects shows just Atlas’s own area. A spell saved with an animation always plays that one.',
-      render: (st) => { st.addDropdown((d) => d.addOption('smooth', 'Combat+ (Smooth)').addOption('pixel', 'Combat+ (Pixel)').addOption('atlas', 'Atlas Effects').setValue(s.restLook === 'atlas' ? 'atlas' : s.drawnStyle).onChange((v) => { void (async () => {
-        if (v === 'atlas') s.restLook = 'atlas'; else { s.restLook = 'drawn'; s.drawnStyle = v === 'pixel' ? 'pixel' : 'smooth'; }
+      desc: 'Combat+ draws it, or Atlas Effects shows just Atlas’s own area. A spell saved with an animation always plays that one.',
+      render: (st) => { st.addDropdown((d) => d.addOption('drawn', 'Combat+').addOption('atlas', 'Atlas Effects').setValue(s.restLook === 'atlas' ? 'atlas' : 'drawn').onChange((v) => { void (async () => {
+        s.restLook = v === 'atlas' ? 'atlas' : 'drawn';
         await p.save(); p.wake(); this.redraw();
       })(); })); },
-    });
-    if (s.drawnStyle === 'pixel') anims.push({
-      name: 'Pixels to a square',
-      desc: 'Fewer is chunkier.',
-      render: (st) => { st.addSlider((sl) => sl.setLimits(4, 16, 1).setValue(s.pixelsPerSquare).onChange((v) => { void (async () => { s.pixelsPerSquare = v; await p.save(); p.wake(); })(); })); },
     });
     anims.push({ name: 'Animations for attacks', desc: 'Attacks play their weapon’s swing or shot, or a bolt of their damage type.', render: (st) => {
       if (s.attackAnims) {
@@ -6515,6 +6585,8 @@ class EffectSettings extends PluginSettingTab {
     // ── on the map ──
     map.push(toggle('Spells as Atlas areas', 'Each spell is also an Atlas area: lit, saved with the scene, stopped by walls, seen online. Move or delete it in Atlas and the spell follows.', () => s.atlasAreas, (v) => { s.atlasAreas = v; }));
     map.push({ name: 'Spells over tokens', desc: 'Token bars and names stay on top either way.', render: (st) => { st.addDropdown((d) => d.addOption('none', 'Under the tokens').addOption('instant', 'Instant spells and bolts over them').addOption('all', 'All over them').setValue(s.above).onChange((v) => { void (async () => { s.above = v === 'all' || v === 'instant' ? v : 'none'; await p.save(); p.wake(); })(); })); } });
+    map.push(toggle('Condition auras', 'Combat+: tokens show their conditions round them: hearts when charmed, chains when restrained, flames when burning, and the rest.', () => s.conditionAuras, (v) => { s.conditionAuras = v; }));
+    map.push(toggle('Square emanations', 'Areas round a creature (an emanation, an aura) are squares along the grid, not circles: who’s caught counts the same way. Atlas shows auras that follow a creature round.', () => s.squareEmanations, (v) => { s.squareEmanations = v; }));
     map.push(toggle('Areas go through walls', 'Off: areas stop at walls (each spell can still go through, in its cast window).', () => s.throughWalls, (v) => { s.throughWalls = v; }));
     map.push(toggle('Mark creatures in spells', 'Creatures in a lasting spell get an “In a spell” condition, plus any it gives (Silence: Deafened).', () => s.markCreatures, (v) => { s.markCreatures = v; }));
     map.push({

@@ -171,6 +171,8 @@ body.theme-light .sfx-ctl:not(.sfx-dot),body.theme-light .sfx-size,body.theme-li
 .sfx-swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sfx-swatches button{height:26px;padding:0 11px;font-size:var(--font-ui-smaller);border-radius:999px}
 .sfx-swatches button.is-on{background:var(--interactive-accent);color:var(--text-on-accent)}
+.sfx-picks .sfx-pick{width:26px;height:26px;padding:0;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);border:2px solid var(--background-modifier-border)}
+.sfx-picks .sfx-pick.is-on{background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);border-color:var(--interactive-accent);box-shadow:0 0 0 2px var(--interactive-accent)}
 .sfx-swatches input[type=color]{width:34px;height:24px;padding:0 2px;border-radius:var(--radius-s);cursor:pointer}
 .sfx-swatches input[type=color]:disabled{opacity:.35;cursor:default}
 .sfx-opacity{display:flex;align-items:center;gap:8px;margin-left:auto}

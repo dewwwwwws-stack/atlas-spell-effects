@@ -397,7 +397,7 @@ export function targetOf(spell: SpellEntry): Area | null {
   if (spell.plain) return { shape: 'emanation', size: 0, from: 'caster', lasting: false, target: 'on', ...(spell.selfOnly ? { self: true } : {}) };
   const last = lasting(spell);
   const touchOrSelf = /^(touch|self)/i.test(range);
-  if (!touchOrSelf && /ranged spell attack|\b(darts?|bolts?|beams?|rays?|missiles?|motes?)\b[^.]*\b(hits?|strikes?|streaks?|flies|fly|leaps?)|\b(launch|hurl|fire|shoot)(es|s)?\b[^.]*\b(ray|beam|bolt|dart|mote|orb)s?\b/i.test(text))
+  if (!touchOrSelf && /ranged spell attack|\b(darts?|bolts?|beams?|rays?|missiles?|motes?)\b[^.]*\b(hits?|strikes?|streaks?|flies|fly|leaps?|springs?|lances?|shoots?)|\b(launch|hurl|fire|shoot)(es|s)?\b[^.]*\b(ray|beam|bolt|dart|mote|orb)s?\b/i.test(text))
     return { shape: 'line', size: squares(6), width: square(), from: 'caster', lasting: false, target: 'bolt' };
   if (/\b(creatures?|targets?|humanoids?|beasts?|allies|ally|willing)\b/i.test(text) && !/^self$/i.test(range))
     return { shape: 'emanation', size: 0, from: 'caster', lasting: last, target: 'on' };

@@ -6,11 +6,11 @@
 //   - its motes: a few dozen small sprites (embers, snowflakes, sparks, puffs, bubbles…) that drift, rise and fade.
 // Nothing here knows of pixi: the painter (pixi.ts) turns the pictures into sprites and moves the motes.
 
-import { coneLocal, type Effect, type Point } from './geometry';
+import { coneLocal, type Effect, type Point, type Strike } from './geometry';
 
-export type Style = 'fire' | 'cold' | 'lightning' | 'thunder' | 'acid' | 'poison' | 'necrotic' | 'radiant' | 'force' | 'psychic' | 'mist' | 'dark' | 'water' | 'nature' | 'arcane'
+export type Style = 'fire' | 'cold' | 'lightning' | 'thunder' | 'acid' | 'poison' | 'necrotic' | 'eldritch' | 'radiant' | 'force' | 'psychic' | 'mist' | 'dark' | 'water' | 'nature' | 'arcane'
   | 'healing' | 'ward' | 'illusion' | 'portal' | 'web' | 'wind' | 'earth' | 'swarm' | 'prismatic' | 'time';
-export const STYLES: readonly Style[] = ['fire', 'cold', 'lightning', 'thunder', 'acid', 'poison', 'necrotic', 'radiant', 'force', 'psychic', 'mist', 'dark', 'water', 'nature', 'arcane',
+export const STYLES: readonly Style[] = ['fire', 'cold', 'lightning', 'thunder', 'acid', 'poison', 'necrotic', 'eldritch', 'radiant', 'force', 'psychic', 'mist', 'dark', 'water', 'nature', 'arcane',
   'healing', 'ward', 'illusion', 'portal', 'web', 'wind', 'earth', 'swarm', 'prismatic', 'time'];
 
 /** Looks that hide what's in them (clouds, darkness, a swarm): drawn solid. Every other lasting look lets the floor show. */
@@ -30,7 +30,8 @@ const SPELLS = new Map<string, Style>([
   ...G('acid', 'Acid Arrow|Acid Splash|Vitriolic Sphere|Grease'),
   ...G('poison', 'Cloudkill|Poison Spray|Ray of Sickness|Contagion|Stinking Cloud'),
   ...G('mist', 'Fog Cloud|Gaseous Form|Sleep|Misty Step'),
-  ...G('dark', 'Darkness|Black Tentacles|Blindness-Deafness|Blindness/Deafness|Darkvision'),
+  ...G('eldritch', 'Hunger of Hadar|Arms of Hadar|Black Tentacles|Evard\'s Black Tentacles|Shadow of Moil'),
+  ...G('dark', 'Darkness|Blindness-Deafness|Blindness/Deafness|Darkvision'),
   ...G('necrotic', 'Blight|Circle of Death|Finger of Death|Harm|Inflict Wounds|Vampiric Touch|Chill Touch|Bestow Curse|Hex|Symbol|Animate Dead|Create Undead|Magic Jar|Speak with Dead|Eyebite|False Life|Ray of Enfeeblement'),
   ...G('radiant', 'Spirit Guardians|Sunbeam|Sunburst|Moonbeam|Guiding Bolt|Sacred Flame|Divine Smite|Shining Smite|Starry Wisp|Daylight|Light|Dancing Lights|Guardian of Faith|Conjure Celestial|Holy Aura|Bless|Divine Favor|Divine Word|Hallow|Forbiddance|Dispel Evil and Good|Protection from Evil and Good|Beacon of Hope|True Strike|Find Steed|Faerie Fire|Detect Evil and Good'),
   ...G('healing', 'Cure Wounds|Healing Word|Mass Cure Wounds|Mass Healing Word|Mass Heal|Heal|Prayer of Healing|Power Word Heal|Regenerate|Aura of Life|Lesser Restoration|Greater Restoration|Raise Dead|Resurrection|Revivify|Reincarnate|True Resurrection|Spare the Dying|Aid|Heroes\' Feast|Goodberry|Purify Food and Drink|Create Food and Water|Protection from Poison|Clone|Gentle Repose'),
@@ -58,12 +59,12 @@ export const STYLE_COLOURS: Record<Style, { colour: string; colour2: string; mot
   fire: { colour: '#ff6a1a', colour2: '#ffd04a', motion: 'flicker' }, cold: { colour: '#8ad1f8', colour2: '#eaf8ff', motion: 'shimmer' },
   lightning: { colour: '#3a8bff', colour2: '#e0f0ff', motion: 'flicker' }, thunder: { colour: '#6c7bff', colour2: '#d0d5ff', motion: 'pulse' },
   acid: { colour: '#7fd32a', colour2: '#e0ff8a', motion: 'breathe' }, poison: { colour: '#4caf50', colour2: '#b5e07a', motion: 'breathe' },
-  necrotic: { colour: '#6b3fa0', colour2: '#1e1230', motion: 'breathe' }, radiant: { colour: '#ffd54a', colour2: '#fff6c8', motion: 'shimmer' },
+  necrotic: { colour: '#7ad85a', colour2: '#0c1a0c', motion: 'breathe' }, eldritch: { colour: '#6b3fa0', colour2: '#1e1230', motion: 'breathe' }, radiant: { colour: '#ffd54a', colour2: '#fff6c8', motion: 'shimmer' },
   force: { colour: '#9a7bff', colour2: '#e6deff', motion: 'pulse' }, psychic: { colour: '#e055c8', colour2: '#ffc4f2', motion: 'pulse' },
   mist: { colour: '#c9d1d8', colour2: '#eef2f5', motion: 'breathe' }, dark: { colour: '#2a1640', colour2: '#050208', motion: 'breathe' },
-  water: { colour: '#2f86d6', colour2: '#bfe6ff', motion: 'breathe' }, nature: { colour: '#4f8a2b', colour2: '#bfe08a', motion: 'breathe' },
-  arcane: { colour: '#5aa9ff', colour2: '#e6f3ff', motion: 'shimmer' }, healing: { colour: '#5fd35f', colour2: '#f4ffd0', motion: 'breathe' },
-  ward: { colour: '#4fa3ff', colour2: '#e2f1ff', motion: 'shimmer' }, illusion: { colour: '#b388ff', colour2: '#ffe9fb', motion: 'shimmer' },
+  water: { colour: '#2f86d6', colour2: '#bfe6ff', motion: 'breathe' }, nature: { colour: '#4caf3a', colour2: '#c8f08a', motion: 'breathe' },
+  arcane: { colour: '#9a5cff', colour2: '#efe0ff', motion: 'shimmer' }, healing: { colour: '#5fd35f', colour2: '#f4ffd0', motion: 'breathe' },
+  ward: { colour: '#e8b83a', colour2: '#fff4d0', motion: 'shimmer' }, illusion: { colour: '#b388ff', colour2: '#ffe9fb', motion: 'shimmer' },
   portal: { colour: '#7a3cff', colour2: '#e8dcff', motion: 'pulse' }, web: { colour: '#d9d9d2', colour2: '#ffffff', motion: '' },
   wind: { colour: '#cfe3ee', colour2: '#ffffff', motion: '' }, earth: { colour: '#8a6a45', colour2: '#d8c3a0', motion: '' },
   swarm: { colour: '#3a3420', colour2: '#8a7a40', motion: '' }, prismatic: { colour: '#ff5fa2', colour2: '#7fe0ff', motion: 'shimmer' },
@@ -81,24 +82,26 @@ const NAMES: Array<[RegExp, Style]> = [
   [/\b(swarm|insect|locust|bees|wasps|flies)\b/i, 'swarm'],
   [/\b(prismatic|rainbow|chromatic|colou?r spray|hypnotic)/i, 'prismatic'],
   [/\b(teleport|portal|gate|blink|planar|plane shift|dimension|summon|conjure|call(?:ing)? forth)/i, 'portal'],
-  [/\b(ward|warding|protect|sanctuary|shield of|abjur|glyph|antimagic|counterspell|dispel)/i, 'ward'],
+  [/\b(ward|warding|protect|sanctuary|shield of|abjur|glyph|antimagic|counterspell|dispel|invulnerab)/i, 'ward'],
   [/\b(illusion|illusory|image|invisib|mirage|phantom|blur|disguise)/i, 'illusion'],
-  [/\b(earth|stone|rock|quake|tremor|boulder|mud)\b/i, 'earth'],
-  [/\b(wind|gust|gale|whirlwind|tornado|cyclone|levitat|gravity)/i, 'wind'],
-  [/\b(haste|slow|time|temporal|stasis)\b/i, 'time'],
+  [/\b(earth|stone|rock|quake|tremor|boulder|mud|iron)\b|petrif/i, 'earth'],
+  // (a creature's rush: a pounce, a leap, a charge, a swoop)
+  [/\b(wind|gust|gale|whirlwind|tornado|cyclone|levitat|gravity|zephyr|pounce|leap|charg|swoop|dash|prowl|rampage|onslaught|lunge|soar|flight)/i, 'wind'],
+  [/\b(haste|slow|slowing|time|temporal|stasis|years)\b/i, 'time'],
   [/\b(darkness|shadow|gloom|night|blackness|void|tentacles?)\b/i, 'dark'],
-  [/\b(fog|mist|cloud|smoke|vapou?r|steam|obscur|haze|dust|sand|stinking)\b/i, 'mist'],
+  [/\b(fog|mist|misty|cloud|smoke|vapou?r|steam|obscur|haze|dust|sand|stinking)\b/i, 'mist'],
   [/\b(fire|flame|flaming|burning|blaze|inferno|scorch|ember|magma|lava|heat|sun ?burst|meteor|fireball|immolat)/i, 'fire'],
   [/\b(cold|frost|ice|icy|snow|sleet|freez|frozen|rime|blizzard|hail)/i, 'cold'],
   [/\b(lightning|thunderbolt|shock|storm|call lightning|spark|electric)/i, 'lightning'],
-  [/\b(thunder|thunderwave|shatter|boom|sonic|wave|gust|wind|whirlwind|tornado|cyclone)/i, 'thunder'],
-  [/\b(acid|corrosive|caustic|melf)/i, 'acid'],
+  [/\b(thunder|thunderwave|shatter|boom|sonic|wave|gust|wind|whirlwind|tornado|cyclone|repuls|cacophon)/i, 'thunder'],
+  [/\b(acid|corrosive|caustic|melf|swallow|digest|rust|destroy metal|antennae)/i, 'acid'],
   [/\b(poison|venom|toxic|cloudkill|stench|miasma|blight|rot)\b/i, 'poison'],
-  [/\b(necro|death|blight|wither|grave|harm|vampir|chill touch|spirit|soul|bone)/i, 'necrotic'],
-  [/\b(radian|holy|divine|sacred|bless|guardian|dawn|daylight|light|sun|moonbeam|healing|cure|aura of)/i, 'radiant'],
+  [/\b(hadar|tentacle|eldritch horror|far realm)/i, 'eldritch'],
+  [/\b(necro|death|blight|wither|grave|harm|vampir|chill touch|spirit|soul|bone|weaken|consume life|life drain)/i, 'necrotic'],
+  [/\b(radian|holy|divine|sacred|bless|guardian|dawn|daylight|light|sun|moonbeam|healing|cure|aura of|blinding|illuminat|heart sight)/i, 'radiant'],
   [/\b(force|wall of force|forcecage|tiny hut|shield|mage armou?r|magic missile)/i, 'force'],
-  [/\b(psychic|mind|psionic|dissonant|confusion|fear|phantasm|charm|dominate|synaptic)/i, 'psychic'],
-  [/\b(water|tidal|wave|tsunami|flood|rain|whirlpool|maelstrom|watery)/i, 'water'],
+  [/\b(psychic|mind|psionic|dissonant|confusion|fear|phantasm|charm|dominate|synaptic|gaze|possess|luring|lure|song|moan|roar)/i, 'psychic'],
+  [/\b(water|tidal|wave|tsunami|flood|rain|whirlpool|maelstrom|watery|whelm|engulf|drown|submerg)/i, 'water'],
   [/\b(plant|entangle|spike growth|thorn|vine|grasping|web|wood|tree|druid|briar|insect|swarm|moss|earth|stone|mud|quake|erupting)/i, 'nature'],
 ];
 
@@ -118,6 +121,10 @@ export function styleOf(e: Pick<Effect, 'look' | 'roll' | 'name' | 'colour' | 'c
   for (const [re, s] of NAMES) if (re.test(e.name ?? '')) return s;
   // the colours Combat+ gives a spell by its school or what it does (elements.ts), each to its look
   const own = BY_COLOUR[String(e.colour ?? '').trim().toLowerCase()]; if (own) return own;
+  // only weapon damage (a Trample, a Constrict, a Fling): a blow's dust and debris, not a guess from its colour (one with a colour
+  // of its own, from its school or what it does, keeps that)
+  const types = (e.roll?.damage ?? []).map((d) => String(d.type ?? '').toLowerCase()).filter(Boolean);
+  if (types.length && types.every((t) => t === 'bludgeoning' || t === 'piercing' || t === 'slashing')) return 'earth';
   const [h, sat, lum] = hsl(e.colour);
   if (lum < 0.18) return 'dark';
   if (sat < 0.18) return 'mist';
@@ -163,7 +170,7 @@ export const tintOf = (c: RGB): number => (Math.round(c[0]) << 16) | (Math.round
 export interface Palette { core: RGB; edge: RGB; hot: RGB; deep: RGB }
 export function paletteOf(e: Pick<Effect, 'colour' | 'colour2'>, style: Style): Palette {
   const core = rgbOf(e.colour), edge = rgbOf(e.colour2 ?? e.colour);
-  const dark = style === 'dark' || style === 'necrotic';
+  const dark = style === 'dark' || style === 'necrotic' || style === 'eldritch';
   return { core, edge, hot: dark ? mix(edge, WHITE, 0.25) : mix(mix(core, edge, 0.5), WHITE, 0.65), deep: mix(core, BLACK, dark ? 0.85 : 0.55) };
 }
 
@@ -194,14 +201,36 @@ export interface Geo {
   out(p: Point, r?: Rng): Point;
   /** How far across it is (its radius, half its length). */
   reach: number;
+  /** A wall's line, its corners round its middle (a closed one ends where it began); and whether it's closed. */
+  line?: Point[];
+  closed?: boolean;
 }
 
 const norm = (x: number, y: number): Point => { const d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d }; };
 
+/**
+ * How a plain weapon attack is drawn, by its name ("Longsword", "Claw", "Longbow"): bows and crossbows shoot, claws
+ * and bites tear, blunt weapons smash, points thrust, blades swing; a weapon that can be thrown is thrown when the
+ * target is out of reach.
+ */
+export function strikeOf(name: string, ranged: boolean): Strike {
+  const n = name.toLowerCase();
+  if (/\b(?:crossbows?|bolts?|hand crossbow|heavy crossbow|light crossbow|arbalest)\b/.test(n)) return 'bolt';
+  if (/\b(?:sling|bullets?|musket|pistol|rifle|guns?|firearm|blunderbuss|shot|pellet)\b/.test(n)) return 'bullet';
+  if (/\b(?:bows?|longbow|shortbow|arrows?|blowgun|needle)\b/.test(n)) return 'arrow';
+  if (/\b(?:claws?|talons?|rake|rend)\b/.test(n)) return 'claw';
+  if (/\b(?:bite|jaws?|fangs?|beak|maw)\b/.test(n)) return 'bite';
+  if (ranged && /\b(?:javelin|dagger|dart|spear|handaxe|hand axe|light hammer|trident|throw|thrown|rock|boulder|stone|net)\b/.test(n)) return 'thrown';
+  if (/\b(?:club|greatclub|mace|hammer|maul|flail|morningstar|quarterstaff|staff|slam|fist|unarmed|punch|kick|tail|hoof|hooves|stomp|tentacle|bludgeon|rock|boulder)\b/.test(n)) return 'smash';
+  if (/\b(?:rapier|spear|pike|lance|trident|sting|stinger|gore|horns?|tusks?|dagger|shortsword|short sword|javelin|proboscis)\b/.test(n)) return 'thrust';
+  return ranged ? 'arrow' : 'slash';
+}
+
 /** The shape of a round, cube, cone or line area, w × h. */
-export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size'>>, w: number, h: number): Geo {
+export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size' | 'bolt' | 'square'>>, w: number, h: number): Geo {
   const pad = Math.max(w, h) * 0.08;
-  if (e.shape === 'radius' || e.shape === 'emanation') {
+  // (a square emanation is drawn as a square: see the end)
+  if (e.shape === 'radius' || (e.shape === 'emanation' && !e.square)) {
     const r = Math.min(w, h) / 2;
     return {
       kind: 'round', w, h, pad, reach: r,
@@ -222,7 +251,8 @@ export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 
   }
   if (e.shape === 'line') {
     return {
-      kind: 'line', w, h, pad: Math.max(h * 0.6, Math.min(w, h * 4) * 0.08), reach: w / 2,
+      // (a bolt: room round it for its burst where it hits)
+      kind: 'line', w, h, pad: e.bolt ? Math.max(h * 1.4, Math.min(w, h * 4) * 0.08) : Math.max(h * 0.6, Math.min(w, h * 4) * 0.08), reach: w / 2,
       path: (g) => { g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, Math.min(h / 2, w * 0.02)); },
       spawn: (rng) => ({ x: (rng() - 0.5) * w * 0.98, y: (rng() - 0.5) * h * 0.85 }),
       out: () => ({ x: 1, y: 0 }),
@@ -253,7 +283,7 @@ export function wallGeo(pts: Point[], thick: number, closed: boolean): Geo & { c
   };
   const w = Math.max(1, x1 - x0) + thick * 2, h = Math.max(1, y1 - y0) + thick * 2;
   return {
-    kind: 'wall', w, h, pad: thick * 1.5, thick, reach: total / 2, cx, cy,
+    kind: 'wall', w, h, pad: thick * 2.5, thick, reach: total / 2, cx, cy, line: ps, closed,
     path: (g) => { g.beginPath(); ps.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); },
     spawn: (rng) => { const { p, n } = at(rng); const off = (rng() - 0.5) * thick * 0.8; return { x: p.x + n.x * off, y: p.y + n.y * off }; },
     out: (p, rng) => {
@@ -378,7 +408,7 @@ export interface DetailMotion { fade: number; turn: number; flicker?: boolean; a
 export const DETAIL: Record<Style, DetailMotion> = {
   fire: { fade: 0.9, turn: 0.18, add: true }, cold: { fade: 3.2, turn: 0.03, add: true }, lightning: { fade: 0.12, turn: 0, flicker: true, add: true },
   thunder: { fade: 1.6, turn: 0.05, add: true }, acid: { fade: 2.2, turn: 0.08, add: true }, poison: { fade: 3.5, turn: 0.06, add: false },
-  necrotic: { fade: 2.4, turn: -0.12, add: false }, radiant: { fade: 2.2, turn: 0.1, add: true }, force: { fade: 2.6, turn: 0.04, add: true },
+  necrotic: { fade: 2.4, turn: -0.12, add: false }, eldritch: { fade: 2.4, turn: -0.12, add: false }, radiant: { fade: 2.2, turn: 0.1, add: true }, force: { fade: 2.6, turn: 0.04, add: true },
   psychic: { fade: 1.8, turn: 0.35, add: true }, mist: { fade: 4.5, turn: 0.05, add: false }, dark: { fade: 3.8, turn: -0.06, add: false },
   water: { fade: 2.4, turn: 0.07, add: true }, nature: { fade: 3, turn: 0.02, add: false }, arcane: { fade: 2.4, turn: 0.22, add: true },
   healing: { fade: 2.6, turn: 0.06, add: true }, ward: { fade: 3, turn: 0.12, add: true }, illusion: { fade: 1.6, turn: 0.1, add: true },
@@ -480,13 +510,13 @@ export function detailCanvas(geo: Geo, style: Style, pal: Palette, seed: number)
       }
       break;
     }
-    case 'poison': case 'mist': case 'dark': case 'necrotic': {
-      const dark = style === 'dark' || style === 'necrotic';
+    case 'poison': case 'mist': case 'dark': case 'necrotic': case 'eldritch': {
+      const dark = style === 'dark' || style === 'necrotic' || style === 'eldritch';
       const puffs = many(size * 0.38, 10, 46);
       for (let i = 0; i < puffs; i++) {
         const p = geo.spawn(rng), r0 = size * (0.2 + rng() * 0.32);
         const shade = rng();
-        const col = style === 'dark' ? (shade < 0.7 ? BLACK : pal.deep) : style === 'necrotic' ? (shade < 0.5 ? pal.deep : pal.core)
+        const col = style === 'dark' ? (shade < 0.7 ? BLACK : pal.deep) : (style === 'necrotic' || style === 'eldritch') ? (shade < 0.5 ? pal.deep : pal.core)
           : shade < 0.35 ? mix(pal.edge, BLACK, 0.35) : shade < 0.7 ? pal.core : mix(pal.core, WHITE, 0.45);
         blob(g, p.x, p.y, r0, col, dark ? 0.5 : 0.34, 0.05);
       }
@@ -782,6 +812,10 @@ export const MOTES: Record<Style, MoteSpec[]> = {
     { kind: 'bubble', density: 0.4, size: [0.02, 0.05], out: 0, drift: 0.04, life: [1, 2], spin: 0, grow: [0.4, 1.1], colour: 'edge', add: true },
   ],
   necrotic: [
+    { kind: 'puff', density: 0.6, size: [0.16, 0.3], out: -0.06, drift: 0.08, life: [2.5, 5], spin: -0.4, grow: [1.2, 0.6], colour: 'deep', add: false },
+    { kind: 'glow', density: 0.8, size: [0.02, 0.05], out: -0.18, drift: 0.12, life: [1.2, 2.5], spin: 0, colour: 'edge', add: true },
+  ],
+  eldritch: [
     { kind: 'puff', density: 0.6, size: [0.16, 0.3], out: -0.06, drift: 0.08, life: [2.5, 5], spin: -0.4, grow: [1.2, 0.6], colour: 'deep', add: false },
     { kind: 'glow', density: 0.8, size: [0.02, 0.05], out: -0.18, drift: 0.12, life: [1.2, 2.5], spin: 0, colour: 'edge', add: true },
   ],

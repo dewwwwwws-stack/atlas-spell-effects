@@ -10,7 +10,7 @@ It's a homebrew side project, so expect the odd rough edge. Bug reports and idea
 
 ## What you get
 - **Spells on the map** as Atlas's own areas, so players see them in the player view and on Atlas Online. Click one to edit or end it.
-- **Animations** from JB2A's and Boss Loot's (BLFX) free packs, picked for you, for attacks too. Or Combat+'s own drawn looks, with nothing to download.
+- **Animations** from JB2A's and Boss Loot's (BLFX) free packs, picked for you, for attacks too. Or Combat+'s own HD animations, drawn live, with nothing to download.
 - **Rolling (D&D 5e and 2024).** Attacks, saves and damage against each target's AC and saves, with resistances, advantage and crits sorted. Apply the damage with a click.
 - **Buttons on your statblocks.** Cast, Attack and Use beside spells, weapons, breath weapons and Multiattacks, on Atlas's DM screen too.
 - **The fiddly bits.** Walls of fire, magical darkness, Misty Step, Thunderwave's push, Chain Lightning, Spiritual Weapon as a token, difficult terrain, a round counter, conditions on whoever's inside, height for flying creatures.
@@ -43,12 +43,12 @@ Settings → Community plugins → Browse → search **Combat+** → Install →
 | Style | What you see |
 |---|---|
 | **Atlas Effects** | Only Atlas's own areas, in their Fire, Frost… looks: exactly what Atlas Online players see. |
-| **Combat+ (Smooth)** / **(Pixel)** | Combat+'s own drawn animations over Atlas's areas, soft and glowing or in chunky pixels. Nothing to download. |
+| **Combat+** | Combat+'s own HD animations over Atlas's areas, drawn live on your graphics card. Nothing to download. |
 | **JB2A** | JB2A's animations (about 2,100). |
 | **BLFX, then JB2A** | Boss Loot's where they have one (100: Fireball, rays, breaths, heals, weapons…), JB2A's for the rest. |
 | **BLFX, then Combat+'s own** | No JB2A at all. |
 
-**Mix your own** under *Animations*: switch each pack on or off and use the arrow to change the order they're tried in. For each spell or attack, the first pack with an animation that fits wins. **Where none of them has one** picks Combat+ (Smooth), Combat+ (Pixel) or **Atlas Effects** (just Atlas's own area). A spell you **Save** with an animation always plays that one.
+**Mix your own** under *Animations*: switch each pack on or off and use the arrow to change the order they're tried in. For each spell or attack, the first pack with an animation that fits wins. **Where none of them has one** picks **Combat+** or **Atlas Effects** (just Atlas's own area). A spell you **Save** with an animation always plays that one.
 
 - **Fetched as you go.** Every pack animation is in the cast window from the start (marked ⤓). Each is downloaded the first time it's used and kept in your vault (`JB2A_DnD5e`, `BLFX`), so after that it works offline. **Download everything** gets them all at once (about 1.3 GB) for a game with no internet. JB2A already in your vault is used as it is.
 - **Picked for you.** On a D&D 5e map, JB2A's pick is the spell's own animation, or one made for it under another name, else one for what it does (healing, teleporting, a curse…), else for its element and shape, else its school's sign. BLFX's is picked by name, by the damage it deals (5e's types and Pathfinder's: electricity, sonic, mental, vitality, void, bleed…) and by what it does (bursts, rings, zones, cones, rays, walls, heals, charms, pulls, pushes, pits…). Other game systems pick by name.
@@ -59,6 +59,10 @@ Settings → Community plugins → Browse → search **Combat+** → Install →
 - **Online players** only ever see Atlas's own areas, lights, conditions, terrain and tokens. Pick *Atlas Effects*, or use the command *Atlas Online view on or off*, to see what they see: spells on a creature, bolts and walls then also get an Atlas shape so they show online.
 
 **Credits.** JB2A — Jules & Ben's Animated Assets (free pack), by Jules, Ben, gazkhan and wassily, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/); support them on [Patreon](https://www.patreon.com/jb2a). BLFX — Boss Loot FX Assets (free pack), by the Boss Loot team, used with their permission under the [License for Boss Loot FX Assets](https://github.com/boss-loot/boss-loot-assets-free/blob/main/LICENSE); support them on [Patreon](https://www.patreon.com/BossLoot). A credit and licence note is saved beside each pack's files. Because of JB2A's licence, this add-on is and stays free.
+
+**Arcane Hand shape.** Combat+’s Arcane Hand is drawn from a shape adapted from JB2A’s Arcane Hand (Jules & Ben’s Animated Assets, free pack, by Jules, Ben, gazkhan and wassily), under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). That adaptation (in `src/handShape.ts` and built into `main.js`) is shared under the same licence, not this project’s MIT licence.
+
+**School of magic icons.** The eight school icons drawn in Combat+’s ward and arcane circles are property of Wizards of the Coast. Combat+ for Atlas VTT is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. These icons (in `src/sigils.ts` and built into `main.js`) are not covered by this project's MIT licence.
 
 ## Casting
 ✨ in Atlas's toolbar (or Ctrl+P → **Cast a spell effect…**) opens the cast window. Pick a spell (saved spells ★ first), check its area, animation and colour, then **Place on the map**:
@@ -118,11 +122,19 @@ Everything comes from the text and the statblocks; anything unreadable shows as 
 
 **Still yours to run:** concentration, damage from lasting spells each turn, and other game systems.
 
+**Combat+'s HD animations** cover every kind of spell: fire, frost, lightning, thunder, acid, poison, necrotic, radiant, force, psychic, healing, nature, webs, swarms, fog, darkness, portals, wards, time and more, as bursts, cones, lines, walls (straight, bent or round) and lasting areas. Also:
+- **Bolts and rays** fly from the caster (Fire Bolt, Eldritch Blast, Magic Missile's darts, Disintegrate's beam), and plain weapon attacks show their swing, arrow, bolt or bullet.
+- **On a creature:** spells show what they do to it (Bless, Hunter's Mark, Hold Person's chains, Fly, Barkskin, Polymorph…), and, with **Condition auras** on, tokens show their conditions round them (charmed, restrained, frozen, burning, invisible…).
+- **Things of their own:** Spirit Guardians, Spiritual Weapon's blade, Arcane Hand, Cloud of Daggers, Dancing Lights, Flaming Sphere and the like.
+- **A caster's flourish** at their feet as they cast, the spell's school sigil in ward and arcane circles, and quick colour choices in the cast window.
+
+The animations get ready in the background once Combat+ starts, and lasting ones are drawn a little less often when lots are on the map at once, so Atlas stays smooth. On a computer whose graphics can't draw them, Combat+ falls back to a simpler drawn look on its own.
+
 ## Commands
 Ctrl+P, or give any of them a key (Settings → Combat+ → **Set hotkeys**):
 - **Casting:** *Cast a spell effect…*, *Cast the last effect again*, *Cast a saved spell…*, *End a lasting effect…*, *End every lasting effect on this map*.
 - **Cards:** *Apply damage from the latest card*, *Apply damage from every card*, rerolling, closing cards, marking a player's save, Legendary Resistance.
-- **Switches:** each animation style, Smooth or Pixel, rolling, NPCs only, spell effects, *Atlas Online view*, the players' preview, areas through walls, spells over tokens, snapping, cards closing themselves, the built-in SRD spells.
+- **Switches:** each animation style, rolling, NPCs only, spell effects, *Atlas Online view*, the players' preview, areas through walls, spells over tokens, snapping, cards closing themselves, the built-in SRD spells.
 - **Other:** *Explain the buttons on open statblocks*, *Reset Legendary Resistance (a new day)*, *Forget chosen damage types*, *Add SRD creatures to the vault…*, *Add the SRD spells to the vault as notes*, *Look again for spell notes and effect files*, *Find what slows Atlas down*, *What's new in Combat+*.
 
 ## Your spells
