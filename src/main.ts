@@ -3807,6 +3807,15 @@ export default class AtlasSpellEffects extends Plugin {
     return z.w > 0 && z.h > 0;
   }
 
+  /** Atlas's dice results showing: the cards placed again in a moment (they move back up once those go). */
+  private recheckSoon = 0;
+  /** When the cards last changed. */
+  private cardsChanged = 0;
+  private recheckCards(): void {
+    if (this.recheckSoon) return;
+    this.recheckSoon = window.setTimeout(() => { this.recheckSoon = 0; this.paintCaught(); }, 400);
+  }
+
   paintCaught(): void {
     // a card whose map isn't showing (its tab behind another, or closed): gone until it shows again
     const showing = new Set(this.atlasTabs().filter((t) => this.shown(t)).map((t) => this.viewKey(t)));
@@ -3822,10 +3831,16 @@ export default class AtlasSpellEffects extends Plugin {
       const r = this.rectOf(t.canvas);
       if (!box) { box = doc.body.createDiv({ cls: 'sfx-caught' }); box.dataset.view = this.viewKey(t); box.dataset.owner = this.instanceKey; }
       this.hookCaughtClicks(doc);
-      box.setCssStyles({ top: `${Math.round(r.top + 56)}px`, left: `${Math.round(r.right - 272)}px` });
+      // (below Atlas's own dice results while they show, top right too: not hidden under them; back up once they go)
+      let top = r.top + 56;
+      const toasts = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-dice-toast')).map((el) => el.getBoundingClientRect()).filter((b) => b.width > 0 && b.right > r.right - 560 && b.bottom > r.top && b.top < r.bottom);
+      if (toasts.length) top = Math.max(top, Math.max(...toasts.map((b) => b.bottom)) + 10);
+      // (Atlas's results come up a moment after the dice are thrown, and go a few seconds later: looked for again)
+      if (toasts.length || Date.now() - this.cardsChanged < 3000) this.recheckCards();
+      box.setCssStyles({ top: `${Math.round(top)}px`, left: `${Math.round(r.right - 272)}px` });
       const key = JSON.stringify(list);
       if (box.dataset.k === key) continue;
-      box.dataset.k = key; box.empty();
+      box.dataset.k = key; box.empty(); this.cardsChanged = Date.now(); this.recheckCards();
       // two cards or more with damage to apply (a Multiattack, a turn's attacks): all at once, at the top
       const pending = list.filter((c) => this.hasToApply(c));
       if (pending.length > 1) {

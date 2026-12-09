@@ -619,7 +619,9 @@ export class StatblockLinker {
           keep.add(this.put(parent, u.anchor, link, shownText(u.anchor) || u.name));
           continue;
         }
-        const ae = abilityEntry(u.name, u.text) ?? (this.own(u.name) ? { plain: undefined } : null);
+        // (one you gave a button by hand keeps it, whatever its text reads as: "2d6+1 Magic Damage" read as damage dealt
+        // straight to a creature, which has no button while attack buttons are off, hid the button you gave it)
+        const ae = this.own(u.name) ? { plain: undefined } : abilityEntry(u.name, u.text);
         if (!ae) { why.push(`${u.name}: no button (no attack, save, damage or area found in its text: right-click its name to give it one)`); continue; }
         if (ae.plain && ae.plain !== 'heal' && !attacksOn) { why.push(`${u.name}: no button (an attack, and attack buttons are off for this creature: rolling is off, or it's a player's and rolling is for NPCs only; and animations for attacks are off)`); continue; }
         const link: SpellLink = { key: 'ability:' + norm(u.name), name: u.name, ability: u.text, ...(ae.plain === 'attack' ? { attack: true } : {}) };

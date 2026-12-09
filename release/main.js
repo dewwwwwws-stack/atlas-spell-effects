@@ -121,7 +121,11 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.14.4", notes: "# Combat+ 1.14.4\n\n- **No more Atlas flames under animations.** A spell's Atlas area used to get Atlas's own Fire, Frost\u2026 look even with a BLFX, JB2A or Combat+ animation playing over it. The flames were drawn twice and stayed behind on lasting spells. Now the area under an animation is plain, in the spell's colour. The look is kept where Atlas's area is all there is: the Atlas Effects style, *Atlas's area only*, the Online view, and areas you drew yourself.\n- **Fixed for Obsidian's review:** the What's new window let go of what it draws when it closes, instead of holding on to it until Obsidian quits. Two needless type casts were removed.\n- **The README says how the clipboard is used:** never read, only written when you press **Copy** on a report.\n" }, { version: "1.14.3", notes: `# Combat+ 1.14.3
+var changelog_default = { releases: [{ version: "1.14.5", notes: `# Combat+ 1.14.5
+
+- **A button you add by hand always shows.** An ability like "2d6+1 Magic Damage" was read as damage dealt straight to a creature, so the button you'd given it disappeared while attack buttons were off. A button you add yourself now always stays.
+- **Cards no longer hide under Atlas's dice results.** While Atlas shows its dice results in the top right, the Combat+ cards move down below them. Once the results go, the cards move back up.
+` }, { version: "1.14.4", notes: "# Combat+ 1.14.4\n\n- **No more Atlas flames under animations.** A spell's Atlas area used to get Atlas's own Fire, Frost\u2026 look even with a BLFX, JB2A or Combat+ animation playing over it. The flames were drawn twice and stayed behind on lasting spells. Now the area under an animation is plain, in the spell's colour. The look is kept where Atlas's area is all there is: the Atlas Effects style, *Atlas's area only*, the Online view, and areas you drew yourself.\n- **Fixed for Obsidian's review:** the What's new window let go of what it draws when it closes, instead of holding on to it until Obsidian quits. Two needless type casts were removed.\n- **The README says how the clipboard is used:** never read, only written when you press **Copy** on a report.\n" }, { version: "1.14.3", notes: `# Combat+ 1.14.3
 
 - **Fixed: Shift sometimes missed when aiming a breath from a flying creature.** Holding Shift aims a flyer's cone level instead of down at the ground, but Combat+ only noticed Shift when the mouse moved, and only on the map's own window. When it missed it, the breath stayed aimed down, and its footprint looked like a cone with a rounded end. Now Shift takes effect the moment you press or release it, without moving the mouse, even when the keyboard is focused on another pane or a pop-out window.
 - **Fixed: healing yourself didn't roll.** A heal cast on its own caster (a Second Wind spell note, "Cast on <caster>") played its animation but rolled nothing. Now it rolls, shows its card and heals. A healing area around the caster heals the caster too. Damaging areas still leave the caster out.
@@ -7030,7 +7034,7 @@ var StatblockLinker = class {
             keep.add(this.put(parent2, u.anchor, link2, shownText(u.anchor) || u.name));
             continue;
           }
-          const ae = abilityEntry(u.name, u.text) ?? (this.own(u.name) ? { plain: void 0 } : null);
+          const ae = this.own(u.name) ? { plain: void 0 } : abilityEntry(u.name, u.text);
           if (!ae) {
             why.push(`${u.name}: no button (no attack, save, damage or area found in its text: right-click its name to give it one)`);
             continue;
@@ -12138,6 +12142,17 @@ ${text}`);
     const z = this.sizeOf(c);
     return z.w > 0 && z.h > 0;
   }
+  /** Atlas's dice results showing: the cards placed again in a moment (they move back up once those go). */
+  recheckSoon = 0;
+  /** When the cards last changed. */
+  cardsChanged = 0;
+  recheckCards() {
+    if (this.recheckSoon) return;
+    this.recheckSoon = window.setTimeout(() => {
+      this.recheckSoon = 0;
+      this.paintCaught();
+    }, 400);
+  }
   paintCaught() {
     const showing = new Set(this.atlasTabs().filter((t) => this.shown(t)).map((t) => this.viewKey(t)));
     for (const d of this.docs()) d.body.querySelectorAll(":scope > .sfx-caught").forEach((el) => {
@@ -12161,11 +12176,17 @@ ${text}`);
         box.dataset.owner = this.instanceKey;
       }
       this.hookCaughtClicks(doc);
-      box.setCssStyles({ top: `${Math.round(r.top + 56)}px`, left: `${Math.round(r.right - 272)}px` });
+      let top = r.top + 56;
+      const toasts = Array.from(doc.querySelectorAll(".atlas-dice-toast")).map((el) => el.getBoundingClientRect()).filter((b) => b.width > 0 && b.right > r.right - 560 && b.bottom > r.top && b.top < r.bottom);
+      if (toasts.length) top = Math.max(top, Math.max(...toasts.map((b) => b.bottom)) + 10);
+      if (toasts.length || Date.now() - this.cardsChanged < 3e3) this.recheckCards();
+      box.setCssStyles({ top: `${Math.round(top)}px`, left: `${Math.round(r.right - 272)}px` });
       const key = JSON.stringify(list);
       if (box.dataset.k === key) continue;
       box.dataset.k = key;
       box.empty();
+      this.cardsChanged = Date.now();
+      this.recheckCards();
       const pending = list.filter((c) => this.hasToApply(c));
       if (pending.length > 1) {
         const bar = box.createDiv({ cls: "sfx-caught-card sfx-caught-all" });
