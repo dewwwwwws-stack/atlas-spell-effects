@@ -3809,11 +3809,36 @@ export default class AtlasSpellEffects extends Plugin {
 
   /** Atlas's dice results showing: the cards placed again in a moment (they move back up once those go). */
   private recheckSoon = 0;
-  /** When the cards last changed. */
-  private cardsChanged = 0;
+  /** How far down Atlas's dice results reach on each page (0: none showing), as last measured. */
+  private toastBottom = new WeakMap<Document, number>();
+  /**
+   * Measures Atlas's dice results again in a moment, and moves the cards if they've changed. Never in a frame: the
+   * cards were placed every frame, and measuring the results made the browser lay the whole page out again each
+   * time, while Atlas's dice rolled: Atlas lagged badly. Now a few times a second, and only while a card shows.
+   */
   private recheckCards(): void {
     if (this.recheckSoon) return;
-    this.recheckSoon = window.setTimeout(() => { this.recheckSoon = 0; this.paintCaught(); }, 400);
+    this.recheckSoon = window.setTimeout(() => {
+      this.recheckSoon = 0;
+      let changed = false, any = false;
+      for (const d of this.docs()) {
+        const boxes = Array.from(d.body.querySelectorAll<HTMLElement>(':scope > .sfx-caught'));
+        if (!boxes.length) { if (this.toastBottom.get(d)) { this.toastBottom.set(d, 0); changed = true; } continue; }
+        any = true;
+        // (only results beside the cards, at the map's top right)
+        const near = boxes[0].getBoundingClientRect();
+        let bottom = 0;
+        for (const el of Array.from(d.querySelectorAll<HTMLElement>('.atlas-dice-toast'))) {
+          const b = el.getBoundingClientRect();
+          if (b.width > 0 && b.bottom > 0 && b.right > near.left - 300 && b.left < near.right + 300) bottom = Math.max(bottom, b.bottom);
+        }
+        if (Math.abs((this.toastBottom.get(d) ?? 0) - bottom) > 1) { this.toastBottom.set(d, bottom); changed = true; }
+      }
+      if (changed) this.paintCaught();
+      // (Atlas's results come up a moment after the dice are thrown, and go a few seconds later: looked for again, as
+      // long as a card shows)
+      if (any) this.recheckCards();
+    }, 400);
   }
 
   paintCaught(): void {
@@ -3831,16 +3856,17 @@ export default class AtlasSpellEffects extends Plugin {
       const r = this.rectOf(t.canvas);
       if (!box) { box = doc.body.createDiv({ cls: 'sfx-caught' }); box.dataset.view = this.viewKey(t); box.dataset.owner = this.instanceKey; }
       this.hookCaughtClicks(doc);
-      // (below Atlas's own dice results while they show, top right too: not hidden under them; back up once they go)
+      // (below Atlas's own dice results while they show, top right too: not hidden under them; back up once they go.
+      // Where they reach is measured a few times a second, away from the frames: here it's only read)
       let top = r.top + 56;
-      const toasts = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-dice-toast')).map((el) => el.getBoundingClientRect()).filter((b) => b.width > 0 && b.right > r.right - 560 && b.bottom > r.top && b.top < r.bottom);
-      if (toasts.length) top = Math.max(top, Math.max(...toasts.map((b) => b.bottom)) + 10);
-      // (Atlas's results come up a moment after the dice are thrown, and go a few seconds later: looked for again)
-      if (toasts.length || Date.now() - this.cardsChanged < 3000) this.recheckCards();
-      box.setCssStyles({ top: `${Math.round(top)}px`, left: `${Math.round(r.right - 272)}px` });
+      const tb = this.toastBottom.get(doc) ?? 0;
+      if (tb > r.top && tb < r.bottom) top = Math.max(top, tb + 10);
+      if (!this.toastBottom.has(doc)) { this.toastBottom.set(doc, 0); this.recheckCards(); }
+      const place = `${Math.round(top)}|${Math.round(r.right - 272)}`;
+      if (box.dataset.at !== place) { box.dataset.at = place; box.setCssStyles({ top: `${Math.round(top)}px`, left: `${Math.round(r.right - 272)}px` }); }
       const key = JSON.stringify(list);
       if (box.dataset.k === key) continue;
-      box.dataset.k = key; box.empty(); this.cardsChanged = Date.now(); this.recheckCards();
+      box.dataset.k = key; box.empty(); this.recheckCards();
       // two cards or more with damage to apply (a Multiattack, a turn's attacks): all at once, at the top
       const pending = list.filter((c) => this.hasToApply(c));
       if (pending.length > 1) {

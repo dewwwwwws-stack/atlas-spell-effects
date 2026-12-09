@@ -121,7 +121,7 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.14.5", notes: `# Combat+ 1.14.5
+var changelog_default = { releases: [{ version: "1.14.6", notes: "# Combat+ 1.14.6\n\n- **Less lag while spells are cast and Atlas's dice roll.** Keeping Combat+'s cards below Atlas's dice results (new in 1.14.5) measured those results over and over while things moved on the map, which made the whole page lay itself out again each time, just as Atlas's dice were rolling. They're now measured a few times a second in the background, only while a Combat+ card is showing.\n" }, { version: "1.14.5", notes: `# Combat+ 1.14.5
 
 - **A button you add by hand always shows.** An ability like "2d6+1 Magic Damage" was read as damage dealt straight to a creature, so the button you'd given it disappeared while attack buttons were off. A button you add yourself now always stays.
 - **Cards no longer hide under Atlas's dice results.** While Atlas shows its dice results in the top right, the Combat+ cards move down below them. Once the results go, the cards move back up.
@@ -12144,13 +12144,41 @@ ${text}`);
   }
   /** Atlas's dice results showing: the cards placed again in a moment (they move back up once those go). */
   recheckSoon = 0;
-  /** When the cards last changed. */
-  cardsChanged = 0;
+  /** How far down Atlas's dice results reach on each page (0: none showing), as last measured. */
+  toastBottom = /* @__PURE__ */ new WeakMap();
+  /**
+   * Measures Atlas's dice results again in a moment, and moves the cards if they've changed. Never in a frame: the
+   * cards were placed every frame, and measuring the results made the browser lay the whole page out again each
+   * time, while Atlas's dice rolled: Atlas lagged badly. Now a few times a second, and only while a card shows.
+   */
   recheckCards() {
     if (this.recheckSoon) return;
     this.recheckSoon = window.setTimeout(() => {
       this.recheckSoon = 0;
-      this.paintCaught();
+      let changed = false, any = false;
+      for (const d of this.docs()) {
+        const boxes = Array.from(d.body.querySelectorAll(":scope > .sfx-caught"));
+        if (!boxes.length) {
+          if (this.toastBottom.get(d)) {
+            this.toastBottom.set(d, 0);
+            changed = true;
+          }
+          continue;
+        }
+        any = true;
+        const near = boxes[0].getBoundingClientRect();
+        let bottom = 0;
+        for (const el of Array.from(d.querySelectorAll(".atlas-dice-toast"))) {
+          const b = el.getBoundingClientRect();
+          if (b.width > 0 && b.bottom > 0 && b.right > near.left - 300 && b.left < near.right + 300) bottom = Math.max(bottom, b.bottom);
+        }
+        if (Math.abs((this.toastBottom.get(d) ?? 0) - bottom) > 1) {
+          this.toastBottom.set(d, bottom);
+          changed = true;
+        }
+      }
+      if (changed) this.paintCaught();
+      if (any) this.recheckCards();
     }, 400);
   }
   paintCaught() {
@@ -12177,15 +12205,21 @@ ${text}`);
       }
       this.hookCaughtClicks(doc);
       let top = r.top + 56;
-      const toasts = Array.from(doc.querySelectorAll(".atlas-dice-toast")).map((el) => el.getBoundingClientRect()).filter((b) => b.width > 0 && b.right > r.right - 560 && b.bottom > r.top && b.top < r.bottom);
-      if (toasts.length) top = Math.max(top, Math.max(...toasts.map((b) => b.bottom)) + 10);
-      if (toasts.length || Date.now() - this.cardsChanged < 3e3) this.recheckCards();
-      box.setCssStyles({ top: `${Math.round(top)}px`, left: `${Math.round(r.right - 272)}px` });
+      const tb = this.toastBottom.get(doc) ?? 0;
+      if (tb > r.top && tb < r.bottom) top = Math.max(top, tb + 10);
+      if (!this.toastBottom.has(doc)) {
+        this.toastBottom.set(doc, 0);
+        this.recheckCards();
+      }
+      const place = `${Math.round(top)}|${Math.round(r.right - 272)}`;
+      if (box.dataset.at !== place) {
+        box.dataset.at = place;
+        box.setCssStyles({ top: `${Math.round(top)}px`, left: `${Math.round(r.right - 272)}px` });
+      }
       const key = JSON.stringify(list);
       if (box.dataset.k === key) continue;
       box.dataset.k = key;
       box.empty();
-      this.cardsChanged = Date.now();
       this.recheckCards();
       const pending = list.filter((c) => this.hasToApply(c));
       if (pending.length > 1) {

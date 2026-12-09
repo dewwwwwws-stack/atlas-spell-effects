@@ -1,4 +1,3 @@
-# Combat+ 1.14.5
+# Combat+ 1.14.6
 
-- **A button you add by hand always shows.** An ability like "2d6+1 Magic Damage" was read as damage dealt straight to a creature, so the button you'd given it disappeared while attack buttons were off. A button you add yourself now always stays.
-- **Cards no longer hide under Atlas's dice results.** While Atlas shows its dice results in the top right, the Combat+ cards move down below them. Once the results go, the cards move back up.
+- **Less lag while spells are cast and Atlas's dice roll.** Keeping Combat+'s cards below Atlas's dice results (new in 1.14.5) measured those results over and over while things moved on the map, which made the whole page lay itself out again each time, just as Atlas's dice were rolling. They're now measured a few times a second in the background, only while a Combat+ card is showing.
