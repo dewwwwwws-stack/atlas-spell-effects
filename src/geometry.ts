@@ -15,6 +15,8 @@ export interface Effect {
   name: string;
   /** Its spell's school of magic (its sigil in Combat+'s HD look), when known. */
   school?: string;
+  /** Its HD look as chosen in its cast window (drawn.ts); missing: Combat+'s own pick. */
+  drawn?: import('./drawn').DrawnChoice;
   shape: Shape;
   /** Feet: radius (radius, emanation), side (cube), length (cone, line). */
   size: number;
@@ -34,6 +36,8 @@ export interface Effect {
   on?: boolean;
   /** Drawn as its edge only, dashed, over a faint fill (the players' view of where the DM is aiming). */
   outline?: boolean;
+  /** A reach drawn as the map's 5-10-5 diagonals make it: an octagon (two diagonal squares counting three), not a circle. */
+  octagon?: boolean;
   /** Centre (radius / cube at a point) or origin (cone, line, cube from the caster). */
   at: Point;
   /** A cone breathed or cast down from above (a flyer's): how far below level it's aimed (radians, to π/2 straight down). */

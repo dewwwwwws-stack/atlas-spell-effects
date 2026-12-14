@@ -12,7 +12,7 @@ import { fitOf, rangedLayout } from './trim';
 import { fromFeet } from './areas';
 import { call, type AtlasViewport } from './atlas';
 import { PixelLook, iconOf, AURAS } from './pixel';
-import { ShaderLook, hasShader, tempoOf, natureModeOf, boltKindOf, STRIKES, markOf, thingOf } from './shader';
+import { ShaderLook, keepAll, hasShader, tempoOf, natureModeOf, boltKindOf, STRIKES, markOf, thingOf, warmShaders } from './shader';
 import { OBSCURES, styleOf, paletteOf, geoOf, wallGeo, bodyCanvas, detailCanvas, detailAlphas, moteCanvas, moteCount, newMote, stepMote, moteColour, tintOf, rngOf, seedOf, DETAIL, MOTES, type Geo, type Mote, type MoteKind, type Palette, type Rng, type Style } from './looks';
 
 /** The parts of a pixi node the add-on uses. */
@@ -147,6 +147,8 @@ function coneMask(round = false, angle?: number): HTMLCanvasElement {
 
 /** The players' view of where the DM aims: its id, and the effect drawn for it (the area, drawn, see-through). */
 const AIM = 'sfx-aim';
+/** The players' view of the aimed spell's range round its caster (its dashed ring), when that's shown too. */
+const AIM_RANGE = 'sfx-aim-range';
 export type AimLook = 'outline' | 'filled' | 'animation';
 const aimOf = (e: Effect, look: AimLook): Effect => {
   const { file, light: _l, ...rest } = e; void _l;
@@ -189,10 +191,14 @@ function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
     // its edge, dashed, in its outer colour, over a faint wash of its inner one (none on the players' preview of
     // where you aim: on a dark floor the wash looked like light, and showed the floor under it)
     g.beginPath();
-    if (e.shape === 'radius' || (e.shape === 'emanation' && !e.square)) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
+    if (e.octagon) {
+      // (5-10-5's reach: out to R straight, to 2R/3 each way on a diagonal)
+      const R = Math.min(w, h) / 2, d = R * 2 / 3;
+      [[R, 0], [d, d], [0, R], [-d, d], [-R, 0], [-d, -d], [0, -R], [d, -d]].forEach(([x, y], i) => { if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath();
+    } else if (e.shape === 'radius' || (e.shape === 'emanation' && !e.square)) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
     else if (e.shape === 'cone') { coneLocal(e, w, h).forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath(); }
     else g.rect(-w / 2, -h / 2, w, h);
-    if (e.id !== AIM) { g.fillStyle = rgba(c1, 0.16); g.fill(); }
+    if (e.id !== AIM && e.id !== AIM_RANGE) { g.fillStyle = rgba(c1, 0.16); g.fill(); }
     const lw = Math.max(3 / k, Math.max(w, h) * 0.012);
     g.setLineDash([lw * 3, lw * 2]); g.lineJoin = 'round';
     g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = lw * 1.8; g.stroke();     // a dark edge under it: seen on any floor
@@ -241,7 +247,7 @@ interface Item {
   /** A drawn look's moving parts (made with its body; see looks.ts). */
   rich?: Rich;
   /** A drawn look in the Pixel style: its picture, redrawn about ten times a second (see pixel.ts). */
-  pix?: { look: PixelLook | ShaderLook; tex: PTexture; t0: number; reveal: number; glowTex?: PTexture };
+  pix?: { look: PixelLook | ShaderLook; tex: PTexture; t0: number; reveal: number; glowTex?: PTexture; /** Drawn in Atlas's context: the textures it draws into, as last found. */ into?: [WebGLTexture | null, WebGLTexture | null] };
 }
 
 /** A drawn look as it moves: its three detail pictures fading one into the next, and its motes. */
@@ -313,7 +319,7 @@ export class PixiPainter {
   /** Whether a spell is drawn over the tokens, as chosen (never an outline you're aiming, or a creature's own). */
   private overTokens(e: Effect): boolean {
     const m = this.world.above?.() ?? 'none';
-    if (m === 'none' || e.outline || e.id === AIM || e.id === 'preview' || onCreature(e)) return false;
+    if (m === 'none' || e.outline || e.id === AIM || e.id === AIM_RANGE || e.id === 'preview' || onCreature(e)) return false;
     return m === 'all' || !e.lasting || !!e.bolt;
   }
 
@@ -352,7 +358,7 @@ export class PixiPainter {
     const each = () => {
       const dm = !this.probe || this.probe.visible !== false;
       // where the DM is aiming: for the players' frame only (the DM has the aiming preview itself)
-      const aim = this.items.get(AIM); if (aim && this.probe) aim.node.visible = !dm;
+      for (const k of [AIM, AIM_RANGE]) { const it = this.items.get(k); if (it && this.probe) it.node.visible = !dm; }
     };
     (root as unknown as { onRender: (() => void) | null }).onRender = each;
     // an effect on a creature: only where Atlas draws that creature (not over a hidden one, for the players)
@@ -389,6 +395,33 @@ export class PixiPainter {
   }
   /** Whether Atlas's renders are asked for directly (its scheduler found). */
   asked = false;
+  /** A look's glow texture, made beside it in Atlas's context before its sprite. */
+  private direct = new Map<ShaderLook, PTexture>();
+
+  /**
+   * Atlas's own graphics context (its Pixi renderer's WebGL2) and how to find a texture's handle there: HD looks are
+   * drawn straight into their sprites' textures, nothing copied between contexts each frame. Copying out of a
+   * context of their own (as before) made the graphics card stop and catch up with Atlas's lighting every frame:
+   * slow with a few spells out, on every machine. Null where that can't be reached (then as before).
+   */
+  private hostOf: { gl: WebGL2RenderingContext; glOf: (t: PTexture) => WebGLTexture | null } | null | undefined;
+  host(): { gl: WebGL2RenderingContext; glOf: (t: PTexture) => WebGLTexture | null } | null {
+    if (this.hostOf !== undefined) return this.hostOf;
+    this.hostOf = null;
+    try {
+      if ((globalThis as { __sfxNoDirect?: boolean }).__sfxNoDirect) return null;
+      const app = call<{ renderer?: unknown }>(this.renderer, 'getAppInstance');
+      const r = app?.renderer as { gl?: unknown; texture?: { getGlSource?: (s: unknown) => { texture?: WebGLTexture } | undefined } } | undefined;
+      const gl = r?.gl as WebGL2RenderingContext | undefined;
+      const ts = r?.texture;
+      if (!gl || typeof gl.texStorage2D !== 'function' || typeof gl.blitFramebuffer !== 'function' || typeof ts?.getGlSource !== 'function') return null;
+      const glOf = (t: PTexture): WebGLTexture | null => { try { return ts.getGlSource!((t as unknown as { source: unknown }).source)?.texture ?? null; } catch { return null; } };
+      this.hostOf = { gl, glOf };
+    } catch { this.hostOf = null; }
+    return this.hostOf;
+  }
+  /** HD's looks made ready (in Atlas's context where they're drawn there), in the background. */
+  warm(): void { warmShaders(this.host()?.gl); }
   /** Drawn looks in the Pixel style (chunky pixels and pixel sprites) rather than the smooth one. */
   pixel = false;
   /** Drawn looks in the HD style (drawn live on the graphics card), where a kind has one (else Smooth). */
@@ -399,29 +432,29 @@ export class PixiPainter {
   private cellPx = 70;
 
   /** Whether an effect is drawn here (the others are for the overlay: the one being placed). */
-  static wants(e: Effect): boolean { return e.id !== 'preview' && e.id !== AIM; }
+  static wants(e: Effect): boolean { return e.id !== 'preview' && e.id !== AIM && e.id !== AIM_RANGE; }
 
   /** Draws the effects of map `map` as they are now; `out` are ending (fading). */
   /**
    * `aim`: where the DM is aiming a spell, shown to the players (when that's wanted) as the area's outline,
    * drawn in its colours, before it is cast.
    */
-  paint(effects: readonly Effect[], now: number, out: ReadonlySet<string>, map: string, aim: Effect | null = null, aimLook: AimLook = 'outline'): void {
+  paint(effects: readonly Effect[], now: number, out: ReadonlySet<string>, map: string, aim: Effect | null = null, aimLook: AimLook = 'outline', aimRange: Effect | null = null): void {
     const root = this.layer(); if (!root) return;
     this.mapNow = map;
     this.onTok.clear();
     const keep = new Set<string>();
     let animating = false;
-    const all = aim && aim.map === map ? [...effects, aimOf(aim, aimLook)] : effects;
+    const all = [...effects, ...(aim && aim.map === map ? [aimOf(aim, aimLook)] : []), ...(aimRange && aimRange.map === map ? [{ ...aimRange, id: AIM_RANGE, lasting: true, outline: true }] : [])];
     for (const e of all) {
-      if (e.map !== map || !(PixiPainter.wants(e) || e.id === AIM)) continue;
+      if (e.map !== map || !(PixiPainter.wants(e) || e.id === AIM || e.id === AIM_RANGE)) continue;
       const s = this.world.scale(e.map); if (!s) continue;
       const tok = e.token ? this.world.token(e.map, e.token) : null;
       if (e.token && !tok) continue;
-      const look = [e.file ?? '', e.file || e.outline ? '' : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ':hd' : ''), e.colour, e.colour2 ?? '', e.shape, e.closed ? 1 : 0, e.outline ? (e.id === AIM ? 'a' : 'o') : '', onCreature(e) ? 'c' : '', this.overTokens(e) ? 't' : '', e.shape === 'wall' ? JSON.stringify(e.points ?? []) + (e.width ?? '') : ''].join('|');
+      const look = [e.file ?? '', e.file || e.outline ? '' : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ':hd' : ''), e.colour, e.colour2 ?? '', e.shape, e.octagon ? 'oct' : '', e.closed ? 1 : 0, e.outline ? (e.id === AIM ? 'a' : 'o') : '', onCreature(e) ? 'c' : '', this.overTokens(e) ? 't' : '', e.shape === 'wall' ? JSON.stringify(e.points ?? []) + (e.width ?? '') : '', e.drawn ? JSON.stringify(e.drawn) : ''].join('|');
       let it = this.items.get(e.id);
       if (it && it.look !== look) { this.drop(e.id); it = undefined; }
-      if (!it) { it = this.make(e, look); const into = onCreature(e) && this.over ? this.over : this.top && this.overTokens(e) ? this.top : root; it.node.label = e.id === AIM ? AIM : 'sfx-effect'; this.items.set(e.id, it); into.addChild(it.node); }
+      if (!it) { it = this.make(e, look); const into = onCreature(e) && this.over ? this.over : this.top && this.overTokens(e) ? this.top : root; it.node.label = e.id === AIM || e.id === AIM_RANGE ? e.id : 'sfx-effect'; this.items.set(e.id, it); into.addChild(it.node); }
       if (onCreature(e) && e.token) this.onTok.set(e.id, e.token);
       this.place(it, e, s, tok);
       // fading: in, out, and an instant effect's burst
@@ -627,24 +660,35 @@ export class PixiPainter {
   private dress(it: Item, e: Effect, geo: Geo, at: Point): void {
     const style = styleOf(e), pal = paletteOf(e, style);
     if (this.hd && !this.pixel && hasShader(style)) {
-      const see = e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== 'wall';
-      const look = new ShaderLook(geo, style, pal, { instant: !e.lasting, see, onCreature: onCreature(e), seconds: DRAWN_MS / 1000, cellPx: this.cellPx, seed: e.id, tempo: tempoOf(e.name), school: e.school, mode: style === 'nature' ? natureModeOf(e.name) : 0, bolt: e.bolt ? (e.strike ? STRIKES.indexOf(e.strike) + 5 : boltKindOf(e.name, style)) : 0, mark: onCreature(e) ? (e.flourish ? 11 : markOf(e.name)) : 0, thing: !e.bolt && !e.flourish && !e.condition ? thingOf(e.name) : 0 });
+      const see = e.lasting && geo.kind !== 'wall' && (e.drawn?.see ?? (!OBSCURES.has(style) && AURAS.has(style)));
+      const host = this.host();
+      const opts = { instant: !e.lasting, see, onCreature: onCreature(e), seconds: DRAWN_MS / 1000, cellPx: this.cellPx, seed: e.id, tempo: e.drawn?.time ?? tempoOf(e.name), school: e.drawn?.sigil ?? e.school, mode: style === 'nature' ? e.drawn?.form ?? natureModeOf(e.name) : 0, bolt: e.bolt ? e.drawn?.bolt ?? (e.strike ? STRIKES.indexOf(e.strike) + 5 : boltKindOf(e.name, style)) : 0, mark: onCreature(e) ? (e.flourish ? 11 : e.drawn?.mark ?? markOf(e.name)) : 0, thing: !e.bolt && !e.flourish && !e.condition ? e.drawn?.thing ?? thingOf(e.name) : 0 };
+      let look = new ShaderLook(geo, style, pal, { ...opts, ...(host ? { gl: host.gl } : {}) });
       // (its clock: from when it was cast, so a look made again part-way through carries on where it was)
       const t0 = performance.now() - Math.max(0, Date.now() - e.started);
+      let tex = this.kit.texture(look.canvas);
+      let into: [WebGLTexture | null, WebGLTexture | null] | undefined;
+      if (look.direct && host) {
+        // drawn in Atlas's context, straight into its sprites' textures (made, blank, the canvas's size)
+        const gt = look.glow ? this.kit.texture(look.glow) : null;
+        into = [host.glOf(tex), gt ? host.glOf(gt) : null];
+        if (into[0]) { look.into_(into[0], into[1]); if (gt) this.direct.set(look, gt); }
+        else { look.dispose(); look = new ShaderLook(geo, style, pal, opts); tex = this.kit.texture(look.canvas); into = undefined; }
+      }
       look.draw(Math.max(0, (performance.now() - t0) / 1000));
-      const tex = this.kit.texture(look.canvas);
       const sp = new this.kit.Sprite(tex); sp.anchor.set(0.5); sp.label = 'sfx-hd';
       sp.width = geo.w + geo.pad * 2; sp.height = geo.h + geo.pad * 2; sp.x = at.x; sp.y = at.y;
       it.node.addChild(sp); it.sprites = [sp];
       // the light it adds: a second picture over it, added, so it glows on a bright map as on a dark one
       let glowTex: PTexture | undefined;
       if (look.glow) {
-        glowTex = this.kit.texture(look.glow);
+        glowTex = this.direct.get(look) ?? this.kit.texture(look.glow);
         const gs = new this.kit.Sprite(glowTex); gs.anchor.set(0.5); gs.blendMode = 'add'; gs.label = 'sfx-hd-glow';
         gs.width = sp.width; gs.height = sp.height; gs.x = sp.x; gs.y = sp.y;
         it.node.addChild(gs); it.sprites.push(gs);
       }
-      it.pix = { look, tex, t0, reveal: 1, glowTex };
+      it.pix = { look, tex, t0, reveal: 1, glowTex, ...(into ? { into } : {}) };
+      this.direct.delete(look);
       this.spin();
       return;
     }
@@ -735,22 +779,48 @@ export class PixiPainter {
     if (this.raf) return;
     const step = () => {
       this.raf = 0;
-      if (this.animateLooks(performance.now())) { this.nudge(); this.raf = window.requestAnimationFrame(step); }
+      // (Atlas asked to draw again only when a look changed: a lasting HD one changes 30 times a second, or fewer
+      // with many out; every frame, Atlas drew its whole map, lighting and all, twice as often as needed)
+      this.changed = false;
+      if (this.animateLooks(performance.now())) { if (this.changed) this.nudge(); this.raf = window.requestAnimationFrame(step); }
     };
     this.raf = window.requestAnimationFrame(step);
   }
 
+  /** Whether a look changed this frame (so Atlas should draw again). */
+  private changed = false;
   /** Moves every drawn look on to `now`; whether any are left to move. */
   private animateLooks(now: number): boolean {
+    // (every look drawn in Atlas's context this frame inside one save and restore of its state)
+    // (their textures looked up first, outside it: Pixi may bind a texture making it, and keeps its own note of that)
+    const h = this.host();
+    let direct = false;
+    if (h) for (const it of this.items.values()) {
+      const px = it.pix;
+      if (!px?.into || !(px.look instanceof ShaderLook) || it.node.destroyed) continue;
+      direct = true;
+      const now2: [WebGLTexture | null, WebGLTexture | null] = [h.glOf(px.tex), px.glowTex ? h.glOf(px.glowTex) : null];
+      if (now2[0] && (now2[0] !== px.into[0] || now2[1] !== px.into[1])) { px.into = now2; px.look.into_(now2[0], now2[1]); }
+    }
+    if (h && direct) { let r = false; keepAll(h.gl, () => { r = this.animateLooks1(now); }); return r; }
+    return this.animateLooks1(now);
+  }
+  private animateLooks1(now: number): boolean {
     let any = false;
     for (const it of this.items.values()) {
       if (it.pix && !it.node.destroyed) {
         any = true;
-        if (it.pix.look.draw((now - it.pix.t0) / 1000, it.pix.reveal)) { it.pix.tex.source?.update?.(); it.pix.glowTex?.source?.update?.(); }
+        const px = it.pix;
+        if (px.into && px.look instanceof ShaderLook) {
+          // drawn in Atlas's context: into its textures (found again above: Atlas may have made one afresh), nothing uploaded
+          if (px.look.draw((now - px.t0) / 1000, px.reveal)) this.changed = true;
+          continue;
+        }
+        if (px.look.draw((now - px.t0) / 1000, px.reveal)) { px.tex.source?.update?.(); px.glowTex?.source?.update?.(); this.changed = true; }
         continue;
       }
       const r = it.rich; if (!r || it.node.destroyed) continue;
-      any = true;
+      any = true; this.changed = true;
       const dt = r.last ? Math.min(0.1, (now - r.last) / 1000) : 0; r.last = now;
       const t = (now - r.t0) / 1000;
       // its detail: one picture into the next (lightning: a new bolt now and then); round ones turn slowly

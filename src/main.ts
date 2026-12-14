@@ -9,15 +9,17 @@ import { jb2aFiles, fetchJb2a, fetchAll } from './jb2a';
 import { blfxFiles, fetchBlfx, blfxMissing, writeBlfxCredit, blfxSpell, blfxAttack } from './blfx';
 import { measureArt, hasReach, type Trim } from './trim';
 import { kitOf, PixiPainter, forgetBlobs, type AimLook } from './pixi';
-import { lookThumb, strikeOf, styleOf } from './looks';
-import { markOf, variantsFor, warmShaders, hasShader } from './shader';
+import { lookThumb, strikeOf, styleOf, paletteOf as lookPalette, thumbGeo, OBSCURES } from './looks';
+import { markOf, variantsFor, hasShader, ShaderLook, tempoOf, natureModeOf, thingOf, boltKindOf } from './shader';
+import { AURAS } from './pixel';
 import { pixelThumb } from './pixel';
 import { areaOf as atlasAreaOf, wallMore, areaKey, effectFromArea, lookOf, areaCarries, atlasLightOf, toolShapeOf, AREA_LOOKS, LOOK_NAMES, LOOK_COLOURS, type AreaShape, type AreaLook } from './measures';
-import { moreOf, countAt, hasMore, terrainCost, type More } from './more';
+import { moreOf, countAt, hasMore, terrainCost, type More, type Summons } from './more';
+import { hasDrawn, KINDS, FORMS, TIMES, SIGILS, THINGS, MARKS, BOLTS, type DrawnChoice } from './drawn';
 import { burstFor, fiveEFile } from './fives';
 import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES } from './attacks';
 import { paletteOf } from './elements';
-import { rollSpecOf, statsOf, rollAgainst, withThrower, type Thrower, addExtra, type RollSpec, type CastRoll, type Edge, type Stats } from './rolls';
+import { rollSpecOf, setWords, statsOf, rollAgainst, withThrower, type Thrower, addExtra, type RollSpec, type CastRoll, type Edge, type Stats, type Ability } from './rolls';
 import { IN_SPELL_ID, IN_SPELL, ROUND_SECS, idsOf, upFor, timeOf, secondsOf, spellConditions, type ConditionDef } from './conditions';
 import { call, field, playersViewOf, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike, opsOf } from './atlas';
 import { FolderSuggest, BaseSuggest } from './suggest';
@@ -43,7 +45,7 @@ const uid = () => 'fx' + Date.now().toString(36) + Math.random().toString(36).sl
 
 /** A preset, from versions before 1.4: made into a saved spell (a note of its own) when the add-on loads. */
 export interface Preset { id: string; name: string; of: string; area: Area; file?: string; colour: string; colour2?: string; alpha?: number; attach?: boolean; light?: EffectLight | null }
-interface Remembered { /** The animation packs in use (in order) when it was cast: a pack's animation picked again after they change. */ styleWas?: string; /** An ability given its button by hand (its text names nothing the add-on reads): its shape and size are these. */ own?: boolean; /** How it moves its creature (null: it doesn't), when changed from its text's. */ walk?: Walk | null; more?: More; motion?: string; atlas?: AtlasChoices; look?: string; teleport?: number; conditions?: string[]; range?: number; unit?: string; angle?: number; target?: 'on' | 'bolt'; self?: boolean; colour2?: string; alpha?: number; file?: string; colour?: string; shape?: Shape; size?: number; width?: number; from?: 'caster' | 'point'; lasting?: boolean; sticks?: boolean; light?: EffectLight | null; ring?: number; round?: boolean; blocks?: WallBlocks }
+interface Remembered { /** Its rolls as set in its window (null: none; missing: from its text). */ roll?: RollSpec | null; /** Combat+'s own look as chosen. */ drawn?: DrawnChoice; /** The animation packs in use (in order) when it was cast: a pack's animation picked again after they change. */ styleWas?: string; /** An ability given its button by hand (its text names nothing the add-on reads): its shape and size are these. */ own?: boolean; /** How it moves its creature (null: it doesn't), when changed from its text's. */ walk?: Walk | null; more?: More; motion?: string; atlas?: AtlasChoices; look?: string; teleport?: number; conditions?: string[]; range?: number; unit?: string; angle?: number; target?: 'on' | 'bolt'; self?: boolean; colour2?: string; alpha?: number; file?: string; colour?: string; shape?: Shape; size?: number; width?: number; from?: 'caster' | 'point'; lasting?: boolean; sticks?: boolean; light?: EffectLight | null; ring?: number; round?: boolean; blocks?: WallBlocks }
 interface Settings {
   folders: string;                 // vault folders with effect files, comma-separated; '' = any folder named like JB2A or "Spell Effects"
   remember: Record<string, Remembered>;
@@ -53,11 +55,17 @@ interface Settings {
   abilities: Record<string, Remembered>;
   lasting: Effect[];               // lasting effects, kept between sessions
   snap: boolean;
+  /** Where a sphere or cube cast at a point lands when snapping: by its size (an odd number of squares across: a square's middle; even: a grid corner), always a grid corner, or always a square's middle. */
+  snapTo: 'auto' | 'corner' | 'centre';
+  /** Your statblocks' own words, read as the English ones: one pair a line, "yours = English". */
+  words: string;
   storage: string;                 // the folder for new spell notes (effects of your own)
   bases: string[];                 // .base files whose notes are spells
   presets: Preset[];               // older versions' presets, not made into saved spells yet
   showAim: boolean;                // the players see where a spell is aimed, before it is cast
   aimLook: AimLook;                // how: its outline, filled in, or its animation
+  aimWho: 'all' | 'players';       // whose: every spell's, or only those cast by a player's character
+  aimRange: boolean;               // the spell's range round its caster too (its dashed ring)
   /** How Combat+'s own drawn looks are drawn: smooth and glowing, or chunky pixels with pixel sprites. */
   drawnStyle: 'smooth' | 'pixel' | 'hd';
   /** With animation packs: a spell none of them has an animation for, drawn by Combat+ ('drawn', in drawnStyle) or shown as Atlas's own area alone ('atlas'). */
@@ -191,7 +199,7 @@ export function storeMatters(now: unknown, before: unknown): boolean {
 /** A canvas, whichever window it's in (a popped-out one's too). */
 const isCanvas = (c: unknown): c is HTMLCanvasElement => !!c && typeof (c as Node).instanceOf === 'function' && (c as Node).instanceOf(HTMLCanvasElement);
 
-const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', drawnStyle: 'hd', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: 'auto', words: '', storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', aimWho: 'all', aimRange: false, drawnStyle: 'hd', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 
 /** A spell to pick in the cast window: a saved one, or a spell note (from a Base or found in the vault). */
 export interface Choice { key: string; name: string; source: 'stored' | 'note'; entry?: SpellEntry; stored?: StoredSpell; notePath?: string; /** A creature's ability from a statblock (Fire Breath), not a spell. */ ability?: boolean; /** Whose ability it is (its creature's name). */ owner?: string; /** A built-in SRD spell (no note of its own). */ srd?: boolean }
@@ -219,7 +227,7 @@ function pickOpt(s: Step, feet: number | undefined, choice: number | null): Step
 /** One attack of a Multiattack: its name, roll and animation; `alts`, the attacks it may be instead (itself first). */
 interface StepOpt { name: string; roll: RollSpec; file?: string }
 interface Step extends StepOpt { alts?: StepOpt[] }
-interface Pending { name: string; key: string; area: Area; /** Its animation on each creature it stays on (Area.sticks). */ stickFile?: string; /** A creature's ability that moves it ("moves up to half its Speed, and it makes one Rend attack"): how far, and what it does after. */ walk?: Walk; file?: string; colour: string; colour2?: string; /** How its drawn shape moves while it lasts. */ motion?: string; /** What it rolls, from its text. */ roll?: RollSpec; /** A plain attack: rolled at each creature clicked, with nothing drawn. */ plain?: boolean; /** A Multiattack: the attacks it makes, one for each creature clicked, in turn. */ sequence?: Step[]; /** What else it does (pushes, how many, a chain, a thing it makes, difficult terrain). */ more?: More; alpha?: number; attach?: boolean; light?: EffectLight; /** How far from its caster it can be cast (feet, from the edge of their space). */ range?: number; /** The conditions it gives the creatures inside it (names). */ conditions?: string[]; /** It teleports its caster up to this far (game units). */ teleport?: number; /** Atlas's look for its area (fire, frost…); '' or missing: none. */ look?: string; /** Its Atlas area's choices (Atlas 0.15 on). */ atlas?: AtlasChoices }
+interface Pending { name: string; key: string; area: Area; /** Combat+'s own look as chosen in its cast window. */ drawn?: DrawnChoice; /** Its animation on each creature it stays on (Area.sticks). */ stickFile?: string; /** A creature's ability that moves it ("moves up to half its Speed, and it makes one Rend attack"): how far, and what it does after. */ walk?: Walk; file?: string; colour: string; colour2?: string; /** How its drawn shape moves while it lasts. */ motion?: string; /** What it rolls, from its text. */ roll?: RollSpec; /** A plain attack: rolled at each creature clicked, with nothing drawn. */ plain?: boolean; /** A Multiattack: the attacks it makes, one for each creature clicked, in turn. */ sequence?: Step[]; /** What else it does (pushes, how many, a chain, a thing it makes, difficult terrain). */ more?: More; alpha?: number; attach?: boolean; light?: EffectLight; /** How far from its caster it can be cast (feet, from the edge of their space). */ range?: number; /** The conditions it gives the creatures inside it (names). */ conditions?: string[]; /** It teleports its caster up to this far (game units). */ teleport?: number; /** Atlas's look for its area (fire, frost…); '' or missing: none. */ look?: string; /** Its Atlas area's choices (Atlas 0.15 on). */ atlas?: AtlasChoices }
 /** A spell's Atlas area, as chosen in the cast window: how it's drawn, its light, walls, players, how it's placed. */
 interface AtlasChoices { draw?: 'area' | 'animation'; areaLight?: 'atlas' | 'none'; throughWalls?: boolean; hidden?: boolean; tool?: boolean }
 /** A spell's remembered choices in the game's units now (remembered in another game system's: the same squares). */
@@ -228,12 +236,12 @@ function inUnitsNow(r: Remembered | undefined): Remembered | undefined {
   const k = unitFactor(r.unit); if (k === 1) return r;
   const sc = (v: number | undefined) => (v === undefined ? v : Math.round(v * k * 100) / 100);
   const light = r.light ? { ...r.light, bright: sc(r.light.bright) ?? 0, dim: sc(r.light.dim) ?? 0 } : r.light;
-  return { ...r, size: sc(r.size), width: sc(r.width), ring: sc(r.ring), light, ...(r.teleport ? { teleport: sc(r.teleport) } : {}), ...(r.more ? { more: { ...r.more, ...(r.more.push ? { push: sc(Math.abs(r.more.push))! * Math.sign(r.more.push) } : {}), ...(r.more.chainRange ? { chainRange: sc(r.more.chainRange)! } : {}) } } : {}), unit: unitNow() };
+  return { ...r, size: sc(r.size), width: sc(r.width), ring: sc(r.ring), light, ...(r.teleport ? { teleport: sc(r.teleport) } : {}), ...(r.more ? { more: { ...r.more, ...(r.more.push ? { push: sc(Math.abs(r.more.push))! * Math.sign(r.more.push) } : {}), ...(r.more.chainRange ? { chainRange: sc(r.more.chainRange)! } : {}), ...(r.more.alongWithin ? { alongWithin: sc(r.more.alongWithin)! } : {}) } } : {}), unit: unitNow() };
 }
 /** The conditions part of an effect made from a pending spell. */
 const condsOf = (p: Pending): Partial<Effect> => {
   const a = p.atlas ?? {};
-  return { ...(p.roll ? { roll: p.roll } : {}), ...(p.more?.push ? { push: p.more.push } : {}), ...(p.more?.terrain ? { terrain: p.more.terrain, ...(p.more.terrainAir ? { terrainAir: true } : {}) } : {}), ...(p.motion ? { motion: p.motion } : {}), ...(p.conditions?.length ? { conditions: [...p.conditions] } : {}), ...(p.look ? { look: p.look } : {}), ...(a.draw ? { draw: a.draw } : {}), ...(a.areaLight ? { areaLight: a.areaLight } : {}), ...(a.throughWalls ? { throughWalls: true } : {}), ...(a.hidden ? { hidden: true } : {}) };
+  return { ...(p.drawn ? { drawn: { ...p.drawn } } : {}), ...(p.roll ? { roll: p.roll } : {}), ...(p.more?.push ? { push: p.more.push } : {}), ...(p.more?.terrain ? { terrain: p.more.terrain, ...(p.more.terrainAir ? { terrainAir: true } : {}) } : {}), ...(p.motion ? { motion: p.motion } : {}), ...(p.conditions?.length ? { conditions: [...p.conditions] } : {}), ...(p.look ? { look: p.look } : {}), ...(a.draw ? { draw: a.draw } : {}), ...(a.areaLight ? { areaLight: a.areaLight } : {}), ...(a.throughWalls ? { throughWalls: true } : {}), ...(a.hidden ? { hidden: true } : {}) };
 };
 
 /** What casting a spell from a statblock's menu does, in a few words (`who`: its caster, when known). */
@@ -255,7 +263,10 @@ export default class AtlasSpellEffects extends Plugin {
   effects: Effect[] = [];
   private painters = new Map<object, Painter>();          // by view or player document
   private loop = 0;
-  private placing: { tab: Tab; pending: Pending; caster: { x: number; y: number; token?: string; r: number } | null; preview: Effect | null; stop: () => void; hint: HTMLElement; /** The spell's range round its caster. */ range?: Effect | null } | null = null;
+  private placing: { tab: Tab; pending: Pending; caster: { x: number; y: number; token?: string; r: number } | null; preview: Effect | null; stop: () => void; hint: HTMLElement; /** The spell's range round its caster. */ range?: Effect | null; /** Who casts it, when known (a statblock's creature). */ by?: string; /** Whether each caster is a player's character (looked up once). */ pcs?: Map<string, boolean> } | null = null;
+  /** Ctrl (Cmd) held while aiming: whether the players see it flipped, for this spell. */
+  private aimFlip = false;
+  private flipWatched = new WeakSet<Document>();
   private saveTimer: number | null = null;
   last: Pending | null = null;
   stored: StoredSpell[] = [];
@@ -274,6 +285,7 @@ export default class AtlasSpellEffects extends Plugin {
   async onload(): Promise<void> {
     const loaded = ((await this.loadData()) ?? {}) as Partial<Settings> & Record<string, unknown>;
     this.settings = { ...DEFAULTS, ...loaded };
+    setWords(this.settings.words);
     // (a new install: nothing saved before, so nothing to tell about what changed)
     const installed = Object.keys(loaded).length > 0;
     const firstBases = !('bases' in loaded);
@@ -548,7 +560,7 @@ export default class AtlasSpellEffects extends Plugin {
       // moved (not turned), off a token: spheres, cubes and the points of cones and lines land on grid corners
       if (!d.turned && !fx.token && fx.shape !== 'emanation' && !(fx.shape === 'wall' && fx.closed)) {
         const was = fx.at;
-        fx.at = this.snapPoint(d.tab, fx.at, { altKey: d.alt ?? ev.altKey });
+        fx.at = this.snapPoint(d.tab, fx.at, { altKey: d.alt ?? ev.altKey }, this.acrossOf(fx.shape, fx.size));
         // the others picked keep their places relative to it
         for (const g of d.group ?? []) { const e = this.effects.find((x) => x.id === g.id); if (e && !g.token) e.at = { x: e.at.x + fx.at.x - was.x, y: e.at.y + fx.at.y - was.y }; }
       }
@@ -898,7 +910,10 @@ export default class AtlasSpellEffects extends Plugin {
       const entry: SpellEntry = { ...entries[0], key: `ability:${link.name.toLowerCase()}:multi`, name: link.name, ...(far ? { range: `${far} ft.` } : {}) };
       return { key: entry.key, name: link.name, source: 'note', entry, ability: true };
     }
-    const entry = abilityEntry(link.name, link.ability) ?? (this.settings.abilities[this.abilityKey(link.name)]?.own ? this.ownEntry(link.name, link.ability) : null);
+    // (one given its button by hand: what you gave it, first, whatever its text reads as: "2d6+1 Physical Damage" read
+    // as damage dealt straight to a creature, which played nothing, the shape and look you'd set skipped)
+    const own = this.settings.abilities[this.abilityKey(link.name)]?.own;
+    const entry = own ? this.ownEntry(link.name, link.ability) : abilityEntry(link.name, link.ability);
     return entry ? { key: entry.key, name: link.name, source: 'note', entry, ability: true } : null;
   }
   /** An ability given its button by hand: its text, and what was saved for it (its shape and size, its look). */
@@ -907,6 +922,17 @@ export default class AtlasSpellEffects extends Plugin {
   }
   /** Each statblock looked at again: its buttons as they are now (an ability given or taken its button by hand). */
   relink(): void { for (const l of this.linkers.values()) l.soon(); }
+
+  /** Your words changed: every statblock's buttons read again (after a moment's typing). */
+  wordsChanged(): void {
+    window.clearTimeout(this.wordsTimer);
+    this.wordsTimer = window.setTimeout(() => {
+      void this.save();
+      this.names = null;
+      for (const l of this.linkers.values()) { l.dropButtons(() => true); l.scan(); }
+    }, 600);
+  }
+  private wordsTimer = 0;
 
   /**
    * An ability's name right-clicked in a statblock: one with no button can be given one by hand (its shape, size,
@@ -1342,7 +1368,7 @@ export default class AtlasSpellEffects extends Plugin {
     document.querySelectorAll('.sfx-sb-peek').forEach((el) => el.remove());
     if (!link || !how) return;
     // a plain attack or save has no look to show
-    if (link.ability !== undefined && abilityEntry(link.name, link.ability)?.plain) return;
+    if (link.ability !== undefined && !this.settings.abilities[this.abilityKey(link.name)]?.own && abilityEntry(link.name, link.ability)?.plain) return;
     window.setTimeout(() => { void (async () => {
       if (seq !== this.peekSeq) return;
       const c = this.choiceOf(link); if (!c) return;
@@ -1626,7 +1652,7 @@ export default class AtlasSpellEffects extends Plugin {
   }
 
   /** Saves a spell's defaults onto its own note's properties (a note in the folder for your own effects, for one without). */
-  async storeSpell(c: { name: string; stored?: StoredSpell; entry?: SpellEntry; notePath?: string }, d: { area: Area; file?: string | undefined; colour?: string | undefined; colour2?: string | undefined; motion?: string | undefined; more?: More | undefined; alpha?: number | undefined; attach?: boolean | undefined; light?: EffectLight | null | undefined; menu?: boolean | undefined; range?: number | undefined; conditions?: string[] | undefined; teleport?: number | undefined; look?: string | undefined; atlas?: AtlasChoices | undefined }): Promise<string> {
+  async storeSpell(c: { name: string; stored?: StoredSpell; entry?: SpellEntry; notePath?: string }, d: { area: Area; file?: string | undefined; colour?: string | undefined; colour2?: string | undefined; motion?: string | undefined; more?: More | undefined; alpha?: number | undefined; attach?: boolean | undefined; light?: EffectLight | null | undefined; menu?: boolean | undefined; range?: number | undefined; conditions?: string[] | undefined; teleport?: number | undefined; look?: string | undefined; atlas?: AtlasChoices | undefined; drawn?: DrawnChoice | undefined; roll?: RollSpec | null | undefined }): Promise<string> {
     const vault = this.app.vault;
     let file: TFile | null = null;
     // the spell's own note (a stored one, or the one its Base or the vault shows)
@@ -2136,11 +2162,14 @@ export default class AtlasSpellEffects extends Plugin {
     return lo;
   }
 
-  /** A reach round a point drawn as the map's rules make it: a square where diagonals count as one, a diamond where they count as two, else a circle. */
+  /** A reach round a point drawn as the map's rules make it: a square where diagonals count as one, a diamond where they count as two, an octagon for 5-10-5, else a circle. */
   reachShape(t: Tab, base: Omit<Effect, 'shape' | 'size'>, radius: number): Effect {
     this.scaleOf(t);
     if (!this.hex && this.diagonal === 'equidistant') return { ...base, shape: 'cube', size: 2 * radius };
     if (!this.hex && this.diagonal === 'manhattan') return { ...base, shape: 'cube', size: radius * Math.SQRT2, spin: Math.PI / 4 };
+    // (5-10-5: two diagonal squares count three, so it reaches less far on a diagonal: an octagon; the circle drawn
+    // before let the aim stop short of it there)
+    if (!this.hex && this.diagonal === 'alternating') return { ...base, shape: 'radius', size: radius, octagon: true };
     return { ...base, shape: 'radius', size: radius };
   }
 
@@ -2240,12 +2269,28 @@ export default class AtlasSpellEffects extends Plugin {
   snapOn(ev?: { altKey?: boolean } | null): boolean { return this.settings.snap !== !!ev?.altKey; }
 
   /** A point on the grid's corners when snapping is on. */
-  snapPoint(t: Tab, p: Point, ev?: { altKey?: boolean } | null): Point {
+  /**
+   * A point snapped to the grid. `across`: an area's width in squares (a sphere's or cube's), where it lands by the
+   * setting: by its size (odd: a square's middle, as a 5-foot Cloud of Daggers fills a square; even: a grid corner),
+   * or always one or the other. Without it (a cone's or line's point, a caster's spot): a grid corner.
+   */
+  snapPoint(t: Tab, p: Point, ev?: { altKey?: boolean } | null, across?: number): Point {
     if (!this.snapOn(ev) || !this.gridOn(t)) return p;
     this.scaleOf(t);
     if (this.hex) return this.hexCentre(t, p);
     const g = t.store.getState()?.grid ?? {};
-    return snapCorner(p, this.scaleOf(t).cell, { x: g.offsetX ?? 0, y: g.offsetY ?? 0 });
+    const cell = this.scaleOf(t).cell, off = { x: g.offsetX ?? 0, y: g.offsetY ?? 0 };
+    const to = this.settings.snapTo ?? 'auto';
+    const mid = across !== undefined && (to === 'centre' || (to === 'auto' && Math.round(across) % 2 === 1));
+    if (!mid) return snapCorner(p, cell, off);
+    return snapCorner(p, cell, { x: off.x + cell / 2, y: off.y + cell / 2 });
+  }
+
+  /** An area's width in squares, for where it snaps: a sphere's across, a cube's side. */
+  acrossOf(shape: string, size: number): number | undefined {
+    if (shape !== 'radius' && shape !== 'cube') return undefined;
+    const n = (shape === 'radius' ? 2 * size : size) / square();
+    return n > 0 ? n : undefined;
   }
 
   async toggleSnap(): Promise<void> { this.settings.snap = !this.settings.snap; await this.save(); new Notice(`Combat+: snap to grid ${this.settings.snap ? 'on' : 'off'} (hold Alt for the other)`); }
@@ -2535,12 +2580,14 @@ export default class AtlasSpellEffects extends Plugin {
         // (Combat+'s look is HD; Smooth only where HD can't run: a computer whose graphics can't, Pixel no more)
         pp.pixel = false; pp.hd = true;
         // (HD's looks made ready in the background as soon as it's chosen: not when the first spell of a kind is cast)
-        if (pp.hd && !this.warmed) { this.warmed = true; warmShaders(); } pp.pixelsPerSquare = this.settings.pixelsPerSquare > 1 ? this.settings.pixelsPerSquare : 8;
+        // (in Atlas's own context, where they're drawn)
+        if (pp.hd && !this.warmed) { this.warmed = true; pp.warm(); } pp.pixelsPerSquare = this.settings.pixelsPerSquare > 1 ? this.settings.pixelsPerSquare : 8;
         const px = pp, map = this.mapOf(t), pl = this.placing;
-        const aim = this.settings.showAim && pl && pl.tab.view === t.view ? pl.preview : null;
+        const shown = pl && pl.tab.view === t.view && this.aimShown();
+        const aim = shown ? pl.preview : null, aimRange = shown && this.settings.aimRange ? pl.range ?? null : null;
         let fine = true;
         const auras = pp.hd ? this.conditionAuras(t, map, now) : [];
-        try { px.paint(auras.length ? [...drawn, ...auras] : drawn, now, out, map, aim, this.settings.aimLook); } catch (e) { fine = false; giveUp(e); }
+        try { px.paint(auras.length ? [...drawn, ...auras] : drawn, now, out, map, aim, this.settings.aimLook, aimRange); } catch (e) { fine = false; giveUp(e); }
         if (fine) { inCanvas = true; mine = drawn.filter((e) => !PixiPainter.wants(e)); }
       }
       let p = this.painters.get(t.view); if (!p) { p = new Painter(this.tabSurface(t), world); this.painters.set(t.view, p); }
@@ -2552,7 +2599,7 @@ export default class AtlasSpellEffects extends Plugin {
     if (!inCanvas) for (const l of this.app.workspace.getLeavesOfType(PLAYER_VIEW)) {
       const doc = l.view.containerEl.ownerDocument;
       let p = this.painters.get(doc); if (!p) { p = new Painter(this.playerSurface(doc), world); this.painters.set(doc, p); }
-      const pp = p, aim = this.settings.showAim ? this.placing?.preview ?? null : null; this.safely('drawing on the TV', () => pp.paint(drawn, now, out, aim)); live.add(doc);
+      const pp = p, aim = this.aimShown() ? this.placing?.preview ?? null : null; this.safely('drawing on the TV', () => pp.paint(drawn, now, out, aim)); live.add(doc);
     }
     for (const [k, p] of this.painters) if (!live.has(k)) { p.stop(); this.painters.delete(k); }
     this.chores();
@@ -2570,6 +2617,7 @@ export default class AtlasSpellEffects extends Plugin {
     this.safely('selection', () => this.paintSelection());
     this.safely('placing with Atlas’s tool', () => this.watchAtlasPlacing());
     this.safely('areas', () => this.syncAreas());
+    this.safely('range for online players', () => this.syncRangeArea());
     this.safely('lights', () => this.syncLights());
     this.safely('catching', () => this.catchPending());
     this.safely('conditions', () => this.syncConditions());
@@ -2659,6 +2707,37 @@ export default class AtlasSpellEffects extends Plugin {
   atlasOnly(e: Effect): boolean {
     const s = this.settings;
     return !s.online && !s.noJb2a && s.animations && s.restLook === 'atlas' && !e.file && e.draw !== 'animation' && !e.id.startsWith('preview');
+  }
+
+  /**
+   * Atlas Online: players see only Atlas's own things, so while you aim a spell they're shown (as set: its range, for
+   * whose spells), its range ring is put up as a plain Atlas area (no look), moved as the caster is chosen, and taken
+   * away when the aiming ends. Outside Atlas's undo.
+   */
+  private rangeArea: { tab: Tab; id: string; key: string } | null = null;
+  syncRangeArea(): void {
+    const pl = this.placing;
+    const ring = pl?.range ?? null;
+    const want = pl && ring && this.settings.online && this.settings.showAim && this.settings.aimRange && this.areasOn(pl.tab) && this.aimShown()
+      ? atlasAreaOf({ ...ring, id: 'preview-range' }, boxOf(ring, this.scaleOf(pl.tab), null), true) : null;
+    const had = this.rangeArea;
+    if (had && (!want || had.tab !== pl?.tab)) {
+      const st = had.tab.store.getState?.(); const del = st ? opsOf(st).deleteMeasure : undefined;
+      if (st && del && st.objects?.measures?.[had.id]) this.untracked(had.tab, () => del(had.id));
+      this.rangeArea = null;
+    }
+    if (!want || !pl) return;
+    const key = areaKey(want);
+    const st = pl.tab.store.getState();
+    if (this.rangeArea) {
+      if (this.rangeArea.key === key) return;
+      const up = opsOf(st).updateMeasure, id = this.rangeArea.id;
+      if (up && st.objects?.measures?.[id]) { this.untracked(pl.tab, () => up(id, { ...want })); this.rangeArea.key = key; return; }
+      this.rangeArea = null;
+    }
+    const made: { id: string | null } = { id: null };
+    this.untracked(pl.tab, () => { made.id = st.addMeasure!({ ...want, walls: false }); });
+    if (typeof made.id === 'string' && made.id) this.rangeArea = { tab: pl.tab, id: made.id, key };
   }
 
   /** Whether a map tab's Atlas keeps areas (0.15 on) and the add-on is to use them. */
@@ -2984,8 +3063,10 @@ export default class AtlasSpellEffects extends Plugin {
     // (a healing burst around its caster heals them too: Second Wind cast as an area, a healing aura)
     const selfToo = e.roll?.kind === 'heal' && (e.shape === 'emanation' || e.shape === 'radius');
     const leftOut = (id: string) => !selfToo && (id === e.caster || (e.shape === 'emanation' && id === e.token));
-    if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && !leftOut(id));
+    // (a spell on a creature: that creature; first, as Atlas's count of the area round it left the creature itself out,
+    // so its conditions went on nobody)
     if (e.on) { const own = e.token ? tokens[e.token] : undefined; return e.token && own && !own.offMap ? [e.token] : []; }
+    if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && !leftOut(id));
     const s = this.scaleOf(t);
     const follow = e.token ? this.tokenOf(t, e.token) : null;
     if (e.token && !follow) return [];
@@ -3020,7 +3101,8 @@ export default class AtlasSpellEffects extends Plugin {
   private condAt = new WeakMap<object, number>();
   private condTimer = 0;
   syncConditions(): void {
-    if (!this.settings.markCreatures && !this.settings.marks.length) return;
+    // (a spell's own conditions go on whatever this setting says: it only adds the “In a spell” marker)
+    if (!this.settings.markCreatures && !this.settings.marks.length && !this.effects.some((e) => e.lasting && e.conditions?.length)) return;
     let changed = false;
     for (const t of this.atlasTabs()) {
       const st = t.store.getState?.(); if (!st || st.isPlayerView || typeof st.setTokensCondition !== 'function') continue;
@@ -3039,15 +3121,13 @@ export default class AtlasSpellEffects extends Plugin {
       const marker = this.settings.markCreatures && this.ensureMarker(t);
       // what should be on, by whom: "effect|token|condition"
       const want = new Map<string, { from: string; token: string; cond: string }>();
-      if (this.settings.markCreatures) {
-        for (const e of this.effects) {
-          if (e.map !== map || !e.lasting || e.bolt || e.outline || e.id.startsWith('preview')) continue;
-          const conds = [...(marker ? [IN_SPELL_ID] : []), ...idsOf(e.conditions ?? [], defs)];
-          if (!conds.length) continue;
-          for (const token of this.insideOf(t, e)) for (const cond of conds) want.set(`${e.id}|${token}|${cond}`, { from: e.id, token, cond });
-        }
-        // (an instant spell or an attack puts nothing on: its card lists who it hit; marks it put on before come off)
+      for (const e of this.effects) {
+        if (e.map !== map || !e.lasting || e.bolt || e.outline || e.id.startsWith('preview')) continue;
+        const conds = [...(marker ? [IN_SPELL_ID] : []), ...idsOf(e.conditions ?? [], defs)];
+        if (!conds.length) continue;
+        for (const token of this.insideOf(t, e)) for (const cond of conds) want.set(`${e.id}|${token}|${cond}`, { from: e.id, token, cond });
       }
+      // (an instant spell's conditions go on once as it's cast, and stay: see giveConditions)
       const has = (token: string, cond: string) => (tokens[token]?.conditions ?? []).includes(cond);
       const add = new Map<string, string[]>(), drop = new Map<string, string[]>();
       const push = (m: Map<string, string[]>, cond: string, token: string) => { const l = m.get(cond) ?? []; if (!l.includes(token)) l.push(token); m.set(cond, l); };
@@ -3304,6 +3384,9 @@ export default class AtlasSpellEffects extends Plugin {
       const after = pending.roll.after;
       const rid = uid();
       void this.rollOn(t, rid, pending.name, pending.roll, [target], casterId).then((roll) => {
+        // an instant spell's conditions on it, if it failed its save or was hit (they stay once the spell is over)
+        const o0 = roll?.rows[0]?.outcome;
+        if (!pending.area.lasting && pending.conditions?.length && o0 !== 'saved' && o0 !== 'miss' && o0 !== 'fumble') this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target]);
         // pushed (Repelling Blast, Thunderwave's one) only on a hit or a failed save
         if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target], roll), 350);
         // what follows (Ice Knife's burst, hit or miss; a spider's poison, on a hit): its save for the target and those
@@ -3314,6 +3397,8 @@ export default class AtlasSpellEffects extends Plugin {
         void this.rollOn(t, uid(), `${pending.name}: ${after.near ? 'burst' : 'save'}`, after, this.near(t, target, after.near ?? 0), casterId);
       });
     }
+    // (a bolt with nothing rolled: its conditions on the one it hit, once)
+    if (target && !rolled && !pending.area.lasting && pending.area.target === 'bolt' && pending.conditions?.length) this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target]);
     const m = pending.more; if (!m || !target) return;
     const k = this.tokenOf(t, target); if (!k) return;
     if (m.chain && pending.area.target === 'bolt') {
@@ -3346,7 +3431,7 @@ export default class AtlasSpellEffects extends Plugin {
       const fx: Effect = {
         id: uid(), map: e.map, name: e.name, shape: 'emanation', size: 0, at: { x: k.x, y: k.y }, token: id, on: true, lasting: true, started: Date.now(),
         colour: e.colour, ...(e.colour2 ? { colour2: e.colour2 } : {}), ...(e.alpha ? { alpha: e.alpha } : {}), ...(e.look ? { look: e.look } : {}),
-        ...(e.caster ? { caster: e.caster } : {}), ...(e.rollBy ? { rollBy: e.rollBy } : {}), ...(e.motion ? { motion: e.motion } : {}),
+        ...(e.caster ? { caster: e.caster } : {}), ...(e.rollBy ? { rollBy: e.rollBy } : {}), ...(e.motion ? { motion: e.motion } : {}), ...(e.drawn ? { drawn: { ...e.drawn } } : {}),
         // (an animation's spell: the pack's one for a creature; Combat+'s own look otherwise; Atlas's area only: its look)
         ...(e.file && e.stickFile && e.draw !== 'area' ? { file: e.stickFile } : {}), ...(e.draw ? { draw: e.draw } : {}),
       };
@@ -3354,8 +3439,23 @@ export default class AtlasSpellEffects extends Plugin {
     }
   }
 
+  /**
+   * An instant spell's conditions (Cause Fear: Frightened) put on the creatures it affected, as it's cast: they stay
+   * once the spell is over, till you take them off (Combat+ doesn't take them off again).
+   */
+  private giveConditions(t: Tab, e: { lasting?: boolean; conditions?: string[] }, ids: string[]): void {
+    if (e.lasting || !e.conditions?.length || !ids.length) return;
+    const st = t.store.getState?.(); if (!st || st.isPlayerView || typeof st.setTokensCondition !== 'function') return;
+    const conds = idsOf(e.conditions, this.conditionDefs(t)); if (!conds.length) return;
+    const tokens = st.objects?.tokens ?? {};
+    this.untracked(t, () => { for (const c of conds) { const to = ids.filter((id) => tokens[id] && !(tokens[id].conditions ?? []).includes(c)); if (to.length) st.setTokensCondition!(to, c, true); } });
+  }
+
   /** An instant spell (Fireball) just went off: the creatures it hit, on a card. */
   private catchIn(e: Effect): boolean {
+    // (one on a creature: its conditions on it, and nothing else to catch)
+    // (rolled at it: given once its save or attack is in, to it only if it failed or was hit)
+    if (!e.lasting && e.on && e.conditions?.length) { const t0 = this.atlasTabs().find((x) => this.mapOf(x) === e.map); if (t0 && !(e.roll && this.rollsFor(t0, e.rollBy ?? e.caster))) this.giveConditions(t0, e, this.insideOf(t0, e)); }
     if (e.lasting || e.bolt || e.outline || e.on) return false;
     const tr = this.atlasTabs().find((x) => this.mapOf(x) === e.map);
     if (tr && this.rollsFor(tr, e.rollBy ?? e.caster) && e.roll) {
@@ -3364,7 +3464,11 @@ export default class AtlasSpellEffects extends Plugin {
       const push = this.pushOf(e, t);
       // (a spell that stays on those it affects: on each that failed its save, or whose save is yours to judge)
       if (ids.length) void this.rollOn(t, e.id, e.name, e.roll, ids, e.rollBy ?? e.caster).then((roll) => {
-        if (e.sticks) this.stickOn(t, e, roll ? roll.rows.filter((r) => r.outcome === 'failed' || r.outcome === 'unknown').map((r) => r.id) : ids);
+        const failed = roll ? roll.rows.filter((r) => r.outcome === 'failed' || r.outcome === 'unknown').map((r) => r.id) : ids;
+        if (e.sticks) this.stickOn(t, e, failed);
+        // (its conditions on those that failed their saves (or whose saves are yours to judge), those it hit, or all it
+        // reached when nothing was rolled against them; one that saved or was missed: none)
+        this.giveConditions(t, e, roll ? roll.rows.filter((r) => r.outcome !== 'saved' && r.outcome !== 'miss' && r.outcome !== 'fumble').map((r) => r.id) : ids);
         // (pushed only once the saves are in: those that failed)
         if (push && e.push) this.pushRolled(t, e.id, e.name, e.push, push.from, push.r, push.ids, roll);
       });
@@ -3373,6 +3477,7 @@ export default class AtlasSpellEffects extends Plugin {
     const t = this.atlasTabs().find((x) => this.mapOf(x) === e.map); if (!t) return false;
     const ids = this.insideOf(t, e); if (!ids.length) return false;
     if (e.sticks) this.stickOn(t, e, ids);
+    this.giveConditions(t, e, ids);
     if (!this.settings.markCreatures) return false;
     if (this.settings.caught.some((c) => c.id === e.id)) return false;
     this.settings.caught.push({ id: e.id, map: e.map, name: e.name, tokens: ids.map((id) => ({ id, name: this.tokenName(t, id) })) });
@@ -3869,7 +3974,8 @@ export default class AtlasSpellEffects extends Plugin {
         // (only results beside the cards, at the map's top right)
         const near = boxes[0].getBoundingClientRect();
         let bottom = 0;
-        for (const el of Array.from(d.querySelectorAll<HTMLElement>('.atlas-dice-toast'))) {
+        // (Atlas's result cards, and its 3D dice panels while they roll: one leaving is going, not counted)
+        for (const el of Array.from(d.querySelectorAll<HTMLElement>('.atlas-dice-toast:not(.atlas-dice-toast--exiting), .atlas-dice-roll:not(.atlas-dice-roll--leaving)'))) {
           const b = el.getBoundingClientRect();
           if (b.width > 0 && b.bottom > 0 && b.right > near.left - 300 && b.left < near.right + 300) bottom = Math.max(bottom, b.bottom);
         }
@@ -4404,7 +4510,9 @@ export default class AtlasSpellEffects extends Plugin {
     const c = createEl('canvas'); c.width = 256; c.height = 256;
     const g = c.getContext('2d'); if (!g) return '';
     const grad = g.createRadialGradient(128, 128, 10, 128, 128, 124);
-    grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.35, colour); grad.addColorStop(1, colour + '00');
+    // (a short colour, "#4a4", made long first: "#4a400" isn't a colour, and the token was never made)
+    const c6 = /^#[0-9a-f]{3}$/i.test(colour) ? '#' + colour.slice(1).split('').map((x) => x + x).join('') : colour;
+    grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.35, c6); grad.addColorStop(1, /^#[0-9a-f]{6}$/i.test(c6) ? c6 + '00' : 'rgba(0,0,0,0)');
     g.fillStyle = grad; g.beginPath(); g.arc(128, 128, 124, 0, Math.PI * 2); g.fill();
     g.fillStyle = 'rgba(0,0,0,.62)'; g.font = '600 92px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(safe.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join(''), 128, 134);
@@ -4543,6 +4651,7 @@ export default class AtlasSpellEffects extends Plugin {
     const choose = (id: string): boolean => {
       const at = this.tokenOf(tab, id); if (!at) return false;
       caster = { id, x: at.x, y: at.y, r: at.r };
+      if (this.placing) this.placing.by = id;
       // (what terrain costs this creature: it flies, or ignores it)
       if (walk) { who = this.terrainWho(tab, id, sbFrom, pending.walk); costs.clear(); if (who.free || (who.fly && !this.effects.some((e) => e.map === map && !!e.terrain && e.lasting && e.terrainAir))) rough = false; }
       if (this.placing) this.placing.range = ring();
@@ -4553,6 +4662,8 @@ export default class AtlasSpellEffects extends Plugin {
       const p = toWorld(e); if (!p || !this.placing) return;
       const q = landing(p, e);
       this.placing.preview = q ? ghost(q) : null;
+      // (how far it is, as the map counts it, said as the pointer moves)
+      if (q && caster && !walk) { const d = this.ruleDist(tab, q.x - caster.x, q.y - caster.y) / pxPerFoot(this.scaleOf(tab)); hint.textContent = `${pending.name}: click where ${this.tokenName(tab, caster.id)} teleports to · ${Math.round(d)} of ${Math.round(reach)} ${unitLabel()}${(pending.more?.along ?? 0) > 0 ? ` · then who comes along` : ''}   ·   right-click or Esc to stop`; }
     };
     const down = (e: PointerEvent) => {
       const p = toWorld(e); if (!p || !this.placing) return;
@@ -4563,8 +4674,12 @@ export default class AtlasSpellEffects extends Plugin {
       const q = landing(p, e); const from = { x: caster.x, y: caster.y }; const id = caster.id;
       this.placing.stop();
       if (!q) return;
-      if (!walk) this.teleportTo(tab, pending, id, from, q);
-      else {
+      if (!walk) {
+        this.teleportTo(tab, pending, id, from, q);
+        // (Dimension Door: one willing creature beside them comes too, put beside where they land)
+        const along = pending.more?.along ?? 0;
+        if (along > 0) { window.setTimeout(() => this.bringAlong(tab, pending, id, from, q, along, () => { if (after) after(id); }), 60); return; }
+      } else {
         // moved (Atlas's own move: Ctrl+Z puts it back)
         const st = tab.store.getState();
         if (Math.hypot(q.x - from.x, q.y - from.y) >= 1 && typeof st.moveToken === 'function') st.moveToken(id, q.x, q.y);
@@ -4603,6 +4718,302 @@ export default class AtlasSpellEffects extends Plugin {
     this.wake();
   }
 
+  /**
+   * A spell's riders, read once: `main` it has a cast of its own (an area, targets, a wall); `thingAfter` its thing
+   * is put down after it (an area shaped from its caster: a line, a cone, an emanation), not where it's aimed.
+   */
+  ridersOf(p: Pending): { main: boolean; hasArea: boolean; teleport: boolean; thingAfter: boolean; creatures: boolean; any: boolean } {
+    const a = p.area;
+    const hasArea = !a.target && !a.self && a.shape !== 'wall' && (a.size ?? 0) > 0;
+    // (a summoning read as cast "at a point/creature" with nothing to do there, no roll, conditions or push: no
+    // target to click first, straight to its creatures)
+    // (a save that's the summoned creature's own, Summon Greater Demon's to break free, isn't one)
+    const idleTarget = !!a.target && !!p.more?.summons && !p.roll?.damage.length && !p.conditions?.length && !p.more?.push && !p.more?.chain;
+    const main = hasArea || (!!a.target && !idleTarget) || a.shape === 'wall';
+    const teleport = (p.teleport ?? 0) > 0;
+    const thingAfter = !!p.more?.summon && (!main || a.shape === 'wall' || (hasArea && a.from === 'caster'));
+    const creatures = !!p.more?.summons;
+    return { main, hasArea, teleport, thingAfter, creatures, any: (main && teleport) || thingAfter || creatures };
+  }
+
+  /**
+   * After the main cast (`at`: where it landed), its riders in turn: the caster teleports, then its thing appears,
+   * then the creatures it summons. Esc on any one ends those after it too.
+   */
+  riders(tab: Tab, pending: Pending, casterId: string | undefined, at?: Point): void {
+    const r = this.ridersOf(pending);
+    const rest: Pending = { ...pending, area: { shape: 'radius', size: square() / 2, from: 'point', lasting: true }, teleport: undefined };
+    const summons = (by: string | undefined, near?: Point) => { if (r.creatures) window.setTimeout(() => this.summonPlace(tab, { ...rest, more: { summons: pending.more!.summons! } }, by, near), 60); };
+    const things = (by: string | undefined, near?: Point) => {
+      if (!r.thingAfter) { summons(by, near); return; }
+      window.setTimeout(() => this.summonPlace(tab, { ...rest, more: { summon: true } }, by, near, (p) => summons(by, p)), 60);
+    };
+    if (r.teleport) { window.setTimeout(() => this.teleportCast(tab, { ...rest, more: pending.more?.along ? { along: pending.more.along, ...(pending.more.alongWithin ? { alongWithin: pending.more.alongWithin } : {}) } : undefined, teleport: pending.teleport }, casterId, false, (id) => things(id)), 60); return; }
+    things(casterId, at);
+  }
+
+  /**
+   * After a cast, what it puts on the map: the spell's own thing after a line (click where), or creatures from Atlas's
+   * token library (the DM picks each from those that match, then clicks where it appears).
+   */
+  summonPlace(tab: Tab, pending: Pending, casterId: string | undefined, near?: Point, done?: (at: Point) => void): void {
+    const sm = pending.more?.summons;
+    if (!sm) {
+      const cells = Math.max(1, Math.round((2 * Math.max(pending.area.size, square() / 2)) / square()));
+      this.pickSpot(tab, pending, 'click where it appears', cells, casterId, (p) => { void this.summonAt(tab, pending, p); done?.(p); }, near);
+      return;
+    }
+    const n = Math.max(1, Math.min(12, sm.count ?? 1));
+    let slot = sm.level ?? 0;
+    const next = (i: number): void => {
+      if (i >= n) return;
+      new SummonPicker(this.app, this, tab, pending.name + (n > 1 ? ` (${i + 1} of ${n})` : ''), sm, slot, (pick, s) => {
+        slot = s;
+        if (!pick) return;
+        const cells = Math.max(1, Math.round(cellsAcross(pick.size)));
+        this.pickSpot(tab, pending, `click where ${pick.name} appears`, cells, casterId, (p) => { this.summonCreature(tab, pending, pick, p, casterId); window.setTimeout(() => next(i + 1), 60); });
+      }).open();
+    };
+    next(0);
+  }
+
+  /**
+   * A statblock note's fields: its properties, and those in its ```statblock block (a note with its statblock inline
+   * keeps its type, stats and the rest there), as read last by loadStatblocks; else its properties alone.
+   */
+  statblockFields(path: string | undefined): Record<string, unknown> {
+    if (!path) return {};
+    const fm = (this.app.metadataCache.getCache(path)?.frontmatter as Record<string, unknown> | undefined) ?? {};
+    const read = this.sbFields.get(path);
+    return read ? { ...fm, ...read.f } : fm;
+  }
+  private sbFields = new Map<string, { mtime: number; f: Record<string, unknown> }>();
+  /** Reads these statblock notes' ```statblock blocks (each again only once changed). */
+  async loadStatblocks(paths: (string | undefined)[]): Promise<void> {
+    for (const path of new Set(paths)) {
+      if (!path) continue;
+      const f = this.app.vault.getAbstractFileByPath(path); if (!(f instanceof TFile)) continue;
+      const was = this.sbFields.get(path);
+      const mt = f.stat?.mtime ?? 0;
+      if (was && mt && was.mtime === mt) continue;
+      let text = ''; try { text = await this.app.vault.cachedRead(f); } catch { continue; }
+      let fence: Record<string, unknown> = {};
+      const m = /```statblock[^\n]*\n([\s\S]*?)```/.exec(text);
+      if (m) { try { const y: unknown = parseYaml(m[1]); if (y && typeof y === 'object') fence = y as Record<string, unknown>; } catch { /* not YAML */ } }
+      this.sbFields.set(path, { mtime: mt, f: fence });
+    }
+  }
+
+  /** The library's tokens a summoning can bring: those it names, or those that match (from their statblocks). */
+  summonable(t: Tab, sm: Summons, slot: number): { asset: LibToken; cr: number | null }[] {
+    const svc = call<{ loadedTokenAssets?: () => LibToken[] }>(t.view.serviceManager, 'getAssetService');
+    let lib: LibToken[] = [];
+    try { lib = typeof svc?.loadedTokenAssets === 'function' ? svc.loadedTokenAssets() ?? [] : []; } catch { lib = []; }
+    const fmOf = (a: LibToken): Record<string, unknown> => this.statblockFields(a.statblockPath);
+    const low = (x: unknown) => String(x ?? '').trim().toLowerCase();
+    const out: { asset: LibToken; cr: number | null }[] = [];
+    const max = sm.cr === undefined ? Infinity : sm.cr + (sm.perLevel ?? 0) * Math.max(0, slot - (sm.level ?? slot));
+    const names = (sm.names ?? []).map(low).filter(Boolean);
+    for (const a of lib) {
+      if (!a || typeof a.imagePath !== 'string' || a.playerCharacter) continue;
+      const fm = fmOf(a), cr = crOf(fm);
+      if (sm.names) {
+        if (names.includes(low(a.name)) || names.includes(low(fm['name']))) out.push({ asset: a, cr });
+        continue;
+      }
+      // (its type, subtype and tags as the statblock and the library give them: "fiend (demon)", tags: [demon])
+      const said = [fm['type'], fm['subtype'], fm['creature_type'], fm['creatureType'], fm['race'], fm['tags'], a.tags].flat(2).map(low).join(' ');
+      const word = (w: string) => new RegExp(String.raw`\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\b`, 'i').test(said);
+      if (sm.type && !word(sm.type)) continue;
+      if (sm.tag && !word(sm.tag)) continue;
+      if (Number.isFinite(max) && (cr === null || cr > max + 1e-9)) continue;
+      out.push({ asset: a, cr });
+    }
+    return out.sort((x, y) => (y.cr ?? -1) - (x.cr ?? -1) || x.asset.name.localeCompare(y.asset.name));
+  }
+
+  /** A library creature put on the map as Atlas puts one: its picture, size, statblock and its collection resources. */
+  private summonCreature(t: Tab, pending: Pending, a: LibToken, at: Point, casterId?: string): void {
+    const st = t.store.getState();
+    const add = st ? opsOf(st).addToken : undefined;
+    if (!add) { new Notice('Combat+: this Atlas can’t be given tokens by an add-on.'); return; }
+    const fm = this.statblockFields(a.statblockPath);
+    const resources: Record<string, { current: number; max: number }> = {};
+    const defs = this.collectionValue(t, 'resources');
+    if (Array.isArray(defs)) for (const d of defs as { key?: string; field?: string; direction?: string }[]) {
+      if (!d || typeof d.key !== 'string' || typeof d.field !== 'string') continue;
+      const v = resourceValue(fieldAt(fm, d.field), d.direction === 'fills');
+      if (v) resources[d.key] = v;
+    }
+    const id = add({ kind: 'character', name: a.name, x: at.x, y: at.y, imagePath: a.imagePath, assetId: a.id, ...(a.size ? { size: a.size } : {}), ...(a.showRing !== undefined ? { showRing: a.showRing } : {}), ...(a.statblockPath ? { statblockPath: a.statblockPath } : {}), ...(Object.keys(resources).length ? { resources } : {}) });
+    if (!id) { new Notice(`Combat+: couldn’t add ${a.name}.`); return; }
+    const init = pending.more?.summons?.init;
+    if (init) this.safely('adding to initiative', () => this.joinInitiative(t, id, init, casterId, fm));
+    // the spell's animation where it appears
+    const ppf = pxPerFoot(this.scaleOf(t));
+    const r = (Math.max(1, cellsAcross(a.size)) * this.scaleOf(t).cell) / 2;
+    this.cast({ id: uid(), map: this.mapOf(t), name: pending.name, shape: 'radius', size: r / ppf, at: { x: at.x, y: at.y }, colour: pending.colour, ...(pending.colour2 ? { colour2: pending.colour2 } : {}), ...(pending.alpha ? { alpha: pending.alpha } : {}), ...(pending.look ? { look: pending.look } : {}), lasting: false, started: Date.now() });
+  }
+
+  /**
+   * A summoned creature into Atlas's initiative: right after its caster, on their count (or at the end when the caster
+   * isn't in it), or rolling its own with its statblock's initiative bonus (else its Dexterity modifier).
+   */
+  private joinInitiative(t: Tab, id: string, how: 'after' | 'own', casterId: string | undefined, fm: Record<string, unknown>): void {
+    type S = Record<string, unknown> & { objects?: { tokens?: Record<string, { name?: string; imagePath?: string; statblockPath?: string }> }; initiative?: { entries?: { id: string; tokenId?: string; initiative?: number; tieBreak?: number; initiativeModifier?: number; modifierByHand?: boolean; rolledModifier?: number }[] } };
+    const st = t.store.getState() as unknown as S;
+    const add = st['addToInitiative'] as ((e: Record<string, unknown>) => string) | undefined;
+    if (typeof add !== 'function') { new Notice('Combat+: this Atlas can’t be given initiative entries by an add-on.'); return; }
+    const tok = st.objects?.tokens?.[id];
+    const eid = add({ tokenId: id, name: tok?.name ?? 'Summoned', initiative: 0, awaitingInitiative: true, initiativeModifier: 0, ...(tok?.imagePath ? { imagePath: tok.imagePath } : {}), isNPC: true, ...(tok?.statblockPath ? { statblockPath: tok.statblockPath } : {}) });
+    const s2 = t.store.getState() as unknown as S;
+    if (how === 'own') {
+      const roll = s2['rollEntryInitiative'] as ((id: string, roll?: string, mod?: number | null) => void) | undefined;
+      const bonus = Number(fm['initiative'] ?? fm['init']);
+      const stats = Array.isArray(fm['stats']) ? fm['stats'] as unknown[] : null;
+      const dex = Number(stats ? stats[1] : fm['dex'] ?? fm['DEX']);
+      const mod = Number.isFinite(bonus) && fm['initiative'] !== undefined ? bonus : Number.isFinite(dex) ? Math.floor((dex - 10) / 2) : null;
+      if (typeof roll === 'function' && eid) roll(eid, undefined, mod);
+    } else {
+      const entries = s2.initiative?.entries ?? [];
+      const ci = casterId ? entries.findIndex((e) => e.tokenId === casterId) : -1;
+      const caster = ci >= 0 ? entries[ci] : undefined;
+      const up = s2['updateInitiativeEntry'] as ((id: string, ch: Record<string, unknown>) => void) | undefined;
+      if (caster && eid && typeof up === 'function') {
+        up(eid, { initiative: caster.initiative ?? 0 });
+        // (on its caster's count, just below its caster's tie-break (Atlas 0.23's Act Now), so a later sort keeps it
+        // right after them; set after its number, which would clear it)
+        const own = caster.modifierByHand || (caster.initiativeModifier ?? 0) !== 0 ? caster.initiativeModifier : undefined;
+        const tb = caster.tieBreak ?? own ?? caster.rolledModifier ?? 0;
+        up(eid, { tieBreak: tb - 0.001 });
+        // right after its caster (the order follows the numbers; ties as Atlas left them, then put after them)
+        const s3 = t.store.getState() as unknown as S;
+        const list = s3.initiative?.entries ?? [];
+        const from = list.findIndex((e) => e.id === eid), at = list.findIndex((e) => e.tokenId === casterId);
+        const re = s3['reorderInitiative'] as ((a: number, b: number) => void) | undefined;
+        if (from >= 0 && at >= 0 && from !== at + 1 && typeof re === 'function') re(from, from > at ? at + 1 : at);
+      }
+    }
+    ((t.store.getState() as unknown as S)['setInitiativeTrackerOpen'] as ((o: boolean) => void) | undefined)?.(true);
+  }
+
+  /**
+   * Click a spot on the map (its ring of the spell's range round a known caster, the spot kept within it), a ghost of
+   * the token's space under the pointer, snapped as Atlas puts a token of that size down. Right-click or Esc: none.
+   */
+  private pickSpot(tab: Tab, pending: Pending, what: string, cells: number, casterId: string | undefined, done: (p: Point) => void, near?: Point): void {
+    this.placing?.stop();
+    const doc = tab.canvas.ownerDocument;
+    const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: 'sfx-hint' });
+    hint.textContent = `${pending.name}: ${what} (right-click or Esc: none)`;
+    const sc = this.scaleOf(tab), ppf = pxPerFoot(sc), half = (cells * sc.cell) / 2, map = this.mapOf(tab);
+    const rc = casterId ? this.tokenOf(tab, casterId) : null;
+    const reach = rc && !near ? this.rangeRing(tab, pending, rc) : null;
+    const toWorld = (e: PointerEvent | MouseEvent): Point | null => {
+      const r = tab.canvas.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) return null;
+      const p = call<Point>(tab.viewport, 'toWorld', e.clientX - r.left, e.clientY - r.top);
+      return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null;
+    };
+    const spot = (p: Point, e?: { altKey?: boolean }): Point => {
+      const q = reach && rc ? (reach.far && reach.reach === 0 ? { x: rc.x, y: rc.y } : this.clampRule(tab, rc, p, reach.reach, reach.far)) : p;
+      return this.gridSpot(tab, q, half, e);
+    };
+    const ghost = (q: Point): Effect => ({ id: 'preview', map, name: pending.name, shape: 'radius', size: half / ppf, at: q, colour: pending.colour, outline: true, lasting: false, started: 0 });
+    const move = (e: PointerEvent) => { const p = toWorld(e); if (p && this.placing) this.placing.preview = ghost(spot(p, e)); };
+    const down = (e: PointerEvent) => {
+      const p = toWorld(e); if (!p || !this.placing) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (e.button === 2) { this.placing.stop(); return; }
+      if (e.button !== 0) return;
+      const q = spot(p, e);
+      this.placing.stop();
+      done(q);
+    };
+    const swallow = (e: Event) => { if (toWorld(e as PointerEvent)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); this.placing?.stop(); } };
+    const opts = { capture: true } as AddEventListenerOptions;
+    const evs = [['pointermove', move], ['pointerdown', down], ['pointerup', swallow], ['click', swallow], ['contextmenu', swallow], ['keydown', key]] as const;
+    for (const [ev, fn] of evs) doc.addEventListener(ev, fn as EventListener, opts);
+    const stop = () => {
+      for (const [ev, fn] of evs) doc.removeEventListener(ev, fn as EventListener, opts);
+      hint.remove();
+      if (this.placing?.tab === tab) this.placing = null;
+    };
+    this.placing = { tab, pending, caster: null, preview: near ? ghost(this.gridSpot(tab, near, half)) : null, stop: () => { stop(); this.bars(); this.wake(); }, hint, range: reach?.ring ?? null, ...(casterId ? { by: casterId } : {}) };
+    this.wake();
+  }
+
+  /**
+   * Creatures that teleport with the caster (Dimension Door's one willing creature): clicked, each within 5 feet of
+   * where the caster stood, then put in the free space beside where they arrived nearest its own side of them. Enter,
+   * Esc or right-click: no more.
+   */
+  private bringAlong(tab: Tab, pending: Pending, casterId: string, from: Point, to: Point, n: number, done: () => void): void {
+    this.placing?.stop();
+    const doc = tab.canvas.ownerDocument;
+    const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: 'sfx-hint' });
+    const sc = this.scaleOf(tab), ppf = pxPerFoot(sc), map = this.mapOf(tab);
+    let left = n;
+    const say = () => { hint.textContent = `${pending.name}: click ${n > 1 ? `up to ${left} more creature${left === 1 ? '' : 's'}` : 'a creature'} that was within ${pending.more?.alongWithin ?? square()} ${unitLabel()} of ${this.tokenName(tab, casterId)} to bring along   ·   Enter or Esc: none${n > 1 ? ' more' : ''}`; };
+    const toWorld = (e: PointerEvent | MouseEvent): Point | null => {
+      const r = tab.canvas.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) return null;
+      const p = call<Point>(tab.viewport, 'toWorld', e.clientX - r.left, e.clientY - r.top);
+      return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null;
+    };
+    const near = (id: string): boolean => {
+      const k = this.tokenOf(tab, id); const c = this.tokenOf(tab, casterId); if (!k || !c) return false;
+      // (as if the caster still stood where they left: their space's edge to its)
+      const gap = this.ruleDist(tab, Math.max(0, Math.abs(k.x - from.x) - k.r - c.r), Math.max(0, Math.abs(k.y - from.y) - k.r - c.r)) / ppf;
+      return gap <= (pending.more?.alongWithin ?? square()) + 0.5;
+    };
+    const spotFor = (id: string): Point | null => {
+      const k = this.tokenOf(tab, id); const c = this.tokenOf(tab, casterId); if (!k || !c) return null;
+      const toks = tab.store.getState()?.objects?.tokens ?? {};
+      const free = (q: Point) => !Object.keys(toks).some((o) => { if (o === id) return false; const t = this.tokenOf(tab, o); return !!t && Math.abs(t.x - q.x) < t.r + k.r - 1 && Math.abs(t.y - q.y) < t.r + k.r - 1; });
+      const step = sc.cell, want = Math.atan2(k.y - from.y, k.x - from.x);
+      const ring: Point[] = [];
+      const reach = c.r + k.r;
+      for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
+        const q = this.gridSpot(tab, { x: to.x + dx * step / 2, y: to.y + dy * step / 2 }, k.r);
+        const gap = Math.max(Math.abs(q.x - to.x), Math.abs(q.y - to.y)) - reach;
+        if (gap < -1 || gap > step + 1) continue;
+        if (!ring.some((r) => Math.hypot(r.x - q.x, r.y - q.y) < 1)) ring.push(q);
+      }
+      const ang = (q: Point) => { const a = Math.abs(Math.atan2(q.y - to.y, q.x - to.x) - want); return Math.min(a, 2 * Math.PI - a); };
+      return ring.filter(free).sort((a, b) => ang(a) - ang(b))[0] ?? null;
+    };
+    const finish = () => { this.placing?.stop(); window.setTimeout(done, 60); };
+    const down = (e: PointerEvent) => {
+      const p = toWorld(e); if (!p || !this.placing) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (e.button === 2) { finish(); return; }
+      if (e.button !== 0) return;
+      const tok = this.tokenAt(tab, p);
+      if (!tok || tok.id === casterId) return;
+      if (!near(tok.id)) { new Notice(`Combat+: ${this.tokenName(tab, tok.id)} wasn’t within ${pending.more?.alongWithin ?? square()} ${unitLabel()} of ${this.tokenName(tab, casterId)}.`); return; }
+      const q = spotFor(tok.id);
+      if (!q) { new Notice(`Combat+: no free space beside ${this.tokenName(tab, casterId)} for ${this.tokenName(tab, tok.id)}.`); return; }
+      this.teleportTo(tab, pending, tok.id, { x: tok.x, y: tok.y }, q);
+      if (--left <= 0) { finish(); return; }
+      say();
+    };
+    const move = (e: PointerEvent) => {
+      const p = toWorld(e); if (!p || !this.placing) return;
+      const tok = this.tokenAt(tab, p);
+      this.placing.preview = tok && tok.id !== casterId && near(tok.id) ? { id: 'preview', map, name: pending.name, shape: 'radius', size: tok.r / ppf, at: { x: tok.x, y: tok.y }, colour: pending.colour, outline: true, lasting: false, started: 0 } : null;
+    };
+    const swallow = (e: Event) => { if (toWorld(e as PointerEvent)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); finish(); } };
+    const opts = { capture: true } as AddEventListenerOptions;
+    const evs = [['pointermove', move], ['pointerdown', down], ['pointerup', swallow], ['click', swallow], ['contextmenu', swallow], ['keydown', key]] as const;
+    for (const [ev, fn] of evs) doc.addEventListener(ev, fn as EventListener, opts);
+    say();
+    this.placing = { tab, pending, caster: null, preview: null, hint, by: casterId, stop: () => { for (const [ev, fn] of evs) doc.removeEventListener(ev, fn as EventListener, opts); hint.remove(); if (this.placing?.tab === tab) this.placing = null; this.bars(); this.wake(); } };
+    this.wake();
+  }
+
   /** The teleport itself: its animation where they leave and where they arrive, and the token moved there. */
   teleportTo(tab: Tab, pending: Pending, id: string, from: Point, to: Point): void {
     const at = this.tokenOf(tab, id); const st = tab.store.getState();
@@ -4625,7 +5036,12 @@ export default class AtlasSpellEffects extends Plugin {
     // the spells cast last, newest first (the same spell once)
     if (!pending.plain) this.settings.recent = [pending, ...this.settings.recent.filter((r) => r.name !== pending.name || r.key !== pending.key)].slice(0, RECENT);
     this.saveSoon();
-    if (pending.teleport && pending.teleport > 0) { this.teleportCast(tab, pending, casterToken); return; }
+    // riders: what a spell does after its main cast (its area, its targets, its wall), in this order: the caster
+    // teleports (click where, within the distance set in the spell), then its thing appears (click where), then the
+    // creatures it summons (the DM picks each, then clicks where). Any of them goes with any shape. With no main
+    // cast at all (Misty Step; a summoning with no area) the riders are all there is.
+    const r = this.ridersOf(pending);
+    if (!r.main && (r.teleport || r.creatures || r.thingAfter)) { this.riders(tab, pending, casterToken); return; }
     // a creature's ability that moves it: how far (its Speed's part, or so many feet), then where to; then its attack,
     // or the rest of the ability (its area, its save) from where it lands; or the rest first, then the move
     if (pending.walk) {
@@ -4640,10 +5056,12 @@ export default class AtlasSpellEffects extends Plugin {
       this.wake();
       return;
     }
-    if (pending.atlas?.tool && pending.atlas.draw !== 'animation' && this.areasOn(tab) && toolShapeOf(pending.area)) { this.placeWithAtlas(tab, pending); return; }
-    if (pending.area.shape === 'wall') { this.drawWall(tab, pending); return; }
-    const summon = !!pending.more?.summon && !pending.area.self && pending.area.target !== 'bolt';
-    if (pending.area.target && !summon) { this.castAt(tab, pending, casterToken); return; }
+    // (Atlas's own tool draws one area and can't say who cast it: not with riders, several areas, or a thing)
+    const thing = !!pending.more?.summon && !pending.area.self && pending.area.target !== 'bolt' && !r.thingAfter;
+    if (pending.atlas?.tool && pending.atlas.draw !== 'animation' && this.areasOn(tab) && toolShapeOf(pending.area) && !r.any && !thing && (pending.more?.count ?? 1) <= 1 && !pending.more?.steps?.length) { this.placeWithAtlas(tab, pending); return; }
+    if (pending.area.shape === 'wall') { this.drawWall(tab, pending, casterToken, r.any ? (at) => this.riders(tab, pending, casterToken, at) : undefined); return; }
+    const summon = thing;
+    if (pending.area.target && !summon) { this.castAt(tab, pending, casterToken, 0, r.any ? (by, at) => this.riders(tab, pending, by ?? casterToken, at) : undefined); return; }
     // (a summoned thing: put at a point, whatever its area)
     const a: Area = summon ? { shape: 'radius', size: pending.area.target ? square() / 2 : Math.max(pending.area.size, square() / 2), from: 'point', lasting: true } : pending.area;
     // several areas (Meteor Swarm's four), placed one after another
@@ -4692,7 +5110,7 @@ export default class AtlasSpellEffects extends Plugin {
       if (aims && c) return { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...(c.token ? { caster: c.token } : {}), ...(c.token && (pending.attach || a.shape === 'cube') ? { token: c.token } : {}) };
       if (needsCaster && c) return { ...base, at: { x: c.x, y: c.y }, ...(c.token ? { token: c.token, caster: c.token } : {}) };
       void sc;
-      const at = a.shape === 'radius' || a.shape === 'cube' ? inRange(this.snapPoint(tab, p, { altKey: alt })) : p;
+      const at = a.shape === 'radius' || a.shape === 'cube' ? inRange(this.snapPoint(tab, p, { altKey: alt }, this.acrossOf(a.shape, a.size))) : p;
       return { ...base, at };
     };
     let lastAt: Point | null = null, keyShift = false;
@@ -4717,9 +5135,10 @@ export default class AtlasSpellEffects extends Plugin {
       const fx = effectAt(p, uid());
       // several of them (Meteor Swarm's four): placed one after another
       if (fx && many > 1 && ++placed < many) { this.cast(fx); say(); return; }
+      const casterNow = this.placing.caster;
       this.placing.stop();
-      if (fx && summon) void this.summonAt(tab, pending, fx.at);
-      else if (fx) this.cast(fx);
+      if (fx && summon) { void this.summonAt(tab, pending, fx.at); if (r.teleport || r.creatures) this.riders(tab, { ...pending, more: { ...pending.more, summon: undefined } }, casterNow?.token ?? casterToken, fx.at); }
+      else if (fx) { this.cast(fx); if (r.any) this.riders(tab, pending, casterNow?.token ?? casterToken, fx.at); }
     };
     const swallow = (e: Event) => { const pe = e as PointerEvent; if (toWorld(pe)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); this.placing?.stop(); } };
@@ -4754,7 +5173,7 @@ export default class AtlasSpellEffects extends Plugin {
       hint.remove();
       if (this.placing?.tab === tab) this.placing = null;
     };
-    this.placing = { tab, pending, caster: null, preview: null, stop: () => { stop(); this.bars(); }, hint, range: reach?.ring ?? null };
+    this.placing = { tab, pending, caster: null, preview: null, stop: () => { stop(); this.bars(); }, hint, range: reach?.ring ?? null, ...(casterToken ? { by: casterToken } : {}) };
     // cast from a creature's statblock: that creature is the caster already
     const ct = casterToken && needsCaster ? this.tokenOf(tab, casterToken) : null;
     if (ct) {
@@ -4771,7 +5190,7 @@ export default class AtlasSpellEffects extends Plugin {
    * spell that lasts); `bolt`: it shoots from the caster (clicked first, or the statblock's creature) to it.
    * Keep clicking for more targets; Esc, Enter or a right-click when done.
    */
-  private castAt(tab: Tab, pending: Pending, casterToken?: string, done = 0): void {
+  private castAt(tab: Tab, pending: Pending, casterToken?: string, done = 0, then?: (by: string | undefined, at: Point | undefined) => void): void {
     const a = pending.area;
     // the caster's token, when it's clicked first (a bolt cast from the cast window): theirs are the rolls' bonuses and level
     let by = casterToken;
@@ -4781,6 +5200,9 @@ export default class AtlasSpellEffects extends Plugin {
     const ct = casterToken ? this.tokenOf(tab, casterToken) : null;
     let caster: { x: number; y: number } | null = ct ? { x: ct.x, y: ct.y } : null;
     let count = done;
+    // (done targeting, at least one cast: what follows it, its riders (a teleport, things or creatures summoned))
+    let lastAt: Point | undefined;
+    const finish = () => { const go = count > 0; this.placing?.stop(); if (go && then) then(by, lastAt); };
     // how many it makes (darts, rays; more beams as the caster's level goes up): it stops by itself after the last
     const totalFor = (who: string | undefined) => pending.sequence?.length ? pending.sequence.length : pending.more && ((pending.more.count ?? 1) > 1 || pending.more.steps?.length) ? countAt(pending.more, this.levelOf(tab, who)) : 0;
     let total = totalFor(casterToken);
@@ -4836,24 +5258,24 @@ export default class AtlasSpellEffects extends Plugin {
       if (onAlts(e)) return;
       const p = toWorld(e); if (!p || !this.placing) return;
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      if (e.button === 2) { this.placing.stop(); return; }
+      if (e.button === 2) { finish(); return; }
       if (e.button !== 0) return;
       if (bolt && !caster) {
         const tok = this.tokenAt(tab, p);
         caster = tok ? { x: tok.x, y: tok.y } : this.snapPoint(tab, p, e);
-        if (tok) { by = tok.id; total = totalFor(by); }
+        if (tok) { by = tok.id; total = totalFor(by); if (this.placing) this.placing.by = by; }
         ring({ ...caster, r: tok?.r ?? 0 });
         say(); return;
       }
       const fx = effect(uid(), p);
-      if (fx) { const st = step(p); this.castTarget(fx, st); count++; choice = null; this.afterTarget(tab, st, this.tokenAt(tab, p)?.id ?? null, caster, by); }
-      if (fx && a.self) { this.placing.stop(); return; }          // only the caster: done
-      if (fx && total > 1 && count >= total) { this.placing.stop(); return; }          // its last dart, ray or beam: done
+      if (fx) { const st = step(p); this.castTarget(fx, st); count++; lastAt = p; choice = null; this.afterTarget(tab, st, this.tokenAt(tab, p)?.id ?? null, caster, by); }
+      if (fx && a.self) { finish(); return; }          // only the caster: done
+      if (fx && total > 1 && count >= total) { finish(); return; }          // its last dart, ray or beam: done
       say();
     };
     const swallow = (e: Event) => { if (!onAlts(e) && toWorld(e as PointerEvent)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } };
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); this.placing?.stop(); return; }
+      if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); finish(); return; }
       // a Multiattack's next attack: the next of those it may be
       const al = altsNow();
       if (e.key === 'Tab' && al) { e.preventDefault(); e.stopPropagation(); choice = choice === null ? 0 : choice + 1; if (choice >= al.length) choice = null; say(); }
@@ -4868,12 +5290,12 @@ export default class AtlasSpellEffects extends Plugin {
       alts.remove();
       if (this.placing?.tab === tab) this.placing = null;
     };
-    this.placing = { tab, pending, caster: null, preview: null, stop: () => { stop(); this.bars(); this.wake(); }, hint };
+    this.placing = { tab, pending, caster: null, preview: null, stop: () => { stop(); this.bars(); this.wake(); }, hint, ...(by ? { by } : {}) };
     // on the caster only, and the caster known (cast from their statblock): on them at once
     if (a.self && ct) {
       const fx = effect(uid(), { x: ct.x, y: ct.y }); this.placing.stop();
       // (rolled on them as a clicked target is: Second Wind's healing, a self-buff's save)
-      if (fx) { const st = step(null); this.castTarget(fx, st); this.afterTarget(tab, st, casterToken ?? null, caster, by); }
+      if (fx) { const st = step(null); this.castTarget(fx, st); this.afterTarget(tab, st, casterToken ?? null, caster, by); then?.(by, { x: ct.x, y: ct.y }); }
       return;
     }
     ring(ct);
@@ -4904,7 +5326,9 @@ export default class AtlasSpellEffects extends Plugin {
   private castTarget(fx: Effect, pending: Pending): void {
     // a plain attack: only its roll (afterTarget), nothing on the map (unless attacks are animated)
     // (animated: an attack's swing or shot only, from the attacker; not a save at one creature)
-    if (pending.plain && pending.roll?.kind !== 'heal' && !(this.settings.attackAnims && pending.area.target === 'bolt')) return;
+    // (a save or damage at one creature, animated too: a flash of what it's made of on the creature, going off once)
+    if (pending.plain && pending.roll?.kind !== 'heal' && !(this.settings.attackAnims && (pending.area.target === 'bolt' || pending.roll?.kind === 'save' || pending.roll?.kind === 'damage'))) return;
+    if (pending.plain && pending.roll?.kind !== 'heal' && !fx.bolt) fx.lasting = false;
     // a plain weapon attack with no animation file: drawn (Combat+ HD) as its weapon's swing or shot (a magical one's
     // damage type still shoots its bolt)
     if (pending.plain && fx.bolt && !pending.file) {
@@ -4920,6 +5344,34 @@ export default class AtlasSpellEffects extends Plugin {
         this.cast(fx);
       })();
     } else this.cast(fx);
+  }
+
+  /**
+   * Whether the players see where you're aiming now: the setting (everyone's spells, or only a player's character's,
+   * when its caster is known), flipped while Ctrl (Cmd) is held.
+   */
+  private aimShown(): boolean {
+    const pl = this.placing; if (!pl) return false;
+    // (Ctrl watched on the map's window, and the main one, whichever has the keys)
+    this.watchFlip(pl.tab.canvas.ownerDocument); this.watchFlip(document);
+    let show = this.settings.showAim;
+    if (show && this.settings.aimWho === 'players') {
+      const by = pl.caster?.token ?? pl.by;
+      if (!by) show = false;
+      else { pl.pcs ??= new Map(); let pc = pl.pcs.get(by); if (pc === undefined) { pc = this.isPC(pl.tab, by); pl.pcs.set(by, pc); } show = pc; }
+    }
+    return this.aimFlip ? !show : show;
+  }
+  /** Ctrl (Cmd) watched on a window with a map: held while aiming flips whether the players see it. */
+  private watchFlip(doc: Document): void {
+    if (this.flipWatched.has(doc)) return;
+    this.flipWatched.add(doc);
+    const set = (v: boolean) => { if (v === this.aimFlip) return; this.aimFlip = v; if (this.placing) this.wake(); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Control' || e.key === 'Meta') set(e.type === 'keydown'); };
+    const ptr = (e: PointerEvent) => set(e.ctrlKey || e.metaKey);
+    this.registerDomEvent(doc, 'keydown', key, true); this.registerDomEvent(doc, 'keyup', key, true);
+    this.registerDomEvent(doc, 'pointermove', ptr, { capture: true, passive: true });
+    if (doc.defaultView) this.registerDomEvent(doc.defaultView, 'blur', () => set(false));
   }
 
   /**
@@ -5024,7 +5476,7 @@ export default class AtlasSpellEffects extends Plugin {
    * A wall: click its corners one after another (on grid corners when snapping), up to the spell's length;
    * Enter, a double-click or a right-click finishes it. A ring: click its centre.
    */
-  private drawWall(tab: Tab, pending: Pending): void {
+  private drawWall(tab: Tab, pending: Pending, casterToken?: string, then?: (at: Point) => void): void {
     const a = pending.area;
     const doc = tab.canvas.ownerDocument;
     const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: 'sfx-hint' });
@@ -5062,7 +5514,7 @@ export default class AtlasSpellEffects extends Plugin {
     const finish = () => {
       const path = pts.filter((p, i) => i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 0.5);
       this.placing?.stop();
-      if (path.length >= 2) this.cast(wall(uid(), path, false));
+      if (path.length >= 2) { this.cast(wall(uid(), path, false)); then?.(path[path.length - 1]); }
     };
     const aim = (e: PointerEvent | MouseEvent, p: Point): Point => {
       const q = this.snapPoint(tab, p, e);
@@ -5075,7 +5527,7 @@ export default class AtlasSpellEffects extends Plugin {
       if (e.button === 2) { if (pts.length >= 2) finish(); else this.placing.stop(); return; }
       if (e.button !== 0) return;
       const q = aim(e, p);
-      if (round) { this.placing.stop(); this.cast(ring(uid(), q)); return; }
+      if (round) { this.placing.stop(); this.cast(ring(uid(), q)); then?.(q); return; }
       const last = pts[pts.length - 1];
       if (last && Math.hypot(q.x - last.x, q.y - last.y) < 1) { finish(); return; }   // the same spot again: a double-click
       pts.push(q); next = q;
@@ -5096,7 +5548,7 @@ export default class AtlasSpellEffects extends Plugin {
       hint.remove();
       if (this.placing?.tab === tab) this.placing = null;
     };
-    this.placing = { tab, pending, caster: null, preview: null, stop: () => { stop(); this.bars(); this.wake(); }, hint };
+    this.placing = { tab, pending, caster: null, preview: null, stop: () => { stop(); this.bars(); this.wake(); }, hint, ...(casterToken ? { by: casterToken } : {}) };
     this.bars();
     say();
     this.wake();
@@ -5366,7 +5818,9 @@ interface LookCtx {
   colour2?: string | undefined; alpha?: number | undefined; angle?: number | undefined; motion?: string | undefined;
   /** Atlas's look, and what it rolls: what its drawn look is made of (fire, frost…). */
   look?: string | undefined; roll?: import('./rolls').RollSpec | undefined; coneRound?: boolean;
-  set(change: { file?: string | undefined; colour?: string; colour2?: string | undefined; alpha?: number | undefined; fileQuery?: string; motion?: string | undefined }, rerender: boolean): void;
+  /** Combat+'s own look as chosen, and what kind of spell it is (which of its forms apply). */
+  drawn?: DrawnChoice | undefined; bolt?: boolean; onCreature?: boolean; lasting?: boolean; wall?: boolean;
+  set(change: { file?: string | undefined; colour?: string; colour2?: string | undefined; alpha?: number | undefined; fileQuery?: string; motion?: string | undefined; drawn?: DrawnChoice | undefined }, rerender: boolean): void;
 }
 
 /**
@@ -5386,7 +5840,7 @@ function lookPicker(anim: HTMLElement, colourEl: HTMLElement, c: LookCtx): void 
   const dt = drawn.createDiv({ cls: 'sfx-thumb' });
   const sample = drawnSample(dt, c.shape, c.colour, c.colour2, c.alpha, c.angle, c.motion);
   // the look itself, as the map will draw it (made of fire, frost…), over the plain shape (kept for its motion)
-  try { const spec = { shape: c.shape, angle: c.angle, coneRound: c.coneRound, look: c.look, roll: c.roll, name: c.name, colour: c.colour, colour2: c.colour2, alpha: c.alpha }; const th = P.settings.drawnStyle === 'pixel' ? pixelThumb(spec) : lookThumb(spec); th.addClass('sfx-look-thumb'); dt.appendChild(th); sample.addClass('sfx-under-thumb'); } catch { /* the plain shape stays */ }
+  try { const spec = { shape: c.shape, angle: c.angle, coneRound: c.coneRound, look: c.look, roll: c.roll, name: c.name, colour: c.colour, colour2: c.colour2, alpha: c.alpha, ...(c.drawn ? { drawn: c.drawn } : {}) }; const th = P.settings.drawnStyle === 'pixel' ? pixelThumb(spec) : lookThumb(spec); th.addClass('sfx-look-thumb'); dt.appendChild(th); sample.addClass('sfx-under-thumb'); } catch { /* the plain shape stays */ }
   dt.createSpan({ cls: 'sfx-badge', text: 'Custom' });
   drawn.createSpan({ cls: 'sfx-tile-name', text: 'Drawn' });
   drawn.onclick = () => c.set({ file: undefined }, true);
@@ -5462,6 +5916,8 @@ function lookPicker(anim: HTMLElement, colourEl: HTMLElement, c: LookCtx): void 
     const put = () => { speed.disabled = kind.value === 'still'; const m = motionKey(kind.value, kind.value === 'still' ? '' : speed.value); moving(sample, m); c.set({ motion: m }, false); };
     speed.disabled = now.kind === 'still';
     kind.onchange = put; speed.onchange = put;
+    drawnRows(colourEl, c);
+    livePreview(colourEl, c);
   }
   // how see-through, drawn or animated
   const op = row.createDiv({ cls: 'sfx-opacity' });
@@ -5658,9 +6114,10 @@ class EditModal extends Modal {
     }
 
     // look
-    lookPicker(body.createDiv(), bottom, { app: this.app, plugin: P, name: fx.name, coneRound: !!fx.coneRound, look: fx.look, roll: fx.roll, shape: fx.shape, angle: fx.angle, size: fx.size, file: fx.file, colour: fx.colour, colour2: fx.colour2, alpha: fx.alpha, motion: fx.motion, fileQuery: this.fileQuery,
+    lookPicker(body.createDiv(), bottom, { app: this.app, plugin: P, drawn: fx.drawn, bolt: !!fx.bolt, onCreature: !!fx.on, lasting: fx.lasting, wall: fx.shape === 'wall', name: fx.name, coneRound: !!fx.coneRound, look: fx.look, roll: fx.roll, shape: fx.shape, angle: fx.angle, size: fx.size, file: fx.file, colour: fx.colour, colour2: fx.colour2, alpha: fx.alpha, motion: fx.motion, fileQuery: this.fileQuery,
       set: (c, re) => {
         if ('motion' in c) { if (c.motion) fx.motion = c.motion; else delete fx.motion; P.refresh(fx.id); P.changed(); }
+        if ('drawn' in c) { if (hasDrawn(c.drawn)) fx.drawn = { ...c.drawn }; else delete fx.drawn; P.refresh(fx.id); P.changed(); }
         if ('colour2' in c) { if (c.colour2) fx.colour2 = c.colour2; else delete fx.colour2; P.refresh(fx.id); }
         if ('alpha' in c) { if (c.alpha !== undefined) fx.alpha = c.alpha; else delete fx.alpha; P.refresh(fx.id); }
         if ('fileQuery' in c) this.fileQuery = c.fileQuery ?? '';
@@ -5687,6 +6144,10 @@ class CastModal extends Modal {
   private colour = '#ff8a2a';
   private colour2: string | undefined;
   private motion: string | undefined;
+  /** Combat+'s own look as chosen here (what it's made of, its forms). */
+  private drawn: DrawnChoice | undefined;
+  /** Its rolls as set here: null none, missing from its text. */
+  private roll: RollSpec | null | undefined;
   /** What else it does (from its text, or as changed here). */
   private more: More = {};
   private alpha: number | undefined;
@@ -5734,11 +6195,11 @@ class CastModal extends Modal {
   async pick(c: Choice | null): Promise<void> {
     this.choice = c; this.saved = '';
     const P = this.plugin;
-    this.colour2 = undefined; this.alpha = undefined; this.motion = undefined;
+    this.colour2 = undefined; this.alpha = undefined; this.motion = undefined; this.drawn = undefined; this.roll = undefined;
     if (c?.stored) {
       const st = c.stored;
       this.name = st.name; this.area = { ...st.area }; this.file = st.file; this.colour = st.colour ?? this.colour; this.attach = !!st.attach;
-      this.colour2 = st.colour2; this.alpha = st.alpha; this.motion = st.motion;
+      this.colour2 = st.colour2; this.alpha = st.alpha; this.motion = st.motion; this.drawn = st.drawn ? { ...st.drawn } : undefined; this.roll = st.roll === undefined ? undefined : st.roll && structuredClone(st.roll);
       this.light = st.light !== undefined ? st.light : lightOf(c.entry ?? null, this.area);
       this.conditions = st.conditions ?? spellConditions(c.entry ?? null, P.conditionNames());
       this.range = st.range ?? (c.entry ? rangeOf(c.entry) ?? undefined : undefined);
@@ -5788,7 +6249,7 @@ class CastModal extends Modal {
         this.file = r?.file ?? P.attackFileFor(c.name, text, ranged, bolt)?.path;
       }
       if (r?.colour) this.colour = r.colour;
-      this.colour2 = r?.colour2; this.alpha = r?.alpha; this.motion = r?.motion;
+      this.colour2 = r?.colour2; this.alpha = r?.alpha; this.motion = r?.motion; this.drawn = r?.drawn ? { ...r.drawn } : undefined; this.roll = r?.roll === undefined ? undefined : r.roll && structuredClone(r.roll);
       // no animation (none fits, or JB2A's are off): drawn in what it's made of (Fire Bolt orange and flickering,
       // Ray of Frost pale blue), else its school's colours
       if (!this.file && !r?.colour) { const pal = paletteOf(c.name, entry?.descFull ?? entry?.desc, entry?.school); if (pal) { this.colour = pal.colour; this.colour2 = r?.colour2 ?? pal.colour2; this.motion = r?.motion ?? (pal.motion || undefined); } }
@@ -6004,7 +6465,7 @@ class CastModal extends Modal {
     if (this.area.target !== 'bolt') toggle('Lasts until ended', this.area.lasting, (v) => { this.area.lasting = v; this.render(); });
     // (Slow, Fear, Hypnotic Pattern: the area only picks who it touches; the spell stays on them)
     if (!this.area.target && !this.area.lasting) toggle('Stays on those it affects', !!this.area.sticks, (v) => { if (v) this.area.sticks = true; else delete this.area.sticks; this.render(); }, 'The area shows as it’s cast, then the spell stays on each creature that fails its save, till you end it on them');
-    toggle('Snap to grid', P.settings.snap, () => { void P.toggleSnap(); }, 'Areas land on grid corners, sizes go in whole squares (Alt: the other way)');
+    toggle('Snap to grid', P.settings.snap, () => { void P.toggleSnap(); }, 'Areas land on the grid (where: in Combat+’s settings), sizes go in whole squares (Alt: the other way)');
     if (!this.area.target && (this.area.shape === 'cone' || this.area.shape === 'line' || (this.area.shape === 'cube' && this.area.from === 'caster') || (this.area.shape === 'radius' && this.area.from === 'caster'))) {
       toggle('Follows the caster', this.attach, (v) => { this.attach = v; }, 'It moves with the caster’s token (a beholder’s eye, a breath that stays)');
     }
@@ -6019,11 +6480,15 @@ class CastModal extends Modal {
     if (!onlyMoves) moveSec();
     const li = sec('light', 'Light', this.light?.mode === 'light' ? `Bright ${this.light.bright}, dim ${this.light.dim} ${unitLabel()}` : this.light?.mode === 'darkness' ? 'Magical darkness' : 'None', !!this.light);
     lightPicker(li, this.light, this.area.lasting, (l) => { this.light = l; this.render(); });
-    if (this.area.target !== 'bolt' && this.area.lasting) {
+    // (an instant spell's too: they go on as it's cast and stay; a bolt's on the one it hits)
+    {
+      const rs = this.rollNow();
+      const ro = sec('rolls', 'Rolls', `${this.roll === undefined ? 'From its text: ' : ''}${rollSummary(rs)}`, this.roll !== undefined);
+      this.rollPicker(ro);
       const co = sec('conds', 'Conditions', this.conditions.length ? this.conditions.join(', ') : 'None', this.conditions.length > 0);
       this.conditionsPicker(co);
     }
-    const also = [m.push ? `${m.push > 0 ? 'Pushes' : 'Pulls'} ${Math.abs(m.push)} ${unitLabel()}` : '', (m.count ?? 1) > 1 ? `${m.count} of them` : '', m.chain ? `Leaps to ${m.chain} more` : '', m.summon ? 'A thing to move' : '', m.terrain ? 'Difficult terrain' : ''].filter(Boolean).join(' · ');
+    const also = [m.push ? `${m.push > 0 ? 'Pushes' : 'Pulls'} ${Math.abs(m.push)} ${unitLabel()}` : '', (m.count ?? 1) > 1 ? `${m.count} of them` : '', m.chain ? `Leaps to ${m.chain} more` : '', m.summon ? 'A thing to move' : '', m.summons ? (m.summons.names?.length ? `Summons ${m.summons.names.join(', ')}` : 'Summons creatures') : '', m.terrain ? 'Difficult terrain' : ''].filter(Boolean).join(' · ');
     const al = sec('also', 'Also', also || 'Nothing else', !!also);
     this.morePicker(al); drop(al);
     if (this.area.target !== 'bolt' && this.area.target !== 'on' && this.area.shape !== 'wall') {
@@ -6032,12 +6497,13 @@ class CastModal extends Modal {
       this.atlasPicker(at); drop(at);
     }
 
-    lookPicker(lookBox.createDiv(), lookBox.createDiv({ cls: 'sfx-look-colours' }), { app: this.app, plugin: P, name: this.name === 'Effect' ? '' : this.name, coneRound: P.coneRound(), look: this.look || undefined, roll: rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc) ?? undefined, shape: this.area.shape, angle: this.area.angle ?? P.coneAngle(), size: this.area.size, file: this.file, colour: this.colour, colour2: this.colour2, alpha: this.alpha, fileQuery: this.fileQuery,
+    lookPicker(lookBox.createDiv(), lookBox.createDiv({ cls: 'sfx-look-colours' }), { app: this.app, plugin: P, drawn: this.drawn, bolt: this.area.target === 'bolt', onCreature: this.area.target === 'on', lasting: this.area.lasting, wall: this.area.shape === 'wall', name: this.name === 'Effect' ? '' : this.name, coneRound: P.coneRound(), look: this.look || undefined, roll: rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc) ?? undefined, shape: this.area.shape, angle: this.area.angle ?? P.coneAngle(), size: this.area.size, file: this.file, colour: this.colour, colour2: this.colour2, alpha: this.alpha, fileQuery: this.fileQuery,
       set: (c, re) => {
         if ('file' in c) this.file = c.file;
         if (c.colour !== undefined) this.colour = c.colour;
         if ('colour2' in c) this.colour2 = c.colour2;
         if ('motion' in c) this.motion = c.motion;
+        if ('drawn' in c) this.drawn = hasDrawn(c.drawn) ? c.drawn : undefined;
         if ('alpha' in c) this.alpha = c.alpha;
         if (c.fileQuery !== undefined) this.fileQuery = c.fileQuery;
         if (re) this.render();
@@ -6048,7 +6514,7 @@ class CastModal extends Modal {
     foot.createSpan({ cls: 'sfx-saved', text: this.saved });
     // saving: one kind of thing, a saved spell (kept in a note's effect-… properties)
     const st = this.choice?.stored;
-    const look = () => ({ area: { ...this.area }, file: this.file, colour: this.colour, colour2: this.colour2, motion: this.motion, more: this.kept(), alpha: this.alpha, attach: this.attach, light: this.light, range: this.range, conditions: [...this.conditions], teleport: this.teleport, look: this.look, atlas: { ...this.atlas } });
+    const look = () => ({ area: { ...this.area }, file: this.file, colour: this.colour, colour2: this.colour2, motion: this.motion, more: this.kept(), alpha: this.alpha, attach: this.attach, light: this.light, range: this.range, conditions: [...this.conditions], teleport: this.teleport, look: this.look, atlas: { ...this.atlas }, drawn: hasDrawn(this.drawn) ? { ...this.drawn } : undefined, roll: this.roll === undefined ? undefined : this.roll && structuredClone(this.roll) });
     const keep = async (btn: { disabled: boolean }, c: { name: string; stored?: StoredSpell; entry?: SpellEntry; notePath?: string }, menu: boolean | undefined) => {
       btn.disabled = true;
       try {
@@ -6117,7 +6583,7 @@ class CastModal extends Modal {
 
   /** The choices made here, to be remembered. */
   memo(): Remembered {
-    return { styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...(this.motion ? { motion: this.motion } : {}), ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), shape: this.area.shape, size: this.area.size, ...(this.area.width ? { width: this.area.width } : {}), ...(this.area.angle ? { angle: this.area.angle } : {}), from: this.area.from, lasting: this.area.lasting, ...(this.area.sticks ? { sticks: true } : {}), light: this.light, ...(this.area.ring ? { ring: this.area.ring } : {}), ...(this.area.round ? { round: true } : {}), ...(this.area.blocks ? { blocks: this.area.blocks } : {}), ...(this.area.target ? { target: this.area.target } : {}), ...(this.area.self ? { self: true } : {}), conditions: [...this.conditions], teleport: this.teleport, ...(this.walkSet ? { walk: this.walk } : {}), look: this.look, atlas: { ...this.atlas } };
+    return { styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...(hasDrawn(this.drawn) ? { drawn: { ...this.drawn } } : {}), ...(this.roll !== undefined ? { roll: this.roll && structuredClone(this.roll) } : {}), ...(this.motion ? { motion: this.motion } : {}), ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), shape: this.area.shape, size: this.area.size, ...(this.area.width ? { width: this.area.width } : {}), ...(this.area.angle ? { angle: this.area.angle } : {}), from: this.area.from, lasting: this.area.lasting, ...(this.area.sticks ? { sticks: true } : {}), light: this.light, ...(this.area.ring ? { ring: this.area.ring } : {}), ...(this.area.round ? { round: true } : {}), ...(this.area.blocks ? { blocks: this.area.blocks } : {}), ...(this.area.target ? { target: this.area.target } : {}), ...(this.area.self ? { self: true } : {}), conditions: [...this.conditions], teleport: this.teleport, ...(this.walkSet ? { walk: this.walk } : {}), look: this.look, atlas: { ...this.atlas } };
   }
 
   /** What is set up now, ready to place (its animation fetched first; a spell's choices remembered). */
@@ -6134,10 +6600,11 @@ class CastModal extends Modal {
         const f = fiveEFile(this.name, this.choice?.entry?.descFull ?? this.choice?.entry?.desc, this.choice?.entry?.school, { shape: 'emanation', size: 0, from: 'caster', lasting: true, target: 'on' }, P.files);
         if (f && await P.ensureFile(f.path)) { stickFile = f.path; P.indexVault(); }
       }
-      const spec = rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc);
+      // (as set in its window, or read from its text)
+      const spec = this.roll === null ? null : this.roll ? structuredClone(this.roll) : rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc);
       if (spec) {
         const lv = Number(this.choice?.entry?.level);
-        if (lv > 0 && lv <= 9) { spec.level = lv; if (spec.after) spec.after.level ??= lv; }
+        if (lv > 0 && lv <= 9 && !(this.roll && this.roll.level)) { spec.level = lv; if (spec.after) spec.after.level ??= lv; }
         if (spec.after) spec.after.spell = !this.choice?.ability;
         spec.spell = !this.choice?.ability;
         // which spell it is, for the caster's damage bonuses (Empowered Evocation: an Evocation spell)
@@ -6147,7 +6614,7 @@ class CastModal extends Modal {
         // (a lasting one's conditions follow its area instead)
         if (this.conditions.length && spec.kind !== 'damage' && !this.area.lasting) spec.conds = [...this.conditions];
       }
-      return { name: this.name, key, ...(stickFile ? { stickFile } : {}), ...(this.choice?.entry?.plain ? { plain: true } : {}), ...(spec ? { roll: spec } : {}), ...(hasMore(this.more) ? { more: { ...this.more } } : {}), ...(this.motion ? { motion: this.motion } : {}), ...(range ? { range } : {}), ...(this.conditions.length && this.area.target !== 'bolt' ? { conditions: [...this.conditions] } : {}), area: { ...this.area }, ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), ...(this.attach ? { attach: true } : {}), ...(this.light ? { light: { ...this.light } } : {}), ...(this.teleport > 0 ? { teleport: this.teleport } : {}), ...(this.walk ? { walk: { ...this.walk } } : {}), ...(this.look ? { look: this.look } : {}), ...(Object.keys(this.atlas).length ? { atlas: { ...this.atlas } } : {}) };
+      return { name: this.name, key, ...(hasDrawn(this.drawn) && !this.file ? { drawn: { ...this.drawn } } : {}), ...(stickFile ? { stickFile } : {}), ...(this.choice?.entry?.plain ? { plain: true } : {}), ...(spec ? { roll: spec } : {}), ...(hasMore(this.more) ? { more: { ...this.more } } : {}), ...(this.motion ? { motion: this.motion } : {}), ...(range ? { range } : {}), ...(this.conditions.length && this.area.target !== 'bolt' ? { conditions: [...this.conditions] } : {}), area: { ...this.area }, ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), ...(this.attach ? { attach: true } : {}), ...(this.light ? { light: { ...this.light } } : {}), ...(this.teleport > 0 ? { teleport: this.teleport } : {}), ...(this.walk ? { walk: { ...this.walk } } : {}), ...(this.look ? { look: this.look } : {}), ...(Object.keys(this.atlas).length ? { atlas: { ...this.atlas } } : {}) };
   }
   /**
    * Its Atlas area (Atlas 0.15 on, where the add-on uses Atlas's areas): Atlas's own choices for it (its look, its
@@ -6189,17 +6656,28 @@ class CastModal extends Modal {
   private morePicker(body: HTMLElement): void {
     const a = this.area, m = this.more;
     const bolt = a.target === 'bolt', aimed = !!a.target, wall = a.shape === 'wall';
-    if (wall || this.teleport > 0) return;
+    // (what it casts first: an area, targets or a wall; none for a spell that only teleports or only summons)
+    const hasArea = !aimed && !a.self && !wall && a.size > 0;
+    const main = hasArea || aimed || wall;
+    // its thing put down after the cast (a line, cone or emanation from the caster; a wall; nothing else cast), or
+    // the thing itself is what's aimed (Spiritual Weapon, Flaming Sphere)
+    const thingAfter = !main || wall || (hasArea && a.from === 'caster');
+    const thingIsIt = !!m.summon && !thingAfter && !bolt && !a.self;
     const box = body.createDiv({ cls: 'sfx-more' });
     box.createDiv({ cls: 'sfx-label', text: 'Also' });
+    // the order its riders come in, said once
+    const after = [this.teleport > 0 && main ? 'the caster teleports' : '', m.summon && thingAfter ? 'its thing appears (click where)' : '', m.summons ? 'its creatures are summoned' : ''].filter(Boolean);
+    if (after.length) box.createDiv({ cls: 'sfx-note', text: `${main ? 'Once it’s cast' : this.teleport > 0 ? 'After the teleport' : 'When cast'}: ${after.join(', then ')}.` });
     const num = (row: Setting, value: number, set: (n: number) => void, min = 0) => row.addText((t) => { t.inputEl.type = 'number'; t.inputEl.addClass('sfx-num'); t.setValue(String(value)); t.onChange((v) => { const n = Number(v); if (Number.isFinite(n) && n >= min) set(n); }); });
-    // pushes and pulls
+    // pushes and pulls (what it catches: nothing to push for a spell with no area or targets, or a thing that's all it makes)
+    if (main && !a.self && !thingIsIt) {
     const pr = new Setting(box).setName('Pushes or pulls')
       .setDesc(m.push ? `${m.push > 0 ? 'Pushes' : 'Pulls'} ${aimed ? 'its target' : 'those it catches'} ${Math.abs(m.push)} ${unitLabel()} ${m.push > 0 ? 'away from' : 'towards'} ${a.from === 'point' && !aimed ? 'its middle' : 'the caster'} when it’s cast. The tokens move (Ctrl+Z puts each back).` : 'Off: no one is moved.');
     pr.addDropdown((d) => d.addOption('', 'No').addOption('push', 'Pushes').addOption('pull', 'Pulls').setValue(!m.push ? '' : m.push > 0 ? 'push' : 'pull').onChange((v) => { const d0 = Math.abs(m.push ?? 0) || 2 * square(); if (!v) delete m.push; else m.push = v === 'pull' ? -d0 : d0; this.render(); }));
     if (m.push) num(pr, Math.abs(m.push), (n) => { if (n > 0) m.push = (m.push ?? 1) < 0 ? -n : n; }, 0);
+    }
     // how many
-    if (!a.self && a.from !== 'caster' || aimed) {
+    if (main && !wall && !thingIsIt && (!a.self && a.from !== 'caster' || aimed)) {
       const steps = m.steps?.length ? ` More as the caster’s level goes up (${m.steps.map(([lv, c]) => `${c} at level ${lv}`).join(', ')}), when cast from a statblock that gives its level.` : '';
       const cr = new Setting(box).setName('How many').setDesc(((m.count ?? 1) > 1 || steps ? (aimed ? `${bolt ? 'Bolts' : 'Targets'} to click, one after another; it stops by itself after the last.` : 'Areas to place, one after another.') : 'One.') + steps);
       num(cr, m.count ?? 1, (n) => { const k = Math.round(n); if (k > 1) m.count = Math.min(12, k); else delete m.count; }, 1);
@@ -6211,12 +6689,37 @@ class CastModal extends Modal {
       if (m.chain) { num(ch, m.chain, (n) => { if (n >= 1) m.chain = Math.min(12, Math.round(n)); }, 1); num(ch, m.chainRange ?? 30, (n) => { if (n > 0) m.chainRange = n; }); }
     }
     // a thing that can be moved
-    if (!bolt && !a.self && a.lasting && (a.from === 'point' || aimed) && !['cone', 'line', 'cube'].includes(a.shape)) {
-      new Setting(box).setName('A thing that can be moved').setDesc(m.summon ? 'It’s put on the map as a token of its own, named after the spell, with its animation on it: drag it like any token (players can, online). Ending the spell takes it away.' : 'Off: it’s an area on the map.')
+    if (!bolt && !a.self && (thingAfter || (a.lasting && (a.from === 'point' || aimed)))) {
+      new Setting(box).setName('A thing that can be moved').setDesc(m.summon ? `${thingAfter ? (main ? 'After it’s cast, click where it appears. ' : 'Click where it appears. ') : ''}It’s put on the map as a token of its own, named after the spell, with its animation on it: drag it like any token (players can, online). Ending the spell takes it away.` : 'Off: it’s an area on the map.')
         .addToggle((t) => t.setValue(!!m.summon).onChange((v) => { if (v) m.summon = true; else delete m.summon; this.render(); }));
     }
+    // creatures it summons, from Atlas's token library
+    {
+      const sm = m.summons;
+      const row = new Setting(box).setName('Summons creatures').setDesc(!sm ? 'Off.' : sm.names?.length
+        ? `When cast, the DM picks ${sm.names.length > 1 ? 'one of these' : 'this'} from Atlas’s token library, then clicks where it appears.`
+        : `When cast, the DM picks from the library’s tokens that match (from their statblocks), then clicks where it appears.${(sm.count ?? 1) > 1 ? ` ${sm.count} times, one after another.` : ''}`);
+      row.addDropdown((d) => d.addOption('', 'No').addOption('names', 'These creatures').addOption('filter', 'Any that match').setValue(!sm ? '' : sm.names ? 'names' : 'filter').onChange((v) => {
+        if (!v) delete m.summons; else if (v === 'names') m.summons = { names: sm?.names ?? [] }; else m.summons = { cr: sm?.cr ?? 1, ...(sm?.type ? { type: sm.type } : {}), ...(sm?.tag ? { tag: sm.tag } : {}), ...(sm?.perLevel ? { perLevel: sm.perLevel } : {}), ...(sm?.count ? { count: sm.count } : {}) };
+        this.render();
+      }));
+      if (sm?.names) {
+        new Setting(box).setName('Creatures').setDesc('Token names in Atlas’s library, separated by commas.')
+          .addText((t) => t.setPlaceholder('Bestial Spirit').setValue(sm.names!.join(', ')).onChange((v) => { sm.names = v.split(',').map((x) => x.trim()).filter(Boolean); }));
+      } else if (sm) {
+        new Setting(box).setName('Creature type').setDesc('Its type in the statblock (fiend, beast, fey…). Empty: any.')
+          .addText((t) => t.setPlaceholder('fiend').setValue(sm.type ?? '').onChange((v) => { const x = v.trim().toLowerCase(); if (x) sm.type = x; else delete sm.type; }));
+        new Setting(box).setName('Also says').setDesc('A word its type, subtype or tags must hold (demon, devil…). Empty: none.')
+          .addText((t) => t.setPlaceholder('demon').setValue(sm.tag ?? '').onChange((v) => { const x = v.trim().toLowerCase(); if (x) sm.tag = x; else delete sm.tag; }));
+        num(new Setting(box).setName('Highest challenge rating').setDesc('At the spell’s own level.'), sm.cr ?? 0, (n) => { sm.cr = n; }, 0);
+        num(new Setting(box).setName('Higher for each slot level above').setDesc('Upcast: how much the highest challenge rating goes up per level. 0: it doesn’t.'), sm.perLevel ?? 0, (n) => { if (n > 0) sm.perLevel = n; else delete sm.perLevel; }, 0);
+        num(new Setting(box).setName('How many creatures'), sm.count ?? 1, (n) => { const k = Math.round(n); if (k > 1) sm.count = Math.min(12, k); else delete sm.count; }, 1);
+      }
+      if (sm) new Setting(box).setName('Initiative').setDesc(sm.init === 'after' ? 'Each joins Atlas’s initiative right after its caster, on their count.' : sm.init === 'own' ? 'Each joins Atlas’s initiative and rolls its own (its statblock’s bonus, else its Dexterity).' : 'Not added to initiative.')
+        .addDropdown((d) => d.addOption('', 'Not added').addOption('after', 'Right after the caster').addOption('own', 'Rolls its own').setValue(sm.init ?? '').onChange((v) => { if (v === 'after' || v === 'own') sm.init = v; else delete sm.init; this.render(); }));
+    }
     // difficult terrain
-    if (!aimed && a.lasting) {
+    if (main && !aimed && a.lasting) {
       const tc = terrainCost(m.terrain);
       const row = new Setting(box).setName('Difficult terrain').setDesc(!tc ? 'Off.' : `While it lasts, moving through its area costs ${tc} ${unitLabel()} for every 1 ${unitLabel()}${tc === 2 ? ' (difficult terrain)' : ''}: Combat+ counts it when a creature’s ability moves it. It’s also difficult terrain in Atlas (a map feature named after it, which Atlas’s movement ruler counts as double; the GM’s alone).`)
         .addToggle((t) => t.setValue(!!tc).onChange((v) => { if (v) m.terrain = true; else delete m.terrain; this.render(); }));
@@ -6267,14 +6770,87 @@ class CastModal extends Modal {
       .addDropdown((d) => d.addOptions({ first: 'Moves first', after: 'Moves after' }).setValue(w.first ? 'first' : 'after').onChange((v) => { this.walkSet = true; this.walk = { ...w, first: v === 'first' }; this.render(); }));
   }
 
+  /** Its rolls now: as set here, or read from its text. */
+  private rollNow(): RollSpec | null {
+    return this.roll !== undefined ? this.roll : rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc);
+  }
+
+  /**
+   * What it rolls, to change by hand: an attack (its bonus, else its caster's), a save (which, its DC, else its
+   * caster's, half on a success), damage with no roll, or healing; its damage, each part's dice and type; and more
+   * dice for each slot level above its own. "From its text" goes back to what Combat+ reads.
+   */
+  private rollPicker(body: HTMLElement): void {
+    const box = body.createDiv({ cls: 'sfx-rolls' });
+    const r = this.rollNow();
+    const kind = this.roll === undefined ? 'text' : this.roll === null ? 'none' : this.roll.kind;
+    const head = new Setting(box).setName('What it rolls').setDesc(this.roll === undefined ? `As read from its text: ${rollSummary(r)}.` : this.roll === null ? 'Nothing: it’s only drawn.' : 'As you set it here.');
+    head.addDropdown((d) => d.addOptions({ text: 'From its text', none: 'Nothing', attack: 'An attack roll', save: 'A saving throw', damage: 'Damage (no roll)', heal: 'Healing' }).setValue(kind).onChange((v) => {
+      if (v === 'text') this.roll = undefined;
+      else if (v === 'none') this.roll = null;
+      else {
+        const base: RollSpec = r ? structuredClone(r) : { kind: 'damage', damage: [] };
+        base.kind = v as RollSpec['kind'];
+        if (v === 'save' && !base.save) base.save = 'dex';
+        if (v === 'heal') base.damage = base.damage.slice(0, 1).map((p) => ({ dice: p.dice, type: '' }));
+        if (!base.damage.length) base.damage = [{ dice: v === 'heal' ? '1d8' : '1d6', type: v === 'heal' ? '' : 'fire' }];
+        this.roll = base;
+      }
+      this.render();
+    }));
+    const s = this.roll;
+    if (!s) return;
+    const num = (row: Setting, value: number | undefined, placeholder: string, set: (n: number | undefined) => void) => row.addText((t) => { t.inputEl.type = 'number'; t.inputEl.addClass('sfx-num'); t.setPlaceholder(placeholder); t.setValue(value === undefined ? '' : String(value)); t.onChange((v) => { const n = Number(v); set(v.trim() === '' || !Number.isFinite(n) ? undefined : n); }); });
+    if (s.kind === 'attack') num(new Setting(box).setName('Attack bonus').setDesc('Empty: its caster’s spell attack bonus (or asked on its card).'), s.bonus, 'caster’s', (n) => { if (n === undefined) delete s.bonus; else s.bonus = Math.round(n); });
+    if (s.kind === 'save') {
+      new Setting(box).setName('Saving throw').addDropdown((d) => d.addOptions({ str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }).setValue(s.save ?? 'dex').onChange((v) => { s.save = v as Ability; }));
+      num(new Setting(box).setName('DC').setDesc('Empty: its caster’s spell save DC (or asked on its card).'), s.dc, 'caster’s', (n) => { if (n === undefined) delete s.dc; else s.dc = Math.round(n); });
+      new Setting(box).setName('Half damage on a success').addToggle((t) => t.setValue(!!s.half).onChange((v) => { if (v) s.half = true; else delete s.half; }));
+    }
+    // its damage (or healing): each part
+    const heal = s.kind === 'heal';
+    const types = ['acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic', 'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder'];
+    const parts = box.createDiv({ cls: 'sfx-roll-parts' });
+    parts.createDiv({ cls: 'sfx-label', text: heal ? 'Healing' : s.kind === 'attack' ? 'Damage on a hit' : s.kind === 'save' ? 'Damage on a failed save' : 'Damage' });
+    s.damage.forEach((p, i) => {
+      const row = parts.createDiv({ cls: 'sfx-roll-part' });
+      const dice = row.createEl('input', { type: 'text', value: p.dice, attr: { placeholder: '2d6+3', 'aria-label': 'Dice' } });
+      dice.onchange = () => { const v = dice.value.replace(/\s+/g, ''); if (/^\d+(?:d\d+)?(?:[+-]\d+(?:d\d+)?)*$/i.test(v)) { p.dice = v; dice.removeClass('is-bad'); } else dice.addClass('is-bad'); };
+      if (!heal) {
+        const ty = row.createEl('select', { cls: 'dropdown', attr: { 'aria-label': 'Damage type' } });
+        for (const t of ['', ...types]) ty.createEl('option', { value: t, text: t ? t.charAt(0).toUpperCase() + t.slice(1) : 'No type' });
+        ty.value = types.includes(p.type) ? p.type : '';
+        ty.onchange = () => { p.type = ty.value; };
+      }
+      const del = row.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Take this away' } }); setIcon(del, 'x');
+      del.onclick = () => { s.damage.splice(i, 1); this.render(); };
+    });
+    if (!heal || !s.damage.length) {
+      const add = parts.createEl('button', { text: heal ? 'Add healing' : 'Add damage' });
+      add.onclick = () => { s.damage.push({ dice: heal ? '1d8' : '1d6', type: heal ? '' : s.damage[0]?.type ?? 'fire' }); this.render(); };
+    }
+    if (heal) new Setting(box).setName('Add the caster’s spellcasting modifier').addToggle((t) => t.setValue(!!s.healMod).onChange((v) => { if (v) s.healMod = true; else delete s.healMod; }));
+    // more at higher levels
+    const up = new Setting(box).setName('More for each slot level above').setDesc('Dice added for each spell slot level above its own (its card has a slot choice). Empty: none.');
+    up.addText((t) => { t.setPlaceholder('1d6'); t.setValue(s.upcast ?? ''); t.onChange((v) => { const x = v.replace(/\s+/g, ''); if (/^\d+d\d+$/i.test(x)) s.upcast = x; else if (!x) delete s.upcast; }); });
+    num(up, s.level, 'its level', (n) => { if (n !== undefined && n >= 0 && n <= 9) s.level = Math.round(n); else delete s.level; });
+  }
+
   /** Whether it teleports its caster, and how far (from its text: "you teleport up to 30 feet"). */
   private teleportPicker(body: HTMLElement): void {
     // (an ability that moves its creature on foot has its move instead)
     if (this.walk && !(this.teleport > 0)) return;
     const row = new Setting(body.createDiv({ cls: 'sfx-teleport' })).setName('Teleports the caster')
-      .setDesc(this.teleport > 0 ? `Up to ${this.teleport} ${unitLabel()}: click the caster, then where they go. The token moves (Ctrl+Z puts it back).` : 'Off: the caster stays where they are.');
+      .setDesc(this.teleport > 0 ? (this.area.shape === 'line' && this.area.from === 'caster' && !this.area.target ? 'Aim the line from the caster: once it’s cast, they teleport to its far end. The token moves (Ctrl+Z puts it back).' : `Up to ${this.teleport} ${unitLabel()}: click the caster, then where they go. The token moves (Ctrl+Z puts it back).`) : 'Off: the caster stays where they are.');
     row.addToggle((t) => t.setValue(this.teleport > 0).onChange((v) => { this.teleport = v ? (this.choice?.entry ? teleportOf(this.choice.entry) ?? this.range ?? 30 : this.range ?? 30) : 0; this.render(); }));
     if (this.teleport > 0) row.addText((t) => { t.inputEl.type = 'number'; t.inputEl.addClass('sfx-num'); t.setValue(String(this.teleport)); t.onChange((v) => { const n = Number(v); if (n > 0) this.teleport = n; }); });
+    // (Dimension Door's one willing creature)
+    if (this.teleport > 0 && !this.walk) {
+      const m = this.more;
+      new Setting(body.createDiv({ cls: 'sfx-teleport' })).setName('Brings creatures along')
+        .setDesc((m.along ?? 0) > 0 ? `After they land, click up to ${m.along} creature${m.along === 1 ? '' : 's'} that stood within 5 ${unitLabel()} of them: each lands beside them.` : 'None: the caster goes alone.')
+        .addText((t) => { t.inputEl.type = 'number'; t.inputEl.addClass('sfx-num'); t.setValue(String(m.along ?? 0)); t.onChange((v) => { const k = Math.round(Number(v)); if (k > 0) m.along = Math.min(8, k); else delete m.along; }); });
+    }
   }
 
   /** The conditions it gives creatures inside it: the collection's, each on or off (pre-set from its text). */
@@ -6285,7 +6861,9 @@ class CastModal extends Modal {
     const names = P.conditionNames();
     const desc = box.createDiv({ cls: 'sfx-desc' });
     if (!names.length) { desc.setText('Open an Atlas map to choose the conditions this spell gives (its collection’s game system has them).'); return; }
-    desc.setText('Creatures inside it get these (and “In a spell”) while they’re in it; take one off a creature that saves.');
+    desc.setText(this.area.lasting
+      ? 'Creatures it’s on get these while the spell lasts (and “In a spell”, if Mark creatures in spells is on); take one off a creature that saves.'
+      : 'Creatures it affects get these as it’s cast, and keep them after: only those that fail their save or are hit, when it’s rolled. Take them off when they end.');
     const chips = box.createDiv({ cls: 'sfx-chips' });
     // ones it gives that this collection doesn't have still show, so they aren't lost
     for (const n of [...names, ...this.conditions.filter((c) => !names.some((x) => x.toLowerCase() === c.toLowerCase()))]) {
@@ -6546,7 +7124,7 @@ class EffectSettings extends PluginSettingTab {
         await p.save(); p.wake(); this.redraw();
       })(); })); },
     });
-    anims.push({ name: 'Animations for attacks', desc: 'Attacks play their weapon’s swing or shot, or a bolt of their damage type.', render: (st) => {
+    anims.push({ name: 'Animations for attacks', desc: 'Attacks play their weapon’s swing or shot, or a bolt of their damage type; a save or damage at one creature flashes on it.', render: (st) => {
       if (s.attackAnims) {
         st.addDropdown((d) => { for (const [k, v] of Object.entries(MELEE_NAMES)) d.addOption(k, v); d.setValue(s.attackMelee).onChange((v) => { void (async () => { s.attackMelee = v; await p.save(); })(); }); d.selectEl.title = 'For a melee attack whose weapon isn’t named'; });
         st.addDropdown((d) => { for (const [k, v] of Object.entries(RANGED_NAMES)) d.addOption(k, v); d.setValue(s.attackRanged).onChange((v) => { void (async () => { s.attackRanged = v; await p.save(); })(); }); d.selectEl.title = 'For a ranged attack whose weapon isn’t named'; });
@@ -6588,15 +7166,23 @@ class EffectSettings extends PluginSettingTab {
     map.push(toggle('Condition auras', 'Combat+: tokens show their conditions round them: hearts when charmed, chains when restrained, flames when burning, and the rest.', () => s.conditionAuras, (v) => { s.conditionAuras = v; }));
     map.push(toggle('Square emanations', 'Areas round a creature (an emanation, an aura) are squares along the grid, not circles: who’s caught counts the same way. Atlas shows auras that follow a creature round.', () => s.squareEmanations, (v) => { s.squareEmanations = v; }));
     map.push(toggle('Areas go through walls', 'Off: areas stop at walls (each spell can still go through, in its cast window).', () => s.throughWalls, (v) => { s.throughWalls = v; }));
-    map.push(toggle('Mark creatures in spells', 'Creatures in a lasting spell get an “In a spell” condition, plus any it gives (Silence: Deafened).', () => s.markCreatures, (v) => { s.markCreatures = v; }));
+    map.push(toggle('Mark creatures in spells', 'Creatures in a lasting spell get an “In a spell” condition. (The conditions a spell gives, Silence’s Deafened, go on either way.)', () => s.markCreatures, (v) => { s.markCreatures = v; }));
     map.push({
       name: 'Show players where you aim',
-      desc: 'On the player window, before you cast. Also in the ✨ menu.',
+      desc: 'On the player window, before you cast. Hold Ctrl (Cmd on a Mac) while aiming to flip it for that spell. Also in the ✨ menu.',
       render: (st) => { st.addDropdown((d) => d.addOptions({ off: 'Off', outline: 'Outline', filled: 'Filled', animation: 'Animation' }).setValue(s.showAim ? s.aimLook : 'off').onChange((v) => { void (async () => {
         s.showAim = v !== 'off'; if (v !== 'off') s.aimLook = v === 'filled' || v === 'animation' ? v : 'outline';
-        await p.save(); p.wake();
+        await p.save(); p.wake(); this.redraw();
       })(); })); },
     });
+    if (s.showAim) {
+      map.push({
+        name: 'Whose spells players see aimed',
+        desc: 'Players’ characters only: a monster’s spell stays hidden (its caster known from its statblock or clicked). Ctrl (Cmd) flips it either way.',
+        render: (st) => { st.addDropdown((d) => d.addOptions({ all: 'Everyone’s', players: 'Players’ characters only' }).setValue(s.aimWho).onChange((v) => { void (async () => { s.aimWho = v === 'players' ? 'players' : 'all'; await p.save(); p.wake(); })(); })); },
+      });
+      map.push(toggle('Show players the spell’s range', 'Its dashed ring round the caster too, while you aim.', () => s.aimRange, (v) => { s.aimRange = v; }));
+    }
 
     // ── rolling (when it's on) ──
     if (s.rolling) {
@@ -6625,7 +7211,23 @@ class EffectSettings extends PluginSettingTab {
         t.onChange((v) => { void (async () => { const n = Number(v); if (!v.trim()) s.coneAngle = 0; else if (n >= 1 && n <= 170) s.coneAngle = n; else return; await p.save(); })(); });
       }); },
     });
-    game.push({ name: 'Snap to grid', desc: 'Areas land on grid corners. Hold Alt to do the opposite once.', render: (st) => { st.addToggle((t) => t.setValue(s.snap).onChange((v) => { void (async () => { s.snap = v; await p.save(); })(); })); } });
+    game.push({ name: 'Snap to grid', desc: 'Areas land on the grid. Hold Alt to do the opposite once.', render: (st) => { st.addToggle((t) => t.setValue(s.snap).onChange((v) => { void (async () => { s.snap = v; await p.save(); })(); })); } });
+    game.push({
+      name: 'Your statblocks’ words',
+      desc: 'Statblocks in another language (or worded your own way): one pair a line, your words = the English ones Combat+ reads, e.g. “Attacco con arma da mischia = Melee Weapon Attack”, “Colpito = Hit”, “tiro salvezza su Destrezza = Dexterity saving throw”, “danni da fuoco = fire damage”. Longer ones are read first. Dice in words it can’t read still get a button that rolls them.',
+      render: (st) => {
+        st.addTextArea((t) => {
+          t.setPlaceholder('Attacco con arma da mischia = Melee Weapon Attack\nColpito = Hit').setValue(s.words ?? '');
+          t.inputEl.rows = 6; t.inputEl.addClass('sfx-words');
+          t.onChange((v) => { s.words = v; setWords(v); p.wordsChanged(); });
+        });
+      },
+    });
+    game.push({
+      name: 'Where spheres and cubes land',
+      desc: 'When snapping. By size: one an odd number of squares across (a 5-foot cube, as Cloud of Daggers) fills squares, its middle in a square’s middle; an even number (a 20-foot-radius sphere) has its middle on a grid corner. Or always one of them, as your table rules.',
+      render: (st) => { st.addDropdown((d) => d.addOption('auto', 'By size').addOption('corner', 'Grid corners').addOption('centre', 'Square middles').setValue(s.snapTo ?? 'auto').onChange((v) => { void (async () => { s.snapTo = v as Settings['snapTo']; await p.save(); })(); })); },
+    });
     // a round's length: the game system's, as you set it (game systems differ; some have none)
     const sid = p.systemOf();
     const own = ROUND_SECS[sid];
@@ -6711,4 +7313,257 @@ class EffectSettings extends PluginSettingTab {
     });
     return ([{ rows: top }, { heading: 'Animations', rows: anims }, { heading: 'On the map', rows: map }, { heading: 'Rolling', rows: rolls }, { heading: 'Your game', rows: game }, { heading: 'Spells', rows: spells }, { heading: 'Built-in SRD (D&D 5e)', rows: srd }] as { heading?: string; rows: Row[] }[]).filter((x) => x.rows.length);
   }
+}
+
+
+/** A token in Atlas's library. */
+interface LibToken { id: string; name: string; tags?: string[]; collection?: string; imagePath: string; size?: number; showRing?: boolean; statblockPath?: string; playerCharacter?: boolean }
+
+/** A statblock's challenge rating (5, "1/2", "5 (1,800 XP)", { rating: 5 }), or null. */
+function crOf(fm: Record<string, unknown>): number | null {
+  for (const k of ['cr', 'challenge', 'challenge_rating', 'challengeRating', 'CR']) {
+    let v = fm[k];
+    if (v && typeof v === 'object' && !Array.isArray(v)) v = (v as Record<string, unknown>)['cr'] ?? (v as Record<string, unknown>)['rating'];
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    const m = /^\s*(\d+)(?:\s*\/\s*(\d+))?/.exec(String(v ?? ''));
+    if (m) return m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1]);
+  }
+  return null;
+}
+
+/** A dotted field of a statblock (`hp`, `stats.0`, `resources.mana`), as Atlas's resources read them. */
+function fieldAt(rec: Record<string, unknown>, path: string): unknown {
+  let v: unknown = rec;
+  for (const part of path.split('.').map((x) => x.trim()).filter(Boolean)) {
+    if (Array.isArray(v)) v = /^\d+$/.test(part) ? v[Number(part)] : undefined;
+    else if (v && typeof v === 'object') { const o = v as Record<string, unknown>; v = part in o ? o[part] : o[Object.keys(o).find((k) => k.toLowerCase() === part.toLowerCase()) ?? '']; }
+    else return undefined;
+  }
+  return v;
+}
+
+/** A resource's starting value as Atlas reads one: a number, "12/27", "45 (6d10+12)", or { current, max }. */
+function resourceValue(v: unknown, spent: boolean): { current: number; max: number } | null {
+  const n = (x: unknown): number | null => { if (typeof x === 'string' && /^\d+(?:\.\d+)?$/.test(x.trim())) x = Number(x); return typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : null; };
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const o = v as Record<string, unknown>; const max = n(o['max']); const cur = n(o['current'] ?? o['value'] ?? (spent ? 0 : max));
+    return max !== null && cur !== null ? { current: Math.min(cur, max), max } : null;
+  }
+  if (typeof v === 'string') {
+    const f = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(v.trim()); if (f) return resourceValue({ current: f[1], max: f[2] }, spent);
+    const noted = /^(\d+(?:\.\d+)?)\s*\([^()]*\)$/.exec(v.trim()); if (noted) v = noted[1];
+  }
+  const max = n(v);
+  return max === null ? null : { current: spent ? 0 : max, max };
+}
+
+const crText = (cr: number | null): string => cr === null ? 'CR ?' : `CR ${cr === 0.125 ? '1/8' : cr === 0.25 ? '1/4' : cr === 0.5 ? '1/2' : String(cr)}`;
+
+/** The DM picks a creature to summon from Atlas's library: those the spell names, or those that match. */
+class SummonPicker extends Modal {
+  private picked = false;
+  constructor(app: App, private readonly plugin: AtlasSpellEffects, private readonly tab: Tab, private readonly title: string, private readonly sm: Summons, private slot: number, private readonly done: (pick: LibToken | null, slot: number) => void) { super(app); }
+  onOpen(): void {
+    this.modalEl.addClass('sfx-modal'); this.modalEl.addClass('sfx-summon');
+    this.titleEl.setText(`Summon: ${this.title}`);
+    const el = this.contentEl;
+    const sm = this.sm;
+    const what = sm.names ? sm.names.join(', ') || 'no creatures named' : [sm.type, sm.tag].filter(Boolean).join(', ') || 'any creature';
+    const left = el.createDiv({ cls: 'sfx-summon-pick' });
+    const view = el.createDiv({ cls: 'sfx-summon-view' });
+    const info = left.createDiv({ cls: 'sfx-note' });
+    const bar = left.createDiv({ cls: 'sfx-summon-bar' });
+    const box = left.createDiv({ cls: 'sfx-list' });
+    let filter = '';
+    let shown: LibToken | null = null;
+    // the creature looked at: its token and its statblock's main lines
+    const show = (a: LibToken | null, cr: number | null) => {
+      if (a === shown) return;
+      shown = a; view.empty();
+      if (!a) { view.createDiv({ cls: 'sfx-muted', text: 'Point at a creature to see it here.' }); return; }
+      const pic = view.createDiv({ cls: 'sfx-summon-token' });
+      const src = imageUrl(this.app, a.imagePath);
+      if (src) { const i = pic.createEl('img'); i.src = src; i.alt = a.name; i.onerror = () => i.remove(); }
+      view.createDiv({ cls: 'sfx-summon-name', text: a.name });
+      const fm = this.plugin.statblockFields(a.statblockPath);
+      const s = statLines(fm, cr);
+      if (s.kind) view.createDiv({ cls: 'sfx-summon-kind', text: s.kind });
+      const grid = view.createDiv({ cls: 'sfx-summon-stats' });
+      for (const [k, v] of s.lines) { grid.createSpan({ cls: 'sfx-label', text: k }); grid.createSpan({ text: v }); }
+      if (s.abilities.length) {
+        const ab = view.createDiv({ cls: 'sfx-summon-abilities' });
+        for (const [k, v] of s.abilities) { const c = ab.createDiv(); c.createDiv({ cls: 'sfx-label', text: k }); c.createDiv({ text: v }); }
+      }
+      if (!s.lines.length && !s.abilities.length) view.createDiv({ cls: 'sfx-muted', text: a.statblockPath ? 'Its statblock gives none of its numbers in its properties.' : 'No statblock linked to this token.' });
+      if (a.statblockPath) {
+        const b = view.createEl('button', { text: 'Open its statblock' });
+        b.onclick = () => { void this.app.workspace.openLinkText(a.statblockPath!, '', 'tab'); };
+      }
+      const go = view.createEl('button', { cls: 'mod-cta', text: `Summon ${a.name}` });
+      go.onclick = () => { this.picked = true; this.close(); this.done(a, this.slot); };
+    };
+    // (the library read once per slot level, not at each letter typed in the search)
+    const cache = new Map<number, ReturnType<AtlasSpellEffects['summonable']>>();
+    const draw = () => {
+      let all = cache.get(this.slot);
+      if (!all) { all = this.plugin.summonable(this.tab, sm, this.slot); cache.set(this.slot, all); }
+      const max = sm.cr === undefined ? null : sm.cr + (sm.perLevel ?? 0) * Math.max(0, this.slot - (sm.level ?? this.slot));
+      info.setText(`From Atlas’s token library: ${what}${max !== null && !sm.names ? `, challenge rating ${crText(max).slice(3)} or lower` : ''}. Point at one to see it; click to summon it.`);
+      box.empty();
+      const list = all.filter((x) => !filter || x.asset.name.toLowerCase().includes(filter));
+      if (!list.length) { box.createDiv({ cls: 'sfx-empty', text: all.length ? 'None match that search.' : sm.names ? 'No token with that name is in Atlas’s library. Add its token there, or change the name in the spell’s window.' : 'No token in Atlas’s library matches. Their statblocks need a type and challenge rating; or change what it summons in the spell’s window.' }); show(null, null); return; }
+      for (const { asset, cr } of list.slice(0, 200)) {
+        const it = box.createDiv({ cls: 'sfx-item' });
+        const th = it.createSpan({ cls: 'sfx-summon-thumb' });
+        const src = imageUrl(this.app, asset.imagePath);
+        if (src) { const i = th.createEl('img'); i.src = src; i.loading = 'lazy'; i.onerror = () => i.remove(); }
+        it.createSpan({ cls: 'sfx-name', text: asset.name }); it.createEl('small', { text: crText(cr) });
+        it.onmouseenter = () => { box.querySelectorAll('.is-on').forEach((x) => x.removeClass('is-on')); it.addClass('is-on'); show(asset, cr); };
+        it.onclick = () => { this.picked = true; this.close(); this.done(asset, this.slot); };
+      }
+      const first = list[0]; shown = null; show(first.asset, first.cr); box.querySelector('.sfx-item')?.addClass('is-on');
+    };
+    if (sm.perLevel && sm.level) {
+      this.slot = Math.max(sm.level, this.slot);
+      const sel = bar.createEl('select', { cls: 'dropdown', attr: { 'aria-label': 'Spell slot level' } });
+      for (let lv = sm.level; lv <= 9; lv++) sel.createEl('option', { value: String(lv), text: `Slot ${lv}` });
+      sel.value = String(this.slot);
+      sel.onchange = () => { this.slot = Number(sel.value); draw(); };
+    }
+    const find = bar.createEl('input', { type: 'search', attr: { placeholder: 'Search by name' } });
+    find.oninput = () => { filter = find.value.trim().toLowerCase(); draw(); };
+    window.setTimeout(() => find.focus(), 0);
+    // (their statblocks read first: a note with its statblock inline keeps its type and stats in its block)
+    info.setText('Reading the library’s statblocks…');
+    const svc = call<{ loadedTokenAssets?: () => LibToken[] }>(this.tab.view.serviceManager, 'getAssetService');
+    let lib: LibToken[] = []; try { lib = svc?.loadedTokenAssets?.() ?? []; } catch { lib = []; }
+    void this.plugin.loadStatblocks(lib.map((a) => a.statblockPath)).finally(() => { if (this.contentEl.isConnected) draw(); });
+  }
+  onClose(): void { this.contentEl.empty(); if (!this.picked) this.done(null, this.slot); }
+}
+
+/** A token's picture to show: a vault file's, or a web or app address as it is. */
+function imageUrl(app: App, path: string | undefined): string {
+  if (!path) return '';
+  if (/^(?:https?|app|data|blob|file):/i.test(path)) return path;
+  const f = app.vault.getAbstractFileByPath(path.replace(/^\/+/, ''));
+  return f instanceof TFile ? app.vault.getResourcePath(f) : '';
+}
+
+/** A statblock's main lines from its properties (Fantasy Statblocks' and the like): its kind, AC, HP, speed, abilities. */
+function statLines(fm: Record<string, unknown>, cr: number | null): { kind: string; lines: [string, string][]; abilities: [string, string][] } {
+  const str = (v: unknown): string => Array.isArray(v) ? v.map(str).filter(Boolean).join(', ') : v && typeof v === 'object' ? Object.entries(v as Record<string, unknown>).map(([k, x]) => `${k} ${str(x)}`).join(', ') : v === undefined || v === null ? '' : String(v);
+  const kind = [[str(fm['size']), [str(fm['type']), fm['subtype'] ? `(${str(fm['subtype'])})` : ''].filter(Boolean).join(' ')].filter(Boolean).join(' '), str(fm['alignment'])].filter(Boolean).join(', ').replace(/^\w/, (c) => c.toUpperCase());
+  const lines: [string, string][] = [];
+  const put = (k: string, v: unknown) => { const s = str(v).trim(); if (s) lines.push([k, s]); };
+  put('Armour Class', fm['ac'] ?? fm['armor_class'] ?? fm['armour_class']);
+  put('Hit Points', [str(fm['hp'] ?? fm['hit_points']), fm['hit_dice'] ? `(${str(fm['hit_dice'])})` : ''].filter(Boolean).join(' '));
+  put('Speed', fm['speed']);
+  if (cr !== null) lines.push(['Challenge', crText(cr).slice(3)]);
+  const names = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+  const keys = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+  const stats = Array.isArray(fm['stats']) ? fm['stats'] as unknown[] : keys.map((k) => fm[k] ?? fm[k.toUpperCase()]);
+  const abilities: [string, string][] = [];
+  stats.slice(0, 6).forEach((v, i) => { const n = Number(v); if (Number.isFinite(n) && v !== undefined && v !== null && v !== '') abilities.push([names[i], `${n} (${Math.floor((n - 10) / 2) >= 0 ? '+' : ''}${Math.floor((n - 10) / 2)})`]); });
+  return { kind, lines, abilities: abilities.length === 6 ? abilities : [] };
+}
+
+/**
+ * Combat+'s own look, chosen: what it's made of (else Combat+'s pick from its name, damage and colours), and the forms
+ * that kind has (nature's vines or thorns, a ward's sigil, a thing it conjures, the mark on a creature, how a bolt
+ * flies, how its time runs, whether the floor shows through). Each "Automatic" says what Combat+ would pick.
+ */
+function drawnRows(el: HTMLElement, c: LookCtx): void {
+  const d: DrawnChoice = { ...(c.drawn ?? {}) };
+  const box = el.createDiv({ cls: 'sfx-fields sfx-flush sfx-drawn' });
+  const auto = styleOf({ name: c.name, colour: c.colour, ...(c.colour2 ? { colour2: c.colour2 } : {}), ...(c.look ? { look: c.look } : {}), ...(c.roll ? { roll: c.roll } : {}) });
+  const kind = d.kind ?? auto;
+  const label = (k: string) => KINDS.find(([x]) => x === k)?.[1] ?? k;
+  const put = (re = true) => c.set({ drawn: hasDrawn(d) ? { ...d } : undefined }, re);
+  const row = (name: string, title: string) => { const r = box.createDiv({ cls: 'sfx-swatches' }); r.createSpan({ cls: 'sfx-label sfx-flush', text: name }); r.title = title; return r; };
+  const select = <T,>(r: HTMLElement, opts: readonly [T | undefined, string][], now: T | undefined, set: (v: T | undefined) => void) => {
+    const s = r.createEl('select');
+    opts.forEach(([, l], i) => s.createEl('option', { value: String(i), text: l }));
+    s.value = String(Math.max(0, opts.findIndex(([v]) => v === now)));
+    s.onchange = () => { set(opts[Number(s.value)]?.[0]); put(); };
+  };
+  // what it's made of
+  {
+    // (another kind chosen: its own colours with it, as its quick colours' first; change them after as you like)
+    const r = row('Made of', 'What Combat+ draws it as (its HD look). Automatic: from its name, damage and colours.');
+    const opts: [string | undefined, string][] = [[undefined, `Automatic (${label(auto)})`], ...KINDS.map(([k, l]): [string, string] => [k, l])];
+    const sel = r.createEl('select');
+    opts.forEach(([, l], i) => sel.createEl('option', { value: String(i), text: l }));
+    sel.value = String(Math.max(0, opts.findIndex(([v]) => v === d.kind)));
+    sel.onchange = () => {
+      const v = opts[Number(sel.value)]?.[0] as DrawnChoice['kind'] | undefined;
+      if (v) d.kind = v; else delete d.kind;
+      const pick = v ? variantsFor(c.name, v)[0] : undefined;
+      c.set({ drawn: hasDrawn(d) ? { ...d } : undefined, ...(pick ? { colour: pick[1], colour2: pick[2] } : {}) }, true);
+    };
+  }
+  // its forms, where its kind has them
+  if (kind === 'nature') select<number>(row('Form', 'What grows.'), [[undefined, 'Automatic'], ...FORMS.map((f, i): [number, string] => [i, f])], d.form, (v) => { if (v === undefined) delete d.form; else d.form = v; });
+  if (kind === 'ward' || kind === 'arcane') select<string>(row('Sigil', 'The school sigil drawn in it.'), [[undefined, 'Its spell’s school'], ['none', 'None'], ...SIGILS.map((x): [string, string] => [x, x.charAt(0).toUpperCase() + x.slice(1)])], d.sigil, (v) => { if (v === undefined) delete d.sigil; else d.sigil = v; });
+  if (!c.bolt && !c.onCreature) select<number>(row('Conjures', 'A thing drawn in it, as Spirit Guardians’ spirits or Cloud of Daggers’ blades.'), [[undefined, 'Automatic'], ...THINGS.map(([n, , l]): [number, string] => [n, l])], d.thing, (v) => { if (v === undefined) delete d.thing; else d.thing = v; });
+  if (c.onCreature) select<number>(row('Mark', 'What it shows on the creature it’s on.'), [[undefined, 'Automatic'], ...MARKS.map(([n, , l]): [number, string] => [n, l])], d.mark, (v) => { if (v === undefined) delete d.mark; else d.mark = v; });
+  if (c.bolt) select<number>(row('Flies as', 'How the bolt goes to its target.'), [[undefined, 'Automatic'], ...BOLTS.map(([n, , l]): [number, string] => [n, l])], d.bolt, (v) => { if (v === undefined) delete d.bolt; else d.bolt = v; });
+  select<number>(row('Time', 'How its animation runs (Haste fast, Slow backwards, Time Stop held).'), [[undefined, 'Automatic'], ...TIMES.map(([n, , l]): [number, string] => [n, l])], d.time, (v) => { if (v === undefined) delete d.time; else d.time = v; });
+  if (c.lasting && !c.wall) select<boolean>(row('Floor', 'While it lasts: whether the map shows through it, or it hides what’s in it (fog, darkness).'), [[undefined, 'Automatic'], [true, 'Shows through'], [false, 'Hidden under it']], d.see, (v) => { if (v === undefined) delete d.see; else d.see = v; });
+}
+
+/** The spell window's moving preview of Combat+'s own look (one at a time: a new one stops the last). */
+let previewStop: (() => void) | null = null;
+/**
+ * Combat+'s HD look as the map will draw it, moving, in the spell window: what it's made of, its forms, its colours,
+ * lasting (looping) or going off (again every few seconds). Where HD can't run, its still picture.
+ */
+function livePreview(el: HTMLElement, c: LookCtx): void {
+  previewStop?.(); previewStop = null;
+  const box = el.createDiv({ cls: 'sfx-live' });
+  box.createDiv({ cls: 'sfx-label sfx-flush', text: 'Preview' });
+  const stage = box.createDiv({ cls: 'sfx-live-stage' });
+  const spec = { shape: c.shape, angle: c.angle, coneRound: c.coneRound, look: c.look, roll: c.roll, name: c.name, colour: c.colour, colour2: c.colour2, alpha: c.alpha, ...(c.drawn ? { drawn: c.drawn } : {}) };
+  const style = styleOf(spec);
+  if (!hasShader(style)) { try { stage.appendChild(lookThumb(spec, 220)); } catch { /* none */ } return; }
+  const px = 300;
+  const { geo } = thumbGeo(spec, px);
+  const pal = lookPalette(spec, style);
+  const d = c.drawn ?? {};
+  const lasting = c.lasting !== false;
+  const see = lasting && !c.wall && (d.see ?? (!OBSCURES.has(style) && AURAS.has(style)));
+  const make = () => new ShaderLook(geo, style, pal, {
+      instant: !lasting, see, onCreature: !!c.onCreature, seconds: 1.6, cellPx: px / 8, seed: c.name || 'preview',
+      tempo: d.time ?? tempoOf(c.name), ...(d.sigil ? { school: d.sigil } : {}), mode: style === 'nature' ? d.form ?? natureModeOf(c.name) : 0,
+      bolt: c.bolt ? d.bolt ?? boltKindOf(c.name, style) : 0, mark: c.onCreature ? d.mark ?? markOf(c.name) : 0, thing: !c.bolt && !c.onCreature ? d.thing ?? thingOf(c.name) : 0,
+  });
+  let look: ShaderLook;
+  try { look = make(); } catch { try { stage.appendChild(lookThumb(spec, px)); } catch { /* none */ } return; }
+  look.canvas.addClass('sfx-live-canvas');
+  if (c.alpha !== undefined && c.alpha < 1) look.canvas.style.opacity = String(Math.max(0.1, c.alpha));
+  stage.appendChild(look.canvas);
+  const t0 = performance.now();
+  let raf = 0, made = 0;
+  const step = (now: number) => {
+    raf = 0;
+    if (!box.isConnected) { stop(); return; }
+    // (one that goes off: again every few seconds)
+    const t = (now - t0) / 1000;
+    // (one that goes off: made again for each go)
+    const round = lasting ? 0 : Math.floor(t / 2.6);
+    if (round !== made) { made = round; const old = look; try { look = make(); } catch { stop(); return; } old.canvas.replaceWith(look.canvas); look.canvas.addClass('sfx-live-canvas'); if (c.alpha !== undefined && c.alpha < 1) look.canvas.style.opacity = String(Math.max(0.1, c.alpha)); try { old.dispose(); } catch { /* gone */ } }
+    try { look.draw(lasting ? t : t % 2.6); } catch { stop(); return; }
+    raf = (box.win ?? window).requestAnimationFrame(step);
+  };
+  const stop = () => { if (raf) (box.win ?? window).cancelAnimationFrame(raf); raf = 0; try { look.dispose(); } catch { /* gone */ } if (previewStop === stop) previewStop = null; };
+  previewStop = stop;
+  raf = window.requestAnimationFrame(step);
+}
+
+/** A spell's rolls in a few words: "Dex save DC ?, half: 8d6 fire". */
+function rollSummary(r: RollSpec | null): string {
+  if (!r) return 'nothing';
+  const dmg = r.damage.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ''}`).join(' + ');
+  const what = r.kind === 'attack' ? `attack${r.bonus !== undefined ? ` ${r.bonus >= 0 ? '+' : ''}${r.bonus}` : ''}` : r.kind === 'save' ? `${(r.save ?? 'dex').toUpperCase()} save${r.dc ? ` DC ${r.dc}` : ''}${r.half ? ', half' : ''}` : r.kind === 'heal' ? 'healing' : 'damage';
+  return `${what}${dmg ? `: ${dmg}` : ''}${r.upcast ? ` (+${r.upcast} a slot level)` : ''}`;
 }

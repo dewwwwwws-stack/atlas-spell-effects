@@ -77,6 +77,9 @@ const DAMAGE: Record<string, Style> = {
   necrotic: 'necrotic', negative: 'necrotic', radiant: 'radiant', positive: 'radiant', force: 'force', psychic: 'psychic', mental: 'psychic',
 };
 const NAMES: Array<[RegExp, Style]> = [
+  [/\b(pyrotechnic|fireworks?)/i, 'fire'],
+  [/\b(sand|dust ?storm|quicksand)\b/i, 'earth'],
+  [/\b(snakes?|serpents?|vines?|thorns?|brambles?)\b/i, 'nature'],
   [/\b(heal|cure|restor|revive|resurrect|regenerat|vitality|mend wounds)/i, 'healing'],
   [/\b(web|webs|silk)\b/i, 'web'],
   [/\b(swarm|insect|locust|bees|wasps|flies)\b/i, 'swarm'],
@@ -114,7 +117,9 @@ const BY_COLOUR: Record<string, Style> = {
 };
 
 /** What a drawn effect is made of: its Atlas look, else its damage, else its name, else its colour. */
-export function styleOf(e: Pick<Effect, 'look' | 'roll' | 'name' | 'colour' | 'colour2'>): Style {
+export function styleOf(e: Pick<Effect, 'look' | 'roll' | 'name' | 'colour' | 'colour2'> & { drawn?: Effect['drawn'] }): Style {
+  // (what it's made of, chosen in its cast window)
+  if (e.drawn?.kind) return e.drawn.kind;
   const srd = spellStyle(e.name); if (srd) return srd;
   for (const d of e.roll?.damage ?? []) { const s = DAMAGE[String(d.type ?? '').toLowerCase()]; if (s) return s; }
   const l = e.look && LOOKS[e.look]; if (l) return l;

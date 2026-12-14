@@ -2,7 +2,9 @@
 // (your compendium's spell pages, as Atlas's loot bases use item notes), or a note the add-on makes for an effect
 // of your own. Every property is named "effect-…", so none of them clashes with what your spell pages already
 // hold. Notes stored by older versions (plain "area", "size"… and a "spell-effect" tag) are still read.
-import type { More } from './more';
+import type { More, Summons } from './more';
+import { drawnFromProp, drawnToProp, type DrawnChoice } from './drawn';
+import type { RollSpec, Ability } from './rolls';
 import { square, fromFeet, currentRules, type Area, type Shape, type WallBlocks } from './areas';
 import type { EffectLight } from './lights';
 
@@ -10,7 +12,7 @@ export const STORAGE_TAG = 'spell-effect';
 export const SHAPES: readonly Shape[] = ['radius', 'emanation', 'cone', 'cube', 'line', 'wall'];
 const BLOCKS: readonly WallBlocks[] = ['none', 'sight', 'movement', 'solid'];
 /** The add-on's properties, without their "effect-" prefix. */
-const KEYS = ['area', 'size', 'width', 'angle', 'origin', 'lasting', 'attach', 'animation', 'colour', 'colour-outer', 'motion', 'push', 'count', 'chain', 'chain-range', 'summon', 'terrain', 'terrain-air', 'opacity', 'target', 'ring', 'round', 'walls', 'light', 'bright', 'dim', 'light-colour', 'menu', 'range', 'conditions', 'unit', 'teleport', 'look', 'draw', 'area-light', 'walls', 'players', 'tool'] as const;
+const KEYS = ['area', 'size', 'width', 'angle', 'origin', 'lasting', 'attach', 'animation', 'colour', 'colour-outer', 'motion', 'push', 'count', 'chain', 'chain-range', 'summon', 'terrain', 'terrain-air', 'opacity', 'target', 'ring', 'round', 'walls', 'light', 'bright', 'dim', 'light-colour', 'menu', 'range', 'conditions', 'unit', 'teleport', 'look', 'draw', 'area-light', 'walls', 'players', 'tool', 'drawn', 'summons', 'along', 'along-within', 'roll'] as const;
 type Key = (typeof KEYS)[number];
 export const prop = (k: Key): string => 'effect-' + k;
 
@@ -45,6 +47,10 @@ export interface StoredSpell {
   teleport?: number;
   /** Atlas's look for its area ('' none); missing: not said (from its damage or name). */
   look?: string;
+  /** Combat+'s own look as chosen (what it's made of, its forms); missing: Combat+'s pick. */
+  drawn?: DrawnChoice;
+  /** Its rolls as set in its window: null none; missing: read from its text. */
+  roll?: RollSpec | null;
   /** Its Atlas area's other choices (how it's drawn, its light, walls, players, Atlas's tool). */
   atlas?: { draw?: 'area' | 'animation'; areaLight?: 'atlas' | 'none'; throughWalls?: boolean; hidden?: boolean; tool?: boolean };
 }
@@ -157,14 +163,16 @@ export function storedFrom(path: string, fm: Record<string, unknown>, resolve: (
   if (n('count') > 1) more.count = Math.round(n('count'));
   if (n('chain') > 0) { more.chain = Math.round(n('chain')); more.chainRange = scaled(n('chain-range') || 30, k); }
   if (yes(get(fm, 'summon'))) more.summon = true;
+  if (n2(get(fm, 'along')) > 0) { more.along = Math.min(8, Math.round(n2(get(fm, 'along')))); if (n2(get(fm, 'along-within')) > 0) more.alongWithin = scaled(n2(get(fm, 'along-within')), k); }
+  { const sm = summonsFrom(get(fm, 'summons')); if (sm) more.summons = sm; }
   { const tc = Number(get(fm, 'terrain')); if (tc > 2) more.terrain = tc; else if (yes(get(fm, 'terrain')) || tc === 2) more.terrain = true; if (more.terrain && yes(get(fm, 'terrain-air'))) more.terrainAir = true; }
   // (a note that says nothing of them: read from the spell's text instead; one that says "no": none)
-  const said = (['push', 'count', 'chain', 'summon', 'terrain'] as const).some((key) => get(fm, key) !== undefined);
-  return { path, name, area, ...(said ? { more } : {}), ...(typeof mo === 'string' && mo.trim() ? { motion: mo.trim().toLowerCase() } : {}), ...(file ? { file } : {}), ...(typeof col === 'string' ? { colour: col } : {}), ...(typeof col2 === 'string' ? { colour2: col2 } : {}), ...(op > 0 && op < 1 ? { alpha: op } : op > 1 && op < 100 ? { alpha: op / 100 } : {}), ...(image ? { image } : {}), ...(yes(get(fm, 'attach')) ? { attach: true } : {}), ...(light !== undefined ? { light } : {}), ...(yes(fm[prop('menu')]) ? { menu: true } : {}), ...(Number(get(fm, 'range')) > 0 ? { range: scaled(Number(get(fm, 'range')), k) } : {}), ...(listOf(get(fm, 'conditions')) ? { conditions: listOf(get(fm, 'conditions'))! } : {}), ...(get(fm, 'teleport') !== undefined && Number.isFinite(Number(get(fm, 'teleport'))) ? { teleport: scaled(Math.max(0, Number(get(fm, 'teleport'))), k) } : {}), ...(typeof get(fm, 'look') === 'string' ? { look: String(get(fm, 'look')).trim().toLowerCase() === 'none' ? '' : String(get(fm, 'look')).trim().toLowerCase() } : {}), ...atlasFrom(fm) };
+  const said = (['push', 'count', 'chain', 'summon', 'summons', 'terrain'] as const).some((key) => get(fm, key) !== undefined);
+  return { path, name, area, ...(said ? { more } : {}), ...(typeof mo === 'string' && mo.trim() ? { motion: mo.trim().toLowerCase() } : {}), ...(file ? { file } : {}), ...(typeof col === 'string' ? { colour: col } : {}), ...(typeof col2 === 'string' ? { colour2: col2 } : {}), ...(op > 0 && op < 1 ? { alpha: op } : op > 1 && op < 100 ? { alpha: op / 100 } : {}), ...(image ? { image } : {}), ...(yes(get(fm, 'attach')) ? { attach: true } : {}), ...(light !== undefined ? { light } : {}), ...(yes(fm[prop('menu')]) ? { menu: true } : {}), ...(Number(get(fm, 'range')) > 0 ? { range: scaled(Number(get(fm, 'range')), k) } : {}), ...(listOf(get(fm, 'conditions')) ? { conditions: listOf(get(fm, 'conditions'))! } : {}), ...(get(fm, 'teleport') !== undefined && Number.isFinite(Number(get(fm, 'teleport'))) ? { teleport: scaled(Math.max(0, Number(get(fm, 'teleport'))), k) } : {}), ...(typeof get(fm, 'look') === 'string' ? { look: String(get(fm, 'look')).trim().toLowerCase() === 'none' ? '' : String(get(fm, 'look')).trim().toLowerCase() } : {}), ...(drawnFromProp(get(fm, 'drawn')) ? { drawn: drawnFromProp(get(fm, 'drawn'))! } : {}), ...rollFrom(get(fm, 'roll')), ...atlasFrom(fm) };
 }
 
 /** Writes a spell's defaults into a note's properties (keeps everything else in them; an older note's plain ones are moved over). */
-export function writeDefaults(fm: Record<string, unknown>, s: { area: Area; file?: string | undefined; colour?: string | undefined; colour2?: string | undefined; motion?: string | undefined; more?: More | undefined; alpha?: number | undefined; attach?: boolean | undefined; light?: EffectLight | null | undefined; menu?: boolean | undefined; range?: number | undefined; conditions?: string[] | undefined; teleport?: number | undefined; look?: string | undefined; atlas?: StoredSpell['atlas'] | undefined }): void {
+export function writeDefaults(fm: Record<string, unknown>, s: { area: Area; file?: string | undefined; colour?: string | undefined; colour2?: string | undefined; motion?: string | undefined; more?: More | undefined; alpha?: number | undefined; attach?: boolean | undefined; light?: EffectLight | null | undefined; menu?: boolean | undefined; range?: number | undefined; conditions?: string[] | undefined; teleport?: number | undefined; look?: string | undefined; atlas?: StoredSpell['atlas'] | undefined; drawn?: DrawnChoice | undefined; roll?: RollSpec | null | undefined }): void {
   if (isLegacy(fm)) {
     for (const k of [...KEYS, 'blocks', 'color', 'light-color']) delete fm[k];
     if (Array.isArray(fm['tags'])) { fm['tags'] = (fm['tags'] as unknown[]).filter((t) => String(t).replace(/^#/, '').toLowerCase() !== STORAGE_TAG); if (!(fm['tags'] as unknown[]).length) delete fm['tags']; }
@@ -202,6 +210,11 @@ export function writeDefaults(fm: Record<string, unknown>, s: { area: Area; file
   set('conditions', s.conditions ? [...s.conditions] : undefined);
   set('teleport', s.teleport !== undefined ? s.teleport : undefined);
   set('look', s.look !== undefined ? (s.look || 'none') : undefined);
+  set('drawn', drawnToProp(s.drawn));
+  set('summons', s.more?.summons ? summonsTo(s.more.summons) : undefined);
+  set('along', s.more?.along ? s.more.along : undefined);
+  set('along-within', s.more?.along && s.more.alongWithin ? s.more.alongWithin : undefined);
+  set('roll', s.roll === null ? 'none' : s.roll ? rollTo(s.roll) : undefined);
   const ac = s.atlas ?? {};
   set('draw', ac.draw); set('area-light', ac.areaLight); set('walls', ac.throughWalls ? false : undefined); set('players', ac.hidden ? false : undefined); set('tool', ac.tool ? 'atlas' : undefined);
   // the units its sizes are in (read again in another game system's units)
@@ -231,4 +244,67 @@ views:
       - file.name
 ${KEYS.map((k) => `      - ${prop(k)}`).join('\n')}
 `;
+}
+
+/** Creatures a saved spell summons, as a note's property: "creatures: [Bestial Spirit]", or "type: fiend, also: demon, cr: 5, per-level: 1". */
+function summonsTo(sm: Summons): Record<string, unknown> {
+  if (sm.names) return { creatures: [...sm.names], ...(sm.init ? { initiative: sm.init } : {}) };
+  const o: Record<string, unknown> = {};
+  if (sm.type) o['type'] = sm.type;
+  if (sm.tag) o['also'] = sm.tag;
+  if (sm.cr !== undefined) o['cr'] = sm.cr;
+  if (sm.perLevel) o['per-level'] = sm.perLevel;
+  if (sm.level) o['level'] = sm.level;
+  if ((sm.count ?? 1) > 1) o['count'] = sm.count;
+  if (sm.init) o['initiative'] = sm.init;
+  return o;
+}
+function summonsFrom(v: unknown): Summons | undefined {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  const o = v as Record<string, unknown>;
+  const n = (x: unknown): number | undefined => { const k = Number(x); return x !== undefined && x !== null && x !== '' && Number.isFinite(k) && k >= 0 ? k : undefined; };
+  const iv = o['initiative'];
+  const init: Pick<Summons, 'init'> = iv === 'after' ? { init: 'after' } : iv === 'own' ? { init: 'own' } : {};
+  if (Array.isArray(o['creatures'])) return { names: (o['creatures'] as unknown[]).map((x) => String(x).trim()).filter(Boolean), ...init };
+  const sm: Summons = {};
+  if (typeof o['type'] === 'string' && o['type'].trim()) sm.type = o['type'].trim().toLowerCase();
+  if (typeof o['also'] === 'string' && o['also'].trim()) sm.tag = o['also'].trim().toLowerCase();
+  const cr = n(o['cr']); if (cr !== undefined) sm.cr = cr;
+  const pl = n(o['per-level']); if (pl) sm.perLevel = pl;
+  const lv = n(o['level']); if (lv) sm.level = lv;
+  const c = n(o['count']); if (c && c > 1) sm.count = Math.min(12, Math.round(c));
+  Object.assign(sm, init);
+  return Object.keys(sm).length ? sm : undefined;
+}
+
+const n2 = (v: unknown): number => { const k = Number(v); return Number.isFinite(k) ? k : 0; };
+
+const ABILITIES: readonly Ability[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+const ROLL_KINDS = ['attack', 'save', 'damage', 'heal'] as const;
+/** A spell's rolls as set in its window, as a note's property: "kind: save, save: dex, half: true, damage: [8d6 fire]". */
+function rollTo(r: RollSpec): Record<string, unknown> {
+  const o: Record<string, unknown> = { kind: r.kind };
+  if (r.kind === 'attack' && r.bonus !== undefined) o['bonus'] = r.bonus;
+  if (r.kind === 'save') { o['save'] = r.save ?? 'dex'; if (r.dc !== undefined) o['dc'] = r.dc; if (r.half) o['half'] = true; }
+  o['damage'] = r.damage.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ''}`);
+  if (r.healMod) o['add-modifier'] = true;
+  if (r.upcast) o['per-slot-level'] = r.upcast;
+  if (r.level) o['level'] = r.level;
+  return o;
+}
+function rollFrom(v: unknown): { roll?: RollSpec | null } {
+  if (typeof v === 'string' && /^(none|no|false)$/i.test(v.trim())) return { roll: null };
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const o = v as Record<string, unknown>;
+  const kind = ROLL_KINDS.find((k) => k === String(o['kind'] ?? '').trim().toLowerCase());
+  if (!kind) return {};
+  const damage = (Array.isArray(o['damage']) ? o['damage'] as unknown[] : []).map((x) => /^\s*([\d+d-]+)\s*([a-z]*)\s*$/i.exec(String(x))).filter((m): m is RegExpExecArray => !!m).map((m) => ({ dice: m[1], type: (m[2] ?? '').toLowerCase() }));
+  const r: RollSpec = { kind, damage };
+  const n = (x: unknown): number | undefined => { const k = Number(x); return x !== undefined && x !== null && x !== '' && Number.isFinite(k) ? k : undefined; };
+  if (kind === 'attack' && n(o['bonus']) !== undefined) r.bonus = n(o['bonus']);
+  if (kind === 'save') { const sv = ABILITIES.find((a) => a === String(o['save'] ?? '').trim().toLowerCase().slice(0, 3)); r.save = sv ?? 'dex'; if (n(o['dc']) !== undefined) r.dc = n(o['dc']); if (o['half'] === true) r.half = true; }
+  if (o['add-modifier'] === true) r.healMod = true;
+  if (typeof o['per-slot-level'] === 'string' && /^\d+d\d+$/i.test(o['per-slot-level'].trim())) r.upcast = o['per-slot-level'].trim();
+  if (n(o['level']) !== undefined) r.level = n(o['level']);
+  return { roll: r };
 }

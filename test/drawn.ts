@@ -1,0 +1,23 @@
+// A spell's chosen HD look and summons, saved in its note and read back; and the look's kind winning over its name.
+import { writeDefaults, storedFrom } from '../src/storage';
+import { styleOf } from '../src/looks';
+let P = 0, F = 0;
+const ok = (c: boolean, what: string, x?: unknown) => { if (c) P++; else F++; console.log((c ? '  ok   ' : '  FAIL ') + what + (c || x === undefined ? '' : '  ' + JSON.stringify(x).slice(0, 300))); };
+const fm: Record<string, unknown> = {};
+writeDefaults(fm, { area: { shape: 'radius', size: 20, from: 'point', lasting: true }, drawn: { kind: 'cold', form: 2, time: 0, sigil: 'none', see: false, thing: 2, mark: 5, bolt: 3 }, more: { summons: { type: 'fiend', tag: 'demon', cr: 5, perLevel: 1, level: 4, count: 2 } } });
+const back = storedFrom('x.md', JSON.parse(JSON.stringify(fm)), () => null);
+ok(JSON.stringify(back.drawn) === JSON.stringify({ kind: 'cold', form: 2, time: 0, sigil: 'none', see: false, thing: 2, mark: 5, bolt: 3 }), 'the chosen look comes back as saved', back.drawn);
+ok(JSON.stringify(back.more?.summons) === JSON.stringify({ type: 'fiend', tag: 'demon', cr: 5, perLevel: 1, level: 4, count: 2 }), 'summons (any that match) come back', back.more?.summons);
+const fm2: Record<string, unknown> = {};
+writeDefaults(fm2, { area: { shape: 'radius', size: 20, from: 'point', lasting: true }, more: { summons: { names: ['Bestial Spirit'] } } });
+ok(JSON.stringify(storedFrom('y.md', fm2, () => null).more?.summons) === JSON.stringify({ names: ['Bestial Spirit'] }), 'summons (by name) come back');
+ok(!storedFrom('y.md', fm2, () => null).drawn, 'nothing chosen: no look saved (Combat+ picks)');
+ok(styleOf({ name: 'Fireball', colour: '#ff6600', drawn: { kind: 'cold' } }) === 'cold' && styleOf({ name: 'Fireball', colour: '#ff6600' }) === 'fire', 'a Fireball made of frost when chosen, of fire when not');
+const fm3: Record<string, unknown> = {};
+writeDefaults(fm3, { area: { shape: 'radius', size: 20, from: 'point', lasting: false }, roll: { kind: 'save', save: 'con', dc: 14, half: true, damage: [{ dice: '6d6', type: 'thunder' }, { dice: '2d6', type: '' }], upcast: '1d6', level: 3 } });
+const r3 = storedFrom('z.md', JSON.parse(JSON.stringify(fm3)), () => null).roll;
+ok(JSON.stringify(r3) === JSON.stringify({ kind: 'save', damage: [{ dice: '6d6', type: 'thunder' }, { dice: '2d6', type: '' }], save: 'con', dc: 14, half: true, upcast: '1d6', level: 3 }), 'rolls set by hand come back', r3);
+const fm4: Record<string, unknown> = {};
+writeDefaults(fm4, { area: { shape: 'radius', size: 20, from: 'point', lasting: false }, roll: null });
+ok(storedFrom('w.md', fm4, () => null).roll === null, '“Nothing” comes back as nothing (not read from its text again)');
+console.log(`\n${P} passed, ${F} failed`);

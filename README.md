@@ -194,7 +194,7 @@ Combat+ reads plain text the way the books and the SRD write it; no special fiel
 - **Atlas:** it reads the open map, and adds areas, lights, walls, map features, conditions and summoned tokens for spells, removing them when the spell ends. Moves use Atlas's own, so Ctrl+Z works. It relies on Atlas's internals, so an Atlas update can break something until Combat+ is updated.
 
 ## Licence
-Code: MIT (see `LICENSE`). JB2A's and BLFX's animations aren't part of it: they're downloaded from their makers and stay under their own licences. The built-in SRD (`src/srd-data.ts`, made by `tools/srd/build.py`) is CC-BY-4.0, not MIT: see *Built-in SRD* for its attribution.
+Code: MIT (see `LICENSE`). The school of magic icons (Wizards of the Coast, Fan Content Policy) and the Arcane Hand's shape (adapted from JB2A, CC BY-NC-SA 4.0) aren't covered by it: see `NOTICE.md`. JB2A's and BLFX's animations aren't part of it either: they're downloaded from their makers and stay under their own licences. The built-in SRD (`src/srd-data.ts`, made by `tools/srd/build.py`) is CC-BY-4.0, not MIT: see *Built-in SRD* for its attribution.
 
 ## Building
 `npm install`, then `npm run build` (makes `main.js`). `npm run check` type-checks and `npm run lint` runs Obsidian's code rules. Pushing a tag such as `1.0.1` makes a GitHub release (see `.github/workflows/release.yml`); set the same version in `manifest.json` and `versions.json` first.

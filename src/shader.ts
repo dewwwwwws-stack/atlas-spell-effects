@@ -16,6 +16,9 @@ import type { Strike } from './geometry';
 import { seedOf, STYLES } from './looks';
 
 export interface ShaderOpts {
+  /** Atlas's own graphics context (WebGL2): drawn there, straight into the textures its sprites show. Without it, on
+   * Combat+'s own canvas and copied out each frame (much slower beside Atlas's lighting). */
+  gl?: WebGL2RenderingContext;
   /** Going off in a moment (bursting or sweeping out, then gone): not lasting. */
   instant: boolean;
   /** A lasting area that hides nothing (an aura, a ward): the floor shows through, its edge the brightest. */
@@ -3595,7 +3598,11 @@ export function hasShader(style: Style): boolean { return !!PROGRAMS[style] && !
 type ProgKey = Style | 'bolt' | 'mark';
 /** A program still being made by the graphics driver (in the background, where it can: asked after, never waited on). */
 interface Making { p: WebGLProgram; v: WebGLShader; f: WebGLShader }
-interface Gpu { gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; progs: Map<ProgKey, Prog | null>; making: Map<ProgKey, Making>; par: boolean; buf: WebGLBuffer; fb: WebGLFramebuffer | null; pics: WebGLTexture[]; fw: number; fh: number }
+/**
+ * Where the looks are drawn: Combat+'s own little canvas (copied out each frame), or Atlas's own graphics context
+ * (`host`), drawn straight into the textures Atlas's sprites show, with nothing copied between them.
+ */
+interface Gpu { gl: WebGL2RenderingContext; canvas: HTMLCanvasElement | null; host: boolean; progs: Map<ProgKey, Prog | null>; making: Map<ProgKey, Making>; par: boolean; buf: WebGLBuffer; vao: WebGLVertexArrayObject | null; fb: WebGLFramebuffer | null; pics: WebGLTexture[]; fw: number; fh: number; pictures: Map<string, WebGLTexture | null>; lost: boolean }
 interface Prog { p: WebGLProgram; loc: number; u: Record<string, WebGLUniformLocation | null> }
 let shared: Gpu | null | undefined;
 const UNIFORMS = ['uField', 'uT', 'uP', 'uSeed', 'uRes', 'uUnit', 'uOrigin', 'uFar', 'uKind', 'uSee', 'uOn', 'uCore', 'uEdge', 'uHot', 'uDeep', 'uTempo', 'uAlong', 'uClosed', 'uSchool', 'uMode', 'uSigils', 'uSigilsOn', 'uBolt', 'uFam', 'uMark', 'uThing', 'uHandTex', 'uHandOn'];
@@ -3613,10 +3620,97 @@ function gpu(): Gpu | null {
     canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); shared = undefined; });
     // (the driver's own threads make programs where it can: Windows took seconds over each, the map stopped meanwhile)
     const par = !!gl.getExtension('KHR_parallel_shader_compile');
-    shared = { gl, canvas, progs: new Map(), making: new Map(), par, buf, fb: null, pics: [], fw: 0, fh: 0 };
+    shared = { gl, canvas, host: false, progs: new Map(), making: new Map(), par, buf, vao: vaoFor(gl, buf), fb: null, pics: [], fw: 0, fh: 0, pictures: new Map(), lost: false };
   } catch { shared = null; }
   return shared;
 }
+
+/** Its one triangle's corners, read as attribute 0 (every program has `p` there). */
+function vaoFor(gl: WebGL2RenderingContext, buf: WebGLBuffer): WebGLVertexArrayObject | null {
+  const vao = gl.createVertexArray(); if (!vao) return null;
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return vao;
+}
+
+/**
+ * Atlas's own graphics context, kept for its looks: drawn into Atlas's textures directly. Every change Combat+ makes
+ * to the context's settings is put back as it was (see keep), so Atlas's renderer finds them as it left them.
+ */
+const hosts = new WeakMap<WebGL2RenderingContext, Gpu>();
+export function hostGpu(gl: WebGL2RenderingContext): Gpu | null {
+  const had = hosts.get(gl); if (had) return had.lost ? null : had;
+  if (typeof gl.texStorage2D !== 'function' || gl.isContextLost()) return null;
+  let made: Gpu | null = null;
+  keep(gl, () => {
+    const buf = gl.createBuffer(); if (!buf) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const par = !!gl.getExtension('KHR_parallel_shader_compile');
+    made = { gl, canvas: null, host: true, progs: new Map(), making: new Map(), par, buf, vao: vaoFor(gl, buf), fb: null, pics: [], fw: 0, fh: 0, pictures: new Map(), lost: false };
+  });
+  if (!made) return null;
+  const g: Gpu = made;
+  const cv = gl.canvas;
+  try { (cv as HTMLCanvasElement).addEventListener?.('webglcontextlost', () => { g.lost = true; }); } catch { /* none */ }
+  hosts.set(gl, g);
+  return g;
+}
+
+/**
+ * Runs `fn` on a context Combat+ shares with Atlas, and puts back everything it may change: the program, the
+ * framebuffers, the triangle being drawn, the textures bound and samplers on the units it uses, the viewport, what's
+ * switched on (blending, scissor, depth, stencil, culling), the clear colour, what's written, and how pictures are
+ * read in. (Pixi keeps its own record of these and doesn't look again: any left changed would draw Atlas wrong.)
+ */
+/** The context whose state is already kept (all of a frame's looks drawn inside one `keep`). */
+let keeping: WebGL2RenderingContext | null = null;
+/**
+ * Draws all of `fn`'s looks in Atlas's context with its state saved once and put back once (each look on its own
+ * read about forty settings back from the graphics driver, and wrote them again, thirty times a second).
+ */
+export function keepAll(gl: WebGL2RenderingContext, fn: () => void): void {
+  if (keeping === gl) { fn(); return; }
+  keep(gl, () => { keeping = gl; try { fn(); } finally { keeping = null; } });
+}
+function keep(gl: WebGL2RenderingContext, fn: () => void): void {
+  // (inside keepAll: only the plain start each look expects; the saving and putting back is done once round them all)
+  if (keeping === gl) {
+    for (let i = 0; i < 3; i++) gl.bindSampler(i, null);
+    for (const c of [gl.BLEND, gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.CULL_FACE]) gl.disable(c);
+    gl.colorMask(true, true, true, true);
+    fn();
+    return;
+  }
+  const P = (k: number): unknown => gl.getParameter(k);
+  const prog = P(gl.CURRENT_PROGRAM) as WebGLProgram | null;
+  const draw = P(gl.DRAW_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null, read = P(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+  const vao = P(gl.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject | null, abuf = P(gl.ARRAY_BUFFER_BINDING) as WebGLBuffer | null;
+  const unit = P(gl.ACTIVE_TEXTURE) as number;
+  const units = [0, 1, 2].map((i) => { gl.activeTexture(gl.TEXTURE0 + i); return { t: P(gl.TEXTURE_BINDING_2D) as WebGLTexture | null, s: P(gl.SAMPLER_BINDING) as WebGLSampler | null }; });
+  const vp = P(gl.VIEWPORT) as Int32Array;
+  const caps = [gl.BLEND, gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.CULL_FACE].map((c) => [c, gl.isEnabled(c)] as const);
+  const clear = P(gl.COLOR_CLEAR_VALUE) as Float32Array, mask = P(gl.COLOR_WRITEMASK) as boolean[];
+  const align = P(gl.UNPACK_ALIGNMENT) as number, flip = P(gl.UNPACK_FLIP_Y_WEBGL) as boolean, pre = P(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL) as boolean;
+  try {
+    for (let i = 0; i < 3; i++) gl.bindSampler(i, null);
+    for (const [c] of caps) gl.disable(c);
+    gl.colorMask(true, true, true, true);
+    fn();
+  } finally {
+    gl.useProgram(prog);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, draw); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, read);
+    gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, abuf);
+    units.forEach((u, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, u.t); gl.bindSampler(i, u.s); });
+    gl.activeTexture(unit);
+    gl.viewport(vp[0], vp[1], vp[2], vp[3]);
+    for (const [c, on] of caps) { if (on) gl.enable(c); else gl.disable(c); }
+    gl.clearColor(clear[0], clear[1], clear[2], clear[3]); gl.colorMask(mask[0], mask[1], mask[2], mask[3]);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, align); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre);
+  }
+}
+/** Runs `fn` on its context: as it is (Combat+'s own), or kept as Atlas left it (Atlas's). */
+const on = (g: Gpu, fn: () => void): void => { if (g.host) keep(g.gl, fn); else fn(); };
 
 /** An offscreen target at least w×h with two pictures (its colour, the light it adds), drawn in one go. */
 function target(g: Gpu, w: number, h: number): WebGLFramebuffer | null {
@@ -3642,12 +3736,12 @@ function target(g: Gpu, w: number, h: number): WebGLFramebuffer | null {
 }
 
 /** Pictures the looks draw from (the schools' icons, the great hand's shape), on the graphics card once loaded. */
-const pictures = new Map<string, WebGLTexture | null>();
 function picture(g: Gpu, src: string): WebGLTexture | null {
+  const pictures = g.pictures;
   if (pictures.has(src) || typeof Image === 'undefined') return pictures.get(src) ?? null;
   pictures.set(src, null);
   const img = new Image();
-  img.onload = () => {
+  img.onload = () => on(g, () => {
     const gl = g.gl, t = gl.createTexture(); if (!t) return;
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -3655,7 +3749,7 @@ function picture(g: Gpu, src: string): WebGLTexture | null {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     pictures.set(src, t);
-  };
+  });
   img.src = src;
   return null;
 }
@@ -3674,7 +3768,7 @@ function startMaking(g: Gpu, key: ProgKey, salt = ''): Making | null {
   // (the speed test marks them, so it sees them made from scratch as the first time ever)
   const test = (globalThis as { __sfxShaderSalt?: string }).__sfxShaderSalt ?? '';
   gl.shaderSource(f, COMMON + src + salt + test); gl.compileShader(f);
-  gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
+  gl.attachShader(p, v); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
   return { p, v, f };
 }
 
@@ -3720,8 +3814,10 @@ export const SHADER_KEYS: ProgKey[] = [...(Object.keys(PROGRAMS) as Style[]), 'b
  * Starts making every HD program in the background, so a spell's look is ready when it's cast (with HD chosen). Only
  * where the driver can make them in the background: elsewhere each is made when first needed.
  */
-export function warmShaders(): void {
-  const g = gpu(); if (!g || !g.par) return;
+export function warmShaders(gl?: WebGL2RenderingContext): void {
+  const g = gl ? hostGpu(gl) : gpu(); if (!g || !g.par) return;
+  if (warmed.has(g)) return;
+  warmed.add(g);
   for (const k of SHADER_KEYS) if (!g.progs.has(k) && !g.making.has(k)) { const m = startMaking(g, k); if (m) g.making.set(k, m); else g.progs.set(k, null); }
   // then each drawn once, tiny, one at a time between frames as each is made (Windows finishes making it only when
   // it's first drawn: done now, not when a spell is cast)
@@ -3739,14 +3835,20 @@ export function warmShaders(): void {
   window.setTimeout(step, 120);
 }
 
-/** A program drawn once into a tiny target of the looks' kind, and waited on: what Windows needs to finish making it. */
+const warmed = new WeakSet<Gpu>();
+/**
+ * A program drawn once into a tiny target of the looks' kind: what Windows needs to finish making it. (Not waited on:
+ * on Atlas's context a wait would hold up its frame.)
+ */
 function drawOnce(g: Gpu, pr: Prog): void {
-  const gl = g.gl, fb = target(g, 4, 4); if (!fb) return;
-  gl.useProgram(pr.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, 4, 4);
-  gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); gl.enableVertexAttribArray(pr.loc); gl.vertexAttribPointer(pr.loc, 2, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  on(g, () => {
+    const gl = g.gl, fb = target(g, 4, 4); if (!fb) return;
+    gl.useProgram(pr.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, 4, 4);
+    gl.bindVertexArray(g.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  });
 }
 
 /** Whether a kind's HD look is ready to draw (its program made). */
@@ -3765,8 +3867,9 @@ export function timeShaders(keys: ProgKey[] = SHADER_KEYS): Record<string, numbe
     const fb = target(g, 4, 4);
     if (fb && gl.getProgramParameter(m.p, gl.LINK_STATUS)) {
       gl.useProgram(m.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, 4, 4);
-      gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); const loc = gl.getAttribLocation(m.p, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.bindVertexArray(g.vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindVertexArray(null);
       gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -3873,10 +3976,6 @@ const MOST = 320;
 /** Most pixels across its field (read between its pixels). */
 const FIELD = 160;
 
-/** A spell's look drawn live (see the top): `canvas` is its picture, redrawn by draw(). */
-/** Kinds whose motion is smooth flow, choppy at 30 frames a second. */
-const FLOWING = new Set<Style>(['water', 'fire', 'wind']);
-
 /** Lasting looks being drawn now, and when each was last drawn (ms): how busy the map is. */
 const drawing = new Map<object, number>();
 /** How many lasting looks are being drawn (those drawn in the last second). */
@@ -3888,12 +3987,13 @@ function busy(now: number): number {
 /** Up to this many lasting looks at full speed; more, and each is drawn that much less often (so many at once, the map stays smooth). */
 const FULL = 8;
 
+/** A spell's look drawn live (see the top): `canvas` is its picture, redrawn by draw() (or Atlas's texture, drawn into). */
 export class ShaderLook {
   readonly canvas: HTMLCanvasElement;
   /** It times its own burst and fade: the painter leaves its opacity and size alone. */
   readonly ownTiming = true;
   private readonly g: CanvasRenderingContext2D | null;
-  private readonly tex: WebGLTexture | null = null;
+  private tex: WebGLTexture | null = null;
   private readonly origin: { x: number; y: number };
   private readonly far: number;
   private readonly along: number;
@@ -3906,13 +4006,19 @@ export class ShaderLook {
   private readonly seed: number;
   private last = -1;
   private gone = false;
+  /** Where it's drawn: Combat+'s own canvas, or Atlas's context (then into `into`, Atlas's own textures). */
+  private readonly gp: Gpu | null;
+  /** Drawn into Atlas's textures (its colour, the light it adds): a framebuffer onto each. */
+  private into: (WebGLFramebuffer | null)[] | null = null;
 
   constructor(private readonly geo: Geo, private readonly style: Style, private readonly pal: Palette, private readonly o: ShaderOpts) {
     const W = geo.w + geo.pad * 2, H = geo.h + geo.pad * 2;
     const k = Math.min(1, MOST / Math.max(W, H, 1));
     this.canvas = createEl('canvas');
     this.canvas.width = Math.max(4, Math.round(W * k)); this.canvas.height = Math.max(4, Math.round(H * k));
-    this.g = this.canvas.getContext('2d');
+    this.gp = o.gl ? hostGpu(o.gl) : gpu();
+    // (drawn in Atlas's context: its picture is Atlas's texture, not this canvas, which only gives its size)
+    this.g = this.gp?.host ? null : this.canvas.getContext('2d');
     this.unit = Math.max(2, o.cellPx * k);
     this.seed = (seedOf(o.seed) % 1000) / 1000;
     // its field, smaller, read between its pixels
@@ -3926,18 +4032,42 @@ export class ShaderLook {
     this.closed = geo.kind === 'wall' && !!geo.closed;
     if (GLOWS.has(style)) {
       this.glow = createEl('canvas'); this.glow.width = this.canvas.width; this.glow.height = this.canvas.height;
-      this.gg = this.glow.getContext('2d');
+      this.gg = this.gp?.host ? null : this.glow.getContext('2d');
     }
-    const gp = gpu();
-    if (gp) {
+    const gp = this.gp;
+    if (gp) on(gp, () => {
       const gl = gp.gl;
       this.tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, this.tex);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, f.data);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    }
+    });
+  }
+
+  /** Whether it's drawn in Atlas's own context: then its textures are given it (into), not copied from its canvases. */
+  get direct(): boolean { return !!this.gp?.host; }
+
+  /**
+   * Atlas's textures to draw into (drawn in Atlas's context): its colour's and, for a kind that glows, the light's.
+   * Each the size of its canvas.
+   */
+  into_(colour: WebGLTexture, light: WebGLTexture | null): void {
+    const gp = this.gp; if (!gp?.host) return;
+    on(gp, () => {
+      const gl = gp.gl;
+      for (const fb of this.into ?? []) if (fb) gl.deleteFramebuffer(fb);
+      this.into = [colour, light].map((t) => {
+        if (!t) return null;
+        const fb = gl.createFramebuffer(); if (!fb) return null;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        if (!ok) { gl.deleteFramebuffer(fb); return null; }
+        return fb;
+      });
+    });
   }
 
   /**
@@ -3946,30 +4076,37 @@ export class ShaderLook {
    * an instant one, once over, no more).
    */
   draw(t: number, _reveal = 1): boolean {
-    if (this.gone || !this.g) return false;
-    let rate = this.o.instant || FLOWING.has(this.style) ? 60 : 30;
-    // (a lasting one, with a lot of them on the map: drawn less often, down to 12 times a second; one just cast and
-    // instant ones always at full speed)
-    if (!this.o.instant) {
+    const gp = this.gp;
+    if (this.gone || !gp || gp.lost || (!gp.host && !this.g) || (gp.host && !this.into?.[0])) return false;
+    // instant ones at 60 a second for their moment; lasting ones (flowing kinds too) at 30, all on one clock, so
+    // together they ask Atlas to draw again 30 times a second at most (each kept its own before, from when it was
+    // cast: two out of step made 60, more made more); with a lot of them on the map, less often, down to 12
+    let frame: number;
+    if (this.o.instant) frame = Math.floor(t * 60);
+    else {
       const now = performance.now(); drawing.set(this, now);
       const n = busy(now);
-      if (n > FULL) rate = Math.max(12, rate * FULL / n);
+      const rate = n > FULL ? Math.max(12, 30 * FULL / n) : 30;
+      frame = Math.floor(now / 1000 * rate);
     }
-    const frame = Math.floor(t * rate);
     if (frame === this.last) return false;
+    const pr = program(gp, this.o.bolt && this.geo.kind === 'line' ? 'bolt' : (this.o.mark && this.o.onCreature) || this.o.thing ? 'mark' : this.style);
+    if (!pr || !this.tex) return false;
     this.last = frame;
-    const gp = gpu(), pr = gp ? program(gp, this.o.bolt && this.geo.kind === 'line' ? 'bolt' : (this.o.mark && this.o.onCreature) || this.o.thing ? 'mark' : this.style) : null;
-    if (!gp || !pr || !this.tex) return false;
     const p = this.o.instant ? Math.min(1, t / Math.max(0.1, this.o.seconds)) : -1;
+    let drew = false;
+    on(gp, () => { drew = this.render(gp, pr, t, p); });
+    if (this.o.instant && p >= 1) this.gone = true;
+    return drew;
+  }
+
+  /** Its picture drawn once into the target, then into its own pictures: Atlas's textures, or its canvases. */
+  private render(gp: Gpu, pr: Prog, t: number, p: number): boolean {
     const gl = gp.gl, w = this.canvas.width, h = this.canvas.height;
-    if (gp.canvas.width < w || gp.canvas.height < h) { gp.canvas.width = Math.max(gp.canvas.width, w); gp.canvas.height = Math.max(gp.canvas.height, h); }
-    gl.viewport(0, 0, w, h);
-    gl.disable(gl.BLEND);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.useProgram(pr.p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gp.buf); gl.enableVertexAttribArray(pr.loc); gl.vertexAttribPointer(pr.loc, 2, gl.FLOAT, false, 0, 0);
     // (its two pictures made first: making them binds other textures)
     const fb = target(gp, w, h); if (!fb) return false;
+    gl.useProgram(pr.p);
+    gl.bindVertexArray(gp.vao);
     const sg = sigils(gp);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sg);
     const hd = this.o.thing === 6 || (this.o.onCreature && this.o.mark === 18) ? picture(gp, HAND_PNG) : null;
@@ -3986,22 +4123,37 @@ export class ShaderLook {
     gl.uniform1f(u.uBolt, this.geo.kind === 'line' ? this.o.bolt ?? 0 : 0); gl.uniform1f(u.uFam, STYLES.indexOf(this.style)); gl.uniform1f(u.uMark, this.o.onCreature ? this.o.mark ?? 0 : 0); gl.uniform1f(u.uThing, this.o.thing ?? 0);
     gl.uniform1i(u.uSigils, 1); gl.uniform1f(u.uSigilsOn, sg ? 1 : 0);
     gl.uniform1i(u.uHandTex, 2); gl.uniform1f(u.uHandOn, hd ? 1 : 0);
-    // drawn once, into its two pictures (its colour, the light it adds); each then copied onto the shared canvas's
-    // bottom-left corner and from there onto its own picture
+    // drawn once, into its two pictures (its colour, the light it adds)
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.viewport(0, 0, w, h);
     gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+    if (gp.host) {
+      // Atlas's context: each copied onto Atlas's own texture, on the graphics card (turned the right way up: a
+      // texture's first row is its picture's top), nothing read back
+      for (const i of [0, 1]) {
+        const dst = this.into?.[i]; if (!dst) continue;
+        gl.readBuffer(gl.COLOR_ATTACHMENT0 + i);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, dst);
+        gl.blitFramebuffer(0, 0, w, h, 0, h, w, 0, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return true;
+    }
+    // its own canvas: each onto the shared canvas's bottom-left corner and from there onto its own picture
+    const cv = gp.canvas!;
+    if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
     for (const [i, g] of [[0, this.g], [1, this.gg]] as const) {
       if (!g) continue;
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); gl.readBuffer(gl.COLOR_ATTACHMENT0 + i);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       g.clearRect(0, 0, w, h);
-      g.drawImage(gp.canvas, 0, gp.canvas.height - h, w, h, 0, 0, w, h);
+      g.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    if (this.o.instant && p >= 1) this.gone = true;
     return true;
   }
 
@@ -4009,6 +4161,10 @@ export class ShaderLook {
   dispose(): void {
     drawing.delete(this);
     this.gone = true;
-    const gp = gpu(); if (gp && this.tex) gp.gl.deleteTexture(this.tex);
+    const gp = this.gp; if (!gp || gp.lost) return;
+    const gl = gp.gl;
+    if (this.tex) gl.deleteTexture(this.tex);
+    for (const fb of this.into ?? []) if (fb) gl.deleteFramebuffer(fb);
+    this.tex = null; this.into = null;
   }
 }

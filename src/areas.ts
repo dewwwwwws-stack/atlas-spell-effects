@@ -138,7 +138,7 @@ export function rangeOf(spell: SpellEntry): number | null {
  */
 export function teleportOf(spell: SpellEntry): number | null {
   const d = String(spell.descFull ?? '');
-  const m = /\byou\s+teleport(?!\s+(?:each|any|a|an|one|the|that|those|them|it|up to (?:\w+ )?(?:willing|creatures?|targets?))\b)|\bteleport\s+yourself\b/i.exec(d)
+  const m = /\byou\s+(?:then\s+|can\s+(?:then\s+)?|also\s+)?(?:vanish\b[^.]{0,40}?\band\s+)?teleport(?!\s+(?:each|any|a|an|one|the|that|those|them|it|up to (?:\w+ )?(?:willing|creatures?|targets?))\b)|\bteleport\s+yourself\b/i.exec(d)
     // (a creature's: "The spirit magically teleports up to 30 feet", "it teleports, along with any equipment…, up to 60 feet")
     // (only one with no area of its own: Fey Step's Darkness cube after its teleport is the ability's)
     ?? (spell.ability && !areaOf(spell) ? /\b(?:it|he|she|they|the (?!target\b)[\w'’-]+(?: [\w'’-]+){0,2})\s+(?:can\s+|magically\s+)*teleports?(?!\s+(?:each|any|a|an|one|the|that|those|them|up to (?:\w+ )?(?:willing|creatures?|targets?))\b)/i.exec(d) : null);
@@ -146,6 +146,14 @@ export function teleportOf(spell: SpellEntry): number | null {
   const after = d.slice(m.index, m.index + 160);
   const up = new RegExp(String.raw`up to (\d+(?:\.\d+)?)\s*-?\s*` + UNIT, 'i').exec(after);
   if (up) return toGame(num(up[1]), up[2] ?? '');
+  // (after its cast, to beside where it struck: "within 5 feet of one of the targets", "within 5 feet of the end of
+  // the Line", "within the spell's area": as far as the spell reaches, and that bit more)
+  const rel = new RegExp(String.raw`within (?:(\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(?:one of the targets|a target|the target|the (?:far )?end|the (?:line|area|cone|point))|the spell'?s area)`, 'i').exec(after);
+  if (rel) {
+    const a = areaOf(spell);
+    const reach = (rangeOf(spell) ?? 0) + (a && !a.target ? (a.from === 'caster' ? a.size : a.size) : 0);
+    return reach + (rel[1] ? toGame(num(rel[1]), rel[2] ?? '') : 0);
+  }
   return rangeOf(spell);
 }
 
@@ -306,8 +314,14 @@ function areaInText(spell: SpellEntry): Area | null {
   if (found.length && found[0].area.size > 0) return found[0].area;
   let m: RegExpExecArray | null;
   // an ability with no shape named: "each creature within 120 feet of the dragon"
-  if (spell.ability && (m = new RegExp(String.raw`\b(?:each|every|all|any)\b[^.]*?\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(?:the|it|its|him|her|them|that)\b`, 'i').exec(text)))
-    return { shape: 'emanation', size: toGame(num(m[1]), m[2]), from: 'caster', lasting: last };
+  // (or of it by name, "each creature within 20 feet of Zarvath" (a made-up name): a capital, not "of an unoccupied space")
+  if (spell.ability) {
+    const named = new RegExp(String.raw`\b(?:each|every|all|any)\s+(?:other\s+)?(?:[\w'’-]+\s+)?(?:creatures?|enemies|foes|targets?|humanoids?)\b[^.]{0,40}?\bwithin\b`, 'i').test(text);
+    for (const x of text.matchAll(new RegExp(String.raw`\b(?:each|every|all|any)\b[^.]*?\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(the|it|its|him|her|them|that|[\w'’-]+)\b`, 'gi'))) {
+      const of = x[3] ?? '';
+      if (/^(?:the|it|its|him|her|them|that)$/i.test(of) || (/^[A-Z]/.test(of) && named)) return { shape: 'emanation', size: toGame(num(x[1]), x[2]), from: 'caster', lasting: last };
+    }
+  }
   // or no "of" at all (other games): "All within 30' must save", "everyone within 3 yards"
   if (spell.ability && (m = new RegExp(String.raw`\b(?:each|every|all|any|anyone|anybody|everyone|everything)\b(?:\s+(?:other\s+)?(?:creatures?|enemies|foes|targets?|living|beings?|others?))?(?:\s+(?:meeting|hearing|seeing|who|that|which)\b[^.,;]{0,24}?)?\s+within (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`(?!\s*of\b)`, 'i').exec(text)))
     return { shape: 'emanation', size: toGame(num(m[1]), m[2]), from: 'caster', lasting: last };
@@ -495,6 +509,9 @@ export function abilityEntry(name: string, text: string): SpellEntry | null {
       else if (within) e.range = `${within[1]} ${within[2]}`;
       return e;
     }
+    // (dice in words Combat+ doesn't know: rolled as they are, at the creature clicked)
+    const loose = !!r && r.kind === 'damage' && r.damage.length > 0 && !r.damage[0].type && !/\bdamage\b/i.test(t) && !/^(?:hit points|hp|armou?r class|ac|speed|hit dice)$/i.test(nm) && !/\b(?:plus|player|character|level|of|to|is|for)\b/i.test(t);
+    if (loose) { e.plain = 'damage'; e.key = `ability:${nm.toLowerCase()}:damage`; return e; }
     if (!attack && !save && !dealt) return null;
     e.plain = attack ? 'attack' : save ? 'save' : 'damage'; e.key = `ability:${nm.toLowerCase()}:${e.plain}`;
     // how far it can go: the farthest of its reach and its ranges ("reach 5 ft. or range 150 ft.": 150;

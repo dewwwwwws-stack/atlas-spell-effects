@@ -25,10 +25,14 @@ export function conditionsInText(text: string, names: readonly string[]): string
   const out: string[] = [];
   for (const name of names) {
     if (!name.trim()) continue;
-    const re = new RegExp(`\\b(?:has|have|having|gains?|becomes?|is|are|be|falls?|knocked|remains?)\\s+(?:the\\s+)?${esc(name.trim())}\\b`, 'gi');
+    // ("is Blinded", "falls prone, becoming incapacitated", "has the Blinded and Incapacitated conditions")
+    const all = names.filter((n) => n.trim()).map((n) => esc(n.trim())).join('|');
+    const re = new RegExp(`\\b(?:has|have|having|gains?|becomes?|becoming|is|are|be|falls?|knocked|remains?)\\s+(?:the\\s+)?(?:(?:${all})(?:\\s*,\\s*(?:the\\s+)?(?:${all}))*\\s*,?\\s+and\\s+(?:the\\s+)?)?${esc(name.trim())}\\b`, 'gi');
     for (let m: RegExpExecArray | null; (m = re.exec(text)); ) {
       const before = text.slice(Math.max(0, m.index - 30), m.index).toLowerCase();
       if (/no longer|immun|can['’]?t|cannot|\bnot\b|\bend|cure|suppress|against|instead of/.test(before)) continue;
+      // ("have the Blinded, Deafened, and Poisoned conditions removed from them")
+      if (/^[^.]{0,60}?\b(?:removed|cured|suppressed)\b/i.test(text.slice(m.index + m[0].length))) continue;
       out.push(name.trim());
       break;
     }

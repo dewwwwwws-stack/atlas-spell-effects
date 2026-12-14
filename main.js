@@ -121,7 +121,93 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.0", notes: "# Combat+ 1.15.0\n\n- **New: Combat+'s HD animations.** Combat+'s own animations are now drawn live on your graphics card, in place of the old Smooth and Pixel looks. If you had either, you have HD now. Every kind of spell has its own look (fire, frost, lightning, thunder, acid, poison, necrotic, radiant, force, psychic, healing, nature, webs, swarms, fog, darkness, portals, wards, time and more) as bursts, cones, lines, walls (straight, bent or round) and lasting areas.\n- **Bolts and rays** fly from the caster: Fire Bolt's orb, Eldritch Blast's and Disintegrate's beams, Magic Missile's and Scorching Ray's darts, lightning that forks. Plain weapon attacks show their swing, arrow, crossbow bolt or sling bullet.\n- **Spells on a creature show what they do to it:** a blade circling it for Magic Weapon, a reticle for Hunter's Mark, chains for Hold Person, bark for Barkskin, wind for Fly, an eye for True Seeing, a swirl for Polymorph, and many more.\n- **Touch spells that work on a creature** (Magic Weapon, Shillelagh) now go on the creature you click, showing their mark, instead of a spot you place by hand.\n- **Creature abilities get fitting looks:** a Trample, Constrict or Fling shows dust and debris, a Swallow acid, a Pounce or Charge a rush of wind, a gaze or roar a psychic ripple, a Slowing Breath slowed time.\n- **Condition auras** (Settings \u2192 *Condition auras*): tokens show their conditions round them: hearts when charmed, chains when restrained, ice when frozen, flames when burning, a shimmer when invisible, and the rest of Atlas's conditions.\n- **Things of their own:** Spirit Guardians' spirits, Spiritual Weapon's and Arcane Sword's blades, Arcane Hand, Cloud of Daggers, Dancing Lights, Flaming Sphere.\n- **A caster's flourish** at their feet as they cast, the spell's **school of magic sigil** in ward and arcane circles, and **quick colours** for each kind in the cast window.\n- **Square emanations** (Settings \u2192 *Square emanations*): areas round a creature as squares along the grid, not circles.\n- **Kept smooth:** the animations get ready in the background once Combat+ starts, so casting never stops the map; with lots of lasting spells out at once, each is drawn a little less often. On a computer whose graphics can't draw them, Combat+ uses a simpler drawn look on its own.\n- **Credits:** the Arcane Hand's shape is adapted from JB2A's (CC BY-NC-SA 4.0); the school icons are Wizards of the Coast's, used under its Fan Content Policy. Both are noted in the README and LICENSE.\n" }, { version: "1.14.6", notes: "# Combat+ 1.14.6\n\n- **Less lag while spells are cast and Atlas's dice roll.** Keeping Combat+'s cards below Atlas's dice results (new in 1.14.5) measured those results over and over while things moved on the map, which made the whole page lay itself out again each time, just as Atlas's dice were rolling. They're now measured a few times a second in the background, only while a Combat+ card is showing.\n" }, { version: "1.14.5", notes: `# Combat+ 1.14.5
+var changelog_default = { releases: [{ version: "1.15.1", notes: `# Combat+ 1.15.1
+
+- **Much faster animations.** Combat+'s spell animations are now drawn inside Atlas's own map drawing instead of being copied into it frame by frame, which is what made them lag. Lasting spells also share one steady clock, and Atlas is only asked to redraw when an animation has actually changed. Each frame, Atlas's drawing settings are saved and put back once for all spells together, not once per spell. With several spells on the map, Combat+'s own work per frame dropped by over a hundred times in testing.
+- **Riders work with every kind of spell, together.** A spell's main cast (an area, creatures clicked, a bolt or a wall) comes first, as usual. Then, in this order:
+  1. The caster teleports, if *Teleports the caster* is on. You click where; their ring shows the distance set in the spell, and they can't land further.
+  2. Its thing appears, if *A thing that can be moved* is on and the spell's area starts from its caster, or it's a wall. You click where.
+  3. Its creatures are summoned (see below).
+
+  The cast window's *Also* section says this order whenever a spell has riders. Before, a rider took the cast over and the area never showed. A spell with nothing else to cast (Misty Step) is just its riders.
+- **The cast window only offers what can work.** *Pushes or pulls*, *How many* and *Difficult terrain* now show for walls and for spells that teleport too. They're hidden where there's nothing for them to act on: a spell that only teleports or only summons, or a thing that is all a spell makes. *A thing that can be moved* is offered for cones, lines, cubes and walls too.
+- **Atlas's Measure tool is skipped for spells it can't do:** several areas (Meteor Swarm), riders, or a thing. Combat+ places those itself, so nothing is lost.
+- **Choose Combat+'s own look for a spell.** In the cast window, or the window of a spell already on the map, pick *Drawn*. Under its colours you can now choose:
+  - **Made of:** fire, frost, lightning, necrotic, a ward, webs, plants and the rest. *Automatic* names what Combat+ would pick by itself. Picking another kind also brings that kind's colours, which you can change after.
+  - **Form:** what plants grow as (vines, thorns, flowers, grass).
+  - **Sigil:** a ward's or arcane look's school sigil, or none.
+  - **Conjures:** a thing drawn in it, such as circling spirits or whirling daggers.
+  - **Mark:** what a spell on a creature shows on it, such as chains, hearts or a blessing.
+  - **Flies as:** how a bolt goes, such as an orb, a beam, darts or an arrow.
+  - **Time:** as usual, fast, slow and backwards, or held still.
+  - **Floor:** whether the map shows through a lasting area or it hides what's in it.
+
+  Saved spells keep these choices. Before, Combat+ always picked the look from the spell's name, so a Fireball could only ever be fire.
+- **Set a spell's rolls yourself.** The spell window has a new *Rolls* section. Leave it *From its text*, or choose *Nothing*, *An attack roll*, *A saving throw*, *Damage (no roll)* or *Healing*. Then set:
+  - the attack bonus, or the save, its DC and half on a success (empty bonus or DC: the caster's own);
+  - each part of its damage, dice and type, adding or taking away parts;
+  - the dice added for each slot level above its own.
+
+  Saved spells keep these.
+- **A moving preview of Combat+'s look** in the spell window, under its choices. It follows what it's made of, its forms and its colours as you change them. A spell that goes off at once replays every few seconds.
+- **Dimension Door, and spells like it:**
+  - Damage the caster takes on a mishap ("you \u2026 each take 4d6 Force damage, and the teleportation fails") is no longer rolled at the creatures around them. This also applies to Contact Other Plane, Thought Form, Wish and Life Transference.
+  - While you choose where to go, the hint shows how far it is ("120 of 500 ft").
+  - It can bring creatures along. After the caster lands, click a creature that stood within 5 feet of them, and it lands beside them, on its own side. The cast window's *Brings creatures along* sets how many; it's read from the spell's text ("You can also teleport one willing creature").
+- **Summoning shows what you're picking.** The list shows each token's picture, and beside it the creature you point at: its picture, type, Armour Class, hit points, speed, challenge and ability scores, with a button to open its statblock.
+- **Summoned creatures can join initiative.** Under *Summons creatures*, *Initiative* can be:
+  - *Not added*;
+  - *Right after the caster*, on the caster's count;
+  - *Rolls its own*, with its statblock's initiative bonus or its Dexterity.
+
+  A creature put right after its caster stays there when Atlas re-sorts the tracker. Creatures whose statblock is kept inline in their note (as Fantasy Statblocks writes them) are matched by the type and stats in that block.
+- **A sweep of every spell and creature**, the SRD's and a full library of non-SRD ones (about 1,350 spells and 28,000 creature abilities), checked against 1.15.0:
+  - **Summons read from more spells:**
+    - by a stat block's name: Animate Objects, Spirit of Death, Sticks to Snakes;
+    - from a list of forms: Find Familiar, Find Greater Steed;
+    - corpses that rise: Animate Dead (Skeleton or Zombie), Create Undead (Ghoul, and Ghasts, Wights and Mummies at higher levels);
+    - the 2014 Conjure spells: a creature type and its challenge rating.
+
+    A summoned creature's own save (Summon Greater Demon's) no longer asks for a target first.
+  - **More damage read:**
+    - "Force damage equal to 1d8 plus your spellcasting ability modifier" (Spiritual Weapon, Flame Blade, Arcane Sword);
+    - a choice of types ("5d8 Acid, Cold, Fire, Lightning, or Thunder damage", Glyph of Warding);
+    - a set amount with a save ("20 Radiant damage", Guardian of Faith);
+    - Delayed Blast Fireball's 12d6 base;
+    - "15 (1d12 + 4 plus 1d8) slashing damage".
+  - **Creatures:**
+    - An attack written only as "+7 to hit, reach 10 ft." now gets its attack button.
+    - A burst round a creature named in its own text ("each creature within 20 feet of" a creature named in its text: Wing Attacks, Frightful Presence) is now an area round it, not one creature.
+    - Hit-point lines ("95 (7d12 + 49) plus \u2026 per player character") no longer get a dice button.
+  - **Teleports after a spell's cast** are read too: "You then teleport to an unoccupied space within 5 feet of one of the targets" (Steel Wind Strike), "\u2026of the end of the Line", "\u2026within the spell's area".
+  - A spell can bring a willing creature from further than 5 feet when its text says so ("One willing creature within 60 feet \u2026 also teleports"); Thunder Step brings one along too.
+  - **Conditions:**
+    - Ones listed together are all read ("falls prone, becoming incapacitated": Hideous Laughter; Divine Word's Stunned).
+    - Ones a spell takes away are not given ("have the Blinded, Deafened, and Poisoned conditions removed", Mass Heal).
+  - **A creature's save or damage at one creature** (a glare, a spit, a smite) now flashes in Combat+'s look on the creature when *Animations for attacks* is on. Before, only attacks were animated.
+  - **Looks by name:** fireworks are fire, sand is earth, snakes and vines are plants.
+- **Saved spells keep their summons.** Before, saving a spell dropped the creatures it summons.
+- **Summon creatures from Atlas's token library.** In the cast window, under *Also* \u2192 *Summons creatures*, pick either:
+  - *These creatures*: tokens by name.
+  - *Any that match*: a creature type (fiend), a word its type or tags hold (demon), the highest challenge rating, and how much higher it goes for each slot level above the spell's own.
+
+  When cast, after any other part of the spell, you pick from the matching tokens (with a slot level choice when it upcasts), then click where it appears, within the spell's range. It comes in as Atlas puts one down: its picture, size, statblock and hit points. Spells that name a stat block (Summon Beast's Bestial Spirit) or a challenge rating (Summon Greater Demon: a demon of CR 5 or lower, +1 per slot level) are set up from their text.
+- **Where spheres and cubes land.** Settings \u2192 *Where spheres and cubes land*:
+  - *By size* (the new default): an area an odd number of squares across, such as a 5-foot cube like Cloud of Daggers, fills squares. One an even number across, such as a 20-foot-radius sphere, sits on a grid corner as before.
+  - *Grid corners* or *Square middles*: always that, if your table rules it so.
+- **Statblocks in any language.** Settings \u2192 *Your statblocks' words*: one pair a line, your words = the English ones (for example "Attacco con arma da mischia = Melee Weapon Attack", "Colpito = Hit"). Your statblocks then get the same attack, save and damage buttons as English ones. Dice in words Combat+ can't read at all still get a button that rolls them, but not dice that say how long something lasts ("1d4 rounds").
+- **Toll of the Dead (and spells like it):** the card now shows both dice, the 1d8 and the 1d12 for a creature missing hit points, so each creature's damage matches what's shown.
+- **Show players only your players' aims.** Settings \u2192 *Show players where you aim* \u2192 *Whose spells players see aimed*: *Players' characters only* keeps a monster's aim and range hidden. Hold **Ctrl** (Cmd on a Mac) while aiming to flip it for that one spell, either way.
+- **Show players the spell's range.** Settings \u2192 *Show players the spell's range*: its dashed ring round the caster shows on the player window too, while you aim. With *Atlas Online view* on, it's shown to online players as a plain Atlas area while you aim, and taken away when you cast.
+- **The range ring matches the map's diagonals.** On a map counting diagonals 5-10-5 the ring is drawn as an octagon, as far as the spell really reaches. The area now goes right up to it on a diagonal too; before, the circle went further than the spell could.
+- **Conditions from spells:**
+  - The conditions you pick for a spell now go on whether *Mark creatures in spells* is on or off (that setting only adds the "In a spell" marker).
+  - A spell cast **on a creature** now gives it its conditions (before, it gave them to nobody).
+  - An **instant** spell can give conditions too. They go on as it's cast (when it's rolled, only on those that fail their save or are hit) and stay after the spell is over, until you take them off.
+- **A button you add by hand always does what you set**, whatever its text reads as: "2d6+1 Physical Damage" no longer skips the shape and look you gave it.
+- **Cards stay below Atlas's rolling 3D dice**, not only its result cards.
+- **Licence:** the licence file is the plain MIT licence again, so GitHub recognises it. The notes on the school icons and the Arcane Hand's shape moved to NOTICE.md.
+` }, { version: "1.15.0", notes: "# Combat+ 1.15.0\n\n- **New: Combat+'s HD animations.** Combat+'s own animations are now drawn live on your graphics card, in place of the old Smooth and Pixel looks. If you had either, you have HD now. Every kind of spell has its own look (fire, frost, lightning, thunder, acid, poison, necrotic, radiant, force, psychic, healing, nature, webs, swarms, fog, darkness, portals, wards, time and more) as bursts, cones, lines, walls (straight, bent or round) and lasting areas.\n- **Bolts and rays** fly from the caster: Fire Bolt's orb, Eldritch Blast's and Disintegrate's beams, Magic Missile's and Scorching Ray's darts, lightning that forks. Plain weapon attacks show their swing, arrow, crossbow bolt or sling bullet.\n- **Spells on a creature show what they do to it:** a blade circling it for Magic Weapon, a reticle for Hunter's Mark, chains for Hold Person, bark for Barkskin, wind for Fly, an eye for True Seeing, a swirl for Polymorph, and many more.\n- **Touch spells that work on a creature** (Magic Weapon, Shillelagh) now go on the creature you click, showing their mark, instead of a spot you place by hand.\n- **Creature abilities get fitting looks:** a Trample, Constrict or Fling shows dust and debris, a Swallow acid, a Pounce or Charge a rush of wind, a gaze or roar a psychic ripple, a Slowing Breath slowed time.\n- **Condition auras** (Settings \u2192 *Condition auras*): tokens show their conditions round them: hearts when charmed, chains when restrained, ice when frozen, flames when burning, a shimmer when invisible, and the rest of Atlas's conditions.\n- **Things of their own:** Spirit Guardians' spirits, Spiritual Weapon's and Arcane Sword's blades, Arcane Hand, Cloud of Daggers, Dancing Lights, Flaming Sphere.\n- **A caster's flourish** at their feet as they cast, the spell's **school of magic sigil** in ward and arcane circles, and **quick colours** for each kind in the cast window.\n- **Square emanations** (Settings \u2192 *Square emanations*): areas round a creature as squares along the grid, not circles.\n- **Kept smooth:** the animations get ready in the background once Combat+ starts, so casting never stops the map; with lots of lasting spells out at once, each is drawn a little less often. On a computer whose graphics can't draw them, Combat+ uses a simpler drawn look on its own.\n- **Credits:** the Arcane Hand's shape is adapted from JB2A's (CC BY-NC-SA 4.0); the school icons are Wizards of the Coast's, used under its Fan Content Policy. Both are noted in the README and LICENSE.\n" }, { version: "1.14.6", notes: "# Combat+ 1.14.6\n\n- **Less lag while spells are cast and Atlas's dice roll.** Keeping Combat+'s cards below Atlas's dice results (new in 1.14.5) measured those results over and over while things moved on the map, which made the whole page lay itself out again each time, just as Atlas's dice were rolling. They're now measured a few times a second in the background, only while a Combat+ card is showing.\n" }, { version: "1.14.5", notes: `# Combat+ 1.14.5
 
 - **A button you add by hand always shows.** An ability like "2d6+1 Magic Damage" was read as damage dealt straight to a creature, so the button you'd given it disappeared while attack buttons were off. A button you add yourself now always stays.
 - **Cards no longer hide under Atlas's dice results.** While Atlas shows its dice results in the top right, the Combat+ cards move down below them. Once the results go, the cards move back up.
@@ -1024,6 +1110,9 @@ var DAMAGE = {
   mental: "psychic"
 };
 var NAMES = [
+  [/\b(pyrotechnic|fireworks?)/i, "fire"],
+  [/\b(sand|dust ?storm|quicksand)\b/i, "earth"],
+  [/\b(snakes?|serpents?|vines?|thorns?|brambles?)\b/i, "nature"],
   [/\b(heal|cure|restor|revive|resurrect|regenerat|vitality|mend wounds)/i, "healing"],
   [/\b(web|webs|silk)\b/i, "web"],
   [/\b(swarm|insect|locust|bees|wasps|flies)\b/i, "swarm"],
@@ -1076,6 +1165,7 @@ var BY_COLOUR = {
   "#a3151b": "necrotic"
 };
 function styleOf(e) {
+  if (e.drawn?.kind) return e.drawn.kind;
   const srd = spellStyle(e.name);
   if (srd) return srd;
   for (const d of e.roll?.damage ?? []) {
@@ -2325,8 +2415,8 @@ function detailAlphas(style, t, rng, was) {
   const m = DETAIL[style];
   if (m.flicker) {
     if (was && rng() > 0.35) return was;
-    const on = Math.floor(rng() * 4);
-    return [0, 1, 2].map((i) => i === on ? 0.7 + rng() * 0.3 : 0);
+    const on2 = Math.floor(rng() * 4);
+    return [0, 1, 2].map((i) => i === on2 ? 0.7 + rng() * 0.3 : 0);
   }
   return [0, 1, 2].map((i) => {
     const ph = (t / m.fade / 3 + i / 3) % 1;
@@ -3085,7 +3175,19 @@ function bonusesFor(spec, caster) {
 var DICE = String.raw`(\d+d\d+(?:\s*[+−–-]\s*\d+)?)`;
 var TYPES = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
 var clean = (d) => d.replace(/\s+/g, "").replace(/[−–]/g, "-");
+var WORDS2 = [];
+function setWords(lines) {
+  const esc3 = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pairs = String(lines ?? "").split(/\r?\n/).map((l) => /^\s*(.+?)\s*(?:=>|=|→)\s*(.+?)\s*$/.exec(l)).filter((m) => !!m && !m[1].startsWith("#")).map((m) => ({ from: m[1], to: m[2] })).sort((a, b) => b.from.length - a.from.length);
+  WORDS2 = pairs.map((p) => ({ re: new RegExp(String.raw`(?<![\p{L}\p{N}])` + esc3(p.from).replace(/\s+/g, "\\s+") + String.raw`(?![\p{L}\p{N}])`, "giu"), to: p.to }));
+  return WORDS2.length;
+}
+function ownWords(text) {
+  for (const w of WORDS2) text = text.replace(w.re, w.to);
+  return text;
+}
 function untag(text) {
+  if (WORDS2.length) text = ownWords(text);
   if (text.includes("`") || text.includes("*")) text = text.replace(/`dice:\s*([^`|]+?)\s*(?:\|[^`]*)?`/gi, "$1").replace(/\*{1,3}(\d+d\d+(?:\s*[+−–-]\s*\d+)?)\*{1,3}/g, "$1");
   if (!text.includes("{@")) return text;
   const ATK = { mw: "Melee Weapon Attack:", rw: "Ranged Weapon Attack:", "mw,rw": "Melee or Ranged Weapon Attack:", ms: "Melee Spell Attack:", rs: "Ranged Spell Attack:", m: "Melee Attack Roll:", r: "Ranged Attack Roll:", "m,r": "Melee or Ranged Attack Roll:" };
@@ -3115,9 +3217,10 @@ function untag(text) {
   });
 }
 function rollSpecOf(text) {
-  const t = untag(String(text ?? "")).replace(/\s+/g, " ").replace(/(Attack(?: Roll)?:)\s*Bonus equals your spell attack modifier,?/gi, "$1").replace(/[+−–-]?\s*\d*\s*(?:\+|plus)?\s*(?:PB|your (?:\w+ )?spell attack (?:modifier|bonus))\s+to hit\b/gi, "to hit").replace(/\s*(?:\+|plus)\s*(?:the spell's level|PB|(?:your|its|the (?:caster|summoner)'s) (?:\w+ )?(?:modifier|proficiency bonus))\b/gi, "");
+  let t = untag(String(text ?? "")).replace(/\s+/g, " ").replace(/(Attack(?: Roll)?:)\s*Bonus equals your spell attack modifier,?/gi, "$1").replace(/[+−–-]?\s*\d*\s*(?:\+|plus)?\s*(?:PB|your (?:\w+ )?spell attack (?:modifier|bonus))\s+to hit\b/gi, "to hit").replace(/\s*(?:\+|plus)\s*(?:the spell's level|PB|(?:your|its|the (?:caster|summoner)'s) (?:\w+ )?(?:modifier|proficiency bonus))\b/gi, "").replace(/[^.]*(?:^|[,;:]\s*|\.\s*|\b(?:if|then)\s+)(?:you|You|the caster)\s+(?:and\s+[^.]{0,60}?\s+)?(?:each\s+|both\s+)?(?:take|suffer)\s+(?:\d+\s*\(\s*)?\d+d\d+[^.]*\.?/gi, "");
   if (!t) return null;
-  const atk = /\b(?:melee|ranged)(?: or ranged)? (?:spell |weapon )?attack\b|\bAttack Roll:/i.exec(t);
+  t = t.replace(/\((\s*\d+d\d+(?:\s*[+−–-]\s*\d+)?)\s+plus\s+(\d+d\d+)\s*\)\s+([A-Za-z]+)\s+damage/gi, "($1) $3 damage plus $2 $3 damage");
+  const atk = /\b(?:melee|ranged)(?: or ranged)? (?:spell |weapon )?attack\b|\bAttack Roll:|^\s*[+−–-]\s*\d+\s+to hit\b/i.exec(t);
   const sav = /\b(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) sav(?:ing throw|e)\b|\bSaving Throw:/i.exec(t);
   if (atk && sav && sav.index > atk.index && !/^\s*$/.test(t.slice(atk.index, sav.index))) {
     const andThe = /^(.*)\sand (?:the target|the creature|it)\b/i.exec(t.slice(0, sav.index));
@@ -3188,6 +3291,12 @@ function rollSpecOf(text) {
     spec.bonus = Number(clean(m[1]));
   } else if (/\b(?:melee|ranged) spell attack\b|\bmake (?:a|an) (?:melee|ranged) (?:spell )?attack\b|\bspell attack (?:roll|against)\b|^\s*(?:Melee|Ranged)(?: or Ranged)? (?:Spell |Weapon )?Attack(?: Roll)?:/i.test(t)) {
     spec.kind = "attack";
+  }
+  if (spec.kind === "attack" || spec.kind === "save") {
+    if (!damage.length && (m0 = new RegExp(String.raw`\b(` + TYPES + String.raw`) damage equal to ` + DICE, "i").exec(t))) damage.push({ dice: clean(m0[2]), type: m0[1].toLowerCase() });
+    if (!damage.length && (m0 = new RegExp(DICE + String.raw`\s+(?:(?:` + TYPES + String.raw`),?\s+)+or\s+(?:` + TYPES + String.raw`)\s+damage\b`, "i").exec(t))) damage.push({ dice: clean(m0[1]), type: "" });
+    if (!damage.length && (m0 = new RegExp(String.raw`\bbase damage is ` + DICE, "i").exec(t))) damage.push({ dice: clean(m0[1]), type: (new RegExp(String.raw`\b(` + TYPES + String.raw`) damage\b`, "i").exec(t)?.[1] ?? "").toLowerCase() });
+    if (!damage.length && (m0 = new RegExp(String.raw`\b(?:takes?|taking|deals?|dealing)\s+(\d+)\s+(` + TYPES + String.raw`)\s+damage\b`, "i").exec(t))) damage.push({ dice: m0[1], type: m0[2].toLowerCase() });
   }
   if (spec.kind === "attack") {
     if (m = /\breach (\d+)\s*(?:ft\.?|feet)/i.exec(t)) spec.reach = Number(m[1]);
@@ -3260,6 +3369,13 @@ function rollSpecOf(text) {
     if (flat && Number(flat[1]) > 0) {
       spec.kind = "heal";
       damage.push({ dice: flat[1], type: "" });
+      return spec;
+    }
+  }
+  if (spec.kind === "damage" && !damage.length && !spec.temp && !/\b(?:damage|hit|attack|saving throw|regains?|hit points?|DC)\b/i.test(t) && !/\b(?:the|you|your|and|creature|target|each|its|with|plus|player|character|level|of|to|is|for)\b/i.test(t)) {
+    const dice = [...t.matchAll(new RegExp(DICE + String.raw`(?![\p{L}\p{N}])(?!\s*(?:\)\s*)?(?:rounds?|turns?|minutes?|hours?|days?|weeks?|months?|years?|feet|ft|miles?|runden?|minuten?|stunden?|tage?|rondas?|turnos?|minutos?|horas?|d[ií]as?|round[s]?|tours?|heures?|jours?|turni|minuti|ore|giorni|ronde|rodadas?|metr|m\b|piedi|pieds|pies|pés|fuß|fuss|quadr|casill|cases?|felder))`, "giu"))].map((m2) => clean(m2[1]));
+    if (dice.length) {
+      damage.push({ dice: dice[0], type: "" });
       return spec;
     }
   }
@@ -3589,7 +3705,9 @@ function rollAgainst(spec, caster, targets, opts = {}) {
       const lr = outcome === "failed" && (t.stats?.legendary ?? 0) > 0;
       return { id: t.id, name: t.name, d20: r, kept: k, ...bonus !== void 0 ? { bonus } : {}, ...dc !== void 0 ? { against: dc } : {}, outcome, ...tot, ...note ? { note } : {}, ...lr ? { onSave: saved } : {}, ...outcome !== "saved" ? giveTemp() : {} };
     });
-    return { header: head(`${ABILITY_LABEL[ab]} save${dc === void 0 ? " (DC ?)" : ` DC ${dc}`}${spec.half ? ", half on a save" : ""}`), damageText: rolled2.length ? `${dmgText}: ${rolled2.map((p) => p.total).join(" + ")}` : "", rows, ...slot ? { slot } : {} };
+    const anyHurt = !!rolledHurt && targets.some((t) => t.hurt);
+    const hurtText = anyHurt && hurtParts ? `; ${hurtParts.map((p) => `${p.dice} ${p.type}`).join(" + ")} if missing hit points: ${rolledHurt.map((p) => p.total).join(" + ")}` : "";
+    return { header: head(`${ABILITY_LABEL[ab]} save${dc === void 0 ? " (DC ?)" : ` DC ${dc}`}${spec.half ? ", half on a save" : ""}`), damageText: rolled2.length ? `${dmgText}: ${rolled2.map((p) => p.total).join(" + ")}${hurtText}` : "", rows, ...slot ? { slot } : {} };
   }
   if (spec.kind === "heal") {
     const mod2 = spec.healMod ? caster?.hit !== void 0 && caster.prof !== void 0 ? caster.hit - caster.prof : caster ? Math.max(caster.mods.int ?? -5, caster.mods.wis ?? -5, caster.mods.cha ?? -5) : void 0 : 0;
@@ -3677,11 +3795,17 @@ function rangeOf(spell) {
 }
 function teleportOf(spell) {
   const d = String(spell.descFull ?? "");
-  const m = /\byou\s+teleport(?!\s+(?:each|any|a|an|one|the|that|those|them|it|up to (?:\w+ )?(?:willing|creatures?|targets?))\b)|\bteleport\s+yourself\b/i.exec(d) ?? (spell.ability && !areaOf(spell) ? /\b(?:it|he|she|they|the (?!target\b)[\w'’-]+(?: [\w'’-]+){0,2})\s+(?:can\s+|magically\s+)*teleports?(?!\s+(?:each|any|a|an|one|the|that|those|them|up to (?:\w+ )?(?:willing|creatures?|targets?))\b)/i.exec(d) : null);
+  const m = /\byou\s+(?:then\s+|can\s+(?:then\s+)?|also\s+)?(?:vanish\b[^.]{0,40}?\band\s+)?teleport(?!\s+(?:each|any|a|an|one|the|that|those|them|it|up to (?:\w+ )?(?:willing|creatures?|targets?))\b)|\bteleport\s+yourself\b/i.exec(d) ?? (spell.ability && !areaOf(spell) ? /\b(?:it|he|she|they|the (?!target\b)[\w'’-]+(?: [\w'’-]+){0,2})\s+(?:can\s+|magically\s+)*teleports?(?!\s+(?:each|any|a|an|one|the|that|those|them|up to (?:\w+ )?(?:willing|creatures?|targets?))\b)/i.exec(d) : null);
   if (!m) return null;
   const after = d.slice(m.index, m.index + 160);
   const up = new RegExp(String.raw`up to (\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(after);
   if (up) return toGame(num2(up[1]), up[2] ?? "");
+  const rel2 = new RegExp(String.raw`within (?:(\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(?:one of the targets|a target|the target|the (?:far )?end|the (?:line|area|cone|point))|the spell'?s area)`, "i").exec(after);
+  if (rel2) {
+    const a = areaOf(spell);
+    const reach = (rangeOf(spell) ?? 0) + (a && !a.target ? a.from === "caster" ? a.size : a.size : 0);
+    return reach + (rel2[1] ? toGame(num2(rel2[1]), rel2[2] ?? "") : 0);
+  }
   return rangeOf(spell);
 }
 function thenOf(text) {
@@ -3786,8 +3910,13 @@ function areaInText(spell) {
   if (found.length && found[0].area.size > 0 && found[0].area.lasting && found[0].area.shape !== "wall" && againByAction(text, found[0].at)) return { ...found[0].area, lasting: false };
   if (found.length && found[0].area.size > 0) return found[0].area;
   let m;
-  if (spell.ability && (m = new RegExp(String.raw`\b(?:each|every|all|any)\b[^.]*?\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(?:the|it|its|him|her|them|that)\b`, "i").exec(text)))
-    return { shape: "emanation", size: toGame(num2(m[1]), m[2]), from: "caster", lasting: last };
+  if (spell.ability) {
+    const named = new RegExp(String.raw`\b(?:each|every|all|any)\s+(?:other\s+)?(?:[\w'’-]+\s+)?(?:creatures?|enemies|foes|targets?|humanoids?)\b[^.]{0,40}?\bwithin\b`, "i").test(text);
+    for (const x of text.matchAll(new RegExp(String.raw`\b(?:each|every|all|any)\b[^.]*?\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(the|it|its|him|her|them|that|[\w'’-]+)\b`, "gi"))) {
+      const of = x[3] ?? "";
+      if (/^(?:the|it|its|him|her|them|that)$/i.test(of) || /^[A-Z]/.test(of) && named) return { shape: "emanation", size: toGame(num2(x[1]), x[2]), from: "caster", lasting: last };
+    }
+  }
   if (spell.ability && (m = new RegExp(String.raw`\b(?:each|every|all|any|anyone|anybody|everyone|everything)\b(?:\s+(?:other\s+)?(?:creatures?|enemies|foes|targets?|living|beings?|others?))?(?:\s+(?:meeting|hearing|seeing|who|that|which)\b[^.,;]{0,24}?)?\s+within (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`(?!\s*of\b)`, "i").exec(text)))
     return { shape: "emanation", size: toGame(num2(m[1]), m[2]), from: "caster", lasting: last };
   if (m = /^S:(\d+)-?ft\s*(rad|cone|cube|line)/i.exec(range)) {
@@ -3922,6 +4051,12 @@ function abilityEntry(name, text) {
       else if (within3) e.range = `${within3[1]} ${within3[2]}`;
       return e;
     }
+    const loose = !!r && r.kind === "damage" && r.damage.length > 0 && !r.damage[0].type && !/\bdamage\b/i.test(t) && !/^(?:hit points|hp|armou?r class|ac|speed|hit dice)$/i.test(nm) && !/\b(?:plus|player|character|level|of|to|is|for)\b/i.test(t);
+    if (loose) {
+      e.plain = "damage";
+      e.key = `ability:${nm.toLowerCase()}:damage`;
+      return e;
+    }
     if (!attack && !save && !dealt2) return null;
     e.plain = attack ? "attack" : save ? "save" : "damage";
     e.key = `ability:${nm.toLowerCase()}:${e.plain}`;
@@ -3961,7 +4096,7 @@ var Painter = class {
   paint(effects, now, out, preview) {
     const layer = this.surface.layer();
     const m = layer ? this.surface.mapping() : null;
-    const keep = /* @__PURE__ */ new Set();
+    const keep2 = /* @__PURE__ */ new Set();
     const holes = [];
     const sz = layer ? this.surface.size?.() ?? { w: layer.clientWidth, h: layer.clientHeight } : { w: 0, h: 0 };
     const lw = sz.w, lh = sz.h;
@@ -4003,10 +4138,10 @@ var Painter = class {
           this.fit(el, e);
         }
         if (el.classList.contains("sfx-out") !== out.has(e.id)) el.classList.toggle("sfx-out", out.has(e.id));
-        keep.add(e.id);
+        keep2.add(e.id);
       }
     }
-    for (const [id, el] of this.els) if (!keep.has(id)) {
+    for (const [id, el] of this.els) if (!keep2.has(id)) {
       el.remove();
       this.els.delete(id);
     }
@@ -4650,8 +4785,8 @@ var PixelLook = class {
       const kind = mm.spec.kind, c = dt0.rgb;
       const big = mm.size * look.scale / this.cell;
       if (kind === "ring") {
-        const r = Math.max(1, big / 2), keep = 0.8 * (mm.spec.alpha ?? 1);
-        for (let a = 0; a < Math.PI * 2; a += 0.9 / r) if (hash(a * 9, r, frame) < keep) put(x + Math.cos(a) * r, y + Math.sin(a) * r, c, 170);
+        const r = Math.max(1, big / 2), keep2 = 0.8 * (mm.spec.alpha ?? 1);
+        for (let a = 0; a < Math.PI * 2; a += 0.9 / r) if (hash(a * 9, r, frame) < keep2) put(x + Math.cos(a) * r, y + Math.sin(a) * r, c, 170);
         continue;
       }
       if (kind === "streak") {
@@ -8229,12 +8364,117 @@ function gpu() {
       shared = void 0;
     });
     const par = !!gl.getExtension("KHR_parallel_shader_compile");
-    shared = { gl, canvas, progs: /* @__PURE__ */ new Map(), making: /* @__PURE__ */ new Map(), par, buf, fb: null, pics: [], fw: 0, fh: 0 };
+    shared = { gl, canvas, host: false, progs: /* @__PURE__ */ new Map(), making: /* @__PURE__ */ new Map(), par, buf, vao: vaoFor(gl, buf), fb: null, pics: [], fw: 0, fh: 0, pictures: /* @__PURE__ */ new Map(), lost: false };
   } catch {
     shared = null;
   }
   return shared;
 }
+function vaoFor(gl, buf) {
+  const vao = gl.createVertexArray();
+  if (!vao) return null;
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return vao;
+}
+var hosts = /* @__PURE__ */ new WeakMap();
+function hostGpu(gl) {
+  const had = hosts.get(gl);
+  if (had) return had.lost ? null : had;
+  if (typeof gl.texStorage2D !== "function" || gl.isContextLost()) return null;
+  let made = null;
+  keep(gl, () => {
+    const buf = gl.createBuffer();
+    if (!buf) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const par = !!gl.getExtension("KHR_parallel_shader_compile");
+    made = { gl, canvas: null, host: true, progs: /* @__PURE__ */ new Map(), making: /* @__PURE__ */ new Map(), par, buf, vao: vaoFor(gl, buf), fb: null, pics: [], fw: 0, fh: 0, pictures: /* @__PURE__ */ new Map(), lost: false };
+  });
+  if (!made) return null;
+  const g = made;
+  const cv = gl.canvas;
+  try {
+    cv.addEventListener?.("webglcontextlost", () => {
+      g.lost = true;
+    });
+  } catch {
+  }
+  hosts.set(gl, g);
+  return g;
+}
+var keeping = null;
+function keepAll(gl, fn) {
+  if (keeping === gl) {
+    fn();
+    return;
+  }
+  keep(gl, () => {
+    keeping = gl;
+    try {
+      fn();
+    } finally {
+      keeping = null;
+    }
+  });
+}
+function keep(gl, fn) {
+  if (keeping === gl) {
+    for (let i = 0; i < 3; i++) gl.bindSampler(i, null);
+    for (const c of [gl.BLEND, gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.CULL_FACE]) gl.disable(c);
+    gl.colorMask(true, true, true, true);
+    fn();
+    return;
+  }
+  const P = (k) => gl.getParameter(k);
+  const prog = P(gl.CURRENT_PROGRAM);
+  const draw = P(gl.DRAW_FRAMEBUFFER_BINDING), read = P(gl.READ_FRAMEBUFFER_BINDING);
+  const vao = P(gl.VERTEX_ARRAY_BINDING), abuf = P(gl.ARRAY_BUFFER_BINDING);
+  const unit = P(gl.ACTIVE_TEXTURE);
+  const units = [0, 1, 2].map((i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    return { t: P(gl.TEXTURE_BINDING_2D), s: P(gl.SAMPLER_BINDING) };
+  });
+  const vp = P(gl.VIEWPORT);
+  const caps = [gl.BLEND, gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.CULL_FACE].map((c) => [c, gl.isEnabled(c)]);
+  const clear = P(gl.COLOR_CLEAR_VALUE), mask = P(gl.COLOR_WRITEMASK);
+  const align = P(gl.UNPACK_ALIGNMENT), flip = P(gl.UNPACK_FLIP_Y_WEBGL), pre = P(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL);
+  try {
+    for (let i = 0; i < 3; i++) gl.bindSampler(i, null);
+    for (const [c] of caps) gl.disable(c);
+    gl.colorMask(true, true, true, true);
+    fn();
+  } finally {
+    gl.useProgram(prog);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, draw);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, read);
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, abuf);
+    units.forEach((u, i) => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, u.t);
+      gl.bindSampler(i, u.s);
+    });
+    gl.activeTexture(unit);
+    gl.viewport(vp[0], vp[1], vp[2], vp[3]);
+    for (const [c, on2] of caps) {
+      if (on2) gl.enable(c);
+      else gl.disable(c);
+    }
+    gl.clearColor(clear[0], clear[1], clear[2], clear[3]);
+    gl.colorMask(mask[0], mask[1], mask[2], mask[3]);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, align);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre);
+  }
+}
+var on = (g, fn) => {
+  if (g.host) keep(g.gl, fn);
+  else fn();
+};
 function target(g, w, h) {
   const gl = g.gl;
   if (g.fb && g.fw >= w && g.fh >= h) return g.fb;
@@ -8258,12 +8498,12 @@ function target(g, w, h) {
   g.fb = ok ? fb : null;
   return g.fb;
 }
-var pictures = /* @__PURE__ */ new Map();
 function picture(g, src) {
+  const pictures = g.pictures;
   if (pictures.has(src) || typeof Image === "undefined") return pictures.get(src) ?? null;
   pictures.set(src, null);
   const img = new Image();
-  img.onload = () => {
+  img.onload = () => on(g, () => {
     const gl = g.gl, t = gl.createTexture();
     if (!t) return;
     gl.bindTexture(gl.TEXTURE_2D, t);
@@ -8275,7 +8515,7 @@ function picture(g, src) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     pictures.set(src, t);
-  };
+  });
   img.src = src;
   return null;
 }
@@ -8296,6 +8536,7 @@ function startMaking(g, key, salt = "") {
   gl.compileShader(f);
   gl.attachShader(p, v);
   gl.attachShader(p, f);
+  gl.bindAttribLocation(p, 0, "p");
   gl.linkProgram(p);
   return { p, v, f };
 }
@@ -8333,9 +8574,11 @@ function program(g, key) {
   return out;
 }
 var SHADER_KEYS = [...Object.keys(PROGRAMS), "bolt", "mark"];
-function warmShaders() {
-  const g = gpu();
+function warmShaders(gl) {
+  const g = gl ? hostGpu(gl) : gpu();
   if (!g || !g.par) return;
+  if (warmed.has(g)) return;
+  warmed.add(g);
   for (const k of SHADER_KEYS) if (!g.progs.has(k) && !g.making.has(k)) {
     const m = startMaking(g, k);
     if (m) g.making.set(k, m);
@@ -8355,19 +8598,19 @@ function warmShaders() {
   };
   window.setTimeout(step, 120);
 }
+var warmed = /* @__PURE__ */ new WeakSet();
 function drawOnce(g, pr) {
-  const gl = g.gl, fb = target(g, 4, 4);
-  if (!fb) return;
-  gl.useProgram(pr.p);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-  gl.viewport(0, 0, 4, 4);
-  gl.bindBuffer(gl.ARRAY_BUFFER, g.buf);
-  gl.enableVertexAttribArray(pr.loc);
-  gl.vertexAttribPointer(pr.loc, 2, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.readBuffer(gl.COLOR_ATTACHMENT0);
-  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  on(g, () => {
+    const gl = g.gl, fb = target(g, 4, 4);
+    if (!fb) return;
+    gl.useProgram(pr.p);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.viewport(0, 0, 4, 4);
+    gl.bindVertexArray(g.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  });
 }
 function fieldOf(geo, w, h, k, onCreature2) {
   const c = createEl("canvas");
@@ -8393,9 +8636,9 @@ function fieldOf(geo, w, h, k, onCreature2) {
     const a = g.getImageData(0, 0, w, h).data;
     for (let i = 0; i < inside.length; i++) inside[i] = (a[i * 4 + 3] ?? 0) / 255;
   }
-  const dist = (on, edgeOut) => {
+  const dist = (on2, edgeOut) => {
     const big = 1e6, d2 = new Float32Array(w * h);
-    for (let i = 0; i < d2.length; i++) d2[i] = on(i) ? big : 0;
+    for (let i = 0; i < d2.length; i++) d2[i] = on2(i) ? big : 0;
     const pass = (back) => {
       for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
         const x = back ? w - 1 - xx : xx, y = back ? h - 1 - yy : yy, i = y * w + x;
@@ -8478,7 +8721,6 @@ var KIND = { round: 0, box: 1, cone: 2, line: 3, wall: 4 };
 var GLOWS = /* @__PURE__ */ new Set(["mist", "water", "fire", "lightning", "thunder", "radiant", "force", "psychic", "arcane", "ward", "healing", "portal", "prismatic", "time", "cold", "illusion", "earth", "necrotic", "eldritch"]);
 var MOST = 320;
 var FIELD = 160;
-var FLOWING = /* @__PURE__ */ new Set(["water", "fire", "wind"]);
 var drawing = /* @__PURE__ */ new Map();
 function busy(now) {
   let n = 0;
@@ -8500,7 +8742,8 @@ var ShaderLook = class {
     this.canvas = createEl("canvas");
     this.canvas.width = Math.max(4, Math.round(W * k));
     this.canvas.height = Math.max(4, Math.round(H * k));
-    this.g = this.canvas.getContext("2d");
+    this.gp = o.gl ? hostGpu(o.gl) : gpu();
+    this.g = this.gp?.host ? null : this.canvas.getContext("2d");
     this.unit = Math.max(2, o.cellPx * k);
     this.seed = seedOf(o.seed) % 1e3 / 1e3;
     const kf = Math.min(1, FIELD / Math.max(W, H, 1));
@@ -8515,20 +8758,22 @@ var ShaderLook = class {
       this.glow = createEl("canvas");
       this.glow.width = this.canvas.width;
       this.glow.height = this.canvas.height;
-      this.gg = this.glow.getContext("2d");
+      this.gg = this.gp?.host ? null : this.glow.getContext("2d");
     }
-    const gp = gpu();
-    if (gp) {
+    const gp = this.gp;
+    if (gp) on(gp, () => {
       const gl = gp.gl;
       this.tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, this.tex);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, f.data);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    }
+    });
   }
   geo;
   style;
@@ -8551,41 +8796,75 @@ var ShaderLook = class {
   seed;
   last = -1;
   gone = false;
+  /** Where it's drawn: Combat+'s own canvas, or Atlas's context (then into `into`, Atlas's own textures). */
+  gp;
+  /** Drawn into Atlas's textures (its colour, the light it adds): a framebuffer onto each. */
+  into = null;
+  /** Whether it's drawn in Atlas's own context: then its textures are given it (into), not copied from its canvases. */
+  get direct() {
+    return !!this.gp?.host;
+  }
+  /**
+   * Atlas's textures to draw into (drawn in Atlas's context): its colour's and, for a kind that glows, the light's.
+   * Each the size of its canvas.
+   */
+  into_(colour, light) {
+    const gp = this.gp;
+    if (!gp?.host) return;
+    on(gp, () => {
+      const gl = gp.gl;
+      for (const fb of this.into ?? []) if (fb) gl.deleteFramebuffer(fb);
+      this.into = [colour, light].map((t) => {
+        if (!t) return null;
+        const fb = gl.createFramebuffer();
+        if (!fb) return null;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        if (!ok) {
+          gl.deleteFramebuffer(fb);
+          return null;
+        }
+        return fb;
+      });
+    });
+  }
   /**
    * Draws it `t` seconds after it began (`reveal` is ignored: it times its own burst or sweep); false when nothing
    * changed (a lasting one is drawn 30 times a second, but flowing ones (water, fire, wind) and instant ones every frame;
    * an instant one, once over, no more).
    */
   draw(t, _reveal = 1) {
-    if (this.gone || !this.g) return false;
-    let rate = this.o.instant || FLOWING.has(this.style) ? 60 : 30;
-    if (!this.o.instant) {
+    const gp = this.gp;
+    if (this.gone || !gp || gp.lost || !gp.host && !this.g || gp.host && !this.into?.[0]) return false;
+    let frame;
+    if (this.o.instant) frame = Math.floor(t * 60);
+    else {
       const now = performance.now();
       drawing.set(this, now);
       const n = busy(now);
-      if (n > FULL) rate = Math.max(12, rate * FULL / n);
+      const rate = n > FULL ? Math.max(12, 30 * FULL / n) : 30;
+      frame = Math.floor(now / 1e3 * rate);
     }
-    const frame = Math.floor(t * rate);
     if (frame === this.last) return false;
+    const pr = program(gp, this.o.bolt && this.geo.kind === "line" ? "bolt" : this.o.mark && this.o.onCreature || this.o.thing ? "mark" : this.style);
+    if (!pr || !this.tex) return false;
     this.last = frame;
-    const gp = gpu(), pr = gp ? program(gp, this.o.bolt && this.geo.kind === "line" ? "bolt" : this.o.mark && this.o.onCreature || this.o.thing ? "mark" : this.style) : null;
-    if (!gp || !pr || !this.tex) return false;
     const p = this.o.instant ? Math.min(1, t / Math.max(0.1, this.o.seconds)) : -1;
+    let drew = false;
+    on(gp, () => {
+      drew = this.render(gp, pr, t, p);
+    });
+    if (this.o.instant && p >= 1) this.gone = true;
+    return drew;
+  }
+  /** Its picture drawn once into the target, then into its own pictures: Atlas's textures, or its canvases. */
+  render(gp, pr, t, p) {
     const gl = gp.gl, w = this.canvas.width, h = this.canvas.height;
-    if (gp.canvas.width < w || gp.canvas.height < h) {
-      gp.canvas.width = Math.max(gp.canvas.width, w);
-      gp.canvas.height = Math.max(gp.canvas.height, h);
-    }
-    gl.viewport(0, 0, w, h);
-    gl.disable(gl.BLEND);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.useProgram(pr.p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gp.buf);
-    gl.enableVertexAttribArray(pr.loc);
-    gl.vertexAttribPointer(pr.loc, 2, gl.FLOAT, false, 0, 0);
     const fb = target(gp, w, h);
     if (!fb) return false;
+    gl.useProgram(pr.p);
+    gl.bindVertexArray(gp.vao);
     const sg = sigils(gp);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, sg);
@@ -8628,6 +8907,24 @@ var ShaderLook = class {
     gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
     gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+    if (gp.host) {
+      for (const i of [0, 1]) {
+        const dst = this.into?.[i];
+        if (!dst) continue;
+        gl.readBuffer(gl.COLOR_ATTACHMENT0 + i);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, dst);
+        gl.blitFramebuffer(0, 0, w, h, 0, h, w, 0, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return true;
+    }
+    const cv = gp.canvas;
+    if (cv.width < w || cv.height < h) {
+      cv.width = Math.max(cv.width, w);
+      cv.height = Math.max(cv.height, h);
+    }
     for (const [i, g] of [[0, this.g], [1, this.gg]]) {
       if (!g) continue;
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
@@ -8635,18 +8932,22 @@ var ShaderLook = class {
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       g.clearRect(0, 0, w, h);
-      g.drawImage(gp.canvas, 0, gp.canvas.height - h, w, h, 0, 0, w, h);
+      g.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    if (this.o.instant && p >= 1) this.gone = true;
     return true;
   }
   /** Lets go of what it holds on the graphics card. */
   dispose() {
     drawing.delete(this);
     this.gone = true;
-    const gp = gpu();
-    if (gp && this.tex) gp.gl.deleteTexture(this.tex);
+    const gp = this.gp;
+    if (!gp || gp.lost) return;
+    const gl = gp.gl;
+    if (this.tex) gl.deleteTexture(this.tex);
+    for (const fb of this.into ?? []) if (fb) gl.deleteFramebuffer(fb);
+    this.tex = null;
+    this.into = null;
   }
 };
 
@@ -8755,6 +9056,7 @@ function coneMask(round = false, angle) {
   return c;
 }
 var AIM = "sfx-aim";
+var AIM_RANGE = "sfx-aim-range";
 var aimOf = (e, look) => {
   const { file, light: _l, ...rest } = e;
   void _l;
@@ -8801,7 +9103,14 @@ function drawnCanvas(e, w, h) {
   const glow = Math.max(w, h) * 0.03;
   if (e.outline) {
     g.beginPath();
-    if (e.shape === "radius" || e.shape === "emanation" && !e.square) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
+    if (e.octagon) {
+      const R = Math.min(w, h) / 2, d = R * 2 / 3;
+      [[R, 0], [d, d], [0, R], [-d, d], [-R, 0], [-d, -d], [0, -R], [d, -d]].forEach(([x, y], i) => {
+        if (i) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      });
+      g.closePath();
+    } else if (e.shape === "radius" || e.shape === "emanation" && !e.square) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
     else if (e.shape === "cone") {
       coneLocal(e, w, h).forEach((p, i) => {
         if (i) g.lineTo(p.x, p.y);
@@ -8809,7 +9118,7 @@ function drawnCanvas(e, w, h) {
       });
       g.closePath();
     } else g.rect(-w / 2, -h / 2, w, h);
-    if (e.id !== AIM) {
+    if (e.id !== AIM && e.id !== AIM_RANGE) {
       g.fillStyle = rgba(c1, 0.16);
       g.fill();
     }
@@ -8945,7 +9254,7 @@ var PixiPainter = class _PixiPainter {
   /** Whether a spell is drawn over the tokens, as chosen (never an outline you're aiming, or a creature's own). */
   overTokens(e) {
     const m = this.world.above?.() ?? "none";
-    if (m === "none" || e.outline || e.id === AIM || e.id === "preview" || onCreature(e)) return false;
+    if (m === "none" || e.outline || e.id === AIM || e.id === AIM_RANGE || e.id === "preview" || onCreature(e)) return false;
     return m === "all" || !e.lasting || !!e.bolt;
   }
   layer() {
@@ -8985,8 +9294,10 @@ var PixiPainter = class _PixiPainter {
     }
     const each = () => {
       const dm = !this.probe || this.probe.visible !== false;
-      const aim = this.items.get(AIM);
-      if (aim && this.probe) aim.node.visible = !dm;
+      for (const k of [AIM, AIM_RANGE]) {
+        const it = this.items.get(k);
+        if (it && this.probe) it.node.visible = !dm;
+      }
     };
     root.onRender = each;
     over.onRender = () => {
@@ -9024,6 +9335,42 @@ var PixiPainter = class _PixiPainter {
   }
   /** Whether Atlas's renders are asked for directly (its scheduler found). */
   asked = false;
+  /** A look's glow texture, made beside it in Atlas's context before its sprite. */
+  direct = /* @__PURE__ */ new Map();
+  /**
+   * Atlas's own graphics context (its Pixi renderer's WebGL2) and how to find a texture's handle there: HD looks are
+   * drawn straight into their sprites' textures, nothing copied between contexts each frame. Copying out of a
+   * context of their own (as before) made the graphics card stop and catch up with Atlas's lighting every frame:
+   * slow with a few spells out, on every machine. Null where that can't be reached (then as before).
+   */
+  hostOf;
+  host() {
+    if (this.hostOf !== void 0) return this.hostOf;
+    this.hostOf = null;
+    try {
+      if (globalThis.__sfxNoDirect) return null;
+      const app = call(this.renderer, "getAppInstance");
+      const r = app?.renderer;
+      const gl = r?.gl;
+      const ts = r?.texture;
+      if (!gl || typeof gl.texStorage2D !== "function" || typeof gl.blitFramebuffer !== "function" || typeof ts?.getGlSource !== "function") return null;
+      const glOf = (t) => {
+        try {
+          return ts.getGlSource(t.source)?.texture ?? null;
+        } catch {
+          return null;
+        }
+      };
+      this.hostOf = { gl, glOf };
+    } catch {
+      this.hostOf = null;
+    }
+    return this.hostOf;
+  }
+  /** HD's looks made ready (in Atlas's context where they're drawn there), in the background. */
+  warm() {
+    warmShaders(this.host()?.gl);
+  }
   /** Drawn looks in the Pixel style (chunky pixels and pixel sprites) rather than the smooth one. */
   pixel = false;
   /** Drawn looks in the HD style (drawn live on the graphics card), where a kind has one (else Smooth). */
@@ -9034,28 +9381,28 @@ var PixiPainter = class _PixiPainter {
   cellPx = 70;
   /** Whether an effect is drawn here (the others are for the overlay: the one being placed). */
   static wants(e) {
-    return e.id !== "preview" && e.id !== AIM;
+    return e.id !== "preview" && e.id !== AIM && e.id !== AIM_RANGE;
   }
   /** Draws the effects of map `map` as they are now; `out` are ending (fading). */
   /**
    * `aim`: where the DM is aiming a spell, shown to the players (when that's wanted) as the area's outline,
    * drawn in its colours, before it is cast.
    */
-  paint(effects, now, out, map, aim = null, aimLook = "outline") {
+  paint(effects, now, out, map, aim = null, aimLook = "outline", aimRange = null) {
     const root = this.layer();
     if (!root) return;
     this.mapNow = map;
     this.onTok.clear();
-    const keep = /* @__PURE__ */ new Set();
+    const keep2 = /* @__PURE__ */ new Set();
     let animating = false;
-    const all3 = aim && aim.map === map ? [...effects, aimOf(aim, aimLook)] : effects;
+    const all3 = [...effects, ...aim && aim.map === map ? [aimOf(aim, aimLook)] : [], ...aimRange && aimRange.map === map ? [{ ...aimRange, id: AIM_RANGE, lasting: true, outline: true }] : []];
     for (const e of all3) {
-      if (e.map !== map || !(_PixiPainter.wants(e) || e.id === AIM)) continue;
+      if (e.map !== map || !(_PixiPainter.wants(e) || e.id === AIM || e.id === AIM_RANGE)) continue;
       const s = this.world.scale(e.map);
       if (!s) continue;
       const tok = e.token ? this.world.token(e.map, e.token) : null;
       if (e.token && !tok) continue;
-      const look = [e.file ?? "", e.file || e.outline ? "" : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ":hd" : ""), e.colour, e.colour2 ?? "", e.shape, e.closed ? 1 : 0, e.outline ? e.id === AIM ? "a" : "o" : "", onCreature(e) ? "c" : "", this.overTokens(e) ? "t" : "", e.shape === "wall" ? JSON.stringify(e.points ?? []) + (e.width ?? "") : ""].join("|");
+      const look = [e.file ?? "", e.file || e.outline ? "" : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ":hd" : ""), e.colour, e.colour2 ?? "", e.shape, e.octagon ? "oct" : "", e.closed ? 1 : 0, e.outline ? e.id === AIM ? "a" : "o" : "", onCreature(e) ? "c" : "", this.overTokens(e) ? "t" : "", e.shape === "wall" ? JSON.stringify(e.points ?? []) + (e.width ?? "") : "", e.drawn ? JSON.stringify(e.drawn) : ""].join("|");
       let it = this.items.get(e.id);
       if (it && it.look !== look) {
         this.drop(e.id);
@@ -9064,7 +9411,7 @@ var PixiPainter = class _PixiPainter {
       if (!it) {
         it = this.make(e, look);
         const into = onCreature(e) && this.over ? this.over : this.top && this.overTokens(e) ? this.top : root;
-        it.node.label = e.id === AIM ? AIM : "sfx-effect";
+        it.node.label = e.id === AIM || e.id === AIM_RANGE ? e.id : "sfx-effect";
         this.items.set(e.id, it);
         into.addChild(it.node);
       }
@@ -9105,9 +9452,9 @@ var PixiPainter = class _PixiPainter {
       }
       if (e.lasting && Math.abs(it.node.scale.x - grown) > 5e-4) it.node.scale.set(grown, grown);
       if (Math.abs(it.node.alpha - a) > 2e-3) it.node.alpha = a;
-      keep.add(e.id);
+      keep2.add(e.id);
     }
-    for (const id of [...this.items.keys()]) if (!keep.has(id)) this.drop(id);
+    for (const id of [...this.items.keys()]) if (!keep2.has(id)) this.drop(id);
     if (animating) this.nudge();
     void instantMs;
   }
@@ -9341,11 +9688,27 @@ var PixiPainter = class _PixiPainter {
   dress(it, e, geo, at2) {
     const style = styleOf(e), pal = paletteOf(e, style);
     if (this.hd && !this.pixel && hasShader(style)) {
-      const see2 = e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== "wall";
-      const look = new ShaderLook(geo, style, pal, { instant: !e.lasting, see: see2, onCreature: onCreature(e), seconds: DRAWN_MS / 1e3, cellPx: this.cellPx, seed: e.id, tempo: tempoOf(e.name), school: e.school, mode: style === "nature" ? natureModeOf(e.name) : 0, bolt: e.bolt ? e.strike ? STRIKES.indexOf(e.strike) + 5 : boltKindOf(e.name, style) : 0, mark: onCreature(e) ? e.flourish ? 11 : markOf(e.name) : 0, thing: !e.bolt && !e.flourish && !e.condition ? thingOf(e.name) : 0 });
+      const see2 = e.lasting && geo.kind !== "wall" && (e.drawn?.see ?? (!OBSCURES.has(style) && AURAS.has(style)));
+      const host = this.host();
+      const opts = { instant: !e.lasting, see: see2, onCreature: onCreature(e), seconds: DRAWN_MS / 1e3, cellPx: this.cellPx, seed: e.id, tempo: e.drawn?.time ?? tempoOf(e.name), school: e.drawn?.sigil ?? e.school, mode: style === "nature" ? e.drawn?.form ?? natureModeOf(e.name) : 0, bolt: e.bolt ? e.drawn?.bolt ?? (e.strike ? STRIKES.indexOf(e.strike) + 5 : boltKindOf(e.name, style)) : 0, mark: onCreature(e) ? e.flourish ? 11 : e.drawn?.mark ?? markOf(e.name) : 0, thing: !e.bolt && !e.flourish && !e.condition ? e.drawn?.thing ?? thingOf(e.name) : 0 };
+      let look = new ShaderLook(geo, style, pal, { ...opts, ...host ? { gl: host.gl } : {} });
       const t0 = performance.now() - Math.max(0, Date.now() - e.started);
+      let tex = this.kit.texture(look.canvas);
+      let into;
+      if (look.direct && host) {
+        const gt = look.glow ? this.kit.texture(look.glow) : null;
+        into = [host.glOf(tex), gt ? host.glOf(gt) : null];
+        if (into[0]) {
+          look.into_(into[0], into[1]);
+          if (gt) this.direct.set(look, gt);
+        } else {
+          look.dispose();
+          look = new ShaderLook(geo, style, pal, opts);
+          tex = this.kit.texture(look.canvas);
+          into = void 0;
+        }
+      }
       look.draw(Math.max(0, (performance.now() - t0) / 1e3));
-      const tex = this.kit.texture(look.canvas);
       const sp = new this.kit.Sprite(tex);
       sp.anchor.set(0.5);
       sp.label = "sfx-hd";
@@ -9357,7 +9720,7 @@ var PixiPainter = class _PixiPainter {
       it.sprites = [sp];
       let glowTex;
       if (look.glow) {
-        glowTex = this.kit.texture(look.glow);
+        glowTex = this.direct.get(look) ?? this.kit.texture(look.glow);
         const gs = new this.kit.Sprite(glowTex);
         gs.anchor.set(0.5);
         gs.blendMode = "add";
@@ -9369,13 +9732,14 @@ var PixiPainter = class _PixiPainter {
         it.node.addChild(gs);
         it.sprites.push(gs);
       }
-      it.pix = { look, tex, t0, reveal: 1, glowTex };
+      it.pix = { look, tex, t0, reveal: 1, glowTex, ...into ? { into } : {} };
+      this.direct.delete(look);
       this.spin();
       return;
     }
     if (this.pixel) {
-      const on = onCreature(e);
-      const look = new PixelLook(geo, style, pal, { cell: this.cellPx / Math.max(2, this.pixelsPerSquare), instant: !e.lasting, see: e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== "wall", onCreature: on, icon: on ? iconOf(e, style) : null, seed: e.id });
+      const on2 = onCreature(e);
+      const look = new PixelLook(geo, style, pal, { cell: this.cellPx / Math.max(2, this.pixelsPerSquare), instant: !e.lasting, see: e.lasting && !OBSCURES.has(style) && AURAS.has(style) && geo.kind !== "wall", onCreature: on2, icon: on2 ? iconOf(e, style) : null, seed: e.id });
       look.draw(0, e.lasting ? 1 : 0);
       const tex = this.kit.texture({ resource: look.canvas, scaleMode: "nearest" });
       try {
@@ -9510,28 +9874,60 @@ var PixiPainter = class _PixiPainter {
     if (this.raf) return;
     const step = () => {
       this.raf = 0;
+      this.changed = false;
       if (this.animateLooks(performance.now())) {
-        this.nudge();
+        if (this.changed) this.nudge();
         this.raf = window.requestAnimationFrame(step);
       }
     };
     this.raf = window.requestAnimationFrame(step);
   }
+  /** Whether a look changed this frame (so Atlas should draw again). */
+  changed = false;
   /** Moves every drawn look on to `now`; whether any are left to move. */
   animateLooks(now) {
+    const h = this.host();
+    let direct = false;
+    if (h) for (const it of this.items.values()) {
+      const px = it.pix;
+      if (!px?.into || !(px.look instanceof ShaderLook) || it.node.destroyed) continue;
+      direct = true;
+      const now2 = [h.glOf(px.tex), px.glowTex ? h.glOf(px.glowTex) : null];
+      if (now2[0] && (now2[0] !== px.into[0] || now2[1] !== px.into[1])) {
+        px.into = now2;
+        px.look.into_(now2[0], now2[1]);
+      }
+    }
+    if (h && direct) {
+      let r = false;
+      keepAll(h.gl, () => {
+        r = this.animateLooks1(now);
+      });
+      return r;
+    }
+    return this.animateLooks1(now);
+  }
+  animateLooks1(now) {
     let any = false;
     for (const it of this.items.values()) {
       if (it.pix && !it.node.destroyed) {
         any = true;
-        if (it.pix.look.draw((now - it.pix.t0) / 1e3, it.pix.reveal)) {
-          it.pix.tex.source?.update?.();
-          it.pix.glowTex?.source?.update?.();
+        const px = it.pix;
+        if (px.into && px.look instanceof ShaderLook) {
+          if (px.look.draw((now - px.t0) / 1e3, px.reveal)) this.changed = true;
+          continue;
+        }
+        if (px.look.draw((now - px.t0) / 1e3, px.reveal)) {
+          px.tex.source?.update?.();
+          px.glowTex?.source?.update?.();
+          this.changed = true;
         }
         continue;
       }
       const r = it.rich;
       if (!r || it.node.destroyed) continue;
       any = true;
+      this.changed = true;
       const dt = r.last ? Math.min(0.1, (now - r.last) / 1e3) : 0;
       r.last = now;
       const t = (now - r.t0) / 1e3;
@@ -9723,9 +10119,9 @@ function effectFromArea(e, a, ppf, cell) {
   void _c;
   const base = { ...rest, ...areaColour ? { areaColour } : {} };
   if (a.follows) {
-    const { areaColour: _c2, ...keep } = e;
+    const { areaColour: _c2, ...keep2 } = e;
     void _c2;
-    return { ...keep, ...areaColour ? { areaColour } : {}, shape: "emanation", token: a.follows, size: Math.max(0, Number(a.aura) || 0) };
+    return { ...keep2, ...areaColour ? { areaColour } : {}, shape: "emanation", token: a.follows, size: Math.max(0, Number(a.aura) || 0) };
   }
   if (!(len > 0)) return null;
   const dir = Math.atan2(dy, dx);
@@ -9788,11 +10184,11 @@ function toolShapeOf(area) {
 }
 
 // src/more.ts
-var WORDS2 = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
+var WORDS3 = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
 var N = String.raw`(one|two|three|four|five|six|seven|eight|nine|ten|twelve|\d+)`;
 var count = (w) => {
   const k = String(w ?? "").toLowerCase();
-  return WORDS2[k] ?? (Number(k) || 0);
+  return WORDS3[k] ?? (Number(k) || 0);
 };
 var THINGS = String.raw`(?:darts?|rays?|beams?|bolts?|missiles?|motes?|spheres?|orbs?|lights?|blades?|arrows?|shards?|stars?|meteors?|needles?|daggers?|flames?)`;
 function moreOf(spell, area) {
@@ -9826,6 +10222,17 @@ function moreOf(spell, area) {
     }
   }
   if (/\bmove\s+(?:it|the\s+[\w'’-]+(?:\s+[\w'’-]+)?)\s+up to\s+\d/i.test(t) && (!area || area.target || area.size <= square())) out.summon = true;
+  if ((m = new RegExp(String.raw`\b(?:also\s+)?(?:teleport|bring|take)\s+(?:along\s+)?(?:up to\s+)?` + N + String.raw`\s+(?:other\s+)?willing creatures?\b`, "i").exec(t)) ?? (m = new RegExp(String.raw`\b` + N + String.raw`\s+(?:other\s+)?willing creatures?\b[^.]{0,60}\balso teleports?\b`, "i").exec(t))) {
+    const k = count(m[1]);
+    if (k > 0 && k <= 12) out.along = k;
+    const w = new RegExp(String.raw`willing creatures?[^.]{0,20}\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(t);
+    if (out.along && w) {
+      const d = toGame(num2(w[1]), w[2] ?? "");
+      if (d > square()) out.alongWithin = d;
+    }
+  }
+  const sm = summonsOf(t);
+  if (sm) out.summons = { ...sm, ...spell.level && sm.perLevel ? { level: spell.level } : {} };
   if (/\bdifficult terrain\b/i.test(t) && !/\b(?:ignore|ignores|ignoring|unaffected by|isn['’]t slowed by|(?:doesn['’]t|does not|don['’]t|do not|no longer) counts? as|isn['’]t|is not)\b[^.]{0,30}difficult terrain/i.test(t) && !/\bdifficult terrain\b[^.]{0,60}\binto ordinary terrain\b/i.test(t)) out.terrain = true;
   const W = { one: 1, a: 1, an: 1, two: 2, three: 3, four: 4, five: 5 };
   const nw = (x) => W[x.toLowerCase()] ?? Number(x);
@@ -9846,7 +10253,185 @@ function countAt(more, level) {
   return n;
 }
 var terrainCost = (t) => t === true ? 2 : typeof t === "number" && t > 1 ? t : 0;
-var hasMore = (m) => !!m && (!!m.push || (m.count ?? 0) > 1 || !!m.steps?.length || !!m.chain || !!m.summon || !!m.terrain);
+var hasMore = (m) => !!m && (!!m.push || (m.count ?? 0) > 1 || !!m.steps?.length || !!m.chain || !!m.summon || !!m.summons || !!m.along || !!m.terrain);
+var TYPES2 = "aberration|beast|celestial|construct|dragon|elemental|fey|fiend|giant|humanoid|monstrosity|ooze|plant|undead";
+var TAGS = "demon|devil|yugoloth|elemental|dinosaur|shapechanger|titan|angel";
+function summonsOf(text) {
+  const t = text.replace(/\s+/g, " ");
+  const block = /\b(?:uses?|use|has|with|see)\s+the\s+((?!(?:its|their|your|creature'?s?|monster'?s?)\b)[\w'’-]+(?:\s+[\w'’-]+){0,3}?)\s+stat ?block\b/i.exec(t);
+  const title = (x) => x.trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  if (block && !/^(?:same|following|new|appropriate)$/i.test(block[1].trim())) return { names: [title(block[1])] };
+  const forms = /\b(?:takes?|assumes?)\s+(?:on\s+)?(?:an?\s+|the\s+)?(?:\w+\s+)?form(?:\s+(?:you choose|of your choice))?\s*:\s*([^.]+)\./i.exec(t);
+  if (forms) {
+    const list = forms[1].split(/,\s*(?:or\s+)?|\s+or\s+/).map((x) => x.replace(/\([^)]*\)/g, "").replace(/^(?:an?|the)\s+/i, "").trim()).filter((x) => x && !/\banother\b|\bany\b|\bchallenge\b/i.test(x) && x.split(" ").length <= 3);
+    if (list.length >= 2) return { names: list.map(title) };
+  }
+  if (/\b(?:animat|becomes?\b)/i.test(t)) {
+    const names = /* @__PURE__ */ new Set();
+    for (const m of t.matchAll(/\b(?:becomes?\b[^.]{0,40}?\b|or\s+)an?\s+([A-Z][a-z'’-]+)\b(?=\s+(?:if|under|that|which|\(|,|\.))/g)) if (!/^(?:Undead|Construct|Creature|Beast|Fiend|Celestial|Elemental|Fey)$/.test(m[1])) names.add(m[1]);
+    if (names.size) {
+      for (const m of t.matchAll(/\b(?:two|three|four|five|six|seven|eight|\d+)\s+([A-Z][a-z'’-]+?)(?:ies|es|s)\b(?:\s+or\s+([A-Z][a-z'’-]+?)(?:ies|es|s)\b)?/g)) {
+        for (const raw3 of [m[0].match(/\s([A-Z][a-z'’-]+)\b/)?.[1], m[2] ? /\bor\s+([A-Z][a-z'’-]+)/.exec(m[0])?.[1] : void 0]) {
+          if (!raw3) continue;
+          const one = raw3.endsWith("ies") ? raw3.slice(0, -3) + "y" : raw3.replace(/(?:es|s)$/, (e) => /(?:ch|sh|x|ss)es$/.test(raw3) ? "" : e === "es" ? "e" : "");
+          names.add(one);
+        }
+      }
+      return { names: [...names] };
+    }
+  }
+  if (!/\b(?:summon|conjur|call(?:s|ed)? forth|bring forth|appears?)\w*/i.test(t)) return null;
+  const cr = /\b(?:challenge rating|CR)\s*(\d+(?:\/\d+)?)\s*or lower\b/i.exec(t) ?? /\b(?:challenge rating|CR)\s*(?:of\s*)?(\d+(?:\/\d+)?)\b/i.exec(t);
+  if (!cr || !/\b(?:summon|conjur|call(?:s|ed)? forth)\w*/i.test(t)) return null;
+  const v = cr[1].includes("/") ? Number(cr[1].split("/")[0]) / Number(cr[1].split("/")[1]) : Number(cr[1]);
+  const around = t.slice(Math.max(0, cr.index - 220), cr.index + 40);
+  const tag = new RegExp(String.raw`\b(${TAGS})s?\b`, "i").exec(around)?.[1]?.toLowerCase();
+  const OF_TAG = { demon: "fiend", devil: "fiend", yugoloth: "fiend", angel: "celestial", dinosaur: "beast", elemental: "elemental", titan: "giant" };
+  const type = (tag ? OF_TAG[tag] : void 0) ?? new RegExp(String.raw`\b(${TYPES2})s?\b(?![^.]{0,40}\bblood\b)`, "i").exec(t.slice(Math.max(0, cr.index - 120), cr.index + 40))?.[1]?.toLowerCase();
+  const per = /\b(?:increases?|goes up|rises?)\s+by\s+(\d+)\s+for (?:each|every) (?:spell )?slot level above\b/i.exec(t)?.[1];
+  const n = /\b(?:summon|conjur)\w*\s+(one|two|three|four|five|six|seven|eight|\d+)\b/i.exec(t)?.[1];
+  const out = { cr: v };
+  if (type) out.type = type;
+  if (tag && tag !== type) out.tag = tag;
+  if (per) out.perLevel = Number(per);
+  const k = count(n);
+  if (k > 1 && k <= 12) out.count = k;
+  return out;
+}
+
+// src/drawn.ts
+var KINDS2 = [
+  ["fire", "Fire"],
+  ["cold", "Frost"],
+  ["lightning", "Lightning"],
+  ["thunder", "Thunder"],
+  ["acid", "Acid"],
+  ["poison", "Poison"],
+  ["necrotic", "Necrotic"],
+  ["radiant", "Radiant"],
+  ["force", "Force"],
+  ["psychic", "Psychic"],
+  ["eldritch", "Eldritch"],
+  ["arcane", "Arcane"],
+  ["healing", "Healing"],
+  ["ward", "Ward"],
+  ["illusion", "Illusion"],
+  ["portal", "Portal"],
+  ["time", "Time"],
+  ["prismatic", "Prismatic"],
+  ["mist", "Mist or fog"],
+  ["dark", "Darkness"],
+  ["water", "Water"],
+  ["wind", "Wind"],
+  ["earth", "Earth and stone"],
+  ["nature", "Plants"],
+  ["web", "Webs"],
+  ["swarm", "A swarm"]
+];
+var FORMS = ["Overgrowth", "Vines", "Thorns", "Flowers", "Grass"];
+var TIMES = [[1, "usual", "As usual"], [2.2, "fast", "Fast"], [-0.45, "backwards", "Slow and backwards"], [0, "still", "Held still"]];
+var SIGILS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
+var THINGS2 = [
+  [0, "none", "None"],
+  [1, "spirits", "Spirits circling"],
+  [2, "daggers", "Whirling daggers"],
+  [3, "lights", "Floating lights"],
+  [4, "sphere", "A sphere of fire"],
+  [5, "weapon", "A spectral weapon"],
+  [6, "hand", "A great spectral hand"]
+];
+var MARKS = [
+  [0, "none", "Its kind\u2019s own look"],
+  [1, "blade", "A blade circling it"],
+  [2, "reticle", "A hunter\u2019s reticle"],
+  [3, "sleep", "Sleep"],
+  [4, "daze", "A daze of stars"],
+  [5, "hearts", "Hearts (charmed)"],
+  [6, "dread", "Dread (frightened)"],
+  [7, "blessing", "A blessing"],
+  [8, "curse", "A curse"],
+  [9, "music", "Music"],
+  [10, "shell", "A shell of force"],
+  [12, "chains", "Chains"],
+  [13, "smite", "A blow of light"],
+  [14, "size", "Growing or shrinking"],
+  [15, "blinded", "Blinded"],
+  [16, "deafened", "Deafened"],
+  [17, "exhaustion", "Exhaustion"],
+  [18, "grappled", "Grappled"],
+  [19, "incapacitated", "Incapacitated"],
+  [20, "invisible", "Invisible"],
+  [21, "paralysed", "Paralysed"],
+  [22, "petrified", "Petrified (stone)"],
+  [23, "poisoned", "Poisoned"],
+  [24, "prone", "Prone"],
+  [25, "frozen", "Frozen"],
+  [26, "slowed", "Slowed"],
+  [27, "hasted", "Hasted"],
+  [28, "burning", "Burning"],
+  [29, "bleeding", "Bleeding"],
+  [30, "bark", "Bark skin"],
+  [31, "aloft", "Aloft (flying)"],
+  [32, "sight", "Sight"],
+  [33, "water", "Water"],
+  [34, "shape", "Changing shape"]
+];
+var BOLTS = [
+  [1, "orb", "An orb"],
+  [2, "beam", "A beam"],
+  [3, "darts", "Darts"],
+  [4, "lightning", "A stroke of lightning"],
+  [5, "slash", "A slash"],
+  [6, "thrust", "A thrust"],
+  [7, "smash", "A smash"],
+  [8, "claw", "Claws"],
+  [9, "bite", "A bite"],
+  [10, "arrow", "An arrow"],
+  [11, "thrown", "A thrown weapon"],
+  [12, "bolt", "A crossbow bolt"],
+  [13, "bullet", "A sling bullet"]
+];
+var KIND_SET = new Set(KINDS2.map(([k]) => k));
+var byKey = (list, v) => {
+  const s = String(v ?? "").trim().toLowerCase();
+  return list.find(([, k, l]) => k === s || l.toLowerCase() === s)?.[0];
+};
+var keyOf = (list, n) => n === void 0 ? void 0 : list.find(([x]) => x === n)?.[1];
+var hasDrawn = (d) => !!d && Object.values(d).some((v) => v !== void 0);
+function drawnToProp(d) {
+  if (!hasDrawn(d)) return void 0;
+  const out = {};
+  if (d.kind) out["kind"] = d.kind;
+  if (d.form !== void 0) out["form"] = (FORMS[d.form] ?? FORMS[0]).toLowerCase();
+  if (d.time !== void 0) out["time"] = TIMES.find(([n]) => n === d.time)?.[1] ?? "usual";
+  if (d.sigil) out["sigil"] = d.sigil;
+  if (d.see !== void 0) out["see-through"] = d.see;
+  if (d.thing !== void 0) out["thing"] = keyOf(THINGS2, d.thing);
+  if (d.mark !== void 0) out["mark"] = keyOf(MARKS, d.mark);
+  if (d.bolt !== void 0) out["bolt"] = keyOf(BOLTS, d.bolt);
+  return out;
+}
+function drawnFromProp(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return void 0;
+  const o = v;
+  const d = {};
+  const kind = String(o["kind"] ?? "").trim().toLowerCase();
+  if (KIND_SET.has(kind)) d.kind = kind;
+  const form = FORMS.findIndex((f) => f.toLowerCase() === String(o["form"] ?? "").trim().toLowerCase());
+  if (form >= 0) d.form = form;
+  const time = TIMES.find(([, k]) => k === String(o["time"] ?? "").trim().toLowerCase());
+  if (time) d.time = time[0];
+  const sigil = String(o["sigil"] ?? "").trim().toLowerCase();
+  if (sigil === "none" || SIGILS.includes(sigil)) d.sigil = sigil;
+  if (typeof o["see-through"] === "boolean") d.see = o["see-through"];
+  const thing = byKey(THINGS2, o["thing"]);
+  if (thing !== void 0) d.thing = thing;
+  const mark = byKey(MARKS, o["mark"]);
+  if (mark !== void 0) d.mark = mark;
+  const bolt2 = byKey(BOLTS, o["bolt"]);
+  if (bolt2 !== void 0) d.bolt = bolt2;
+  return hasDrawn(d) ? d : void 0;
+}
 
 // src/fives.ts
 var ABILITY_LOOKS = [
@@ -10182,8 +10767,8 @@ function fiveEFile(name, text, school, area, files) {
   }
   if (sc && SCHOOL_COLOUR[sc]) {
     const s = sc[0].toUpperCase() + sc.slice(1);
-    const on = kind === "on" || kind === "bolt";
-    const f = on ? own(`Generic/Magic_Signs/Runes/${s}Rune${lasting2 ? "Loop" : "Complete"}_01`) ?? own(`Generic/Magic_Signs/Runes/${s}RuneComplete_01`) : own(`Generic/Magic_Signs/${s}Circle${lasting2 ? "Loop" : "Complete"}_02_Regular`) ?? own(`Generic/Magic_Signs/${s}CircleComplete_02_Regular`);
+    const on2 = kind === "on" || kind === "bolt";
+    const f = on2 ? own(`Generic/Magic_Signs/Runes/${s}Rune${lasting2 ? "Loop" : "Complete"}_01`) ?? own(`Generic/Magic_Signs/Runes/${s}RuneComplete_01`) : own(`Generic/Magic_Signs/${s}Circle${lasting2 ? "Loop" : "Complete"}_02_Regular`) ?? own(`Generic/Magic_Signs/${s}CircleComplete_02_Regular`);
     if (f) return f;
   }
   return null;
@@ -10283,10 +10868,12 @@ function conditionsInText(text, names) {
   const out = [];
   for (const name of names) {
     if (!name.trim()) continue;
-    const re = new RegExp(`\\b(?:has|have|having|gains?|becomes?|is|are|be|falls?|knocked|remains?)\\s+(?:the\\s+)?${esc(name.trim())}\\b`, "gi");
+    const all3 = names.filter((n) => n.trim()).map((n) => esc(n.trim())).join("|");
+    const re = new RegExp(`\\b(?:has|have|having|gains?|becomes?|becoming|is|are|be|falls?|knocked|remains?)\\s+(?:the\\s+)?(?:(?:${all3})(?:\\s*,\\s*(?:the\\s+)?(?:${all3}))*\\s*,?\\s+and\\s+(?:the\\s+)?)?${esc(name.trim())}\\b`, "gi");
     for (let m; m = re.exec(text); ) {
       const before = text.slice(Math.max(0, m.index - 30), m.index).toLowerCase();
       if (/no longer|immun|can['’]?t|cannot|\bnot\b|\bend|cure|suppress|against|instead of/.test(before)) continue;
+      if (/^[^.]{0,60}?\b(?:removed|cured|suppressed)\b/i.test(text.slice(m.index + m[0].length))) continue;
       out.push(name.trim());
       break;
     }
@@ -10395,7 +10982,7 @@ var BaseSuggest = class extends import_obsidian4.AbstractInputSuggest {
 };
 
 // src/statblocks.ts
-var WORDS3 = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, a: 1, an: 1, once: 1, twice: 2 };
+var WORDS4 = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, a: 1, an: 1, once: 1, twice: 2 };
 function multiOf(text, attacks) {
   const t = text.replace(/\s+/g, " ");
   const alias = /* @__PURE__ */ new Map();
@@ -10431,13 +11018,13 @@ function multiOf(text, attacks) {
   const num3 = String.raw`(\d+|one|two|three|four|five|six|seven|eight|an?|once|twice)`;
   const re = new RegExp(String.raw`\b` + num3 + String.raw`\s+(` + names.join("|") + String.raw`)\s+attacks?\b|\b` + num3 + String.raw`\s+(?:attacks?\s+)?with (?:its|their|his|her) (` + names.join("|") + String.raw`)s?\b|\battacks? (` + "once|twice|" + String.raw`\d+ times) with (?:its|their) (` + names.join("|") + String.raw`)s?\b`, "gi");
   for (const m of t.matchAll(re)) {
-    const n = WORDS3[(m[1] ?? m[3] ?? m[5] ?? "").toLowerCase()] ?? (parseInt(m[1] ?? m[3] ?? m[5] ?? "", 10) || 1);
+    const n = WORDS4[(m[1] ?? m[3] ?? m[5] ?? "").toLowerCase()] ?? (parseInt(m[1] ?? m[3] ?? m[5] ?? "", 10) || 1);
     const a = byName2(m[2] ?? m[4] ?? m[6] ?? "");
     if (!a) continue;
     for (let i = 0; i < Math.min(n, 8); i++) out.push(a);
   }
   if (!out.length) for (const m of t.matchAll(new RegExp(String.raw`\b` + num3 + String.raw`\s+(` + names.join("|") + String.raw`)\s+or\s+(` + names.join("|") + String.raw`)\s+attacks?\b|\bas many (` + names.join("|") + String.raw`) attacks\b`, "gi"))) {
-    const n = m[1] ? WORDS3[m[1].toLowerCase()] ?? (parseInt(m[1], 10) || 1) : 1;
+    const n = m[1] ? WORDS4[m[1].toLowerCase()] ?? (parseInt(m[1], 10) || 1) : 1;
     const list = [m[2], m[3], m[4]].map((x) => x ? byName2(x) : void 0).filter((x) => !!x);
     if (!list.length) continue;
     for (let i = 0; i < Math.min(n, 8); i++) out.push(either(list));
@@ -10449,7 +11036,7 @@ function multiOf(text, attacks) {
   if (out.length) return out;
   const any = new RegExp(String.raw`\bmakes ` + num3 + String.raw`\s+(?:\w+\s+)?attacks?\b([^.]*)`, "i").exec(t);
   if (any) {
-    const n = WORDS3[any[1].toLowerCase()] ?? (parseInt(any[1], 10) || 1);
+    const n = WORDS4[any[1].toLowerCase()] ?? (parseInt(any[1], 10) || 1);
     const said = [...any[2].matchAll(new RegExp(String.raw`\b(` + names.join("|") + String.raw`)\b`, "gi"))].map((m) => byName2(m[1])).filter((x) => !!x);
     const list = said.filter((a, i) => said.indexOf(a) === i);
     if (list.length) for (let i = 0; i < Math.min(n, 8); i++) out.push(either(list));
@@ -10457,7 +11044,7 @@ function multiOf(text, attacks) {
   if (out.length) return out;
   const count2 = (w) => {
     const d = /^(\d+)d(\d+)$/i.exec(w);
-    return d ? Number(d[1]) * Number(d[2]) : WORDS3[w.toLowerCase()] ?? (parseInt(w, 10) || 1);
+    return d ? Number(d[1]) * Number(d[2]) : WORDS4[w.toLowerCase()] ?? (parseInt(w, 10) || 1);
   };
   const numD = String.raw`(\d+d\d+|\d+|one|two|three|four|five|six|seven|eight|an?)`;
   const nameList = String.raw`((?:` + names.join("|") + String.raw`)s?(?:\s*,\s*(?:(?:or|and)\s+)?(?:` + names.join("|") + String.raw`)s?)*(?:,?\s+(?:or|and)\s+(?:` + names.join("|") + String.raw`)s?)?)`;
@@ -10976,7 +11563,7 @@ var StatblockLinker = class {
    * keeps its Cast button.
    */
   abilities(roots) {
-    const keep = /* @__PURE__ */ new Set();
+    const keep2 = /* @__PURE__ */ new Set();
     const lead = (t) => new RegExp("^\\s*(?:\\d+\\s*[:.)]\\s*)?(\\p{Lu}[^.:!?\\n]{1,48}?)\\s*(?:\\([^)]*\\))?\\s*[.:]\\s", "u").exec(t)?.[1] ?? null;
     const clean2 = (t) => t.replace(/\([^)]*\)/g, "").replace(new RegExp("^[\\s\\d:.)]+(?=\\p{L})", "u"), "").replace(/[\s.:;,*]+$/g, "").trim();
     for (const sb of roots) {
@@ -10984,14 +11571,14 @@ var StatblockLinker = class {
       const why = [];
       this.why.set(sb, why);
       try {
-        this.abilitiesOf(sb, keep, why, lead, clean2);
+        this.abilitiesOf(sb, keep2, why, lead, clean2);
       } catch (e) {
         why.push(this.problem("this statblock", e));
       }
     }
-    for (const b of Array.from(this.doc.querySelectorAll("." + CAST_BTN + ".is-ability"))) if (!keep.has(b)) b.remove();
+    for (const b of Array.from(this.doc.querySelectorAll("." + CAST_BTN + ".is-ability"))) if (!keep2.has(b)) b.remove();
   }
-  abilitiesOf(sb, keep, why, lead, clean2) {
+  abilitiesOf(sb, keep2, why, lead, clean2) {
     {
       const attacksOn = this.attacks(sb);
       const units = [];
@@ -11049,13 +11636,13 @@ var StatblockLinker = class {
             if (prev2?.instanceOf(Element) && prev2.classList.contains(CAST_BTN)) {
               if (prev2.classList.contains("is-ability")) {
                 this.buttons.set(prev2, link2);
-                keep.add(prev2);
+                keep2.add(prev2);
               }
               continue;
             }
             const parent2 = u.anchor.parentElement;
             if (!parent2) continue;
-            keep.add(this.put(parent2, u.anchor, link2, shownText(u.anchor) || u.name));
+            keep2.add(this.put(parent2, u.anchor, link2, shownText(u.anchor) || u.name));
             continue;
           }
           const ae = this.own(u.name) ? { plain: void 0 } : abilityEntry(u.name, u.text);
@@ -11073,7 +11660,7 @@ var StatblockLinker = class {
             if (prev.classList.contains("is-ability")) {
               this.buttons.set(prev, link);
               prev.classList.toggle("is-attack", !!link.attack);
-              keep.add(prev);
+              keep2.add(prev);
               why.push(`${u.name}: ${link.attack ? "Attack" : "Use"} button`);
             } else why.push(`${u.name}: Cast button (a spell in your library has this name: ${prev.dataset.spell ?? ""})`);
             continue;
@@ -11083,7 +11670,7 @@ var StatblockLinker = class {
             why.push(`${u.name}: no button (nowhere to put it)`);
             continue;
           }
-          keep.add(this.put(parent, u.anchor, link, shownText(u.anchor) || u.name));
+          keep2.add(this.put(parent, u.anchor, link, shownText(u.anchor) || u.name));
           why.push(`${u.name}: ${link.attack ? "Attack" : "Use"} button`);
         } catch (e) {
           why.push(`${u.name}: ` + this.problem(u.name, e));
@@ -11268,7 +11855,7 @@ var StatblockLinker = class {
 var STORAGE_TAG = "spell-effect";
 var SHAPES = ["radius", "emanation", "cone", "cube", "line", "wall"];
 var BLOCKS = ["none", "sight", "movement", "solid"];
-var KEYS = ["area", "size", "width", "angle", "origin", "lasting", "attach", "animation", "colour", "colour-outer", "motion", "push", "count", "chain", "chain-range", "summon", "terrain", "terrain-air", "opacity", "target", "ring", "round", "walls", "light", "bright", "dim", "light-colour", "menu", "range", "conditions", "unit", "teleport", "look", "draw", "area-light", "walls", "players", "tool"];
+var KEYS = ["area", "size", "width", "angle", "origin", "lasting", "attach", "animation", "colour", "colour-outer", "motion", "push", "count", "chain", "chain-range", "summon", "terrain", "terrain-air", "opacity", "target", "ring", "round", "walls", "light", "bright", "dim", "light-colour", "menu", "range", "conditions", "unit", "teleport", "look", "draw", "area-light", "walls", "players", "tool", "drawn", "summons", "along", "along-within", "roll"];
 var prop = (k) => "effect-" + k;
 var unitNow = () => {
   const r = currentRules();
@@ -11351,8 +11938,8 @@ function storedFrom(path, fm, resolve) {
   const image = img ? resolve(img) ?? void 0 : void 0;
   const lm = String(get(fm, "light") ?? "").toLowerCase().trim();
   const feet2 = (v) => {
-    const n2 = Number(v);
-    return Number.isFinite(n2) && n2 >= 0 ? scaled(n2, k) : 0;
+    const n3 = Number(v);
+    return Number.isFinite(n3) && n3 >= 0 ? scaled(n3, k) : 0;
   };
   const lcv = get(fm, "light-colour");
   const lc = typeof lcv === "string" ? lcv : "";
@@ -11371,14 +11958,22 @@ function storedFrom(path, fm, resolve) {
     more.chainRange = scaled(n("chain-range") || 30, k);
   }
   if (yes(get(fm, "summon"))) more.summon = true;
+  if (n2(get(fm, "along")) > 0) {
+    more.along = Math.min(8, Math.round(n2(get(fm, "along"))));
+    if (n2(get(fm, "along-within")) > 0) more.alongWithin = scaled(n2(get(fm, "along-within")), k);
+  }
+  {
+    const sm = summonsFrom(get(fm, "summons"));
+    if (sm) more.summons = sm;
+  }
   {
     const tc = Number(get(fm, "terrain"));
     if (tc > 2) more.terrain = tc;
     else if (yes(get(fm, "terrain")) || tc === 2) more.terrain = true;
     if (more.terrain && yes(get(fm, "terrain-air"))) more.terrainAir = true;
   }
-  const said = ["push", "count", "chain", "summon", "terrain"].some((key) => get(fm, key) !== void 0);
-  return { path, name, area, ...said ? { more } : {}, ...typeof mo === "string" && mo.trim() ? { motion: mo.trim().toLowerCase() } : {}, ...file ? { file } : {}, ...typeof col === "string" ? { colour: col } : {}, ...typeof col2 === "string" ? { colour2: col2 } : {}, ...op > 0 && op < 1 ? { alpha: op } : op > 1 && op < 100 ? { alpha: op / 100 } : {}, ...image ? { image } : {}, ...yes(get(fm, "attach")) ? { attach: true } : {}, ...light !== void 0 ? { light } : {}, ...yes(fm[prop("menu")]) ? { menu: true } : {}, ...Number(get(fm, "range")) > 0 ? { range: scaled(Number(get(fm, "range")), k) } : {}, ...listOf(get(fm, "conditions")) ? { conditions: listOf(get(fm, "conditions")) } : {}, ...get(fm, "teleport") !== void 0 && Number.isFinite(Number(get(fm, "teleport"))) ? { teleport: scaled(Math.max(0, Number(get(fm, "teleport"))), k) } : {}, ...typeof get(fm, "look") === "string" ? { look: String(get(fm, "look")).trim().toLowerCase() === "none" ? "" : String(get(fm, "look")).trim().toLowerCase() } : {}, ...atlasFrom(fm) };
+  const said = ["push", "count", "chain", "summon", "summons", "terrain"].some((key) => get(fm, key) !== void 0);
+  return { path, name, area, ...said ? { more } : {}, ...typeof mo === "string" && mo.trim() ? { motion: mo.trim().toLowerCase() } : {}, ...file ? { file } : {}, ...typeof col === "string" ? { colour: col } : {}, ...typeof col2 === "string" ? { colour2: col2 } : {}, ...op > 0 && op < 1 ? { alpha: op } : op > 1 && op < 100 ? { alpha: op / 100 } : {}, ...image ? { image } : {}, ...yes(get(fm, "attach")) ? { attach: true } : {}, ...light !== void 0 ? { light } : {}, ...yes(fm[prop("menu")]) ? { menu: true } : {}, ...Number(get(fm, "range")) > 0 ? { range: scaled(Number(get(fm, "range")), k) } : {}, ...listOf(get(fm, "conditions")) ? { conditions: listOf(get(fm, "conditions")) } : {}, ...get(fm, "teleport") !== void 0 && Number.isFinite(Number(get(fm, "teleport"))) ? { teleport: scaled(Math.max(0, Number(get(fm, "teleport"))), k) } : {}, ...typeof get(fm, "look") === "string" ? { look: String(get(fm, "look")).trim().toLowerCase() === "none" ? "" : String(get(fm, "look")).trim().toLowerCase() } : {}, ...drawnFromProp(get(fm, "drawn")) ? { drawn: drawnFromProp(get(fm, "drawn")) } : {}, ...rollFrom(get(fm, "roll")), ...atlasFrom(fm) };
 }
 function writeDefaults(fm, s) {
   if (isLegacy(fm)) {
@@ -11427,6 +12022,11 @@ function writeDefaults(fm, s) {
   set("conditions", s.conditions ? [...s.conditions] : void 0);
   set("teleport", s.teleport !== void 0 ? s.teleport : void 0);
   set("look", s.look !== void 0 ? s.look || "none" : void 0);
+  set("drawn", drawnToProp(s.drawn));
+  set("summons", s.more?.summons ? summonsTo(s.more.summons) : void 0);
+  set("along", s.more?.along ? s.more.along : void 0);
+  set("along-within", s.more?.along && s.more.alongWithin ? s.more.alongWithin : void 0);
+  set("roll", s.roll === null ? "none" : s.roll ? rollTo(s.roll) : void 0);
   const ac = s.atlas ?? {};
   set("draw", ac.draw);
   set("area-light", ac.areaLight);
@@ -11452,6 +12052,86 @@ views:
       - file.name
 ${KEYS.map((k) => `      - ${prop(k)}`).join("\n")}
 `;
+}
+function summonsTo(sm) {
+  if (sm.names) return { creatures: [...sm.names], ...sm.init ? { initiative: sm.init } : {} };
+  const o = {};
+  if (sm.type) o["type"] = sm.type;
+  if (sm.tag) o["also"] = sm.tag;
+  if (sm.cr !== void 0) o["cr"] = sm.cr;
+  if (sm.perLevel) o["per-level"] = sm.perLevel;
+  if (sm.level) o["level"] = sm.level;
+  if ((sm.count ?? 1) > 1) o["count"] = sm.count;
+  if (sm.init) o["initiative"] = sm.init;
+  return o;
+}
+function summonsFrom(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return void 0;
+  const o = v;
+  const n = (x) => {
+    const k = Number(x);
+    return x !== void 0 && x !== null && x !== "" && Number.isFinite(k) && k >= 0 ? k : void 0;
+  };
+  const iv = o["initiative"];
+  const init = iv === "after" ? { init: "after" } : iv === "own" ? { init: "own" } : {};
+  if (Array.isArray(o["creatures"])) return { names: o["creatures"].map((x) => String(x).trim()).filter(Boolean), ...init };
+  const sm = {};
+  if (typeof o["type"] === "string" && o["type"].trim()) sm.type = o["type"].trim().toLowerCase();
+  if (typeof o["also"] === "string" && o["also"].trim()) sm.tag = o["also"].trim().toLowerCase();
+  const cr = n(o["cr"]);
+  if (cr !== void 0) sm.cr = cr;
+  const pl = n(o["per-level"]);
+  if (pl) sm.perLevel = pl;
+  const lv = n(o["level"]);
+  if (lv) sm.level = lv;
+  const c = n(o["count"]);
+  if (c && c > 1) sm.count = Math.min(12, Math.round(c));
+  Object.assign(sm, init);
+  return Object.keys(sm).length ? sm : void 0;
+}
+var n2 = (v) => {
+  const k = Number(v);
+  return Number.isFinite(k) ? k : 0;
+};
+var ABILITIES2 = ["str", "dex", "con", "int", "wis", "cha"];
+var ROLL_KINDS = ["attack", "save", "damage", "heal"];
+function rollTo(r) {
+  const o = { kind: r.kind };
+  if (r.kind === "attack" && r.bonus !== void 0) o["bonus"] = r.bonus;
+  if (r.kind === "save") {
+    o["save"] = r.save ?? "dex";
+    if (r.dc !== void 0) o["dc"] = r.dc;
+    if (r.half) o["half"] = true;
+  }
+  o["damage"] = r.damage.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ""}`);
+  if (r.healMod) o["add-modifier"] = true;
+  if (r.upcast) o["per-slot-level"] = r.upcast;
+  if (r.level) o["level"] = r.level;
+  return o;
+}
+function rollFrom(v) {
+  if (typeof v === "string" && /^(none|no|false)$/i.test(v.trim())) return { roll: null };
+  if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+  const o = v;
+  const kind = ROLL_KINDS.find((k) => k === String(o["kind"] ?? "").trim().toLowerCase());
+  if (!kind) return {};
+  const damage = (Array.isArray(o["damage"]) ? o["damage"] : []).map((x) => /^\s*([\d+d-]+)\s*([a-z]*)\s*$/i.exec(String(x))).filter((m) => !!m).map((m) => ({ dice: m[1], type: (m[2] ?? "").toLowerCase() }));
+  const r = { kind, damage };
+  const n = (x) => {
+    const k = Number(x);
+    return x !== void 0 && x !== null && x !== "" && Number.isFinite(k) ? k : void 0;
+  };
+  if (kind === "attack" && n(o["bonus"]) !== void 0) r.bonus = n(o["bonus"]);
+  if (kind === "save") {
+    const sv = ABILITIES2.find((a) => a === String(o["save"] ?? "").trim().toLowerCase().slice(0, 3));
+    r.save = sv ?? "dex";
+    if (n(o["dc"]) !== void 0) r.dc = n(o["dc"]);
+    if (o["half"] === true) r.half = true;
+  }
+  if (o["add-modifier"] === true) r.healMod = true;
+  if (typeof o["per-slot-level"] === "string" && /^\d+d\d+$/i.test(o["per-slot-level"].trim())) r.upcast = o["per-slot-level"].trim();
+  if (n(o["level"]) !== void 0) r.level = n(o["level"]);
+  return { roll: r };
 }
 
 // src/notes.ts
@@ -11685,7 +12365,7 @@ function storeMatters(now, before) {
   return false;
 }
 var isCanvas = (c) => !!c && typeof c.instanceOf === "function" && c.instanceOf(HTMLCanvasElement);
-var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", drawnStyle: "hd", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: "auto", words: "", storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", aimWho: "all", aimRange: false, drawnStyle: "hd", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 var byName = new Intl.Collator();
 function changedAt(f) {
   const st = f.stat;
@@ -11707,11 +12387,11 @@ function inUnitsNow(r) {
   if (k === 1) return r;
   const sc = (v) => v === void 0 ? v : Math.round(v * k * 100) / 100;
   const light = r.light ? { ...r.light, bright: sc(r.light.bright) ?? 0, dim: sc(r.light.dim) ?? 0 } : r.light;
-  return { ...r, size: sc(r.size), width: sc(r.width), ring: sc(r.ring), light, ...r.teleport ? { teleport: sc(r.teleport) } : {}, ...r.more ? { more: { ...r.more, ...r.more.push ? { push: sc(Math.abs(r.more.push)) * Math.sign(r.more.push) } : {}, ...r.more.chainRange ? { chainRange: sc(r.more.chainRange) } : {} } } : {}, unit: unitNow() };
+  return { ...r, size: sc(r.size), width: sc(r.width), ring: sc(r.ring), light, ...r.teleport ? { teleport: sc(r.teleport) } : {}, ...r.more ? { more: { ...r.more, ...r.more.push ? { push: sc(Math.abs(r.more.push)) * Math.sign(r.more.push) } : {}, ...r.more.chainRange ? { chainRange: sc(r.more.chainRange) } : {}, ...r.more.alongWithin ? { alongWithin: sc(r.more.alongWithin) } : {} } } : {}, unit: unitNow() };
 }
 var condsOf = (p) => {
   const a = p.atlas ?? {};
-  return { ...p.roll ? { roll: p.roll } : {}, ...p.more?.push ? { push: p.more.push } : {}, ...p.more?.terrain ? { terrain: p.more.terrain, ...p.more.terrainAir ? { terrainAir: true } : {} } : {}, ...p.motion ? { motion: p.motion } : {}, ...p.conditions?.length ? { conditions: [...p.conditions] } : {}, ...p.look ? { look: p.look } : {}, ...a.draw ? { draw: a.draw } : {}, ...a.areaLight ? { areaLight: a.areaLight } : {}, ...a.throughWalls ? { throughWalls: true } : {}, ...a.hidden ? { hidden: true } : {} };
+  return { ...p.drawn ? { drawn: { ...p.drawn } } : {}, ...p.roll ? { roll: p.roll } : {}, ...p.more?.push ? { push: p.more.push } : {}, ...p.more?.terrain ? { terrain: p.more.terrain, ...p.more.terrainAir ? { terrainAir: true } : {} } : {}, ...p.motion ? { motion: p.motion } : {}, ...p.conditions?.length ? { conditions: [...p.conditions] } : {}, ...p.look ? { look: p.look } : {}, ...a.draw ? { draw: a.draw } : {}, ...a.areaLight ? { areaLight: a.areaLight } : {}, ...a.throughWalls ? { throughWalls: true } : {}, ...a.hidden ? { hidden: true } : {} };
 };
 function castWord(p, who) {
   const a = p.area;
@@ -11732,6 +12412,9 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
   // by view or player document
   loop = 0;
   placing = null;
+  /** Ctrl (Cmd) held while aiming: whether the players see it flipped, for this spell. */
+  aimFlip = false;
+  flipWatched = /* @__PURE__ */ new WeakSet();
   saveTimer = null;
   last = null;
   stored = [];
@@ -11749,6 +12432,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
   async onload() {
     const loaded = await this.loadData() ?? {};
     this.settings = { ...DEFAULTS, ...loaded };
+    setWords(this.settings.words);
     const installed = Object.keys(loaded).length > 0;
     const firstBases = !("bases" in loaded);
     if (this.settings.coneAngle === CONE_ANGLE) this.settings.coneAngle = 0;
@@ -12139,8 +12823,8 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
         const inside = (p) => lasso ? inPolygon(p, mq.pts) : p.x >= Math.min(a.x, b.x) && p.x <= Math.max(a.x, b.x) && p.y >= Math.min(a.y, b.y) && p.y <= Math.max(a.y, b.y);
         const map = this.mapOf(mq.tab);
         const ids = this.effects.filter((e) => e.map === map && (!e.token || this.tokenOf(mq.tab, e.token)) && inside(this.middleOf(e, mq.tab))).map((e) => e.id);
-        const keep = mq.add && this.selected && this.selected.tab.view === mq.tab.view ? this.selected.ids : [];
-        const all3 = [.../* @__PURE__ */ new Set([...keep, ...ids])];
+        const keep2 = mq.add && this.selected && this.selected.tab.view === mq.tab.view ? this.selected.ids : [];
+        const all3 = [.../* @__PURE__ */ new Set([...keep2, ...ids])];
         this.selected = all3.length ? { ids: all3, tab: mq.tab } : null;
         this.wake();
       }
@@ -12165,7 +12849,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       }
       if (!d.turned && !fx.token && fx.shape !== "emanation" && !(fx.shape === "wall" && fx.closed)) {
         const was = fx.at;
-        fx.at = this.snapPoint(d.tab, fx.at, { altKey: d.alt ?? ev.altKey });
+        fx.at = this.snapPoint(d.tab, fx.at, { altKey: d.alt ?? ev.altKey }, this.acrossOf(fx.shape, fx.size));
         for (const g of d.group ?? []) {
           const e = this.effects.find((x) => x.id === g.id);
           if (e && !g.token) e.at = { x: e.at.x + fx.at.x - was.x, y: e.at.y + fx.at.y - was.y };
@@ -12588,7 +13272,8 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       const entry2 = { ...entries[0], key: `ability:${link.name.toLowerCase()}:multi`, name: link.name, ...far ? { range: `${far} ft.` } : {} };
       return { key: entry2.key, name: link.name, source: "note", entry: entry2, ability: true };
     }
-    const entry = abilityEntry(link.name, link.ability) ?? (this.settings.abilities[this.abilityKey(link.name)]?.own ? this.ownEntry(link.name, link.ability) : null);
+    const own = this.settings.abilities[this.abilityKey(link.name)]?.own;
+    const entry = own ? this.ownEntry(link.name, link.ability) : abilityEntry(link.name, link.ability);
     return entry ? { key: entry.key, name: link.name, source: "note", entry, ability: true } : null;
   }
   /** An ability given its button by hand: its text, and what was saved for it (its shape and size, its look). */
@@ -12599,6 +13284,19 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
   relink() {
     for (const l of this.linkers.values()) l.soon();
   }
+  /** Your words changed: every statblock's buttons read again (after a moment's typing). */
+  wordsChanged() {
+    window.clearTimeout(this.wordsTimer);
+    this.wordsTimer = window.setTimeout(() => {
+      void this.save();
+      this.names = null;
+      for (const l of this.linkers.values()) {
+        l.dropButtons(() => true);
+        l.scan();
+      }
+    }, 600);
+  }
+  wordsTimer = 0;
   /**
    * An ability's name right-clicked in a statblock: one with no button can be given one by hand (its shape, size,
    * range and look chosen in the cast window, then saved: every statblock with an ability of that name has it);
@@ -13138,7 +13836,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
     for (const d of this.docs()) d.querySelectorAll(".sfx-sb-peek").forEach((el) => el.remove());
     document.querySelectorAll(".sfx-sb-peek").forEach((el) => el.remove());
     if (!link || !how) return;
-    if (link.ability !== void 0 && abilityEntry(link.name, link.ability)?.plain) return;
+    if (link.ability !== void 0 && !this.settings.abilities[this.abilityKey(link.name)]?.own && abilityEntry(link.name, link.ability)?.plain) return;
     window.setTimeout(() => {
       void (async () => {
         if (seq !== this.peekSeq) return;
@@ -13237,8 +13935,8 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
     return (link) => mc.getFirstLinkpathDest(link, from)?.path ?? (this.app.vault.getAbstractFileByPath(link) || this.files.some((f) => f.path === link) ? link : null);
   }
   /** The spells: notes with saved effect defaults (anywhere), the chosen Bases' notes, and (if wanted) other spell notes. */
-  indexSpells(keep = false) {
-    if (!keep) {
+  indexSpells(keep2 = false) {
+    if (!keep2) {
       this.noteRead.clear();
       this.abilitiesRead.clear();
       this.abilityPaths = "";
@@ -14087,11 +14785,12 @@ ${text}`);
     }
     return lo;
   }
-  /** A reach round a point drawn as the map's rules make it: a square where diagonals count as one, a diamond where they count as two, else a circle. */
+  /** A reach round a point drawn as the map's rules make it: a square where diagonals count as one, a diamond where they count as two, an octagon for 5-10-5, else a circle. */
   reachShape(t, base, radius) {
     this.scaleOf(t);
     if (!this.hex && this.diagonal === "equidistant") return { ...base, shape: "cube", size: 2 * radius };
     if (!this.hex && this.diagonal === "manhattan") return { ...base, shape: "cube", size: radius * Math.SQRT2, spin: Math.PI / 4 };
+    if (!this.hex && this.diagonal === "alternating") return { ...base, shape: "radius", size: radius, octagon: true };
     return { ...base, shape: "radius", size: radius };
   }
   /** The game system Atlas measures the open map with (its collection's): what the settings show. */
@@ -14196,12 +14895,27 @@ ${text}`);
     return this.settings.snap !== !!ev?.altKey;
   }
   /** A point on the grid's corners when snapping is on. */
-  snapPoint(t, p, ev) {
+  /**
+   * A point snapped to the grid. `across`: an area's width in squares (a sphere's or cube's), where it lands by the
+   * setting: by its size (odd: a square's middle, as a 5-foot Cloud of Daggers fills a square; even: a grid corner),
+   * or always one or the other. Without it (a cone's or line's point, a caster's spot): a grid corner.
+   */
+  snapPoint(t, p, ev, across) {
     if (!this.snapOn(ev) || !this.gridOn(t)) return p;
     this.scaleOf(t);
     if (this.hex) return this.hexCentre(t, p);
     const g = t.store.getState()?.grid ?? {};
-    return snapCorner(p, this.scaleOf(t).cell, { x: g.offsetX ?? 0, y: g.offsetY ?? 0 });
+    const cell = this.scaleOf(t).cell, off = { x: g.offsetX ?? 0, y: g.offsetY ?? 0 };
+    const to = this.settings.snapTo ?? "auto";
+    const mid = across !== void 0 && (to === "centre" || to === "auto" && Math.round(across) % 2 === 1);
+    if (!mid) return snapCorner(p, cell, off);
+    return snapCorner(p, cell, { x: off.x + cell / 2, y: off.y + cell / 2 });
+  }
+  /** An area's width in squares, for where it snaps: a sphere's across, a cube's side. */
+  acrossOf(shape, size) {
+    if (shape !== "radius" && shape !== "cube") return void 0;
+    const n = (shape === "radius" ? 2 * size : size) / square();
+    return n > 0 ? n : void 0;
   }
   async toggleSnap() {
     this.settings.snap = !this.settings.snap;
@@ -14592,15 +15306,16 @@ ${text}`);
         pp.hd = true;
         if (pp.hd && !this.warmed) {
           this.warmed = true;
-          warmShaders();
+          pp.warm();
         }
         pp.pixelsPerSquare = this.settings.pixelsPerSquare > 1 ? this.settings.pixelsPerSquare : 8;
         const px = pp, map = this.mapOf(t), pl2 = this.placing;
-        const aim = this.settings.showAim && pl2 && pl2.tab.view === t.view ? pl2.preview : null;
+        const shown = pl2 && pl2.tab.view === t.view && this.aimShown();
+        const aim = shown ? pl2.preview : null, aimRange = shown && this.settings.aimRange ? pl2.range ?? null : null;
         let fine = true;
         const auras = pp.hd ? this.conditionAuras(t, map, now) : [];
         try {
-          px.paint(auras.length ? [...drawn, ...auras] : drawn, now, out, map, aim, this.settings.aimLook);
+          px.paint(auras.length ? [...drawn, ...auras] : drawn, now, out, map, aim, this.settings.aimLook, aimRange);
         } catch (e) {
           fine = false;
           giveUp(e);
@@ -14631,7 +15346,7 @@ ${text}`);
         p = new Painter(this.playerSurface(doc), world);
         this.painters.set(doc, p);
       }
-      const pp = p, aim = this.settings.showAim ? this.placing?.preview ?? null : null;
+      const pp = p, aim = this.aimShown() ? this.placing?.preview ?? null : null;
       this.safely("drawing on the TV", () => pp.paint(drawn, now, out, aim));
       live.add(doc);
     }
@@ -14651,6 +15366,7 @@ ${text}`);
     this.safely("selection", () => this.paintSelection());
     this.safely("placing with Atlas\u2019s tool", () => this.watchAtlasPlacing());
     this.safely("areas", () => this.syncAreas());
+    this.safely("range for online players", () => this.syncRangeArea());
     this.safely("lights", () => this.syncLights());
     this.safely("catching", () => this.catchPending());
     this.safely("conditions", () => this.syncConditions());
@@ -14748,6 +15464,42 @@ ${text}`);
   atlasOnly(e) {
     const s = this.settings;
     return !s.online && !s.noJb2a && s.animations && s.restLook === "atlas" && !e.file && e.draw !== "animation" && !e.id.startsWith("preview");
+  }
+  /**
+   * Atlas Online: players see only Atlas's own things, so while you aim a spell they're shown (as set: its range, for
+   * whose spells), its range ring is put up as a plain Atlas area (no look), moved as the caster is chosen, and taken
+   * away when the aiming ends. Outside Atlas's undo.
+   */
+  rangeArea = null;
+  syncRangeArea() {
+    const pl = this.placing;
+    const ring = pl?.range ?? null;
+    const want = pl && ring && this.settings.online && this.settings.showAim && this.settings.aimRange && this.areasOn(pl.tab) && this.aimShown() ? areaOf2({ ...ring, id: "preview-range" }, boxOf(ring, this.scaleOf(pl.tab), null), true) : null;
+    const had = this.rangeArea;
+    if (had && (!want || had.tab !== pl?.tab)) {
+      const st2 = had.tab.store.getState?.();
+      const del = st2 ? opsOf(st2).deleteMeasure : void 0;
+      if (st2 && del && st2.objects?.measures?.[had.id]) this.untracked(had.tab, () => del(had.id));
+      this.rangeArea = null;
+    }
+    if (!want || !pl) return;
+    const key = areaKey(want);
+    const st = pl.tab.store.getState();
+    if (this.rangeArea) {
+      if (this.rangeArea.key === key) return;
+      const up = opsOf(st).updateMeasure, id = this.rangeArea.id;
+      if (up && st.objects?.measures?.[id]) {
+        this.untracked(pl.tab, () => up(id, { ...want }));
+        this.rangeArea.key = key;
+        return;
+      }
+      this.rangeArea = null;
+    }
+    const made = { id: null };
+    this.untracked(pl.tab, () => {
+      made.id = st.addMeasure({ ...want, walls: false });
+    });
+    if (typeof made.id === "string" && made.id) this.rangeArea = { tab: pl.tab, id: made.id, key };
   }
   /** Whether a map tab's Atlas keeps areas (0.15 on) and the add-on is to use them. */
   areasOn(t) {
@@ -15135,11 +15887,11 @@ ${text}`);
     const counted = e.measure && e.shape !== "wall" && !tilted(e) && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
     const selfToo = e.roll?.kind === "heal" && (e.shape === "emanation" || e.shape === "radius");
     const leftOut = (id) => !selfToo && (id === e.caster || e.shape === "emanation" && id === e.token);
-    if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && !leftOut(id));
     if (e.on) {
       const own = e.token ? tokens[e.token] : void 0;
       return e.token && own && !own.offMap ? [e.token] : [];
     }
+    if (counted) return counted.filter((id) => tokens[id] && !tokens[id].offMap && !leftOut(id));
     const s = this.scaleOf(t);
     const follow = e.token ? this.tokenOf(t, e.token) : null;
     if (e.token && !follow) return [];
@@ -15174,7 +15926,7 @@ ${text}`);
   condAt = /* @__PURE__ */ new WeakMap();
   condTimer = 0;
   syncConditions() {
-    if (!this.settings.markCreatures && !this.settings.marks.length) return;
+    if (!this.settings.markCreatures && !this.settings.marks.length && !this.effects.some((e) => e.lasting && e.conditions?.length)) return;
     let changed = false;
     for (const t of this.atlasTabs()) {
       const st = t.store.getState?.();
@@ -15197,13 +15949,11 @@ ${text}`);
       this.condAt.set(t.view, Date.now());
       const marker = this.settings.markCreatures && this.ensureMarker(t);
       const want = /* @__PURE__ */ new Map();
-      if (this.settings.markCreatures) {
-        for (const e of this.effects) {
-          if (e.map !== map || !e.lasting || e.bolt || e.outline || e.id.startsWith("preview")) continue;
-          const conds = [...marker ? [IN_SPELL_ID] : [], ...idsOf(e.conditions ?? [], defs)];
-          if (!conds.length) continue;
-          for (const token of this.insideOf(t, e)) for (const cond of conds) want.set(`${e.id}|${token}|${cond}`, { from: e.id, token, cond });
-        }
+      for (const e of this.effects) {
+        if (e.map !== map || !e.lasting || e.bolt || e.outline || e.id.startsWith("preview")) continue;
+        const conds = [...marker ? [IN_SPELL_ID] : [], ...idsOf(e.conditions ?? [], defs)];
+        if (!conds.length) continue;
+        for (const token of this.insideOf(t, e)) for (const cond of conds) want.set(`${e.id}|${token}|${cond}`, { from: e.id, token, cond });
       }
       const has2 = (token, cond) => (tokens[token]?.conditions ?? []).includes(cond);
       const add = /* @__PURE__ */ new Map(), drop = /* @__PURE__ */ new Map();
@@ -15494,6 +16244,8 @@ ${text}`);
       const after = pending.roll.after;
       const rid = uid();
       void this.rollOn(t, rid, pending.name, pending.roll, [target2], casterId).then((roll) => {
+        const o0 = roll?.rows[0]?.outcome;
+        if (!pending.area.lasting && pending.conditions?.length && o0 !== "saved" && o0 !== "miss" && o0 !== "fumble") this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target2]);
         if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target2], roll), 350);
         if (!after) return;
         const o = roll?.rows[0]?.outcome;
@@ -15501,6 +16253,7 @@ ${text}`);
         void this.rollOn(t, uid(), `${pending.name}: ${after.near ? "burst" : "save"}`, after, this.near(t, target2, after.near ?? 0), casterId);
       });
     }
+    if (target2 && !rolled && !pending.area.lasting && pending.area.target === "bolt" && pending.conditions?.length) this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target2]);
     const m = pending.more;
     if (!m || !target2) return;
     const k = this.tokenOf(t, target2);
@@ -15554,6 +16307,7 @@ ${text}`);
         ...e.caster ? { caster: e.caster } : {},
         ...e.rollBy ? { rollBy: e.rollBy } : {},
         ...e.motion ? { motion: e.motion } : {},
+        ...e.drawn ? { drawn: { ...e.drawn } } : {},
         // (an animation's spell: the pack's one for a creature; Combat+'s own look otherwise; Atlas's area only: its look)
         ...e.file && e.stickFile && e.draw !== "area" ? { file: e.stickFile } : {},
         ...e.draw ? { draw: e.draw } : {}
@@ -15561,8 +16315,30 @@ ${text}`);
       this.cast(fx);
     }
   }
+  /**
+   * An instant spell's conditions (Cause Fear: Frightened) put on the creatures it affected, as it's cast: they stay
+   * once the spell is over, till you take them off (Combat+ doesn't take them off again).
+   */
+  giveConditions(t, e, ids) {
+    if (e.lasting || !e.conditions?.length || !ids.length) return;
+    const st = t.store.getState?.();
+    if (!st || st.isPlayerView || typeof st.setTokensCondition !== "function") return;
+    const conds = idsOf(e.conditions, this.conditionDefs(t));
+    if (!conds.length) return;
+    const tokens = st.objects?.tokens ?? {};
+    this.untracked(t, () => {
+      for (const c of conds) {
+        const to = ids.filter((id) => tokens[id] && !(tokens[id].conditions ?? []).includes(c));
+        if (to.length) st.setTokensCondition(to, c, true);
+      }
+    });
+  }
   /** An instant spell (Fireball) just went off: the creatures it hit, on a card. */
   catchIn(e) {
+    if (!e.lasting && e.on && e.conditions?.length) {
+      const t0 = this.atlasTabs().find((x) => this.mapOf(x) === e.map);
+      if (t0 && !(e.roll && this.rollsFor(t0, e.rollBy ?? e.caster))) this.giveConditions(t0, e, this.insideOf(t0, e));
+    }
     if (e.lasting || e.bolt || e.outline || e.on) return false;
     const tr = this.atlasTabs().find((x) => this.mapOf(x) === e.map);
     if (tr && this.rollsFor(tr, e.rollBy ?? e.caster) && e.roll) {
@@ -15570,7 +16346,9 @@ ${text}`);
       const ids2 = this.insideOf(t2, e);
       const push = this.pushOf(e, t2);
       if (ids2.length) void this.rollOn(t2, e.id, e.name, e.roll, ids2, e.rollBy ?? e.caster).then((roll) => {
-        if (e.sticks) this.stickOn(t2, e, roll ? roll.rows.filter((r) => r.outcome === "failed" || r.outcome === "unknown").map((r) => r.id) : ids2);
+        const failed = roll ? roll.rows.filter((r) => r.outcome === "failed" || r.outcome === "unknown").map((r) => r.id) : ids2;
+        if (e.sticks) this.stickOn(t2, e, failed);
+        this.giveConditions(t2, e, roll ? roll.rows.filter((r) => r.outcome !== "saved" && r.outcome !== "miss" && r.outcome !== "fumble").map((r) => r.id) : ids2);
         if (push && e.push) this.pushRolled(t2, e.id, e.name, e.push, push.from, push.r, push.ids, roll);
       });
       return true;
@@ -15580,6 +16358,7 @@ ${text}`);
     const ids = this.insideOf(t, e);
     if (!ids.length) return false;
     if (e.sticks) this.stickOn(t, e, ids);
+    this.giveConditions(t, e, ids);
     if (!this.settings.markCreatures) return false;
     if (this.settings.caught.some((c) => c.id === e.id)) return false;
     this.settings.caught.push({ id: e.id, map: e.map, name: e.name, tokens: ids.map((id) => ({ id, name: this.tokenName(t, id) })) });
@@ -16229,7 +17008,7 @@ ${text}`);
         any = true;
         const near = boxes[0].getBoundingClientRect();
         let bottom = 0;
-        for (const el of Array.from(d.querySelectorAll(".atlas-dice-toast"))) {
+        for (const el of Array.from(d.querySelectorAll(".atlas-dice-toast:not(.atlas-dice-toast--exiting), .atlas-dice-roll:not(.atlas-dice-roll--leaving)"))) {
           const b = el.getBoundingClientRect();
           if (b.width > 0 && b.bottom > 0 && b.right > near.left - 300 && b.left < near.right + 300) bottom = Math.max(bottom, b.bottom);
         }
@@ -16354,10 +17133,10 @@ ${text}`);
           if (c.spec?.conds?.length && ["failed", "hit", "crit", "unknown"].includes(r2.outcome)) {
             for (const name of c.spec.conds) {
               const [cid] = t3 ? idsOf([name], this.conditionDefs(t3)) : [];
-              const on = !!cid && !!t3 && (((t3 && this.entryOf(t3, r2.id)) ?? t3.store.getState?.()?.objects?.tokens?.[r2.id])?.conditions ?? []).includes(cid);
-              const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-cond", text: on ? `${name} given` : `Give ${name}` });
+              const on2 = !!cid && !!t3 && (((t3 && this.entryOf(t3, r2.id)) ?? t3.store.getState?.()?.objects?.tokens?.[r2.id])?.conditions ?? []).includes(cid);
+              const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-cond", text: on2 ? `${name} given` : `Give ${name}` });
               b.dataset.act = "1";
-              if (on) b.toggleAttribute("disabled", true);
+              if (on2) b.toggleAttribute("disabled", true);
               this.caughtActs.set(b, () => this.giveCondition(c.map, r2.id, name, b));
             }
           }
@@ -16468,11 +17247,11 @@ ${text}`);
       const map = this.mapOf(t);
       const ini = st.initiative;
       const round = ini?.isActive && typeof ini.round === "number" && ini.round > 0 ? ini.round : 0;
-      const on = round > 0;
+      const on2 = round > 0;
       const shown = [];
       for (const e of this.effects) {
         if (e.map !== map || !e.lasting) continue;
-        if (!on) {
+        if (!on2) {
           if (e.round !== void 0) {
             delete e.round;
             changed = true;
@@ -16892,16 +17671,16 @@ ${text}`);
           if (had || JSON.stringify(feats[id]?.polygon ?? null) !== key) this.untracked(t, () => opsOf(st).updateMapFeature?.(id, { polygon: pts }));
         }
       }
-      const keep = [];
+      const keep2 = [];
       for (const m of this.settings.made) {
         if (m.map !== map) {
-          keep.push(m);
+          keep2.push(m);
           continue;
         }
         const e = this.effects.find((x) => x.id === m.effect);
         const still = !!e && (m.kind === "terrain" ? !!e.terrain && e.terrainId === m.id : e.summoned === m.id);
         if (still) {
-          keep.push(m);
+          keep2.push(m);
           continue;
         }
         this.untracked(t, () => {
@@ -16914,7 +17693,7 @@ ${text}`);
         this.terrainKeys.delete(m.effect);
         changed = true;
       }
-      if (keep.length !== this.settings.made.length) this.settings.made = keep;
+      if (keep2.length !== this.settings.made.length) this.settings.made = keep2;
     }
     if (changed) this.saveSoon();
   }
@@ -16930,9 +17709,10 @@ ${text}`);
     const g = c.getContext("2d");
     if (!g) return "";
     const grad = g.createRadialGradient(128, 128, 10, 128, 128, 124);
+    const c6 = /^#[0-9a-f]{3}$/i.test(colour) ? "#" + colour.slice(1).split("").map((x) => x + x).join("") : colour;
     grad.addColorStop(0, "#ffffff");
-    grad.addColorStop(0.35, colour);
-    grad.addColorStop(1, colour + "00");
+    grad.addColorStop(0.35, c6);
+    grad.addColorStop(1, /^#[0-9a-f]{6}$/i.test(c6) ? c6 + "00" : "rgba(0,0,0,0)");
     g.fillStyle = grad;
     g.beginPath();
     g.arc(128, 128, 124, 0, Math.PI * 2);
@@ -17115,6 +17895,7 @@ ${text}`);
       const at2 = this.tokenOf(tab, id);
       if (!at2) return false;
       caster = { id, x: at2.x, y: at2.y, r: at2.r };
+      if (this.placing) this.placing.by = id;
       if (walk) {
         who = this.terrainWho(tab, id, sbFrom, pending.walk);
         costs.clear();
@@ -17130,6 +17911,10 @@ ${text}`);
       if (!p || !this.placing) return;
       const q = landing(p, e);
       this.placing.preview = q ? ghost(q) : null;
+      if (q && caster && !walk) {
+        const d = this.ruleDist(tab, q.x - caster.x, q.y - caster.y) / pxPerFoot(this.scaleOf(tab));
+        hint.textContent = `${pending.name}: click where ${this.tokenName(tab, caster.id)} teleports to \xB7 ${Math.round(d)} of ${Math.round(reach)} ${unitLabel()}${(pending.more?.along ?? 0) > 0 ? ` \xB7 then who comes along` : ""}   \xB7   right-click or Esc to stop`;
+      }
     };
     const down = (e) => {
       const p = toWorld(e);
@@ -17152,8 +17937,16 @@ ${text}`);
       const id = caster.id;
       this.placing.stop();
       if (!q) return;
-      if (!walk) this.teleportTo(tab, pending, id, from, q);
-      else {
+      if (!walk) {
+        this.teleportTo(tab, pending, id, from, q);
+        const along = pending.more?.along ?? 0;
+        if (along > 0) {
+          window.setTimeout(() => this.bringAlong(tab, pending, id, from, q, along, () => {
+            if (after) after(id);
+          }), 60);
+          return;
+        }
+      } else {
         const st = tab.store.getState();
         if (Math.hypot(q.x - from.x, q.y - from.y) >= 1 && typeof st.moveToken === "function") st.moveToken(id, q.x, q.y);
       }
@@ -17164,7 +17957,7 @@ ${text}`);
       const then = pending.walk?.then;
       if (!then) return;
       const linker = sbFrom ? this.linkers.get(sbFrom.ownerDocument) : void 0;
-      const link = sbFrom && linker ? then.split(/\s+or\s+/i).map((n2) => linker.linkNamed(sbFrom, n2)).find(Boolean) ?? null : null;
+      const link = sbFrom && linker ? then.split(/\s+or\s+/i).map((n3) => linker.linkNamed(sbFrom, n3)).find(Boolean) ?? null : null;
       const n = pending.walk?.count ?? 1;
       const go = link && n > 1 ? { ...link, multi: Array.from({ length: n }, () => ({ name: link.name, text: link.ability ?? "" })) } : link;
       if (go && sbFrom) window.setTimeout(() => {
@@ -17207,6 +18000,395 @@ ${text}`);
     if (!(casterToken && choose(casterToken)) && !(sel.length === 1 && choose(sel[0]))) say();
     this.wake();
   }
+  /**
+   * A spell's riders, read once: `main` it has a cast of its own (an area, targets, a wall); `thingAfter` its thing
+   * is put down after it (an area shaped from its caster: a line, a cone, an emanation), not where it's aimed.
+   */
+  ridersOf(p) {
+    const a = p.area;
+    const hasArea = !a.target && !a.self && a.shape !== "wall" && (a.size ?? 0) > 0;
+    const idleTarget = !!a.target && !!p.more?.summons && !p.roll?.damage.length && !p.conditions?.length && !p.more?.push && !p.more?.chain;
+    const main = hasArea || !!a.target && !idleTarget || a.shape === "wall";
+    const teleport = (p.teleport ?? 0) > 0;
+    const thingAfter = !!p.more?.summon && (!main || a.shape === "wall" || hasArea && a.from === "caster");
+    const creatures = !!p.more?.summons;
+    return { main, hasArea, teleport, thingAfter, creatures, any: main && teleport || thingAfter || creatures };
+  }
+  /**
+   * After the main cast (`at`: where it landed), its riders in turn: the caster teleports, then its thing appears,
+   * then the creatures it summons. Esc on any one ends those after it too.
+   */
+  riders(tab, pending, casterId, at2) {
+    const r = this.ridersOf(pending);
+    const rest = { ...pending, area: { shape: "radius", size: square() / 2, from: "point", lasting: true }, teleport: void 0 };
+    const summons = (by, near) => {
+      if (r.creatures) window.setTimeout(() => this.summonPlace(tab, { ...rest, more: { summons: pending.more.summons } }, by, near), 60);
+    };
+    const things = (by, near) => {
+      if (!r.thingAfter) {
+        summons(by, near);
+        return;
+      }
+      window.setTimeout(() => this.summonPlace(tab, { ...rest, more: { summon: true } }, by, near, (p) => summons(by, p)), 60);
+    };
+    if (r.teleport) {
+      window.setTimeout(() => this.teleportCast(tab, { ...rest, more: pending.more?.along ? { along: pending.more.along, ...pending.more.alongWithin ? { alongWithin: pending.more.alongWithin } : {} } : void 0, teleport: pending.teleport }, casterId, false, (id) => things(id)), 60);
+      return;
+    }
+    things(casterId, at2);
+  }
+  /**
+   * After a cast, what it puts on the map: the spell's own thing after a line (click where), or creatures from Atlas's
+   * token library (the DM picks each from those that match, then clicks where it appears).
+   */
+  summonPlace(tab, pending, casterId, near, done) {
+    const sm = pending.more?.summons;
+    if (!sm) {
+      const cells = Math.max(1, Math.round(2 * Math.max(pending.area.size, square() / 2) / square()));
+      this.pickSpot(tab, pending, "click where it appears", cells, casterId, (p) => {
+        void this.summonAt(tab, pending, p);
+        done?.(p);
+      }, near);
+      return;
+    }
+    const n = Math.max(1, Math.min(12, sm.count ?? 1));
+    let slot = sm.level ?? 0;
+    const next = (i) => {
+      if (i >= n) return;
+      new SummonPicker(this.app, this, tab, pending.name + (n > 1 ? ` (${i + 1} of ${n})` : ""), sm, slot, (pick, s) => {
+        slot = s;
+        if (!pick) return;
+        const cells = Math.max(1, Math.round(cellsAcross(pick.size)));
+        this.pickSpot(tab, pending, `click where ${pick.name} appears`, cells, casterId, (p) => {
+          this.summonCreature(tab, pending, pick, p, casterId);
+          window.setTimeout(() => next(i + 1), 60);
+        });
+      }).open();
+    };
+    next(0);
+  }
+  /**
+   * A statblock note's fields: its properties, and those in its ```statblock block (a note with its statblock inline
+   * keeps its type, stats and the rest there), as read last by loadStatblocks; else its properties alone.
+   */
+  statblockFields(path) {
+    if (!path) return {};
+    const fm = this.app.metadataCache.getCache(path)?.frontmatter ?? {};
+    const read = this.sbFields.get(path);
+    return read ? { ...fm, ...read.f } : fm;
+  }
+  sbFields = /* @__PURE__ */ new Map();
+  /** Reads these statblock notes' ```statblock blocks (each again only once changed). */
+  async loadStatblocks(paths) {
+    for (const path of new Set(paths)) {
+      if (!path) continue;
+      const f = this.app.vault.getAbstractFileByPath(path);
+      if (!(f instanceof import_obsidian5.TFile)) continue;
+      const was = this.sbFields.get(path);
+      const mt = f.stat?.mtime ?? 0;
+      if (was && mt && was.mtime === mt) continue;
+      let text = "";
+      try {
+        text = await this.app.vault.cachedRead(f);
+      } catch {
+        continue;
+      }
+      let fence = {};
+      const m = /```statblock[^\n]*\n([\s\S]*?)```/.exec(text);
+      if (m) {
+        try {
+          const y = (0, import_obsidian5.parseYaml)(m[1]);
+          if (y && typeof y === "object") fence = y;
+        } catch {
+        }
+      }
+      this.sbFields.set(path, { mtime: mt, f: fence });
+    }
+  }
+  /** The library's tokens a summoning can bring: those it names, or those that match (from their statblocks). */
+  summonable(t, sm, slot) {
+    const svc = call(t.view.serviceManager, "getAssetService");
+    let lib = [];
+    try {
+      lib = typeof svc?.loadedTokenAssets === "function" ? svc.loadedTokenAssets() ?? [] : [];
+    } catch {
+      lib = [];
+    }
+    const fmOf = (a) => this.statblockFields(a.statblockPath);
+    const low = (x) => String(x ?? "").trim().toLowerCase();
+    const out = [];
+    const max = sm.cr === void 0 ? Infinity : sm.cr + (sm.perLevel ?? 0) * Math.max(0, slot - (sm.level ?? slot));
+    const names = (sm.names ?? []).map(low).filter(Boolean);
+    for (const a of lib) {
+      if (!a || typeof a.imagePath !== "string" || a.playerCharacter) continue;
+      const fm = fmOf(a), cr = crOf(fm);
+      if (sm.names) {
+        if (names.includes(low(a.name)) || names.includes(low(fm["name"]))) out.push({ asset: a, cr });
+        continue;
+      }
+      const said = [fm["type"], fm["subtype"], fm["creature_type"], fm["creatureType"], fm["race"], fm["tags"], a.tags].flat(2).map(low).join(" ");
+      const word = (w) => new RegExp(String.raw`\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\b`, "i").test(said);
+      if (sm.type && !word(sm.type)) continue;
+      if (sm.tag && !word(sm.tag)) continue;
+      if (Number.isFinite(max) && (cr === null || cr > max + 1e-9)) continue;
+      out.push({ asset: a, cr });
+    }
+    return out.sort((x, y) => (y.cr ?? -1) - (x.cr ?? -1) || x.asset.name.localeCompare(y.asset.name));
+  }
+  /** A library creature put on the map as Atlas puts one: its picture, size, statblock and its collection resources. */
+  summonCreature(t, pending, a, at2, casterId) {
+    const st = t.store.getState();
+    const add = st ? opsOf(st).addToken : void 0;
+    if (!add) {
+      new import_obsidian5.Notice("Combat+: this Atlas can\u2019t be given tokens by an add-on.");
+      return;
+    }
+    const fm = this.statblockFields(a.statblockPath);
+    const resources = {};
+    const defs = this.collectionValue(t, "resources");
+    if (Array.isArray(defs)) for (const d of defs) {
+      if (!d || typeof d.key !== "string" || typeof d.field !== "string") continue;
+      const v = resourceValue(fieldAt(fm, d.field), d.direction === "fills");
+      if (v) resources[d.key] = v;
+    }
+    const id = add({ kind: "character", name: a.name, x: at2.x, y: at2.y, imagePath: a.imagePath, assetId: a.id, ...a.size ? { size: a.size } : {}, ...a.showRing !== void 0 ? { showRing: a.showRing } : {}, ...a.statblockPath ? { statblockPath: a.statblockPath } : {}, ...Object.keys(resources).length ? { resources } : {} });
+    if (!id) {
+      new import_obsidian5.Notice(`Combat+: couldn\u2019t add ${a.name}.`);
+      return;
+    }
+    const init = pending.more?.summons?.init;
+    if (init) this.safely("adding to initiative", () => this.joinInitiative(t, id, init, casterId, fm));
+    const ppf = pxPerFoot(this.scaleOf(t));
+    const r = Math.max(1, cellsAcross(a.size)) * this.scaleOf(t).cell / 2;
+    this.cast({ id: uid(), map: this.mapOf(t), name: pending.name, shape: "radius", size: r / ppf, at: { x: at2.x, y: at2.y }, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, ...pending.look ? { look: pending.look } : {}, lasting: false, started: Date.now() });
+  }
+  /**
+   * A summoned creature into Atlas's initiative: right after its caster, on their count (or at the end when the caster
+   * isn't in it), or rolling its own with its statblock's initiative bonus (else its Dexterity modifier).
+   */
+  joinInitiative(t, id, how, casterId, fm) {
+    const st = t.store.getState();
+    const add = st["addToInitiative"];
+    if (typeof add !== "function") {
+      new import_obsidian5.Notice("Combat+: this Atlas can\u2019t be given initiative entries by an add-on.");
+      return;
+    }
+    const tok = st.objects?.tokens?.[id];
+    const eid = add({ tokenId: id, name: tok?.name ?? "Summoned", initiative: 0, awaitingInitiative: true, initiativeModifier: 0, ...tok?.imagePath ? { imagePath: tok.imagePath } : {}, isNPC: true, ...tok?.statblockPath ? { statblockPath: tok.statblockPath } : {} });
+    const s2 = t.store.getState();
+    if (how === "own") {
+      const roll = s2["rollEntryInitiative"];
+      const bonus = Number(fm["initiative"] ?? fm["init"]);
+      const stats = Array.isArray(fm["stats"]) ? fm["stats"] : null;
+      const dex = Number(stats ? stats[1] : fm["dex"] ?? fm["DEX"]);
+      const mod2 = Number.isFinite(bonus) && fm["initiative"] !== void 0 ? bonus : Number.isFinite(dex) ? Math.floor((dex - 10) / 2) : null;
+      if (typeof roll === "function" && eid) roll(eid, void 0, mod2);
+    } else {
+      const entries = s2.initiative?.entries ?? [];
+      const ci = casterId ? entries.findIndex((e) => e.tokenId === casterId) : -1;
+      const caster = ci >= 0 ? entries[ci] : void 0;
+      const up = s2["updateInitiativeEntry"];
+      if (caster && eid && typeof up === "function") {
+        up(eid, { initiative: caster.initiative ?? 0 });
+        const own = caster.modifierByHand || (caster.initiativeModifier ?? 0) !== 0 ? caster.initiativeModifier : void 0;
+        const tb = caster.tieBreak ?? own ?? caster.rolledModifier ?? 0;
+        up(eid, { tieBreak: tb - 1e-3 });
+        const s3 = t.store.getState();
+        const list = s3.initiative?.entries ?? [];
+        const from = list.findIndex((e) => e.id === eid), at2 = list.findIndex((e) => e.tokenId === casterId);
+        const re = s3["reorderInitiative"];
+        if (from >= 0 && at2 >= 0 && from !== at2 + 1 && typeof re === "function") re(from, from > at2 ? at2 + 1 : at2);
+      }
+    }
+    t.store.getState()["setInitiativeTrackerOpen"]?.(true);
+  }
+  /**
+   * Click a spot on the map (its ring of the spell's range round a known caster, the spot kept within it), a ghost of
+   * the token's space under the pointer, snapped as Atlas puts a token of that size down. Right-click or Esc: none.
+   */
+  pickSpot(tab, pending, what, cells, casterId, done, near) {
+    this.placing?.stop();
+    const doc = tab.canvas.ownerDocument;
+    const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: "sfx-hint" });
+    hint.textContent = `${pending.name}: ${what} (right-click or Esc: none)`;
+    const sc = this.scaleOf(tab), ppf = pxPerFoot(sc), half = cells * sc.cell / 2, map = this.mapOf(tab);
+    const rc = casterId ? this.tokenOf(tab, casterId) : null;
+    const reach = rc && !near ? this.rangeRing(tab, pending, rc) : null;
+    const toWorld = (e) => {
+      const r = tab.canvas.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) return null;
+      const p = call(tab.viewport, "toWorld", e.clientX - r.left, e.clientY - r.top);
+      return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null;
+    };
+    const spot = (p, e) => {
+      const q = reach && rc ? reach.far && reach.reach === 0 ? { x: rc.x, y: rc.y } : this.clampRule(tab, rc, p, reach.reach, reach.far) : p;
+      return this.gridSpot(tab, q, half, e);
+    };
+    const ghost = (q) => ({ id: "preview", map, name: pending.name, shape: "radius", size: half / ppf, at: q, colour: pending.colour, outline: true, lasting: false, started: 0 });
+    const move = (e) => {
+      const p = toWorld(e);
+      if (p && this.placing) this.placing.preview = ghost(spot(p, e));
+    };
+    const down = (e) => {
+      const p = toWorld(e);
+      if (!p || !this.placing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      if (e.button === 2) {
+        this.placing.stop();
+        return;
+      }
+      if (e.button !== 0) return;
+      const q = spot(p, e);
+      this.placing.stop();
+      done(q);
+    };
+    const swallow = (e) => {
+      if (toWorld(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    };
+    const key = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        this.placing?.stop();
+      }
+    };
+    const opts = { capture: true };
+    const evs = [["pointermove", move], ["pointerdown", down], ["pointerup", swallow], ["click", swallow], ["contextmenu", swallow], ["keydown", key]];
+    for (const [ev, fn] of evs) doc.addEventListener(ev, fn, opts);
+    const stop = () => {
+      for (const [ev, fn] of evs) doc.removeEventListener(ev, fn, opts);
+      hint.remove();
+      if (this.placing?.tab === tab) this.placing = null;
+    };
+    this.placing = { tab, pending, caster: null, preview: near ? ghost(this.gridSpot(tab, near, half)) : null, stop: () => {
+      stop();
+      this.bars();
+      this.wake();
+    }, hint, range: reach?.ring ?? null, ...casterId ? { by: casterId } : {} };
+    this.wake();
+  }
+  /**
+   * Creatures that teleport with the caster (Dimension Door's one willing creature): clicked, each within 5 feet of
+   * where the caster stood, then put in the free space beside where they arrived nearest its own side of them. Enter,
+   * Esc or right-click: no more.
+   */
+  bringAlong(tab, pending, casterId, from, to, n, done) {
+    this.placing?.stop();
+    const doc = tab.canvas.ownerDocument;
+    const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: "sfx-hint" });
+    const sc = this.scaleOf(tab), ppf = pxPerFoot(sc), map = this.mapOf(tab);
+    let left = n;
+    const say = () => {
+      hint.textContent = `${pending.name}: click ${n > 1 ? `up to ${left} more creature${left === 1 ? "" : "s"}` : "a creature"} that was within ${pending.more?.alongWithin ?? square()} ${unitLabel()} of ${this.tokenName(tab, casterId)} to bring along   \xB7   Enter or Esc: none${n > 1 ? " more" : ""}`;
+    };
+    const toWorld = (e) => {
+      const r = tab.canvas.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) return null;
+      const p = call(tab.viewport, "toWorld", e.clientX - r.left, e.clientY - r.top);
+      return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null;
+    };
+    const near = (id) => {
+      const k = this.tokenOf(tab, id);
+      const c = this.tokenOf(tab, casterId);
+      if (!k || !c) return false;
+      const gap = this.ruleDist(tab, Math.max(0, Math.abs(k.x - from.x) - k.r - c.r), Math.max(0, Math.abs(k.y - from.y) - k.r - c.r)) / ppf;
+      return gap <= (pending.more?.alongWithin ?? square()) + 0.5;
+    };
+    const spotFor = (id) => {
+      const k = this.tokenOf(tab, id);
+      const c = this.tokenOf(tab, casterId);
+      if (!k || !c) return null;
+      const toks = tab.store.getState()?.objects?.tokens ?? {};
+      const free = (q) => !Object.keys(toks).some((o) => {
+        if (o === id) return false;
+        const t = this.tokenOf(tab, o);
+        return !!t && Math.abs(t.x - q.x) < t.r + k.r - 1 && Math.abs(t.y - q.y) < t.r + k.r - 1;
+      });
+      const step = sc.cell, want = Math.atan2(k.y - from.y, k.x - from.x);
+      const ring = [];
+      const reach = c.r + k.r;
+      for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
+        const q = this.gridSpot(tab, { x: to.x + dx * step / 2, y: to.y + dy * step / 2 }, k.r);
+        const gap = Math.max(Math.abs(q.x - to.x), Math.abs(q.y - to.y)) - reach;
+        if (gap < -1 || gap > step + 1) continue;
+        if (!ring.some((r) => Math.hypot(r.x - q.x, r.y - q.y) < 1)) ring.push(q);
+      }
+      const ang = (q) => {
+        const a = Math.abs(Math.atan2(q.y - to.y, q.x - to.x) - want);
+        return Math.min(a, 2 * Math.PI - a);
+      };
+      return ring.filter(free).sort((a, b) => ang(a) - ang(b))[0] ?? null;
+    };
+    const finish2 = () => {
+      this.placing?.stop();
+      window.setTimeout(done, 60);
+    };
+    const down = (e) => {
+      const p = toWorld(e);
+      if (!p || !this.placing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      if (e.button === 2) {
+        finish2();
+        return;
+      }
+      if (e.button !== 0) return;
+      const tok = this.tokenAt(tab, p);
+      if (!tok || tok.id === casterId) return;
+      if (!near(tok.id)) {
+        new import_obsidian5.Notice(`Combat+: ${this.tokenName(tab, tok.id)} wasn\u2019t within ${pending.more?.alongWithin ?? square()} ${unitLabel()} of ${this.tokenName(tab, casterId)}.`);
+        return;
+      }
+      const q = spotFor(tok.id);
+      if (!q) {
+        new import_obsidian5.Notice(`Combat+: no free space beside ${this.tokenName(tab, casterId)} for ${this.tokenName(tab, tok.id)}.`);
+        return;
+      }
+      this.teleportTo(tab, pending, tok.id, { x: tok.x, y: tok.y }, q);
+      if (--left <= 0) {
+        finish2();
+        return;
+      }
+      say();
+    };
+    const move = (e) => {
+      const p = toWorld(e);
+      if (!p || !this.placing) return;
+      const tok = this.tokenAt(tab, p);
+      this.placing.preview = tok && tok.id !== casterId && near(tok.id) ? { id: "preview", map, name: pending.name, shape: "radius", size: tok.r / ppf, at: { x: tok.x, y: tok.y }, colour: pending.colour, outline: true, lasting: false, started: 0 } : null;
+    };
+    const swallow = (e) => {
+      if (toWorld(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    };
+    const key = (e) => {
+      if (e.key === "Escape" || e.key === "Enter") {
+        e.preventDefault();
+        finish2();
+      }
+    };
+    const opts = { capture: true };
+    const evs = [["pointermove", move], ["pointerdown", down], ["pointerup", swallow], ["click", swallow], ["contextmenu", swallow], ["keydown", key]];
+    for (const [ev, fn] of evs) doc.addEventListener(ev, fn, opts);
+    say();
+    this.placing = { tab, pending, caster: null, preview: null, hint, by: casterId, stop: () => {
+      for (const [ev, fn] of evs) doc.removeEventListener(ev, fn, opts);
+      hint.remove();
+      if (this.placing?.tab === tab) this.placing = null;
+      this.bars();
+      this.wake();
+    } };
+    this.wake();
+  }
   /** The teleport itself: its animation where they leave and where they arrive, and the token moved there. */
   teleportTo(tab, pending, id, from, to) {
     const at2 = this.tokenOf(tab, id);
@@ -17232,10 +18414,11 @@ ${text}`);
     }
     this.placing?.stop();
     this.last = pending;
-    if (!pending.plain) this.settings.recent = [pending, ...this.settings.recent.filter((r) => r.name !== pending.name || r.key !== pending.key)].slice(0, RECENT);
+    if (!pending.plain) this.settings.recent = [pending, ...this.settings.recent.filter((r2) => r2.name !== pending.name || r2.key !== pending.key)].slice(0, RECENT);
     this.saveSoon();
-    if (pending.teleport && pending.teleport > 0) {
-      this.teleportCast(tab, pending, casterToken);
+    const r = this.ridersOf(pending);
+    if (!r.main && (r.teleport || r.creatures || r.thingAfter)) {
+      this.riders(tab, pending, casterToken);
       return;
     }
     if (pending.walk) {
@@ -17253,17 +18436,18 @@ ${text}`);
       this.wake();
       return;
     }
-    if (pending.atlas?.tool && pending.atlas.draw !== "animation" && this.areasOn(tab) && toolShapeOf(pending.area)) {
+    const thing = !!pending.more?.summon && !pending.area.self && pending.area.target !== "bolt" && !r.thingAfter;
+    if (pending.atlas?.tool && pending.atlas.draw !== "animation" && this.areasOn(tab) && toolShapeOf(pending.area) && !r.any && !thing && (pending.more?.count ?? 1) <= 1 && !pending.more?.steps?.length) {
       this.placeWithAtlas(tab, pending);
       return;
     }
     if (pending.area.shape === "wall") {
-      this.drawWall(tab, pending);
+      this.drawWall(tab, pending, casterToken, r.any ? (at2) => this.riders(tab, pending, casterToken, at2) : void 0);
       return;
     }
-    const summon = !!pending.more?.summon && !pending.area.self && pending.area.target !== "bolt";
+    const summon = thing;
     if (pending.area.target && !summon) {
-      this.castAt(tab, pending, casterToken);
+      this.castAt(tab, pending, casterToken, 0, r.any ? (by, at2) => this.riders(tab, pending, by ?? casterToken, at2) : void 0);
       return;
     }
     const a = summon ? { shape: "radius", size: pending.area.target ? square() / 2 : Math.max(pending.area.size, square() / 2), from: "point", lasting: true } : pending.area;
@@ -17277,9 +18461,9 @@ ${text}`);
       hint.textContent = `${pending.name}: ` + (needsCaster && !this.placing?.caster ? `first click the caster\u2019s token (it starts from them${aims2 ? "; then aim" : ""})` : aims2 ? "aim and click" + (a.shape === "cone" && (this.tokenOf(tab, this.placing?.caster?.token ?? casterToken ?? "")?.h ?? 0) > 0 ? " (they\u2019re up in the air: point at the ground to breathe down at it, right under them for straight down; hold Shift to aim level)" : "") : reach ? `click where it goes (within its ${pending.range} ${unitLabel()} range, shown round the caster)` : "click where it goes") + (many > 1 ? `   \xB7   ${placed2 + 1} of ${many}` : "") + "   \xB7   Esc to stop";
     };
     const toWorld = (e) => {
-      const r = tab.canvas.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) return null;
-      const p = call(tab.viewport, "toWorld", e.clientX - r.left, e.clientY - r.top);
+      const r2 = tab.canvas.getBoundingClientRect();
+      if (e.clientX < r2.left || e.clientY < r2.top || e.clientX > r2.right || e.clientY > r2.bottom) return null;
+      const p = call(tab.viewport, "toWorld", e.clientX - r2.left, e.clientY - r2.top);
       return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null;
     };
     let alt = false, level = false, lastDir = 0;
@@ -17314,7 +18498,7 @@ ${text}`);
       if (aims2 && c) return { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...c.token ? { caster: c.token } : {}, ...c.token && (pending.attach || a.shape === "cube") ? { token: c.token } : {} };
       if (needsCaster && c) return { ...base, at: { x: c.x, y: c.y }, ...c.token ? { token: c.token, caster: c.token } : {} };
       void sc;
-      const at2 = a.shape === "radius" || a.shape === "cube" ? inRange(this.snapPoint(tab, p, { altKey: alt })) : p;
+      const at2 = a.shape === "radius" || a.shape === "cube" ? inRange(this.snapPoint(tab, p, { altKey: alt }, this.acrossOf(a.shape, a.size))) : p;
       return { ...base, at: at2 };
     };
     let lastAt = null, keyShift = false;
@@ -17355,9 +18539,15 @@ ${text}`);
         say();
         return;
       }
+      const casterNow = this.placing.caster;
       this.placing.stop();
-      if (fx && summon) void this.summonAt(tab, pending, fx.at);
-      else if (fx) this.cast(fx);
+      if (fx && summon) {
+        void this.summonAt(tab, pending, fx.at);
+        if (r.teleport || r.creatures) this.riders(tab, { ...pending, more: { ...pending.more, summon: void 0 } }, casterNow?.token ?? casterToken, fx.at);
+      } else if (fx) {
+        this.cast(fx);
+        if (r.any) this.riders(tab, pending, casterNow?.token ?? casterToken, fx.at);
+      }
     };
     const swallow = (e) => {
       const pe = e;
@@ -17425,7 +18615,7 @@ ${text}`);
     this.placing = { tab, pending, caster: null, preview: null, stop: () => {
       stop();
       this.bars();
-    }, hint, range: reach?.ring ?? null };
+    }, hint, range: reach?.ring ?? null, ...casterToken ? { by: casterToken } : {} };
     const ct = casterToken && needsCaster ? this.tokenOf(tab, casterToken) : null;
     if (ct) {
       this.placing.caster = { x: ct.x, y: ct.y, token: casterToken, r: ct.r };
@@ -17445,7 +18635,7 @@ ${text}`);
    * spell that lasts); `bolt`: it shoots from the caster (clicked first, or the statblock's creature) to it.
    * Keep clicking for more targets; Esc, Enter or a right-click when done.
    */
-  castAt(tab, pending, casterToken, done = 0) {
+  castAt(tab, pending, casterToken, done = 0, then) {
     const a = pending.area;
     let by = casterToken;
     const bolt2 = a.target === "bolt";
@@ -17454,6 +18644,12 @@ ${text}`);
     const ct = casterToken ? this.tokenOf(tab, casterToken) : null;
     let caster = ct ? { x: ct.x, y: ct.y } : null;
     let count2 = done;
+    let lastAt;
+    const finish2 = () => {
+      const go = count2 > 0;
+      this.placing?.stop();
+      if (go && then) then(by, lastAt);
+    };
     const totalFor = (who) => pending.sequence?.length ? pending.sequence.length : pending.more && ((pending.more.count ?? 1) > 1 || pending.more.steps?.length) ? countAt(pending.more, this.levelOf(tab, who)) : 0;
     let total = totalFor(casterToken);
     const ring = (c) => {
@@ -17520,7 +18716,7 @@ ${text}`);
       e.stopPropagation();
       e.stopImmediatePropagation();
       if (e.button === 2) {
-        this.placing.stop();
+        finish2();
         return;
       }
       if (e.button !== 0) return;
@@ -17530,6 +18726,7 @@ ${text}`);
         if (tok) {
           by = tok.id;
           total = totalFor(by);
+          if (this.placing) this.placing.by = by;
         }
         ring({ ...caster, r: tok?.r ?? 0 });
         say();
@@ -17540,15 +18737,16 @@ ${text}`);
         const st = step(p);
         this.castTarget(fx, st);
         count2++;
+        lastAt = p;
         choice = null;
         this.afterTarget(tab, st, this.tokenAt(tab, p)?.id ?? null, caster, by);
       }
       if (fx && a.self) {
-        this.placing.stop();
+        finish2();
         return;
       }
       if (fx && total > 1 && count2 >= total) {
-        this.placing.stop();
+        finish2();
         return;
       }
       say();
@@ -17563,7 +18761,7 @@ ${text}`);
     const key = (e) => {
       if (e.key === "Escape" || e.key === "Enter") {
         e.preventDefault();
-        this.placing?.stop();
+        finish2();
         return;
       }
       const al = altsNow();
@@ -17594,7 +18792,7 @@ ${text}`);
       stop();
       this.bars();
       this.wake();
-    }, hint };
+    }, hint, ...by ? { by } : {} };
     if (a.self && ct) {
       const fx = effect(uid(), { x: ct.x, y: ct.y });
       this.placing.stop();
@@ -17602,6 +18800,7 @@ ${text}`);
         const st = step(null);
         this.castTarget(fx, st);
         this.afterTarget(tab, st, casterToken ?? null, caster, by);
+        then?.(by, { x: ct.x, y: ct.y });
       }
       return;
     }
@@ -17611,12 +18810,12 @@ ${text}`);
     this.wake();
   }
   /** A targeted spell's effect: on the token at `p` (or the spot), or a bolt from `caster` to it. */
-  targetEffect(tab, pending, caster, id, p, on) {
+  targetEffect(tab, pending, caster, id, p, on2) {
     const a = pending.area;
     const bolt2 = a.target === "bolt";
-    const tok = on ? (() => {
-      const k = this.tokenOf(tab, on);
-      return k ? { ...k, id: on } : null;
+    const tok = on2 ? (() => {
+      const k = this.tokenOf(tab, on2);
+      return k ? { ...k, id: on2 } : null;
     })() : this.tokenAt(tab, p);
     const base = { id, map: this.mapOf(tab), name: pending.name, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, started: Date.now(), ...pending.file ? { file: pending.file } : {}, ...condsOf(pending) };
     if (bolt2) {
@@ -17631,7 +18830,8 @@ ${text}`);
   }
   /** A targeted spell's effect cast (a bolt: its animation in the length nearest the distance, fetched from JB2A the first time it's needed). */
   castTarget(fx, pending) {
-    if (pending.plain && pending.roll?.kind !== "heal" && !(this.settings.attackAnims && pending.area.target === "bolt")) return;
+    if (pending.plain && pending.roll?.kind !== "heal" && !(this.settings.attackAnims && (pending.area.target === "bolt" || pending.roll?.kind === "save" || pending.roll?.kind === "damage"))) return;
+    if (pending.plain && pending.roll?.kind !== "heal" && !fx.bolt) fx.lasting = false;
     if (pending.plain && fx.bolt && !pending.file) {
       const types = (pending.roll?.damage ?? []).map((d) => d.type.toLowerCase()).filter(Boolean);
       if (types.every((t) => /^(?:bludgeoning|piercing|slashing)$/.test(t))) fx.strike = strikeOf(pending.name, !!pending.roll?.ranged || fx.size > (pending.roll?.reach ?? 5) + 5);
@@ -17646,6 +18846,49 @@ ${text}`);
         this.cast(fx);
       })();
     } else this.cast(fx);
+  }
+  /**
+   * Whether the players see where you're aiming now: the setting (everyone's spells, or only a player's character's,
+   * when its caster is known), flipped while Ctrl (Cmd) is held.
+   */
+  aimShown() {
+    const pl = this.placing;
+    if (!pl) return false;
+    this.watchFlip(pl.tab.canvas.ownerDocument);
+    this.watchFlip(document);
+    let show = this.settings.showAim;
+    if (show && this.settings.aimWho === "players") {
+      const by = pl.caster?.token ?? pl.by;
+      if (!by) show = false;
+      else {
+        pl.pcs ??= /* @__PURE__ */ new Map();
+        let pc = pl.pcs.get(by);
+        if (pc === void 0) {
+          pc = this.isPC(pl.tab, by);
+          pl.pcs.set(by, pc);
+        }
+        show = pc;
+      }
+    }
+    return this.aimFlip ? !show : show;
+  }
+  /** Ctrl (Cmd) watched on a window with a map: held while aiming flips whether the players see it. */
+  watchFlip(doc) {
+    if (this.flipWatched.has(doc)) return;
+    this.flipWatched.add(doc);
+    const set = (v) => {
+      if (v === this.aimFlip) return;
+      this.aimFlip = v;
+      if (this.placing) this.wake();
+    };
+    const key = (e) => {
+      if (e.key === "Control" || e.key === "Meta") set(e.type === "keydown");
+    };
+    const ptr = (e) => set(e.ctrlKey || e.metaKey);
+    this.registerDomEvent(doc, "keydown", key, true);
+    this.registerDomEvent(doc, "keyup", key, true);
+    this.registerDomEvent(doc, "pointermove", ptr, { capture: true, passive: true });
+    if (doc.defaultView) this.registerDomEvent(doc.defaultView, "blur", () => set(false));
   }
   /**
    * A player character's token: marked so in Atlas's token library (the one it was placed from, or one sharing its
@@ -17746,7 +18989,7 @@ ${text}`);
    * A wall: click its corners one after another (on grid corners when snapping), up to the spell's length;
    * Enter, a double-click or a right-click finishes it. A ring: click its centre.
    */
-  drawWall(tab, pending) {
+  drawWall(tab, pending, casterToken, then) {
     const a = pending.area;
     const doc = tab.canvas.ownerDocument;
     const hint = (tab.canvas.parentElement ?? doc.body).createDiv({ cls: "sfx-hint" });
@@ -17796,7 +19039,10 @@ ${text}`);
     const finish2 = () => {
       const path = pts.filter((p, i) => i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 0.5);
       this.placing?.stop();
-      if (path.length >= 2) this.cast(wall(uid(), path, false));
+      if (path.length >= 2) {
+        this.cast(wall(uid(), path, false));
+        then?.(path[path.length - 1]);
+      }
     };
     const aim = (e, p) => {
       const q = this.snapPoint(tab, p, e);
@@ -17824,6 +19070,7 @@ ${text}`);
       if (round) {
         this.placing.stop();
         this.cast(ring(uid(), q));
+        then?.(q);
         return;
       }
       const last = pts[pts.length - 1];
@@ -17871,7 +19118,7 @@ ${text}`);
       stop();
       this.bars();
       this.wake();
-    }, hint };
+    }, hint, ...casterToken ? { by: casterToken } : {} };
     this.bars();
     say();
     this.wake();
@@ -18027,8 +19274,8 @@ ${text}`);
   restore(snap) {
     const want = JSON.parse(snap);
     const now = new Map(this.effects.filter((e) => e.lasting).map((e) => [e.id, e]));
-    const keep = new Set(want.map((e) => e.id));
-    for (const e of now.values()) if (!keep.has(e.id)) this.dropLight(e);
+    const keep2 = new Set(want.map((e) => e.id));
+    for (const e of now.values()) if (!keep2.has(e.id)) this.dropLight(e);
     const back = want.map((w) => {
       const had = now.get(w.id);
       return { ...w, ...had?.lightIds ? { lightIds: had.lightIds } : {}, ...had?.wallIds ? { wallIds: had.wallIds } : {} };
@@ -18042,7 +19289,7 @@ ${text}`);
     }
     this.effects = [...this.effects.filter((e) => !e.lasting), ...back];
     if (this.selected) {
-      const ids = this.selected.ids.filter((id) => keep.has(id));
+      const ids = this.selected.ids.filter((id) => keep2.has(id));
       this.selected = ids.length ? { ids, tab: this.selected.tab } : null;
     }
     this.saveSoon();
@@ -18226,7 +19473,7 @@ function lookPicker(anim, colourEl, c) {
   const dt = drawn.createDiv({ cls: "sfx-thumb" });
   const sample = drawnSample(dt, c.shape, c.colour, c.colour2, c.alpha, c.angle, c.motion);
   try {
-    const spec = { shape: c.shape, angle: c.angle, coneRound: c.coneRound, look: c.look, roll: c.roll, name: c.name, colour: c.colour, colour2: c.colour2, alpha: c.alpha };
+    const spec = { shape: c.shape, angle: c.angle, coneRound: c.coneRound, look: c.look, roll: c.roll, name: c.name, colour: c.colour, colour2: c.colour2, alpha: c.alpha, ...c.drawn ? { drawn: c.drawn } : {} };
     const th = P.settings.drawnStyle === "pixel" ? pixelThumb(spec) : lookThumb(spec);
     th.addClass("sfx-look-thumb");
     dt.appendChild(th);
@@ -18352,6 +19599,8 @@ function lookPicker(anim, colourEl, c) {
     speed.disabled = now.kind === "still";
     kind.onchange = put;
     speed.onchange = put;
+    drawnRows(colourEl, c);
+    livePreview(colourEl, c);
   }
   const op = row.createDiv({ cls: "sfx-opacity" });
   op.createSpan({ cls: "sfx-label sfx-flush", text: "Opacity" });
@@ -18371,7 +19620,7 @@ function wallsPicker(pane, blocks, lasting2, set) {
   const box = pane.createDiv({ cls: "sfx-walls" });
   box.createDiv({ cls: "sfx-label", text: "Atlas walls" });
   const seg = box.createDiv({ cls: "sfx-seg" });
-  const on = blocks ?? "none";
+  const on2 = blocks ?? "none";
   const opts = [
     ["none", "None", "Only drawn: nothing is stopped"],
     ["sight", "Blocks sight", "Stops sight (Wall of Fire, Wall of Thorns): tokens can still cross it"],
@@ -18379,11 +19628,11 @@ function wallsPicker(pane, blocks, lasting2, set) {
     ["solid", "Solid", "Stops sight, light and tokens (Wall of Stone, Wall of Ice)"]
   ];
   for (const [k, t, tip] of opts) {
-    const b = seg.createEl("button", { text: t, cls: on === k ? "is-on" : "" });
+    const b = seg.createEl("button", { text: t, cls: on2 === k ? "is-on" : "" });
     b.title = tip;
     b.onclick = () => set(k);
   }
-  if (on !== "none") {
+  if (on2 !== "none") {
     const f = box.createDiv({ cls: "sfx-fields" });
     const n = f.createSpan({ cls: "sfx-chip", text: lasting2 ? "Real Atlas walls along it while it lasts; they go when it ends" : "Only on lasting effects: tick \u201CLasts until ended\u201D" });
     if (!lasting2) n.addClass("sfx-warn");
@@ -18659,6 +19908,11 @@ var EditModal = class _EditModal extends import_obsidian5.Modal {
     lookPicker(body.createDiv(), bottom, {
       app: this.app,
       plugin: P,
+      drawn: fx.drawn,
+      bolt: !!fx.bolt,
+      onCreature: !!fx.on,
+      lasting: fx.lasting,
+      wall: fx.shape === "wall",
       name: fx.name,
       coneRound: !!fx.coneRound,
       look: fx.look,
@@ -18676,6 +19930,12 @@ var EditModal = class _EditModal extends import_obsidian5.Modal {
         if ("motion" in c) {
           if (c.motion) fx.motion = c.motion;
           else delete fx.motion;
+          P.refresh(fx.id);
+          P.changed();
+        }
+        if ("drawn" in c) {
+          if (hasDrawn(c.drawn)) fx.drawn = { ...c.drawn };
+          else delete fx.drawn;
           P.refresh(fx.id);
           P.changed();
         }
@@ -18744,6 +20004,10 @@ var CastModal = class extends import_obsidian5.Modal {
   colour = "#ff8a2a";
   colour2;
   motion;
+  /** Combat+'s own look as chosen here (what it's made of, its forms). */
+  drawn;
+  /** Its rolls as set here: null none, missing from its text. */
+  roll;
   /** What else it does (from its text, or as changed here). */
   more = {};
   alpha;
@@ -18799,6 +20063,8 @@ var CastModal = class extends import_obsidian5.Modal {
     this.colour2 = void 0;
     this.alpha = void 0;
     this.motion = void 0;
+    this.drawn = void 0;
+    this.roll = void 0;
     if (c?.stored) {
       const st = c.stored;
       this.name = st.name;
@@ -18809,6 +20075,8 @@ var CastModal = class extends import_obsidian5.Modal {
       this.colour2 = st.colour2;
       this.alpha = st.alpha;
       this.motion = st.motion;
+      this.drawn = st.drawn ? { ...st.drawn } : void 0;
+      this.roll = st.roll === void 0 ? void 0 : st.roll && structuredClone(st.roll);
       this.light = st.light !== void 0 ? st.light : lightOf(c.entry ?? null, this.area);
       this.conditions = st.conditions ?? spellConditions(c.entry ?? null, P.conditionNames());
       this.range = st.range ?? (c.entry ? rangeOf(c.entry) ?? void 0 : void 0);
@@ -18872,6 +20140,8 @@ var CastModal = class extends import_obsidian5.Modal {
       this.colour2 = r?.colour2;
       this.alpha = r?.alpha;
       this.motion = r?.motion;
+      this.drawn = r?.drawn ? { ...r.drawn } : void 0;
+      this.roll = r?.roll === void 0 ? void 0 : r.roll && structuredClone(r.roll);
       if (!this.file && !r?.colour) {
         const pal = paletteOf2(c.name, entry?.descFull ?? entry?.desc, entry?.school);
         if (pal) {
@@ -18951,8 +20221,8 @@ var CastModal = class extends import_obsidian5.Modal {
         };
         return shut ? null : list.createDiv({ cls: "sfx-rows" });
       };
-      const row = (into, cls, icon, name, note, on, click) => {
-        const it = into.createDiv({ cls: "sfx-item " + cls + (on ? " is-on" : "") });
+      const row = (into, cls, icon, name, note, on2, click) => {
+        const it = into.createDiv({ cls: "sfx-item " + cls + (on2 ? " is-on" : "") });
         (0, import_obsidian5.setIcon)(it.createSpan({ cls: "sfx-star" }), icon);
         it.createSpan({ cls: "sfx-name", text: name });
         it.createEl("small", { text: note });
@@ -19178,11 +20448,11 @@ var CastModal = class extends import_obsidian5.Modal {
         };
       }
     }
-    const toggle = (text, on, set, title = "") => {
+    const toggle = (text, on2, set, title = "") => {
       const l = fo.createEl("label", { cls: "sfx-toggle" });
       if (title) l.title = title;
       const c = l.createEl("input", { type: "checkbox" });
-      c.checked = on;
+      c.checked = on2;
       c.onchange = () => set(c.checked);
       l.appendText(text);
     };
@@ -19204,7 +20474,7 @@ var CastModal = class extends import_obsidian5.Modal {
     }, "The area shows as it\u2019s cast, then the spell stays on each creature that fails its save, till you end it on them");
     toggle("Snap to grid", P.settings.snap, () => {
       void P.toggleSnap();
-    }, "Areas land on grid corners, sizes go in whole squares (Alt: the other way)");
+    }, "Areas land on the grid (where: in Combat+\u2019s settings), sizes go in whole squares (Alt: the other way)");
     if (!this.area.target && (this.area.shape === "cone" || this.area.shape === "line" || this.area.shape === "cube" && this.area.from === "caster" || this.area.shape === "radius" && this.area.from === "caster")) {
       toggle("Follows the caster", this.attach, (v) => {
         this.attach = v;
@@ -19222,11 +20492,14 @@ var CastModal = class extends import_obsidian5.Modal {
       this.light = l;
       this.render();
     });
-    if (this.area.target !== "bolt" && this.area.lasting) {
+    {
+      const rs = this.rollNow();
+      const ro = sec("rolls", "Rolls", `${this.roll === void 0 ? "From its text: " : ""}${rollSummary(rs)}`, this.roll !== void 0);
+      this.rollPicker(ro);
       const co = sec("conds", "Conditions", this.conditions.length ? this.conditions.join(", ") : "None", this.conditions.length > 0);
       this.conditionsPicker(co);
     }
-    const also = [m.push ? `${m.push > 0 ? "Pushes" : "Pulls"} ${Math.abs(m.push)} ${unitLabel()}` : "", (m.count ?? 1) > 1 ? `${m.count} of them` : "", m.chain ? `Leaps to ${m.chain} more` : "", m.summon ? "A thing to move" : "", m.terrain ? "Difficult terrain" : ""].filter(Boolean).join(" \xB7 ");
+    const also = [m.push ? `${m.push > 0 ? "Pushes" : "Pulls"} ${Math.abs(m.push)} ${unitLabel()}` : "", (m.count ?? 1) > 1 ? `${m.count} of them` : "", m.chain ? `Leaps to ${m.chain} more` : "", m.summon ? "A thing to move" : "", m.summons ? m.summons.names?.length ? `Summons ${m.summons.names.join(", ")}` : "Summons creatures" : "", m.terrain ? "Difficult terrain" : ""].filter(Boolean).join(" \xB7 ");
     const al = sec("also", "Also", also || "Nothing else", !!also);
     this.morePicker(al);
     drop(al);
@@ -19239,6 +20512,11 @@ var CastModal = class extends import_obsidian5.Modal {
     lookPicker(lookBox.createDiv(), lookBox.createDiv({ cls: "sfx-look-colours" }), {
       app: this.app,
       plugin: P,
+      drawn: this.drawn,
+      bolt: this.area.target === "bolt",
+      onCreature: this.area.target === "on",
+      lasting: this.area.lasting,
+      wall: this.area.shape === "wall",
       name: this.name === "Effect" ? "" : this.name,
       coneRound: P.coneRound(),
       look: this.look || void 0,
@@ -19256,6 +20534,7 @@ var CastModal = class extends import_obsidian5.Modal {
         if (c.colour !== void 0) this.colour = c.colour;
         if ("colour2" in c) this.colour2 = c.colour2;
         if ("motion" in c) this.motion = c.motion;
+        if ("drawn" in c) this.drawn = hasDrawn(c.drawn) ? c.drawn : void 0;
         if ("alpha" in c) this.alpha = c.alpha;
         if (c.fileQuery !== void 0) this.fileQuery = c.fileQuery;
         if (re) this.render();
@@ -19264,8 +20543,8 @@ var CastModal = class extends import_obsidian5.Modal {
     const foot = bottom.createDiv({ cls: "sfx-foot" });
     foot.createSpan({ cls: "sfx-saved", text: this.saved });
     const st = this.choice?.stored;
-    const look = () => ({ area: { ...this.area }, file: this.file, colour: this.colour, colour2: this.colour2, motion: this.motion, more: this.kept(), alpha: this.alpha, attach: this.attach, light: this.light, range: this.range, conditions: [...this.conditions], teleport: this.teleport, look: this.look, atlas: { ...this.atlas } });
-    const keep = async (btn, c, menu) => {
+    const look = () => ({ area: { ...this.area }, file: this.file, colour: this.colour, colour2: this.colour2, motion: this.motion, more: this.kept(), alpha: this.alpha, attach: this.attach, light: this.light, range: this.range, conditions: [...this.conditions], teleport: this.teleport, look: this.look, atlas: { ...this.atlas }, drawn: hasDrawn(this.drawn) ? { ...this.drawn } : void 0, roll: this.roll === void 0 ? void 0 : this.roll && structuredClone(this.roll) });
+    const keep2 = async (btn, c, menu) => {
       btn.disabled = true;
       try {
         const path = await P.storeSpell(c, { ...look(), menu });
@@ -19298,7 +20577,7 @@ var CastModal = class extends import_obsidian5.Modal {
       const mc = acts.createEl("button", { cls: "clickable-icon sfx-icon-btn" + (st.menu ? " is-on" : ""), attr: { "aria-label": st.menu ? "In the \u2728 menu (click to take it off)" : "Add to the \u2728 menu, to cast in one click" } });
       (0, import_obsidian5.setIcon)(mc, "star");
       mc.onclick = () => {
-        void keep(mc, { name: st.name, stored: st }, !st.menu);
+        void keep2(mc, { name: st.name, stored: st }, !st.menu);
       };
       acts.prepend(mc);
     }
@@ -19333,13 +20612,13 @@ var CastModal = class extends import_obsidian5.Modal {
     const sp = this.choice?.ability ? createEl("button") : foot.createEl("button", { text: "Save as new\u2026" });
     sp.title = `Keeps all of this as a spell of its own, under a new name (a note in ${P.storageFolder()}): a blue Fireball, a small Darkness\u2026`;
     sp.onclick = () => new NameModal(this.app, this.choice ? `${this.name} (${describe(this.area)})` : this.name, async (name) => {
-      await keep(sp, { name, ...this.choice?.entry ? { entry: this.choice.entry } : {} }, true);
+      await keep2(sp, { name, ...this.choice?.entry ? { entry: this.choice.entry } : {} }, true);
     }).open();
     const target2 = st?.path ?? this.choice?.notePath;
     const store = this.choice?.ability ? createEl("button") : foot.createEl("button", { text: st ? "Save changes" : "Save" });
     store.title = target2 ? `From now on, ${this.name} is cast like this (kept in ${target2}, as its effect-\u2026 properties)` : `Keeps this as a spell of your own: a note in ${P.storageFolder()}`;
     store.onclick = () => {
-      void keep(store, { name: this.name, ...st ? { stored: st } : {}, ...this.choice?.entry ? { entry: this.choice.entry } : {}, ...this.choice?.notePath ? { notePath: this.choice.notePath } : {} }, st ? st.menu : !this.choice);
+      void keep2(store, { name: this.name, ...st ? { stored: st } : {}, ...this.choice?.entry ? { entry: this.choice.entry } : {}, ...this.choice?.notePath ? { notePath: this.choice.notePath } : {} }, st ? st.menu : !this.choice);
     };
     const go = foot.createEl("button", { cls: "mod-cta", text: "Place on the map" });
     go.onclick = async () => {
@@ -19356,7 +20635,7 @@ var CastModal = class extends import_obsidian5.Modal {
   }
   /** The choices made here, to be remembered. */
   memo() {
-    return { styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...this.motion ? { motion: this.motion } : {}, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, shape: this.area.shape, size: this.area.size, ...this.area.width ? { width: this.area.width } : {}, ...this.area.angle ? { angle: this.area.angle } : {}, from: this.area.from, lasting: this.area.lasting, ...this.area.sticks ? { sticks: true } : {}, light: this.light, ...this.area.ring ? { ring: this.area.ring } : {}, ...this.area.round ? { round: true } : {}, ...this.area.blocks ? { blocks: this.area.blocks } : {}, ...this.area.target ? { target: this.area.target } : {}, ...this.area.self ? { self: true } : {}, conditions: [...this.conditions], teleport: this.teleport, ...this.walkSet ? { walk: this.walk } : {}, look: this.look, atlas: { ...this.atlas } };
+    return { styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...hasDrawn(this.drawn) ? { drawn: { ...this.drawn } } : {}, ...this.roll !== void 0 ? { roll: this.roll && structuredClone(this.roll) } : {}, ...this.motion ? { motion: this.motion } : {}, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, shape: this.area.shape, size: this.area.size, ...this.area.width ? { width: this.area.width } : {}, ...this.area.angle ? { angle: this.area.angle } : {}, from: this.area.from, lasting: this.area.lasting, ...this.area.sticks ? { sticks: true } : {}, light: this.light, ...this.area.ring ? { ring: this.area.ring } : {}, ...this.area.round ? { round: true } : {}, ...this.area.blocks ? { blocks: this.area.blocks } : {}, ...this.area.target ? { target: this.area.target } : {}, ...this.area.self ? { self: true } : {}, conditions: [...this.conditions], teleport: this.teleport, ...this.walkSet ? { walk: this.walk } : {}, look: this.look, atlas: { ...this.atlas } };
   }
   /** What is set up now, ready to place (its animation fetched first; a spell's choices remembered). */
   async pending() {
@@ -19374,10 +20653,10 @@ var CastModal = class extends import_obsidian5.Modal {
         P.indexVault();
       }
     }
-    const spec = rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc);
+    const spec = this.roll === null ? null : this.roll ? structuredClone(this.roll) : rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc);
     if (spec) {
       const lv = Number(this.choice?.entry?.level);
-      if (lv > 0 && lv <= 9) {
+      if (lv > 0 && lv <= 9 && !(this.roll && this.roll.level)) {
         spec.level = lv;
         if (spec.after) spec.after.level ??= lv;
       }
@@ -19391,7 +20670,7 @@ var CastModal = class extends import_obsidian5.Modal {
       if (this.choice?.entry?.plain === "attack" && /(?:^|\s)\+\d\b|\((?:uncommon|rare|very rare|legendary|artifact|artefact)\)|\bmagic(?:al)? (?:weapon|attack)/i.test(`${this.choice.name} ${this.choice.entry.descFull ?? ""}`)) spec.magic = true;
       if (this.conditions.length && spec.kind !== "damage" && !this.area.lasting) spec.conds = [...this.conditions];
     }
-    return { name: this.name, key, ...stickFile ? { stickFile } : {}, ...this.choice?.entry?.plain ? { plain: true } : {}, ...spec ? { roll: spec } : {}, ...hasMore(this.more) ? { more: { ...this.more } } : {}, ...this.motion ? { motion: this.motion } : {}, ...range ? { range } : {}, ...this.conditions.length && this.area.target !== "bolt" ? { conditions: [...this.conditions] } : {}, area: { ...this.area }, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, ...this.attach ? { attach: true } : {}, ...this.light ? { light: { ...this.light } } : {}, ...this.teleport > 0 ? { teleport: this.teleport } : {}, ...this.walk ? { walk: { ...this.walk } } : {}, ...this.look ? { look: this.look } : {}, ...Object.keys(this.atlas).length ? { atlas: { ...this.atlas } } : {} };
+    return { name: this.name, key, ...hasDrawn(this.drawn) && !this.file ? { drawn: { ...this.drawn } } : {}, ...stickFile ? { stickFile } : {}, ...this.choice?.entry?.plain ? { plain: true } : {}, ...spec ? { roll: spec } : {}, ...hasMore(this.more) ? { more: { ...this.more } } : {}, ...this.motion ? { motion: this.motion } : {}, ...range ? { range } : {}, ...this.conditions.length && this.area.target !== "bolt" ? { conditions: [...this.conditions] } : {}, area: { ...this.area }, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, ...this.attach ? { attach: true } : {}, ...this.light ? { light: { ...this.light } } : {}, ...this.teleport > 0 ? { teleport: this.teleport } : {}, ...this.walk ? { walk: { ...this.walk } } : {}, ...this.look ? { look: this.look } : {}, ...Object.keys(this.atlas).length ? { atlas: { ...this.atlas } } : {} };
   }
   /**
    * Its Atlas area (Atlas 0.15 on, where the add-on uses Atlas's areas): Atlas's own choices for it (its look, its
@@ -19441,9 +20720,14 @@ var CastModal = class extends import_obsidian5.Modal {
   morePicker(body) {
     const a = this.area, m = this.more;
     const bolt2 = a.target === "bolt", aimed = !!a.target, wall = a.shape === "wall";
-    if (wall || this.teleport > 0) return;
+    const hasArea = !aimed && !a.self && !wall && a.size > 0;
+    const main = hasArea || aimed || wall;
+    const thingAfter = !main || wall || hasArea && a.from === "caster";
+    const thingIsIt = !!m.summon && !thingAfter && !bolt2 && !a.self;
     const box = body.createDiv({ cls: "sfx-more" });
     box.createDiv({ cls: "sfx-label", text: "Also" });
+    const after = [this.teleport > 0 && main ? "the caster teleports" : "", m.summon && thingAfter ? "its thing appears (click where)" : "", m.summons ? "its creatures are summoned" : ""].filter(Boolean);
+    if (after.length) box.createDiv({ cls: "sfx-note", text: `${main ? "Once it\u2019s cast" : this.teleport > 0 ? "After the teleport" : "When cast"}: ${after.join(", then ")}.` });
     const num3 = (row, value, set, min = 0) => row.addText((t) => {
       t.inputEl.type = "number";
       t.inputEl.addClass("sfx-num");
@@ -19453,17 +20737,19 @@ var CastModal = class extends import_obsidian5.Modal {
         if (Number.isFinite(n) && n >= min) set(n);
       });
     });
-    const pr = new import_obsidian5.Setting(box).setName("Pushes or pulls").setDesc(m.push ? `${m.push > 0 ? "Pushes" : "Pulls"} ${aimed ? "its target" : "those it catches"} ${Math.abs(m.push)} ${unitLabel()} ${m.push > 0 ? "away from" : "towards"} ${a.from === "point" && !aimed ? "its middle" : "the caster"} when it\u2019s cast. The tokens move (Ctrl+Z puts each back).` : "Off: no one is moved.");
-    pr.addDropdown((d) => d.addOption("", "No").addOption("push", "Pushes").addOption("pull", "Pulls").setValue(!m.push ? "" : m.push > 0 ? "push" : "pull").onChange((v) => {
-      const d0 = Math.abs(m.push ?? 0) || 2 * square();
-      if (!v) delete m.push;
-      else m.push = v === "pull" ? -d0 : d0;
-      this.render();
-    }));
-    if (m.push) num3(pr, Math.abs(m.push), (n) => {
-      if (n > 0) m.push = (m.push ?? 1) < 0 ? -n : n;
-    }, 0);
-    if (!a.self && a.from !== "caster" || aimed) {
+    if (main && !a.self && !thingIsIt) {
+      const pr = new import_obsidian5.Setting(box).setName("Pushes or pulls").setDesc(m.push ? `${m.push > 0 ? "Pushes" : "Pulls"} ${aimed ? "its target" : "those it catches"} ${Math.abs(m.push)} ${unitLabel()} ${m.push > 0 ? "away from" : "towards"} ${a.from === "point" && !aimed ? "its middle" : "the caster"} when it\u2019s cast. The tokens move (Ctrl+Z puts each back).` : "Off: no one is moved.");
+      pr.addDropdown((d) => d.addOption("", "No").addOption("push", "Pushes").addOption("pull", "Pulls").setValue(!m.push ? "" : m.push > 0 ? "push" : "pull").onChange((v) => {
+        const d0 = Math.abs(m.push ?? 0) || 2 * square();
+        if (!v) delete m.push;
+        else m.push = v === "pull" ? -d0 : d0;
+        this.render();
+      }));
+      if (m.push) num3(pr, Math.abs(m.push), (n) => {
+        if (n > 0) m.push = (m.push ?? 1) < 0 ? -n : n;
+      }, 0);
+    }
+    if (main && !wall && !thingIsIt && (!a.self && a.from !== "caster" || aimed)) {
       const steps = m.steps?.length ? ` More as the caster\u2019s level goes up (${m.steps.map(([lv, c]) => `${c} at level ${lv}`).join(", ")}), when cast from a statblock that gives its level.` : "";
       const cr = new import_obsidian5.Setting(box).setName("How many").setDesc(((m.count ?? 1) > 1 || steps ? aimed ? `${bolt2 ? "Bolts" : "Targets"} to click, one after another; it stops by itself after the last.` : "Areas to place, one after another." : "One.") + steps);
       num3(cr, m.count ?? 1, (n) => {
@@ -19493,14 +20779,57 @@ var CastModal = class extends import_obsidian5.Modal {
         });
       }
     }
-    if (!bolt2 && !a.self && a.lasting && (a.from === "point" || aimed) && !["cone", "line", "cube"].includes(a.shape)) {
-      new import_obsidian5.Setting(box).setName("A thing that can be moved").setDesc(m.summon ? "It\u2019s put on the map as a token of its own, named after the spell, with its animation on it: drag it like any token (players can, online). Ending the spell takes it away." : "Off: it\u2019s an area on the map.").addToggle((t) => t.setValue(!!m.summon).onChange((v) => {
+    if (!bolt2 && !a.self && (thingAfter || a.lasting && (a.from === "point" || aimed))) {
+      new import_obsidian5.Setting(box).setName("A thing that can be moved").setDesc(m.summon ? `${thingAfter ? main ? "After it\u2019s cast, click where it appears. " : "Click where it appears. " : ""}It\u2019s put on the map as a token of its own, named after the spell, with its animation on it: drag it like any token (players can, online). Ending the spell takes it away.` : "Off: it\u2019s an area on the map.").addToggle((t) => t.setValue(!!m.summon).onChange((v) => {
         if (v) m.summon = true;
         else delete m.summon;
         this.render();
       }));
     }
-    if (!aimed && a.lasting) {
+    {
+      const sm = m.summons;
+      const row = new import_obsidian5.Setting(box).setName("Summons creatures").setDesc(!sm ? "Off." : sm.names?.length ? `When cast, the DM picks ${sm.names.length > 1 ? "one of these" : "this"} from Atlas\u2019s token library, then clicks where it appears.` : `When cast, the DM picks from the library\u2019s tokens that match (from their statblocks), then clicks where it appears.${(sm.count ?? 1) > 1 ? ` ${sm.count} times, one after another.` : ""}`);
+      row.addDropdown((d) => d.addOption("", "No").addOption("names", "These creatures").addOption("filter", "Any that match").setValue(!sm ? "" : sm.names ? "names" : "filter").onChange((v) => {
+        if (!v) delete m.summons;
+        else if (v === "names") m.summons = { names: sm?.names ?? [] };
+        else m.summons = { cr: sm?.cr ?? 1, ...sm?.type ? { type: sm.type } : {}, ...sm?.tag ? { tag: sm.tag } : {}, ...sm?.perLevel ? { perLevel: sm.perLevel } : {}, ...sm?.count ? { count: sm.count } : {} };
+        this.render();
+      }));
+      if (sm?.names) {
+        new import_obsidian5.Setting(box).setName("Creatures").setDesc("Token names in Atlas\u2019s library, separated by commas.").addText((t) => t.setPlaceholder("Bestial Spirit").setValue(sm.names.join(", ")).onChange((v) => {
+          sm.names = v.split(",").map((x) => x.trim()).filter(Boolean);
+        }));
+      } else if (sm) {
+        new import_obsidian5.Setting(box).setName("Creature type").setDesc("Its type in the statblock (fiend, beast, fey\u2026). Empty: any.").addText((t) => t.setPlaceholder("fiend").setValue(sm.type ?? "").onChange((v) => {
+          const x = v.trim().toLowerCase();
+          if (x) sm.type = x;
+          else delete sm.type;
+        }));
+        new import_obsidian5.Setting(box).setName("Also says").setDesc("A word its type, subtype or tags must hold (demon, devil\u2026). Empty: none.").addText((t) => t.setPlaceholder("demon").setValue(sm.tag ?? "").onChange((v) => {
+          const x = v.trim().toLowerCase();
+          if (x) sm.tag = x;
+          else delete sm.tag;
+        }));
+        num3(new import_obsidian5.Setting(box).setName("Highest challenge rating").setDesc("At the spell\u2019s own level."), sm.cr ?? 0, (n) => {
+          sm.cr = n;
+        }, 0);
+        num3(new import_obsidian5.Setting(box).setName("Higher for each slot level above").setDesc("Upcast: how much the highest challenge rating goes up per level. 0: it doesn\u2019t."), sm.perLevel ?? 0, (n) => {
+          if (n > 0) sm.perLevel = n;
+          else delete sm.perLevel;
+        }, 0);
+        num3(new import_obsidian5.Setting(box).setName("How many creatures"), sm.count ?? 1, (n) => {
+          const k = Math.round(n);
+          if (k > 1) sm.count = Math.min(12, k);
+          else delete sm.count;
+        }, 1);
+      }
+      if (sm) new import_obsidian5.Setting(box).setName("Initiative").setDesc(sm.init === "after" ? "Each joins Atlas\u2019s initiative right after its caster, on their count." : sm.init === "own" ? "Each joins Atlas\u2019s initiative and rolls its own (its statblock\u2019s bonus, else its Dexterity)." : "Not added to initiative.").addDropdown((d) => d.addOption("", "Not added").addOption("after", "Right after the caster").addOption("own", "Rolls its own").setValue(sm.init ?? "").onChange((v) => {
+        if (v === "after" || v === "own") sm.init = v;
+        else delete sm.init;
+        this.render();
+      }));
+    }
+    if (main && !aimed && a.lasting) {
       const tc = terrainCost(m.terrain);
       const row = new import_obsidian5.Setting(box).setName("Difficult terrain").setDesc(!tc ? "Off." : `While it lasts, moving through its area costs ${tc} ${unitLabel()} for every 1 ${unitLabel()}${tc === 2 ? " (difficult terrain)" : ""}: Combat+ counts it when a creature\u2019s ability moves it. It\u2019s also difficult terrain in Atlas (a map feature named after it, which Atlas\u2019s movement ruler counts as double; the GM\u2019s alone).`).addToggle((t) => t.setValue(!!tc).onChange((v) => {
         if (v) m.terrain = true;
@@ -19589,10 +20918,121 @@ var CastModal = class extends import_obsidian5.Modal {
       this.render();
     }));
   }
+  /** Its rolls now: as set here, or read from its text. */
+  rollNow() {
+    return this.roll !== void 0 ? this.roll : rollSpecOf(this.choice?.entry?.descFull ?? this.choice?.entry?.desc);
+  }
+  /**
+   * What it rolls, to change by hand: an attack (its bonus, else its caster's), a save (which, its DC, else its
+   * caster's, half on a success), damage with no roll, or healing; its damage, each part's dice and type; and more
+   * dice for each slot level above its own. "From its text" goes back to what Combat+ reads.
+   */
+  rollPicker(body) {
+    const box = body.createDiv({ cls: "sfx-rolls" });
+    const r = this.rollNow();
+    const kind = this.roll === void 0 ? "text" : this.roll === null ? "none" : this.roll.kind;
+    const head = new import_obsidian5.Setting(box).setName("What it rolls").setDesc(this.roll === void 0 ? `As read from its text: ${rollSummary(r)}.` : this.roll === null ? "Nothing: it\u2019s only drawn." : "As you set it here.");
+    head.addDropdown((d) => d.addOptions({ text: "From its text", none: "Nothing", attack: "An attack roll", save: "A saving throw", damage: "Damage (no roll)", heal: "Healing" }).setValue(kind).onChange((v) => {
+      if (v === "text") this.roll = void 0;
+      else if (v === "none") this.roll = null;
+      else {
+        const base = r ? structuredClone(r) : { kind: "damage", damage: [] };
+        base.kind = v;
+        if (v === "save" && !base.save) base.save = "dex";
+        if (v === "heal") base.damage = base.damage.slice(0, 1).map((p) => ({ dice: p.dice, type: "" }));
+        if (!base.damage.length) base.damage = [{ dice: v === "heal" ? "1d8" : "1d6", type: v === "heal" ? "" : "fire" }];
+        this.roll = base;
+      }
+      this.render();
+    }));
+    const s = this.roll;
+    if (!s) return;
+    const num3 = (row, value, placeholder, set) => row.addText((t) => {
+      t.inputEl.type = "number";
+      t.inputEl.addClass("sfx-num");
+      t.setPlaceholder(placeholder);
+      t.setValue(value === void 0 ? "" : String(value));
+      t.onChange((v) => {
+        const n = Number(v);
+        set(v.trim() === "" || !Number.isFinite(n) ? void 0 : n);
+      });
+    });
+    if (s.kind === "attack") num3(new import_obsidian5.Setting(box).setName("Attack bonus").setDesc("Empty: its caster\u2019s spell attack bonus (or asked on its card)."), s.bonus, "caster\u2019s", (n) => {
+      if (n === void 0) delete s.bonus;
+      else s.bonus = Math.round(n);
+    });
+    if (s.kind === "save") {
+      new import_obsidian5.Setting(box).setName("Saving throw").addDropdown((d) => d.addOptions({ str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" }).setValue(s.save ?? "dex").onChange((v) => {
+        s.save = v;
+      }));
+      num3(new import_obsidian5.Setting(box).setName("DC").setDesc("Empty: its caster\u2019s spell save DC (or asked on its card)."), s.dc, "caster\u2019s", (n) => {
+        if (n === void 0) delete s.dc;
+        else s.dc = Math.round(n);
+      });
+      new import_obsidian5.Setting(box).setName("Half damage on a success").addToggle((t) => t.setValue(!!s.half).onChange((v) => {
+        if (v) s.half = true;
+        else delete s.half;
+      }));
+    }
+    const heal = s.kind === "heal";
+    const types = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
+    const parts = box.createDiv({ cls: "sfx-roll-parts" });
+    parts.createDiv({ cls: "sfx-label", text: heal ? "Healing" : s.kind === "attack" ? "Damage on a hit" : s.kind === "save" ? "Damage on a failed save" : "Damage" });
+    s.damage.forEach((p, i) => {
+      const row = parts.createDiv({ cls: "sfx-roll-part" });
+      const dice = row.createEl("input", { type: "text", value: p.dice, attr: { placeholder: "2d6+3", "aria-label": "Dice" } });
+      dice.onchange = () => {
+        const v = dice.value.replace(/\s+/g, "");
+        if (/^\d+(?:d\d+)?(?:[+-]\d+(?:d\d+)?)*$/i.test(v)) {
+          p.dice = v;
+          dice.removeClass("is-bad");
+        } else dice.addClass("is-bad");
+      };
+      if (!heal) {
+        const ty = row.createEl("select", { cls: "dropdown", attr: { "aria-label": "Damage type" } });
+        for (const t of ["", ...types]) ty.createEl("option", { value: t, text: t ? t.charAt(0).toUpperCase() + t.slice(1) : "No type" });
+        ty.value = types.includes(p.type) ? p.type : "";
+        ty.onchange = () => {
+          p.type = ty.value;
+        };
+      }
+      const del = row.createEl("button", { cls: "clickable-icon", attr: { "aria-label": "Take this away" } });
+      (0, import_obsidian5.setIcon)(del, "x");
+      del.onclick = () => {
+        s.damage.splice(i, 1);
+        this.render();
+      };
+    });
+    if (!heal || !s.damage.length) {
+      const add = parts.createEl("button", { text: heal ? "Add healing" : "Add damage" });
+      add.onclick = () => {
+        s.damage.push({ dice: heal ? "1d8" : "1d6", type: heal ? "" : s.damage[0]?.type ?? "fire" });
+        this.render();
+      };
+    }
+    if (heal) new import_obsidian5.Setting(box).setName("Add the caster\u2019s spellcasting modifier").addToggle((t) => t.setValue(!!s.healMod).onChange((v) => {
+      if (v) s.healMod = true;
+      else delete s.healMod;
+    }));
+    const up = new import_obsidian5.Setting(box).setName("More for each slot level above").setDesc("Dice added for each spell slot level above its own (its card has a slot choice). Empty: none.");
+    up.addText((t) => {
+      t.setPlaceholder("1d6");
+      t.setValue(s.upcast ?? "");
+      t.onChange((v) => {
+        const x = v.replace(/\s+/g, "");
+        if (/^\d+d\d+$/i.test(x)) s.upcast = x;
+        else if (!x) delete s.upcast;
+      });
+    });
+    num3(up, s.level, "its level", (n) => {
+      if (n !== void 0 && n >= 0 && n <= 9) s.level = Math.round(n);
+      else delete s.level;
+    });
+  }
   /** Whether it teleports its caster, and how far (from its text: "you teleport up to 30 feet"). */
   teleportPicker(body) {
     if (this.walk && !(this.teleport > 0)) return;
-    const row = new import_obsidian5.Setting(body.createDiv({ cls: "sfx-teleport" })).setName("Teleports the caster").setDesc(this.teleport > 0 ? `Up to ${this.teleport} ${unitLabel()}: click the caster, then where they go. The token moves (Ctrl+Z puts it back).` : "Off: the caster stays where they are.");
+    const row = new import_obsidian5.Setting(body.createDiv({ cls: "sfx-teleport" })).setName("Teleports the caster").setDesc(this.teleport > 0 ? this.area.shape === "line" && this.area.from === "caster" && !this.area.target ? "Aim the line from the caster: once it\u2019s cast, they teleport to its far end. The token moves (Ctrl+Z puts it back)." : `Up to ${this.teleport} ${unitLabel()}: click the caster, then where they go. The token moves (Ctrl+Z puts it back).` : "Off: the caster stays where they are.");
     row.addToggle((t) => t.setValue(this.teleport > 0).onChange((v) => {
       this.teleport = v ? this.choice?.entry ? teleportOf(this.choice.entry) ?? this.range ?? 30 : this.range ?? 30 : 0;
       this.render();
@@ -19606,6 +21046,19 @@ var CastModal = class extends import_obsidian5.Modal {
         if (n > 0) this.teleport = n;
       });
     });
+    if (this.teleport > 0 && !this.walk) {
+      const m = this.more;
+      new import_obsidian5.Setting(body.createDiv({ cls: "sfx-teleport" })).setName("Brings creatures along").setDesc((m.along ?? 0) > 0 ? `After they land, click up to ${m.along} creature${m.along === 1 ? "" : "s"} that stood within 5 ${unitLabel()} of them: each lands beside them.` : "None: the caster goes alone.").addText((t) => {
+        t.inputEl.type = "number";
+        t.inputEl.addClass("sfx-num");
+        t.setValue(String(m.along ?? 0));
+        t.onChange((v) => {
+          const k = Math.round(Number(v));
+          if (k > 0) m.along = Math.min(8, k);
+          else delete m.along;
+        });
+      });
+    }
   }
   /** The conditions it gives creatures inside it: the collection's, each on or off (pre-set from its text). */
   conditionsPicker(body) {
@@ -19618,13 +21071,13 @@ var CastModal = class extends import_obsidian5.Modal {
       desc.setText("Open an Atlas map to choose the conditions this spell gives (its collection\u2019s game system has them).");
       return;
     }
-    desc.setText("Creatures inside it get these (and \u201CIn a spell\u201D) while they\u2019re in it; take one off a creature that saves.");
+    desc.setText(this.area.lasting ? "Creatures it\u2019s on get these while the spell lasts (and \u201CIn a spell\u201D, if Mark creatures in spells is on); take one off a creature that saves." : "Creatures it affects get these as it\u2019s cast, and keep them after: only those that fail their save or are hit, when it\u2019s rolled. Take them off when they end.");
     const chips = box.createDiv({ cls: "sfx-chips" });
     for (const n of [...names, ...this.conditions.filter((c) => !names.some((x) => x.toLowerCase() === c.toLowerCase()))]) {
-      const on = this.conditions.some((c) => c.toLowerCase() === n.toLowerCase());
-      const b = chips.createEl("button", { cls: "sfx-chip-btn" + (on ? " is-on" : ""), text: n });
+      const on2 = this.conditions.some((c) => c.toLowerCase() === n.toLowerCase());
+      const b = chips.createEl("button", { cls: "sfx-chip-btn" + (on2 ? " is-on" : ""), text: n });
       b.onclick = () => {
-        this.conditions = on ? this.conditions.filter((c) => c.toLowerCase() !== n.toLowerCase()) : [...this.conditions, n];
+        this.conditions = on2 ? this.conditions.filter((c) => c.toLowerCase() !== n.toLowerCase()) : [...this.conditions, n];
         this.render();
       };
     }
@@ -20047,7 +21500,7 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
         }));
       }
     });
-    anims.push({ name: "Animations for attacks", desc: "Attacks play their weapon\u2019s swing or shot, or a bolt of their damage type.", render: (st) => {
+    anims.push({ name: "Animations for attacks", desc: "Attacks play their weapon\u2019s swing or shot, or a bolt of their damage type; a save or damage at one creature flashes on it.", render: (st) => {
       if (s.attackAnims) {
         st.addDropdown((d) => {
           for (const [k, v] of Object.entries(MELEE_NAMES)) d.addOption(k, v);
@@ -20151,12 +21604,12 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     map.push(toggle("Areas go through walls", "Off: areas stop at walls (each spell can still go through, in its cast window).", () => s.throughWalls, (v) => {
       s.throughWalls = v;
     }));
-    map.push(toggle("Mark creatures in spells", "Creatures in a lasting spell get an \u201CIn a spell\u201D condition, plus any it gives (Silence: Deafened).", () => s.markCreatures, (v) => {
+    map.push(toggle("Mark creatures in spells", "Creatures in a lasting spell get an \u201CIn a spell\u201D condition. (The conditions a spell gives, Silence\u2019s Deafened, go on either way.)", () => s.markCreatures, (v) => {
       s.markCreatures = v;
     }));
     map.push({
       name: "Show players where you aim",
-      desc: "On the player window, before you cast. Also in the \u2728 menu.",
+      desc: "On the player window, before you cast. Hold Ctrl (Cmd on a Mac) while aiming to flip it for that spell. Also in the \u2728 menu.",
       render: (st) => {
         st.addDropdown((d) => d.addOptions({ off: "Off", outline: "Outline", filled: "Filled", animation: "Animation" }).setValue(s.showAim ? s.aimLook : "off").onChange((v) => {
           void (async () => {
@@ -20164,10 +21617,29 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
             if (v !== "off") s.aimLook = v === "filled" || v === "animation" ? v : "outline";
             await p.save();
             p.wake();
+            this.redraw();
           })();
         }));
       }
     });
+    if (s.showAim) {
+      map.push({
+        name: "Whose spells players see aimed",
+        desc: "Players\u2019 characters only: a monster\u2019s spell stays hidden (its caster known from its statblock or clicked). Ctrl (Cmd) flips it either way.",
+        render: (st) => {
+          st.addDropdown((d) => d.addOptions({ all: "Everyone\u2019s", players: "Players\u2019 characters only" }).setValue(s.aimWho).onChange((v) => {
+            void (async () => {
+              s.aimWho = v === "players" ? "players" : "all";
+              await p.save();
+              p.wake();
+            })();
+          }));
+        }
+      });
+      map.push(toggle("Show players the spell\u2019s range", "Its dashed ring round the caster too, while you aim.", () => s.aimRange, (v) => {
+        s.aimRange = v;
+      }));
+    }
     if (s.rolling) {
       rolls.push(toggle("Roll with Atlas\u2019s dice", "Atlas\u2019s 3D dice, on the map and in its dice log. Off: Combat+ rolls quietly.", () => s.atlasDice, (v) => {
         s.atlasDice = v;
@@ -20219,7 +21691,7 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
         });
       }
     });
-    game.push({ name: "Snap to grid", desc: "Areas land on grid corners. Hold Alt to do the opposite once.", render: (st) => {
+    game.push({ name: "Snap to grid", desc: "Areas land on the grid. Hold Alt to do the opposite once.", render: (st) => {
       st.addToggle((t) => t.setValue(s.snap).onChange((v) => {
         void (async () => {
           s.snap = v;
@@ -20227,6 +21699,34 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
         })();
       }));
     } });
+    game.push({
+      name: "Your statblocks\u2019 words",
+      desc: "Statblocks in another language (or worded your own way): one pair a line, your words = the English ones Combat+ reads, e.g. \u201CAttacco con arma da mischia = Melee Weapon Attack\u201D, \u201CColpito = Hit\u201D, \u201Ctiro salvezza su Destrezza = Dexterity saving throw\u201D, \u201Cdanni da fuoco = fire damage\u201D. Longer ones are read first. Dice in words it can\u2019t read still get a button that rolls them.",
+      render: (st) => {
+        st.addTextArea((t) => {
+          t.setPlaceholder("Attacco con arma da mischia = Melee Weapon Attack\nColpito = Hit").setValue(s.words ?? "");
+          t.inputEl.rows = 6;
+          t.inputEl.addClass("sfx-words");
+          t.onChange((v) => {
+            s.words = v;
+            setWords(v);
+            p.wordsChanged();
+          });
+        });
+      }
+    });
+    game.push({
+      name: "Where spheres and cubes land",
+      desc: "When snapping. By size: one an odd number of squares across (a 5-foot cube, as Cloud of Daggers) fills squares, its middle in a square\u2019s middle; an even number (a 20-foot-radius sphere) has its middle on a grid corner. Or always one of them, as your table rules.",
+      render: (st) => {
+        st.addDropdown((d) => d.addOption("auto", "By size").addOption("corner", "Grid corners").addOption("centre", "Square middles").setValue(s.snapTo ?? "auto").onChange((v) => {
+          void (async () => {
+            s.snapTo = v;
+            await p.save();
+          })();
+        }));
+      }
+    });
     const sid = p.systemOf();
     const own = ROUND_SECS[sid];
     game.push({
@@ -20373,3 +21873,395 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     return [{ rows: top }, { heading: "Animations", rows: anims }, { heading: "On the map", rows: map }, { heading: "Rolling", rows: rolls }, { heading: "Your game", rows: game }, { heading: "Spells", rows: spells }, { heading: "Built-in SRD (D&D 5e)", rows: srd }].filter((x) => x.rows.length);
   }
 };
+function crOf(fm) {
+  for (const k of ["cr", "challenge", "challenge_rating", "challengeRating", "CR"]) {
+    let v = fm[k];
+    if (v && typeof v === "object" && !Array.isArray(v)) v = v["cr"] ?? v["rating"];
+    if (typeof v === "number" && Number.isFinite(v)) return v;
+    const m = /^\s*(\d+)(?:\s*\/\s*(\d+))?/.exec(String(v ?? ""));
+    if (m) return m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1]);
+  }
+  return null;
+}
+function fieldAt(rec, path) {
+  let v = rec;
+  for (const part of path.split(".").map((x) => x.trim()).filter(Boolean)) {
+    if (Array.isArray(v)) v = /^\d+$/.test(part) ? v[Number(part)] : void 0;
+    else if (v && typeof v === "object") {
+      const o = v;
+      v = part in o ? o[part] : o[Object.keys(o).find((k) => k.toLowerCase() === part.toLowerCase()) ?? ""];
+    } else return void 0;
+  }
+  return v;
+}
+function resourceValue(v, spent) {
+  const n = (x) => {
+    if (typeof x === "string" && /^\d+(?:\.\d+)?$/.test(x.trim())) x = Number(x);
+    return typeof x === "number" && Number.isFinite(x) && x >= 0 ? x : null;
+  };
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const o = v;
+    const max2 = n(o["max"]);
+    const cur = n(o["current"] ?? o["value"] ?? (spent ? 0 : max2));
+    return max2 !== null && cur !== null ? { current: Math.min(cur, max2), max: max2 } : null;
+  }
+  if (typeof v === "string") {
+    const f = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(v.trim());
+    if (f) return resourceValue({ current: f[1], max: f[2] }, spent);
+    const noted = /^(\d+(?:\.\d+)?)\s*\([^()]*\)$/.exec(v.trim());
+    if (noted) v = noted[1];
+  }
+  const max = n(v);
+  return max === null ? null : { current: spent ? 0 : max, max };
+}
+var crText = (cr) => cr === null ? "CR ?" : `CR ${cr === 0.125 ? "1/8" : cr === 0.25 ? "1/4" : cr === 0.5 ? "1/2" : String(cr)}`;
+var SummonPicker = class extends import_obsidian5.Modal {
+  constructor(app, plugin, tab, title, sm, slot, done) {
+    super(app);
+    this.plugin = plugin;
+    this.tab = tab;
+    this.title = title;
+    this.sm = sm;
+    this.slot = slot;
+    this.done = done;
+  }
+  plugin;
+  tab;
+  title;
+  sm;
+  slot;
+  done;
+  picked = false;
+  onOpen() {
+    this.modalEl.addClass("sfx-modal");
+    this.modalEl.addClass("sfx-summon");
+    this.titleEl.setText(`Summon: ${this.title}`);
+    const el = this.contentEl;
+    const sm = this.sm;
+    const what = sm.names ? sm.names.join(", ") || "no creatures named" : [sm.type, sm.tag].filter(Boolean).join(", ") || "any creature";
+    const left = el.createDiv({ cls: "sfx-summon-pick" });
+    const view = el.createDiv({ cls: "sfx-summon-view" });
+    const info = left.createDiv({ cls: "sfx-note" });
+    const bar = left.createDiv({ cls: "sfx-summon-bar" });
+    const box = left.createDiv({ cls: "sfx-list" });
+    let filter = "";
+    let shown = null;
+    const show = (a, cr) => {
+      if (a === shown) return;
+      shown = a;
+      view.empty();
+      if (!a) {
+        view.createDiv({ cls: "sfx-muted", text: "Point at a creature to see it here." });
+        return;
+      }
+      const pic = view.createDiv({ cls: "sfx-summon-token" });
+      const src = imageUrl(this.app, a.imagePath);
+      if (src) {
+        const i = pic.createEl("img");
+        i.src = src;
+        i.alt = a.name;
+        i.onerror = () => i.remove();
+      }
+      view.createDiv({ cls: "sfx-summon-name", text: a.name });
+      const fm = this.plugin.statblockFields(a.statblockPath);
+      const s = statLines(fm, cr);
+      if (s.kind) view.createDiv({ cls: "sfx-summon-kind", text: s.kind });
+      const grid = view.createDiv({ cls: "sfx-summon-stats" });
+      for (const [k, v] of s.lines) {
+        grid.createSpan({ cls: "sfx-label", text: k });
+        grid.createSpan({ text: v });
+      }
+      if (s.abilities.length) {
+        const ab = view.createDiv({ cls: "sfx-summon-abilities" });
+        for (const [k, v] of s.abilities) {
+          const c = ab.createDiv();
+          c.createDiv({ cls: "sfx-label", text: k });
+          c.createDiv({ text: v });
+        }
+      }
+      if (!s.lines.length && !s.abilities.length) view.createDiv({ cls: "sfx-muted", text: a.statblockPath ? "Its statblock gives none of its numbers in its properties." : "No statblock linked to this token." });
+      if (a.statblockPath) {
+        const b = view.createEl("button", { text: "Open its statblock" });
+        b.onclick = () => {
+          void this.app.workspace.openLinkText(a.statblockPath, "", "tab");
+        };
+      }
+      const go = view.createEl("button", { cls: "mod-cta", text: `Summon ${a.name}` });
+      go.onclick = () => {
+        this.picked = true;
+        this.close();
+        this.done(a, this.slot);
+      };
+    };
+    const cache = /* @__PURE__ */ new Map();
+    const draw = () => {
+      let all3 = cache.get(this.slot);
+      if (!all3) {
+        all3 = this.plugin.summonable(this.tab, sm, this.slot);
+        cache.set(this.slot, all3);
+      }
+      const max = sm.cr === void 0 ? null : sm.cr + (sm.perLevel ?? 0) * Math.max(0, this.slot - (sm.level ?? this.slot));
+      info.setText(`From Atlas\u2019s token library: ${what}${max !== null && !sm.names ? `, challenge rating ${crText(max).slice(3)} or lower` : ""}. Point at one to see it; click to summon it.`);
+      box.empty();
+      const list = all3.filter((x) => !filter || x.asset.name.toLowerCase().includes(filter));
+      if (!list.length) {
+        box.createDiv({ cls: "sfx-empty", text: all3.length ? "None match that search." : sm.names ? "No token with that name is in Atlas\u2019s library. Add its token there, or change the name in the spell\u2019s window." : "No token in Atlas\u2019s library matches. Their statblocks need a type and challenge rating; or change what it summons in the spell\u2019s window." });
+        show(null, null);
+        return;
+      }
+      for (const { asset, cr } of list.slice(0, 200)) {
+        const it = box.createDiv({ cls: "sfx-item" });
+        const th = it.createSpan({ cls: "sfx-summon-thumb" });
+        const src = imageUrl(this.app, asset.imagePath);
+        if (src) {
+          const i = th.createEl("img");
+          i.src = src;
+          i.loading = "lazy";
+          i.onerror = () => i.remove();
+        }
+        it.createSpan({ cls: "sfx-name", text: asset.name });
+        it.createEl("small", { text: crText(cr) });
+        it.onmouseenter = () => {
+          box.querySelectorAll(".is-on").forEach((x) => x.removeClass("is-on"));
+          it.addClass("is-on");
+          show(asset, cr);
+        };
+        it.onclick = () => {
+          this.picked = true;
+          this.close();
+          this.done(asset, this.slot);
+        };
+      }
+      const first = list[0];
+      shown = null;
+      show(first.asset, first.cr);
+      box.querySelector(".sfx-item")?.addClass("is-on");
+    };
+    if (sm.perLevel && sm.level) {
+      this.slot = Math.max(sm.level, this.slot);
+      const sel = bar.createEl("select", { cls: "dropdown", attr: { "aria-label": "Spell slot level" } });
+      for (let lv = sm.level; lv <= 9; lv++) sel.createEl("option", { value: String(lv), text: `Slot ${lv}` });
+      sel.value = String(this.slot);
+      sel.onchange = () => {
+        this.slot = Number(sel.value);
+        draw();
+      };
+    }
+    const find = bar.createEl("input", { type: "search", attr: { placeholder: "Search by name" } });
+    find.oninput = () => {
+      filter = find.value.trim().toLowerCase();
+      draw();
+    };
+    window.setTimeout(() => find.focus(), 0);
+    info.setText("Reading the library\u2019s statblocks\u2026");
+    const svc = call(this.tab.view.serviceManager, "getAssetService");
+    let lib = [];
+    try {
+      lib = svc?.loadedTokenAssets?.() ?? [];
+    } catch {
+      lib = [];
+    }
+    void this.plugin.loadStatblocks(lib.map((a) => a.statblockPath)).finally(() => {
+      if (this.contentEl.isConnected) draw();
+    });
+  }
+  onClose() {
+    this.contentEl.empty();
+    if (!this.picked) this.done(null, this.slot);
+  }
+};
+function imageUrl(app, path) {
+  if (!path) return "";
+  if (/^(?:https?|app|data|blob|file):/i.test(path)) return path;
+  const f = app.vault.getAbstractFileByPath(path.replace(/^\/+/, ""));
+  return f instanceof import_obsidian5.TFile ? app.vault.getResourcePath(f) : "";
+}
+function statLines(fm, cr) {
+  const str2 = (v) => Array.isArray(v) ? v.map(str2).filter(Boolean).join(", ") : v && typeof v === "object" ? Object.entries(v).map(([k, x]) => `${k} ${str2(x)}`).join(", ") : v === void 0 || v === null ? "" : String(v);
+  const kind = [[str2(fm["size"]), [str2(fm["type"]), fm["subtype"] ? `(${str2(fm["subtype"])})` : ""].filter(Boolean).join(" ")].filter(Boolean).join(" "), str2(fm["alignment"])].filter(Boolean).join(", ").replace(/^\w/, (c) => c.toUpperCase());
+  const lines = [];
+  const put = (k, v) => {
+    const s = str2(v).trim();
+    if (s) lines.push([k, s]);
+  };
+  put("Armour Class", fm["ac"] ?? fm["armor_class"] ?? fm["armour_class"]);
+  put("Hit Points", [str2(fm["hp"] ?? fm["hit_points"]), fm["hit_dice"] ? `(${str2(fm["hit_dice"])})` : ""].filter(Boolean).join(" "));
+  put("Speed", fm["speed"]);
+  if (cr !== null) lines.push(["Challenge", crText(cr).slice(3)]);
+  const names = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
+  const keys = ["str", "dex", "con", "int", "wis", "cha"];
+  const stats = Array.isArray(fm["stats"]) ? fm["stats"] : keys.map((k) => fm[k] ?? fm[k.toUpperCase()]);
+  const abilities = [];
+  stats.slice(0, 6).forEach((v, i) => {
+    const n = Number(v);
+    if (Number.isFinite(n) && v !== void 0 && v !== null && v !== "") abilities.push([names[i], `${n} (${Math.floor((n - 10) / 2) >= 0 ? "+" : ""}${Math.floor((n - 10) / 2)})`]);
+  });
+  return { kind, lines, abilities: abilities.length === 6 ? abilities : [] };
+}
+function drawnRows(el, c) {
+  const d = { ...c.drawn ?? {} };
+  const box = el.createDiv({ cls: "sfx-fields sfx-flush sfx-drawn" });
+  const auto = styleOf({ name: c.name, colour: c.colour, ...c.colour2 ? { colour2: c.colour2 } : {}, ...c.look ? { look: c.look } : {}, ...c.roll ? { roll: c.roll } : {} });
+  const kind = d.kind ?? auto;
+  const label = (k) => KINDS2.find(([x]) => x === k)?.[1] ?? k;
+  const put = (re = true) => c.set({ drawn: hasDrawn(d) ? { ...d } : void 0 }, re);
+  const row = (name, title) => {
+    const r = box.createDiv({ cls: "sfx-swatches" });
+    r.createSpan({ cls: "sfx-label sfx-flush", text: name });
+    r.title = title;
+    return r;
+  };
+  const select = (r, opts, now, set) => {
+    const s = r.createEl("select");
+    opts.forEach(([, l], i) => s.createEl("option", { value: String(i), text: l }));
+    s.value = String(Math.max(0, opts.findIndex(([v]) => v === now)));
+    s.onchange = () => {
+      set(opts[Number(s.value)]?.[0]);
+      put();
+    };
+  };
+  {
+    const r = row("Made of", "What Combat+ draws it as (its HD look). Automatic: from its name, damage and colours.");
+    const opts = [[void 0, `Automatic (${label(auto)})`], ...KINDS2.map(([k, l]) => [k, l])];
+    const sel = r.createEl("select");
+    opts.forEach(([, l], i) => sel.createEl("option", { value: String(i), text: l }));
+    sel.value = String(Math.max(0, opts.findIndex(([v]) => v === d.kind)));
+    sel.onchange = () => {
+      const v = opts[Number(sel.value)]?.[0];
+      if (v) d.kind = v;
+      else delete d.kind;
+      const pick = v ? variantsFor(c.name, v)[0] : void 0;
+      c.set({ drawn: hasDrawn(d) ? { ...d } : void 0, ...pick ? { colour: pick[1], colour2: pick[2] } : {} }, true);
+    };
+  }
+  if (kind === "nature") select(row("Form", "What grows."), [[void 0, "Automatic"], ...FORMS.map((f, i) => [i, f])], d.form, (v) => {
+    if (v === void 0) delete d.form;
+    else d.form = v;
+  });
+  if (kind === "ward" || kind === "arcane") select(row("Sigil", "The school sigil drawn in it."), [[void 0, "Its spell\u2019s school"], ["none", "None"], ...SIGILS.map((x) => [x, x.charAt(0).toUpperCase() + x.slice(1)])], d.sigil, (v) => {
+    if (v === void 0) delete d.sigil;
+    else d.sigil = v;
+  });
+  if (!c.bolt && !c.onCreature) select(row("Conjures", "A thing drawn in it, as Spirit Guardians\u2019 spirits or Cloud of Daggers\u2019 blades."), [[void 0, "Automatic"], ...THINGS2.map(([n, , l]) => [n, l])], d.thing, (v) => {
+    if (v === void 0) delete d.thing;
+    else d.thing = v;
+  });
+  if (c.onCreature) select(row("Mark", "What it shows on the creature it\u2019s on."), [[void 0, "Automatic"], ...MARKS.map(([n, , l]) => [n, l])], d.mark, (v) => {
+    if (v === void 0) delete d.mark;
+    else d.mark = v;
+  });
+  if (c.bolt) select(row("Flies as", "How the bolt goes to its target."), [[void 0, "Automatic"], ...BOLTS.map(([n, , l]) => [n, l])], d.bolt, (v) => {
+    if (v === void 0) delete d.bolt;
+    else d.bolt = v;
+  });
+  select(row("Time", "How its animation runs (Haste fast, Slow backwards, Time Stop held)."), [[void 0, "Automatic"], ...TIMES.map(([n, , l]) => [n, l])], d.time, (v) => {
+    if (v === void 0) delete d.time;
+    else d.time = v;
+  });
+  if (c.lasting && !c.wall) select(row("Floor", "While it lasts: whether the map shows through it, or it hides what\u2019s in it (fog, darkness)."), [[void 0, "Automatic"], [true, "Shows through"], [false, "Hidden under it"]], d.see, (v) => {
+    if (v === void 0) delete d.see;
+    else d.see = v;
+  });
+}
+var previewStop = null;
+function livePreview(el, c) {
+  previewStop?.();
+  previewStop = null;
+  const box = el.createDiv({ cls: "sfx-live" });
+  box.createDiv({ cls: "sfx-label sfx-flush", text: "Preview" });
+  const stage = box.createDiv({ cls: "sfx-live-stage" });
+  const spec = { shape: c.shape, angle: c.angle, coneRound: c.coneRound, look: c.look, roll: c.roll, name: c.name, colour: c.colour, colour2: c.colour2, alpha: c.alpha, ...c.drawn ? { drawn: c.drawn } : {} };
+  const style = styleOf(spec);
+  if (!hasShader(style)) {
+    try {
+      stage.appendChild(lookThumb(spec, 220));
+    } catch {
+    }
+    return;
+  }
+  const px = 300;
+  const { geo } = thumbGeo(spec, px);
+  const pal = paletteOf(spec, style);
+  const d = c.drawn ?? {};
+  const lasting2 = c.lasting !== false;
+  const see = lasting2 && !c.wall && (d.see ?? (!OBSCURES.has(style) && AURAS.has(style)));
+  const make = () => new ShaderLook(geo, style, pal, {
+    instant: !lasting2,
+    see,
+    onCreature: !!c.onCreature,
+    seconds: 1.6,
+    cellPx: px / 8,
+    seed: c.name || "preview",
+    tempo: d.time ?? tempoOf(c.name),
+    ...d.sigil ? { school: d.sigil } : {},
+    mode: style === "nature" ? d.form ?? natureModeOf(c.name) : 0,
+    bolt: c.bolt ? d.bolt ?? boltKindOf(c.name, style) : 0,
+    mark: c.onCreature ? d.mark ?? markOf(c.name) : 0,
+    thing: !c.bolt && !c.onCreature ? d.thing ?? thingOf(c.name) : 0
+  });
+  let look;
+  try {
+    look = make();
+  } catch {
+    try {
+      stage.appendChild(lookThumb(spec, px));
+    } catch {
+    }
+    return;
+  }
+  look.canvas.addClass("sfx-live-canvas");
+  if (c.alpha !== void 0 && c.alpha < 1) look.canvas.style.opacity = String(Math.max(0.1, c.alpha));
+  stage.appendChild(look.canvas);
+  const t0 = performance.now();
+  let raf = 0, made = 0;
+  const step = (now) => {
+    raf = 0;
+    if (!box.isConnected) {
+      stop();
+      return;
+    }
+    const t = (now - t0) / 1e3;
+    const round = lasting2 ? 0 : Math.floor(t / 2.6);
+    if (round !== made) {
+      made = round;
+      const old = look;
+      try {
+        look = make();
+      } catch {
+        stop();
+        return;
+      }
+      old.canvas.replaceWith(look.canvas);
+      look.canvas.addClass("sfx-live-canvas");
+      if (c.alpha !== void 0 && c.alpha < 1) look.canvas.style.opacity = String(Math.max(0.1, c.alpha));
+      try {
+        old.dispose();
+      } catch {
+      }
+    }
+    try {
+      look.draw(lasting2 ? t : t % 2.6);
+    } catch {
+      stop();
+      return;
+    }
+    raf = (box.win ?? window).requestAnimationFrame(step);
+  };
+  const stop = () => {
+    if (raf) (box.win ?? window).cancelAnimationFrame(raf);
+    raf = 0;
+    try {
+      look.dispose();
+    } catch {
+    }
+    if (previewStop === stop) previewStop = null;
+  };
+  previewStop = stop;
+  raf = window.requestAnimationFrame(step);
+}
+function rollSummary(r) {
+  if (!r) return "nothing";
+  const dmg = r.damage.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ""}`).join(" + ");
+  const what = r.kind === "attack" ? `attack${r.bonus !== void 0 ? ` ${r.bonus >= 0 ? "+" : ""}${r.bonus}` : ""}` : r.kind === "save" ? `${(r.save ?? "dex").toUpperCase()} save${r.dc ? ` DC ${r.dc}` : ""}${r.half ? ", half" : ""}` : r.kind === "heal" ? "healing" : "damage";
+  return `${what}${dmg ? `: ${dmg}` : ""}${r.upcast ? ` (+${r.upcast} a slot level)` : ""}`;
+}

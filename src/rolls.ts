@@ -120,7 +120,27 @@ const clean = (d: string): string => d.replace(/\s+/g, '').replace(/[−–]/g, 
  * 8d6}" 8d6, "{@dc 15}" DC 15, "{@hit 5}" +5, "{@atk rs}" Ranged Spell Attack:, "{@h}" Hit:, "{@spell fireball}"
  * fireball, any other "{@tag text|…}" its text.
  */
+/** Your statblocks' own words, read as the English ones Combat+ knows ("Attacco con arma da mischia = Melee Weapon Attack"). */
+let WORDS: { re: RegExp; to: string }[] = [];
+/**
+ * Sets the words to read as others: one pair a line, "yours = English" (or "yours => English"), any case. Longer
+ * ones first, so "tiro salvezza su Saggezza" wins over "tiro salvezza". Lines without "=" are skipped.
+ */
+export function setWords(lines: string): number {
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pairs = String(lines ?? '').split(/\r?\n/).map((l) => /^\s*(.+?)\s*(?:=>|=|→)\s*(.+?)\s*$/.exec(l)).filter((m): m is RegExpExecArray => !!m && !m[1].startsWith('#'))
+    .map((m) => ({ from: m[1], to: m[2] })).sort((a, b) => b.from.length - a.from.length);
+  WORDS = pairs.map((p) => ({ re: new RegExp(String.raw`(?<![\p{L}\p{N}])` + esc(p.from).replace(/\s+/g, '\\s+') + String.raw`(?![\p{L}\p{N}])`, 'giu'), to: p.to }));
+  return WORDS.length;
+}
+/** `text` with your words read as Combat+'s. */
+export function ownWords(text: string): string {
+  for (const w of WORDS) text = text.replace(w.re, w.to);
+  return text;
+}
+
 export function untag(text: string): string {
+  if (WORDS.length) text = ownWords(text);
   // the Dice Roller plugin's inline dice ("`dice: 8d6`", "`dice: 1d20+5|noform`"), and dice in bold ("**8d6**")
   if (text.includes('`') || text.includes('*')) text = text.replace(/`dice:\s*([^`|]+?)\s*(?:\|[^`]*)?`/gi, '$1').replace(/\*{1,3}(\d+d\d+(?:\s*[+−–-]\s*\d+)?)\*{1,3}/g, '$1');
   if (!text.includes('{@')) return text;
@@ -144,14 +164,19 @@ export function rollSpecOf(text: string | undefined): RollSpec | null {
   // (a summoned creature's statblock, its numbers its summoner's: "Bonus equals your spell attack modifier", "+3 plus
   // PB to hit", "1d8 + 3 + the spell's level Force damage", "1d6 plus PB": the bonus left to the caster (unknown here,
   // so asked on its card), the dice as written; add the rest on its card)
-  const t = untag(String(text ?? '')).replace(/\s+/g, ' ')
+  let t = untag(String(text ?? '')).replace(/\s+/g, ' ')
     .replace(/(Attack(?: Roll)?:)\s*Bonus equals your spell attack modifier,?/gi, '$1')
     .replace(/[+−–-]?\s*\d*\s*(?:\+|plus)?\s*(?:PB|your (?:\w+ )?spell attack (?:modifier|bonus))\s+to hit\b/gi, 'to hit')
-    .replace(/\s*(?:\+|plus)\s*(?:the spell's level|PB|(?:your|its|the (?:caster|summoner)'s) (?:\w+ )?(?:modifier|proficiency bonus))\b/gi, '');
+    .replace(/\s*(?:\+|plus)\s*(?:the spell's level|PB|(?:your|its|the (?:caster|summoner)'s) (?:\w+ )?(?:modifier|proficiency bonus))\b/gi, '')
+    // (damage the caster takes, a mishap's (Dimension Door's "you and any creature traveling with you each take 4d6
+    // Force damage, and the teleportation fails"): not what the spell does to others, not rolled)
+    .replace(/[^.]*(?:^|[,;:]\s*|\.\s*|\b(?:if|then)\s+)(?:you|You|the caster)\s+(?:and\s+[^.]{0,60}?\s+)?(?:each\s+|both\s+)?(?:take|suffer)\s+(?:\d+\s*\(\s*)?\d+d\d+[^.]*\.?/gi, '');
   if (!t) return null;
+  // ("15 (1d12 + 4 plus 1d8) slashing damage": two parts of that type)
+  t = t.replace(/\((\s*\d+d\d+(?:\s*[+−–-]\s*\d+)?)\s+plus\s+(\d+d\d+)\s*\)\s+([A-Za-z]+)\s+damage/gi, '($1) $3 damage plus $2 $3 damage');
   // an attack, then a save after it (Ice Knife: "Make a ranged spell attack… Hit or miss, the shard explodes. The
   // target and each creature within 5 feet of it must succeed on a Dexterity saving throw"): each read on its own
-  const atk = /\b(?:melee|ranged)(?: or ranged)? (?:spell |weapon )?attack\b|\bAttack Roll:/i.exec(t);
+  const atk = /\b(?:melee|ranged)(?: or ranged)? (?:spell |weapon )?attack\b|\bAttack Roll:|^\s*[+−–-]\s*\d+\s+to hit\b/i.exec(t);
   const sav = /\b(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) sav(?:ing throw|e)\b|\bSaving Throw:/i.exec(t);
   if (atk && sav && sav.index > atk.index && !/^\s*$/.test(t.slice(atk.index, sav.index))) {
     // (from the save's own sentence or clause: "…Piercing damage, and the target must make a DC 11 Constitution saving throw")
@@ -226,6 +251,18 @@ export function rollSpecOf(text: string | undefined): RollSpec | null {
   } else if (/\b(?:melee|ranged) spell attack\b|\bmake (?:a|an) (?:melee|ranged) (?:spell )?attack\b|\bspell attack (?:roll|against)\b|^\s*(?:Melee|Ranged)(?: or Ranged)? (?:Spell |Weapon )?Attack(?: Roll)?:/i.test(t)) {
     spec.kind = 'attack';
   }
+  // (worded other ways, for an attack or a save only: a trait that hurts the creature itself ("takes 20 Radiant damage
+  // when it starts its turn in sunlight") isn't rolled at anyone)
+  if (spec.kind === 'attack' || spec.kind === 'save') {
+    // "takes Force damage equal to 1d8 plus your spellcasting ability modifier" (Spiritual Weapon, Flame Blade)
+    if (!damage.length && (m0 = new RegExp(String.raw`\b(` + TYPES + String.raw`) damage equal to ` + DICE, 'i').exec(t))) damage.push({ dice: clean(m0[2]), type: m0[1].toLowerCase() });
+    // a choice of types: "5d8 Acid, Cold, Fire, Lightning, or Thunder damage (your choice…)" (no resistance judged)
+    if (!damage.length && (m0 = new RegExp(DICE + String.raw`\s+(?:(?:` + TYPES + String.raw`),?\s+)+or\s+(?:` + TYPES + String.raw`)\s+damage\b`, 'i').exec(t))) damage.push({ dice: clean(m0[1]), type: '' });
+    // its base: "takes Fire damage equal to the total…. The spell's base damage is 12d6" (Delayed Blast Fireball)
+    if (!damage.length && (m0 = new RegExp(String.raw`\bbase damage is ` + DICE, 'i').exec(t))) damage.push({ dice: clean(m0[1]), type: (new RegExp(String.raw`\b(` + TYPES + String.raw`) damage\b`, 'i').exec(t)?.[1] ?? '').toLowerCase() });
+    // no dice: "taking 20 Radiant damage" (Guardian of Faith)
+    if (!damage.length && (m0 = new RegExp(String.raw`\b(?:takes?|taking|deals?|dealing)\s+(\d+)\s+(` + TYPES + String.raw`)\s+damage\b`, 'i').exec(t))) damage.push({ dice: m0[1], type: m0[2].toLowerCase() });
+  }
   if (spec.kind === 'attack') {
     // its reach and ranges: "reach 10 ft.", "range 80/320 ft.", "reach 5 ft. or range 20/60 ft."
     if ((m = /\breach (\d+)\s*(?:ft\.?|feet)/i.exec(t))) spec.reach = Number(m[1]);
@@ -284,6 +321,13 @@ export function rollSpecOf(text: string | undefined): RollSpec | null {
     if (sb) { spec.kind = 'heal'; damage.push({ dice: clean(sb[2]), type: '' }); return spec; }
     const flat = /\bregains? (\d+) Hit Points?\b/i.exec(t);
     if (flat && Number(flat[1]) > 0) { spec.kind = 'heal'; damage.push({ dice: flat[1], type: '' }); return spec; }
+  }
+  // dice in words Combat+ doesn't know (another language, with none of yours set; not English, whose dice say what
+  // they're for when they're rolls): rolled as they are, with no type,
+  // unless they say how long something lasts ("1d4 rounds", "1d6 Runden", "1d4 minutes")
+  if (spec.kind === 'damage' && !damage.length && !spec.temp && !/\b(?:damage|hit|attack|saving throw|regains?|hit points?|DC)\b/i.test(t) && !/\b(?:the|you|your|and|creature|target|each|its|with|plus|player|character|level|of|to|is|for)\b/i.test(t)) {
+    const dice = [...t.matchAll(new RegExp(DICE + String.raw`(?![\p{L}\p{N}])(?!\s*(?:\)\s*)?(?:rounds?|turns?|minutes?|hours?|days?|weeks?|months?|years?|feet|ft|miles?|runden?|minuten?|stunden?|tage?|rondas?|turnos?|minutos?|horas?|d[ií]as?|round[s]?|tours?|heures?|jours?|turni|minuti|ore|giorni|ronde|rodadas?|metr|m\b|piedi|pieds|pies|pés|fuß|fuss|quadr|casill|cases?|felder))`, 'giu'))].map((m) => clean(m[1]));
+    if (dice.length) { damage.push({ dice: dice[0], type: '' }); return spec; }
   }
   if (spec.kind === 'damage' && !damage.length && !spec.temp) return null;
   return spec;
@@ -688,7 +732,10 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
       const lr = outcome === 'failed' && (t.stats?.legendary ?? 0) > 0;
       return { id: t.id, name: t.name, d20: r, kept: k, ...(bonus !== undefined ? { bonus } : {}), ...(dc !== undefined ? { against: dc } : {}), outcome, ...tot, ...(note ? { note } : {}), ...(lr ? { onSave: saved } : {}), ...(outcome !== 'saved' ? giveTemp() : {}) };
     });
-    return { header: head(`${ABILITY_LABEL[ab]} save${dc === undefined ? ' (DC ?)' : ` DC ${dc}`}${spec.half ? ', half on a save' : ''}`), damageText: rolled.length ? `${dmgText}: ${rolled.map((p) => p.total).join(' + ')}` : '', rows, ...(slot ? { slot } : {}) };
+    // (Toll of the Dead: those missing hit points take the bigger dice; both shown, as each row takes one or the other)
+    const anyHurt = !!rolledHurt && targets.some((t) => t.hurt);
+    const hurtText = anyHurt && hurtParts ? `; ${hurtParts.map((p) => `${p.dice} ${p.type}`).join(' + ')} if missing hit points: ${rolledHurt.map((p) => p.total).join(' + ')}` : '';
+    return { header: head(`${ABILITY_LABEL[ab]} save${dc === undefined ? ' (DC ?)' : ` DC ${dc}`}${spec.half ? ', half on a save' : ''}`), damageText: rolled.length ? `${dmgText}: ${rolled.map((p) => p.total).join(' + ')}${hurtText}` : '', rows, ...(slot ? { slot } : {}) };
   }
   if (spec.kind === 'heal') {
     // healing: its dice (one roll for all), plus the caster's spellcasting modifier where it says so
