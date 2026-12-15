@@ -1,6 +1,9 @@
 // Rolling a spell's or ability's attacks, saves and damage, D&D 5e (2014 and 2024): read from its own text and from
 // the statblocks of its caster and targets (nothing is looked up). What can't be read is left for the GM to fill in.
 
+import { isDhText, dhSpecOf, dhStatsOf, rollDaggerheart, type DhInfo, type DhStats } from './daggerheart';
+import { isPf2eText, pfSpecOf, pfStatsOf, pfSpellNumbers, rollPf2e, type PfInfo, type PfStats } from './pf2e';
+
 export type Ability = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 export const ABILITIES: readonly Ability[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 const ABILITY_NAMES: Record<string, Ability> = {
@@ -12,6 +15,8 @@ export const ABILITY_LABEL: Record<Ability, string> = { str: 'Str', dex: 'Dex', 
 export interface DamagePart { dice: string; type: string }
 /** What a spell's text says it rolls. */
 export interface RollSpec {
+  /** (Daggerheart) who rolls it and how: an adversary's d20, a PC's Duality Dice, each target's reaction roll. */
+  dh?: DhInfo;
   /** The conditions it gives a creature it hits or that fails its save (names: Stunned, Grappled), offered on its card. */
   conds?: string[];
   /** A magic weapon's attack (a +2 Greatsword, a Very Rare one): it gets past resistances to nonmagical attacks. */
@@ -58,6 +63,8 @@ export interface RollSpec {
   spell?: boolean;
   /** The spell it's from: its name, school, and whether it's a cantrip (for the caster's damage bonuses). */
   spellName?: string; school?: string; cantrip?: boolean;
+  /** Written the Pathfinder 2e way: rolled by its rules (four degrees, basic saves, heightening). */
+  pf?: PfInfo;
 }
 
 /**
@@ -160,7 +167,18 @@ export function untag(text: string): string {
   });
 }
 
+/** The map's game system, as Atlas has it set: Pathfinder 2e (its rules for everything), another of Atlas's own (never
+ *  them), or none or your own (the text's wording decides). */
+let ruleSystem: 'pf2e' | 'daggerheart' | 'other' | '' = '';
+export function setRuleSystem(presetId: string): void {
+  ruleSystem = presetId === 'builtin:pathfinder2e' ? 'pf2e' : presetId === 'builtin:daggerheart' ? 'daggerheart' : presetId.startsWith('builtin:') ? 'other' : '';
+}
+/** The rules the open map's rolls follow ('' : none set, the wording decides). */
+export const ruleSystemNow = (): string => ruleSystem;
 export function rollSpecOf(text: string | undefined): RollSpec | null {
+  // (Pathfinder 2e's: a Defense, a basic save, degrees of success, Heightened lines, a Strike)
+  if (text && (ruleSystem === 'daggerheart' || (ruleSystem === '' && isDhText(text)))) return dhSpecOf(text);
+  if (text && (ruleSystem === 'pf2e' || (ruleSystem === '' && isPf2eText(text)))) return pfSpecOf(text, 1);
   // (a summoned creature's statblock, its numbers its summoner's: "Bonus equals your spell attack modifier", "+3 plus
   // PB to hit", "1d8 + 3 + the spell's level Force damage", "1d6 plus PB": the bonus left to the caster (unknown here,
   // so asked on its card), the dice as written; add the rest on its card)
@@ -411,6 +429,8 @@ export function rollDice(formula: string, crit = false, random?: () => number, k
 /** What a creature's statblock says that rolls need. */
 export interface Stats {
   ac?: number;
+  /** (Daggerheart) its Difficulty or Evasion, thresholds, attack modifier, traits. */
+  dh?: DhStats;
   /** Ability modifiers. */
   mods: Partial<Record<Ability, number>>;
   /** Saving throw bonuses it lists (else its modifiers). */
@@ -436,6 +456,8 @@ export interface Stats {
    * for you to press when its rules are met (once a turn, with advantage or an ally beside the target…).
    */
   extras?: { name: string; dice: string; type?: string }[];
+  /** Pathfinder 2e numbers: Fortitude, Reflex, Will, level, weaknesses and resistances. */
+  pf?: PfStats;
 }
 
 /** A Rogue's level in "Rogue 5", "Fighter 3 / Rogue 4" (else the first level named). */
@@ -543,12 +565,23 @@ export function statsOf(fields: Record<string, unknown> | null | undefined, rawT
   // Elemental Affinity's type unsaid: the one of its types it resists (the 2024 feature gives that resistance)
   for (const b of bonuses) if (b.choose && !b.type) { const r = s.resist.filter((x) => b.choose!.includes(x)); if (r.length === 1) { b.type = r[0]; delete b.choose; } }
   if (bonuses.length) s.bonuses = bonuses;
+  // a Daggerheart statblock (on a Daggerheart map, or written its way): its Difficulty or Evasion, thresholds, traits
+  if (ruleSystem === 'daggerheart' || (ruleSystem === '' && isDhText(text))) { const dh = dhStatsOf(f, text); if (dh) s.dh = dh; }
+  // a Pathfinder 2e statblock: its saves, level, weaknesses and resistances; its spell DC and attack
+  const pf = pfStatsOf(f, text);
+  if (pf) {
+    s.pf = pf;
+    const sp = pfSpellNumbers(f, text);
+    if (sp.dc !== undefined) s.dc = sp.dc; if (sp.hit !== undefined) s.hit = sp.hit;
+    // (immunities as words; its weaknesses and resistances counted by amount, not as 5e's)
+    s.resist = []; s.vulnerable = [];
+  }
   return s;
 }
 
 // ── a roll against each target ──
 
-export type Outcome = 'crit' | 'hit' | 'miss' | 'fumble' | 'failed' | 'saved' | 'damage' | 'heal';
+export type Outcome = 'crit' | 'hit' | 'miss' | 'fumble' | 'failed' | 'saved' | 'damage' | 'heal' | 'critSaved' | 'critFailed';
 export interface RollRow {
   id: string;
   name: string;
@@ -577,6 +610,12 @@ export interface RollRow {
   temp?: number;
   /** A roll applied by hand (a player's, from the dice log): halved for a save, and its whole amount. */
   half?: boolean; whole?: number;
+  /** (Pathfinder 2e) its degree of success (0 critical failure … 3 critical success), and the conditions that gives it. */
+  degree?: number; conds?: string[];
+  /** (Daggerheart) its damage is Hit Points marked (cleared, healing), not hit points lost. */
+  hp?: boolean;
+  /** (Pathfinder 2e) a save its player rolls: its damage and conditions at each degree, critical failure first. */
+  ownDegrees?: { rolled: number; damage: number; why?: string; conds?: string[] }[];
 }
 
 /** Damage of a type on a creature: immune none, resistant half (rounded down), vulnerable double. */
@@ -619,8 +658,8 @@ function totalOn(parts: { total: number; type: string }[], s: Stats | null, half
 export interface CastRoll { header: string; damageText: string; rows: RollRow[]; slot?: number }
 export type Edge = 'normal' | 'advantage' | 'disadvantage';
 
-/** A creature a spell is rolled against: its statblock, its conditions (Atlas's, by name or id), how far from the caster (feet). */
-export interface Target { id: string; name: string; stats: Stats | null; conds?: readonly string[]; feet?: number; /** Missing any of its hit points. */ hurt?: boolean; /** A player character who rolls their own save (its row waits for Saved or Failed). */ own?: boolean }
+/** A creature a spell is rolled against: its statblock, its conditions (Atlas's, by name or id) and their values, how far from the caster (feet). */
+export interface Target { id: string; name: string; stats: Stats | null; conds?: readonly string[]; condValues?: Readonly<Record<string, number>>; feet?: number; /** Missing any of its hit points. */ hurt?: boolean; /** A player character who rolls their own save (its row waits for Saved or Failed). */ own?: boolean; /** A player character (Daggerheart: they roll the Duality Dice; their Evasion, armour). */ pc?: boolean }
 
 const has = (conds: readonly string[] | undefined, ...names: string[]): boolean => !!conds?.some((c) => names.some((n) => c.toLowerCase().includes(n)));
 /** Advantage and disadvantage together: neither. */
@@ -638,7 +677,7 @@ function edgeOf(base: Edge, adv: string[], dis: string[]): { edge: Edge; note?: 
  * disadvantage on Dexterity saves; Magic Resistance advantage against spells; Evasion takes none on a Dexterity
  * save for half, and half on a failure; Legendary Resistance can turn a failure (offered, not used).
  */
-export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Target[], opts: { level?: number | null; slot?: number | null; edge?: Edge; random?: () => number; casterConds?: readonly string[] } = {}): CastRoll {
+export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Target[], opts: { level?: number | null; slot?: number | null; edge?: Edge; random?: () => number; casterConds?: readonly string[]; casterValues?: Readonly<Record<string, number>>; map?: number } = {}): CastRoll {
   const plainParts = damageAt(spec, opts.level, opts.slot);
   // the caster's damage bonuses (Agonizing Blast +5): added to the damage of that type, shown by name
   const plus = bonusesFor(spec, caster);
@@ -663,6 +702,9 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
     const r = edge !== 'normal' ? [die(20, opts.random), die(20, opts.random)] : [die(20, opts.random)];
     return { r, k: edge === 'advantage' ? Math.max(...r) : edge === 'disadvantage' ? Math.min(...r) : r[0] };
   };
+  // (Pathfinder 2e's rules: its degrees, basic saves, heightening)
+  if (spec.dh) return rollDaggerheart(spec, caster, targets, { ...(opts.edge ? { edge: opts.edge } : {}), d20: (edge, whose, kind) => throwD20(edge, whose, kind), roll: (f, crit) => rollDice(f, crit, opts.random) });
+  if (spec.pf) return rollPf2e(spec, caster, targets, { ...opts, d20: (edge, whose, kind) => throwD20(edge, whose, kind), roll: (f, crit) => rollDice(f, crit, opts.random) });
   const slot = opts.slot && spec.level && opts.slot > spec.level ? opts.slot : undefined;
   const dmgText = plainParts.map((p) => `${p.dice} ${p.type}`).join(' + ') + plus.map((b) => ` ${b.amount >= 0 ? '+' : '−'} ${Math.abs(b.amount)} (${b.name})`).join('');
   const magical = spec.spell !== false || !!spec.magic;

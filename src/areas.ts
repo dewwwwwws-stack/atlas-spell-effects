@@ -473,7 +473,7 @@ export function abilityEntry(name: string, text: string): SpellEntry | null {
     const r = rollSpecOf(t);
     // (its bonus not given: a summoned creature's, its summoner's spell attack modifier: asked on its card)
     const lead = /^\s*(?:Melee|Ranged)(?: or Ranged)? (?:Spell |Weapon )?Attack(?: Roll)?:/i.test(t);
-    const attack = !!r && r.kind === 'attack' && (r.bonus !== undefined || lead) && (r.damage.length > 0 || !!r.after || /\bHit:/i.test(t));      // (a hit that only restrains or grapples counts too)
+    const attack = !!r && r.kind === 'attack' && (r.bonus !== undefined || lead) && (r.damage.length > 0 || !!r.after || /\bHit:/i.test(t) || !!r.pf?.strike);      // (a hit that only restrains or grapples counts too)
     const save = !!r && r.kind === 'save' && /Saving Throw:\s*DC|\bmust (?:make|succeed on)\b[^.]{0,40}\bsaving throw|\b(?:target|creature)\b[^.]{0,40}\b(?:makes?|succeeds?)\b[^.]{0,40}\bsaving throw/i.test(t)
       && !/\ballows? (?:it|you|them) to make\b|\bwhen (?:it|you) (?:make|succeed|fail)/i.test(t);
     // or damage dealt straight to a creature, no roll ("…deals 9 (2d8) force damage to that creature", "the target

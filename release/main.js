@@ -121,7 +121,37 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.5", notes: "# Combat+ 1.15.5\n\n- **Areas along the grid, spheres too.** *Square emanations* is now **Areas along the grid**, and covers spheres (Fireball, Shatter, Darkness) as well as emanations (Spirit Guardians). With it on, an area follows the grid the way your map counts diagonals: a **square** where diagonals count 5 ft (the D&D default), an **octagon** for 5-10-5, a **diamond** where they count 10 ft, and round as before where the map measures straight. A 20 ft Fireball on a 5 ft-diagonal map covers 8 \xD7 8 squares. Who's caught is counted the same way. Combat+'s own look is drawn in that shape; an animation pack's picture (JB2A's, BLFX's) is cut to an octagon or diamond, but its round picture can't fill a square's corners, so there Atlas's square area shows the edge.\n  - A square goes into Atlas as Atlas's own square area. Atlas has no octagon or diamond area, so those are drawn and counted by Combat+ alone (with *Atlas Online view*, online players see Atlas's nearest, a circle).\n  - Auras that follow a creature still show round in Atlas.\n  - Off by default, as before.\n" }, { version: "1.15.4", notes: "# Combat+ 1.15.4\n\n- **Summons that go right after their caster find a player's entry too.** A player in Atlas's party list has no token in the tracker, so a summon of theirs (Find Steed, Summon Beast and the like) was left without a number. Now it's matched by the token the player was placed from, or by name, and goes on the player's number, right behind them.\n- **The range on your map is the octagon it really is.** On a map counting diagonals 5-10-5, your view drew the spell's range as a circle while the player view drew it as an octagon, so where you aimed stopped short of the circle on a diagonal. Your view now draws the octagon too.\n" }, { version: "1.15.3", notes: `# Combat+ 1.15.3
+var changelog_default = { releases: [{ version: "1.15.6", notes: `# Combat+ 1.15.6
+
+- **Areas along the grid is now a choice of three** (Settings \u2192 *Areas along the grid*), for spheres, cylinders and emanations (Fireball, Moonbeam, Spirit Guardians):
+  - **Round**, as drawn (the default).
+  - **As the map counts diagonals**: a square where diagonals count 5 ft, an octagon for 5-10-5, a diamond where they count 10 ft, and the squares a true circle covers where the map measures straight.
+  - **Measured straight (Foundry)**, new: always the squares the area's true circle covers, as Foundry and other VTTs count an area on a grid, whatever the map counts for movement. Which squares count follows Atlas's own area rule (half of a square covered, its middle, or any of it), so Combat+, Atlas's rings and the drawn outline all agree. Set Atlas's rule to *its centre* for Foundry's way exactly.
+- **Atlas's own areas follow the shape too.** A square goes into Atlas as Atlas's square area, and a diamond as its square turned a quarter, so Atlas draws, lights and counts the same squares; round a creature, they're grouped with it and move with it. The squares inside a circle are Atlas's circle, which Atlas counts by the same rule. Atlas has no octagon, so an octagon's Atlas area is its circle, and Combat+ counts who's in the octagon itself.
+- Cubes, cones and lines are unchanged: a cube already lies along the grid, and cones and lines are caught by Atlas's area rule as before. A spell's range always follows the map's diagonal rule, as Atlas's ruler does.
+- **Round areas are true circles.** Fireball and other round areas in Combat+ HD settle into a clean circle once they've burst out (and lasting ones always are), instead of a ragged edge that looked different every time.
+- **Pathfinder 2e.** Combat+ now reads and rolls Pathfinder 2e spells and creatures by the PF2e rules. It follows the game system set for the map's collection in Atlas: on a Pathfinder 2e map everything is rolled the PF2e way, on a D&D map never. With no system set, the wording decides. D&D and other systems work exactly as before.
+  - **Four degrees of success.** Saves and attacks come out as critical success, success, failure or critical failure: 10 over or under the DC moves a degree, and a natural 20 or 1 moves one more. The card says which.
+  - **Basic saves:** double damage on a critical failure, full on a failure, half on a success, none on a critical success. A spell's own degrees ("Critical Failure The target is frightened 3\u2026") give each creature what its degree says.
+  - **Strikes:** a critical hit doubles the damage. A Strike's card has a **First / Second / Third attack** choice for the multiple attack penalty (\u22125 and \u221210, or \u22124 and \u22128 when agile), and rolls again when you change it.
+  - **Heightening:** a spell cast at a higher rank adds its "Heightened (+1)" or "Heightened (5th)" damage. Cantrips are cast at half their caster's level, rounded up. The card has a **Rank** choice to roll again at another rank.
+  - **Incapacitation:** a creature more than twice the spell's rank gets a degree better on its save.
+  - **Conditions count:** frightened and sickened (the worse of the two), clumsy, drained, stupefied and enfeebled change the rolls they should, on targets and casters alike. Off-guard, prone, grabbed and the like lower AC by 2.
+  - **Weaknesses, resistances and immunities** from a creature's statblock are used for each damage type, including physical, energy, all damage and "except".
+  - **Persistent damage** is shown on the card and given as Atlas's Persistent Damage condition.
+  - **Valued conditions:** a button on the card gives each creature the condition its degree gives, at its value (Frightened 2). A creature that already has a higher value keeps it.
+  - **A player's own save** gets four buttons, one for each degree they rolled.
+  - **Creatures:** Atlas's PF2e creature statblock is read: its Fortitude, Reflex, Will, level, AC, weaknesses, resistances and immunities. Every Strike gets its attack button, and an ability with a DC ("DC 33 basic Reflex") gets its save button.
+- **Areas along hexes.** On a hex map, *Areas along the grid* now follows the hexes: a sphere or emanation covers the hexes as many steps out as it reaches (Fireball: 4 steps, 61 hexes), drawn as their outline (every look's edge, frost's ice or radiant's glow, follows the hexes), and who's caught counts the same hexes. *Measured straight* takes the hexes its true circle covers, by the collection's area rule. Before, hex maps always got a round area.
+- **Checked against the whole of Pathfinder 2e's spells and Monster Core:** every one of the 780 spells with a save is read with the right save and basic or not. All 1,031 Strikes and 551 of 552 creature saves are read right; the odd one out is a creature's save against itself. Every D&D spell, creature and ability in both SRDs reads exactly as it did in 1.15.6.
+- **Daggerheart.** On a map whose collection is set to Daggerheart in Atlas, Combat+ rolls by Daggerheart's rules (with no system set, text written the Daggerheart way is):
+  - **An adversary's attack:** the GM's d20 plus its attack modifier against each target's Evasion; a natural 20 succeeds and adds the damage dice's highest total. Its standard attack line (*ATK: +2 | Club: Melee | 2d6+2 phy*) gets a button.
+  - **A PC's Spellcast Roll or trait attack:** the Duality Dice once against each target's Difficulty; the card says *with Hope* or *with Fear*, and matching dice are a critical success with critical damage. Damage *using your Proficiency* or *Spellcast trait* rolls that many dice.
+  - **Reaction rolls:** against the Difficulty given (else the one making them roll), half damage on a success where it says so; a player's own gets **Success** and **Failure** buttons.
+  - **Damage as Hit Points marked:** resistance halves it first, immunity ignores it, then the thresholds say 1, 2 or 3 HP (none at 0); Apply marks them in Atlas. A PC with armour is told what an Armor Slot would bring it to (not for direct damage). Minions go down to any damage.
+  - **Vulnerable** targets are rolled against with advantage, **Hidden** ones with disadvantage; the card offers the conditions a spell gives.
+  - Checked against the Daggerheart SRD: all 130 adversaries' Difficulty, thresholds, HP and attacks, all 165 attacking features, and 77 of 79 domain cards that roll (the other two roll more than one way). D&D and Pathfinder 2e read exactly as before.
+` }, { version: "1.15.5", notes: "# Combat+ 1.15.5\n\n- **Areas along the grid, spheres too.** *Square emanations* is now **Areas along the grid**, and covers spheres (Fireball, Shatter, Darkness) as well as emanations (Spirit Guardians). With it on, an area follows the grid the way your map counts diagonals: a **square** where diagonals count 5 ft (the D&D default), an **octagon** for 5-10-5, a **diamond** where they count 10 ft, and round as before where the map measures straight. A 20 ft Fireball on a 5 ft-diagonal map covers 8 \xD7 8 squares. Who's caught is counted the same way. Combat+'s own look is drawn in that shape; an animation pack's picture (JB2A's, BLFX's) is cut to an octagon or diamond, but its round picture can't fill a square's corners, so there Atlas's square area shows the edge.\n  - A square goes into Atlas as Atlas's own square area. Atlas has no octagon or diamond area, so those are drawn and counted by Combat+ alone (with *Atlas Online view*, online players see Atlas's nearest, a circle).\n  - Auras that follow a creature still show round in Atlas.\n  - Off by default, as before.\n" }, { version: "1.15.4", notes: "# Combat+ 1.15.4\n\n- **Summons that go right after their caster find a player's entry too.** A player in Atlas's party list has no token in the tracker, so a summon of theirs (Find Steed, Summon Beast and the like) was left without a number. Now it's matched by the token the player was placed from, or by name, and goes on the player's number, right behind them.\n- **The range on your map is the octagon it really is.** On a map counting diagonals 5-10-5, your view drew the spell's range as a circle while the player view drew it as an octagon, so where you aimed stopped short of the circle on a diagonal. Your view now draws the octagon too.\n" }, { version: "1.15.3", notes: `# Combat+ 1.15.3
 
 - **Spells pick up what a new version reads.** Once a spell had been cast, Combat+ remembered everything about it, including what it had read from its text at the time, and kept using that. So a spell first cast on an older version never got what a newer one reads. Find Familiar, cast before 1.15.1, kept summoning nothing and only played its animation. Now Combat+ remembers only what you change. Everything else is read from the spell's text again, so updates reach it. Spells remembered by older versions get the creatures they summon and those they bring along, keeping everything else you'd set.
 - **The summon window lays itself out.** It no longer relies on how Obsidian lays out a window, which some setups broke: the list was squeezed to one side and the creature you point at didn't show.
@@ -765,12 +795,12 @@ function boxOf(e, s, tokenAt, art) {
   const spin = (e.spin ?? 0) + (e.token && e.turn ? tokenAt?.rot ?? 0 : 0);
   switch (e.shape) {
     case "radius": {
-      const d = 2 * e.size * ppf;
+      const d = 2 * e.size * ppf + 2 * hexPad(e);
       return { cx: at2.x, cy: at2.y, w: d, h: d, rot: e.square || e.reach ? 0 : spin };
     }
     case "emanation": {
       const r = tokenAt?.r ?? s.cell / 2;
-      const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
+      const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r) + 2 * hexPad(e);
       return { cx: at2.x, cy: at2.y, w: d, h: d, rot: e.square || e.reach ? 0 : spin };
     }
     case "cube": {
@@ -858,10 +888,11 @@ function controlsOf(e, s, tokenAt, b, px) {
     pts.forEach((p, i) => put("p" + i, p, "move"));
     return { outline: { poly: pts, closed: !!e.closed }, handles: h };
   }
-  if ((e.shape === "emanation" || e.shape === "radius") && e.reach) {
+  const go = e.shape === "emanation" || e.shape === "radius" ? gridOutline(e, b) : null;
+  if (go && go.length) {
     put("chev-l", { x: b.cx - hw - 14 * px, y: b.cy }, "ew-resize");
     put("chev-r", { x: b.cx + hw + 14 * px, y: b.cy }, "ew-resize");
-    return { outline: { poly: reachPoly(e.reach, hw).map((q) => ({ x: b.cx + q.x, y: b.cy + q.y })), closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
+    return { outline: { poly: go.map((q) => ({ x: b.cx + q.x, y: b.cy + q.y })), closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
   }
   if ((e.shape === "emanation" || e.shape === "radius") && e.square) {
     put("chev-l", { x: b.cx - hw - 14 * px, y: b.cy }, "ew-resize");
@@ -962,6 +993,163 @@ function reachPoly(kind, r) {
   const d = r * 2 / 3;
   return [{ x: r, y: 0 }, { x: d, y: d }, { x: 0, y: r }, { x: -d, y: d }, { x: -r, y: 0 }, { x: -d, y: -d }, { x: 0, y: -r }, { x: d, y: -d }];
 }
+function covers(c, r, x0, y0, g) {
+  const s = g.size, rule = g.rule ?? "centre", e = 1e-6;
+  if (rule === "centre") return Math.hypot(x0 + s / 2 - c.x, y0 + s / 2 - c.y) <= r + e;
+  if (rule === "any") {
+    const nx = Math.max(x0, Math.min(c.x, x0 + s)), ny = Math.max(y0, Math.min(c.y, y0 + s));
+    return Math.hypot(nx - c.x, ny - c.y) < r - e;
+  }
+  let got = 0;
+  for (let u = 0; u < 8; u++) for (let v = 0; v < 8; v++) if (Math.hypot(x0 + (u + 0.5) * s / 8 - c.x, y0 + (v + 0.5) * s / 8 - c.y) <= r) got++;
+  return got >= 32;
+}
+function cellsPoly(cx, cy, r, g) {
+  const s = g.size;
+  if (!(s > 0) || !(r > 0)) return [];
+  const c = { x: cx, y: cy };
+  const rows = [];
+  const j0 = Math.floor((cy - r - g.y) / s), j1 = Math.floor((cy + r - g.y) / s);
+  const i0 = Math.floor((cx - r - g.x) / s), i1 = Math.floor((cx + r - g.x) / s);
+  for (let j = j0; j <= j1; j++) {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = i0; i <= i1; i++) if (covers(c, r, g.x + i * s, g.y + j * s, g)) {
+      lo = Math.min(lo, i);
+      hi = Math.max(hi, i);
+    }
+    if (lo > hi) continue;
+    rows.push({ y0: g.y + j * s - cy, y1: g.y + (j + 1) * s - cy, x0: g.x + lo * s - cx, x1: g.x + (hi + 1) * s - cx });
+  }
+  if (!rows.length) return [];
+  const out = [];
+  for (const w of rows) {
+    out.push({ x: w.x1, y: w.y0 }, { x: w.x1, y: w.y1 });
+  }
+  for (let k = rows.length - 1; k >= 0; k--) {
+    const w = rows[k];
+    out.push({ x: w.x0, y: w.y1 }, { x: w.x0, y: w.y0 });
+  }
+  return out;
+}
+var SQ3 = Math.sqrt(3);
+function hexPad(e) {
+  return e.reach === "hexes" && e.hexGrid ? e.hexGrid.size / SQ3 : 0;
+}
+function hexOrigin(g) {
+  const rad = g.size / SQ3;
+  return { x: g.x + (g.pointy ? g.size : 2 * rad) / 2, y: g.y + (g.pointy ? 2 * rad : g.size) / 2 };
+}
+function hexAt(g, p) {
+  const rad = g.size / SQ3, o = hexOrigin(g), dx = p.x - o.x, dy = p.y - o.y;
+  const fq = g.pointy ? (SQ3 / 3 * dx - dy / 3) / rad : 2 / 3 * dx / rad;
+  const fr = g.pointy ? 2 / 3 * dy / rad : (-dx / 3 + SQ3 / 3 * dy) / rad;
+  const fs = -fq - fr;
+  let q = Math.round(fq), r = Math.round(fr);
+  const s = Math.round(fs);
+  const qd = Math.abs(q - fq), rd = Math.abs(r - fr), sd = Math.abs(s - fs);
+  if (qd > rd && qd > sd) q = -r - s;
+  else if (rd > sd) r = -q - s;
+  return [q, r];
+}
+function hexMiddle(g, q, r) {
+  const rad = g.size / SQ3, o = hexOrigin(g);
+  return g.pointy ? { x: o.x + g.size * (q + r / 2), y: o.y + 1.5 * rad * r } : { x: o.x + 1.5 * rad * q, y: o.y + g.size * (r + q / 2) };
+}
+function hexCorners(g, m) {
+  const rad = g.size / SQ3;
+  return [0, 1, 2, 3, 4, 5].map((i) => {
+    const a = Math.PI / 3 * i + (g.pointy ? Math.PI / 6 : 0);
+    return { x: m.x + rad * Math.cos(a), y: m.y + rad * Math.sin(a) };
+  });
+}
+function inPoly(poly, p) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (a.y > p.y !== b.y > p.y && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y || 1e-12) + a.x) c = !c;
+  }
+  return c;
+}
+var hexSets = /* @__PURE__ */ new Map();
+function hexesOf(c, r, g) {
+  const key = `${c.x.toFixed(2)},${c.y.toFixed(2)},${r.toFixed(2)},${g.size},${g.x},${g.y},${g.pointy},${g.rule ?? ""},${g.count ?? ""}`;
+  const had = hexSets.get(key);
+  if (had) return had;
+  const out = /* @__PURE__ */ new Set();
+  if (g.size > 0 && r > 0) {
+    const [q0, r0] = hexAt(g, c);
+    const n = Math.ceil(r / g.size) + 2;
+    const steps = Math.floor(r / g.size + 0.01);
+    for (let dq = -n; dq <= n; dq++) for (let dr = Math.max(-n, -dq - n); dr <= Math.min(n, -dq + n); dr++) {
+      const q = q0 + dq, rr = r0 + dr;
+      if (g.count === "steps") {
+        if ((Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2 <= steps) out.add(`${q},${rr}`);
+        continue;
+      }
+      const m = hexMiddle(g, q, rr), rule = g.rule ?? "centre";
+      if (rule === "centre") {
+        if (Math.hypot(m.x - c.x, m.y - c.y) <= r + 1e-6) out.add(`${q},${rr}`);
+        continue;
+      }
+      const poly = hexCorners(g, m), rad = g.size / SQ3;
+      let got = 0, all3 = 0;
+      for (let u = 0; u < 10; u++) for (let v = 0; v < 10; v++) {
+        const p = { x: m.x - rad + (u + 0.5) * rad / 5, y: m.y - rad + (v + 0.5) * rad / 5 };
+        if (!inPoly(poly, p)) continue;
+        all3++;
+        if (Math.hypot(p.x - c.x, p.y - c.y) <= r) got++;
+      }
+      if (rule === "any" ? got > 0 : got * 2 >= all3) out.add(`${q},${rr}`);
+    }
+  }
+  if (hexSets.size > 64) hexSets.clear();
+  hexSets.set(key, out);
+  return out;
+}
+function hexesPoly(c, r, g) {
+  const set = hexesOf(c, r, g);
+  if (!set.size) return [];
+  const k = (p) => `${Math.round(p.x * 100)},${Math.round(p.y * 100)}`;
+  const edges = /* @__PURE__ */ new Map();
+  for (const id of set) {
+    const [q, rr] = id.split(",").map(Number);
+    const cs = hexCorners(g, hexMiddle(g, q, rr));
+    for (let i = 0; i < 6; i++) {
+      const a = cs[i], b = cs[(i + 1) % 6], ka = k(a), kb = k(b), key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
+      if (edges.has(key)) edges.delete(key);
+      else edges.set(key, [a, b]);
+    }
+  }
+  const from = /* @__PURE__ */ new Map();
+  for (const [a, b] of edges.values()) {
+    (from.get(k(a)) ?? from.set(k(a), []).get(k(a))).push(b);
+    (from.get(k(b)) ?? from.set(k(b), []).get(k(b))).push(a);
+  }
+  const seen = /* @__PURE__ */ new Set();
+  let best = [];
+  for (const [a] of edges.values()) {
+    if (seen.has(k(a))) continue;
+    const loop = [];
+    let prev = null, cur = a;
+    for (let guard = 0; guard < 1e4; guard++) {
+      loop.push(cur);
+      seen.add(k(cur));
+      const next = (from.get(k(cur)) ?? []).find((p) => !prev || k(p) !== k(prev));
+      if (!next) break;
+      prev = cur;
+      cur = next;
+      if (k(cur) === k(a)) break;
+    }
+    if (loop.length > best.length) best = loop;
+  }
+  return best.map((p) => ({ x: p.x - c.x, y: p.y - c.y }));
+}
+function gridOutline(e, b) {
+  if (e.reach === "hexes" && e.hexGrid) return hexesPoly({ x: b.cx, y: b.cy }, b.w / 2 - hexPad(e), e.hexGrid);
+  if (e.reach === "diamond" || e.reach === "octagon") return reachPoly(e.reach, b.w / 2);
+  if (e.reach === "cells" && e.cellGrid) return cellsPoly(b.cx, b.cy, b.w / 2, e.cellGrid);
+  return null;
+}
 function hitEffect(e, b, p, pieces) {
   if (e.shape === "wall" && pieces) return pieces.some((q) => hitEffect({ shape: "line" }, q, p));
   const dx = p.x - b.cx, dy = p.y - b.cy;
@@ -977,6 +1165,11 @@ function hitEffect(e, b, p, pieces) {
         const a = Math.abs(dx), c2 = Math.abs(dy);
         return Math.max(a, c2) + Math.min(a, c2) / 2 <= r;
       }
+      if (e.reach === "cells" && e.cellGrid && e.cellGrid.size > 0) {
+        const g = e.cellGrid, s2 = g.size;
+        return covers({ x: b.cx, y: b.cy }, r, g.x + Math.floor((p.x - g.x) / s2) * s2, g.y + Math.floor((p.y - g.y) / s2) * s2, g);
+      }
+      if (e.reach === "hexes" && e.hexGrid && e.hexGrid.size > 0) return hexesOf({ x: b.cx, y: b.cy }, r - hexPad(e), e.hexGrid).has(hexAt(e.hexGrid, p).join(","));
       return Math.hypot(dx, dy) <= r;
     }
     case "cone": {
@@ -1287,10 +1480,11 @@ function strikeOf(name, ranged) {
   if (/\b(?:rapier|spear|pike|lance|trident|sting|stinger|gore|horns?|tusks?|dagger|shortsword|short sword|javelin|proboscis)\b/.test(n)) return "thrust";
   return ranged ? "arrow" : "slash";
 }
-function geoOf(e, w, h) {
+function geoOf(e, w, h, outline) {
   const pad = Math.max(w, h) * 0.08;
-  if ((e.shape === "radius" || e.shape === "emanation") && e.reach) {
-    const poly = reachPoly(e.reach, Math.min(w, h) / 2);
+  const along = (e.shape === "radius" || e.shape === "emanation") && (e.reach === "cells" || e.reach === "hexes") && outline && outline.length > 2;
+  if ((e.shape === "radius" || e.shape === "emanation") && (e.reach === "diamond" || e.reach === "octagon" || along)) {
+    const poly = along ? [...outline] : reachPoly(e.reach, Math.min(w, h) / 2);
     const inside = (p) => {
       let c = false;
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -1320,7 +1514,7 @@ function geoOf(e, w, h) {
       out: (p, rng) => Math.hypot(p.x, p.y) < 1 && rng ? norm(rng() - 0.5, rng() - 0.5) : norm(p.x, p.y)
     };
   }
-  if ((e.shape === "radius" || e.shape === "emanation") && !e.square) {
+  if ((e.shape === "radius" || e.shape === "emanation") && !e.square && e.reach !== "cells" && e.reach !== "hexes") {
     const r = Math.min(w, h) / 2;
     return {
       kind: "round",
@@ -2750,8 +2944,8 @@ function defaultFor(name, shape, files, hints = []) {
   for (const m of all3) {
     const words2 = [...m.file.words, ...m.file.folderWords];
     if (other.some((o) => m.file.words.includes(o))) continue;
-    const has2 = (h) => words2.some((w) => w.startsWith(h));
-    const score = mine.filter(has2).length * 100 + (hints.length ? Math.max(0, ...hints.map((h, i) => has2(h) ? 50 - i : 0)) : 0);
+    const has3 = (h) => words2.some((w) => w.startsWith(h));
+    const score = mine.filter(has3).length * 100 + (hints.length ? Math.max(0, ...hints.map((h, i) => has3(h) ? 50 - i : 0)) : 0);
     if (score > top) {
       top = score;
       best = m.file;
@@ -2933,8 +3127,8 @@ function at(prefix, files) {
 }
 function dealt(text) {
   const out = [];
-  const plain = text.split(/(?<=[.!?])\s+/).filter((x) => !/\b(?:extra|additional)\b[^.]{0,60}\bdamage\b|\bmishaps?\b|\boccupied\b|\bwould arrive\b|\b(?:set on fire|catch(?:es)? fire|ignite[sd]?|burn(?:s|ed)? away)\b/i.test(x)).join(" ");
-  text = plain;
+  const plain3 = text.split(/(?<=[.!?])\s+/).filter((x) => !/\b(?:extra|additional)\b[^.]{0,60}\bdamage\b|\bmishaps?\b|\boccupied\b|\bwould arrive\b|\b(?:set on fire|catch(?:es)? fire|ignite[sd]?|burn(?:s|ed)? away)\b/i.test(x)).join(" ");
+  text = plain3;
   const re = /\b(?:\d+d\d+|\d+)\)?(?:\s*[+−-]\s*\d+)?(?:\s*\+\s*your [a-z ]{3,30}?modifier)?\s+(?:persistent\s+)?([a-z]+)\s+damage\b/gi;
   for (let m; m = re.exec(text); ) {
     const w = m[1].toLowerCase();
@@ -3181,6 +3375,626 @@ function fitOf(trim, shape) {
   return { l: -x0 / along * 100, t: -top / across * 100, w: 100 / along, h: 100 / across };
 }
 
+// src/daggerheart.ts
+var TRAITS = ["agility", "strength", "finesse", "instinct", "presence", "knowledge"];
+var num = (s) => {
+  if (s === void 0) return void 0;
+  const n = Number(String(s).replace(/[−–]/, "-").replace(/\s+/g, ""));
+  return Number.isFinite(n) ? n : void 0;
+};
+var plain = (t) => t.replace(/\*+|_+/g, "").replace(/[−–]/g, "-");
+var typeOf = (w) => {
+  const x = (w ?? "").toLowerCase();
+  return x.startsWith("phy") ? "phy" : x.startsWith("mag") ? "mag" : "";
+};
+var typesOf = (w) => (w ?? "phy").split("/").map(typeOf).filter(Boolean);
+var DICE = String.raw`(\d*d\d+(?:\s*[+-]\s*\d+)?|\d+)`;
+function isDhText(text) {
+  const t = plain(text);
+  return /\b(?:Agility|Strength|Finesse|Instinct|Presence|Knowledge)\s+Reaction\s+Roll\b/.test(t) || /\bSpellcast\s+Roll\b/.test(t) || /\bDifficulty:?\s*\d+\s*\|\s*Thresholds\b/i.test(t) || /\bATK:?\s*[+-]?\d+\s*\|/.test(t);
+}
+function dhSpecOf(text) {
+  const t = plain(text);
+  const info = { roll: "none", dice: [] };
+  const dmg = new RegExp(DICE + String.raw`\s+(direct\s+)?(physical|magic|phy|mag)\s+damage`, "gi");
+  let m;
+  while (m = dmg.exec(t)) {
+    info.dice.push({ dice: m[1].replace(/\s+/g, ""), type: typeOf(m[3]) });
+    if (m[2]) info.direct = true;
+    if (info.dice.length >= 1) break;
+  }
+  if (/using your Proficiency/i.test(t)) info.per = "proficiency";
+  else if (/using your Spellcast trait/i.test(t)) info.per = "spellcast";
+  const std = new RegExp(String.raw`\bATK:?\s*([+-]?\d+(?:d\d+)?)\s*\|\s*([^|:]+?):?\s*\|?\s*([A-Za-z ]+?)\s*\|\s*` + DICE + String.raw`\s*((?:phy|mag|physical|magic)(?:\s*\/\s*(?:phy|mag|physical|magic))?)?`, "i").exec(t);
+  const react = /\b(?:(Agility|Strength|Finesse|Instinct|Presence|Knowledge)\s+)?Reaction\s+Roll(?:\s*\((\d+)\))?/i.exec(t);
+  const spell = /\bSpellcast\s+Roll(?:\s*\((\d+)\))?/i.exec(t);
+  const trait = /\bmake an?\s+(Agility|Strength|Finesse|Instinct|Presence|Knowledge)\s+Roll(?:\s*\((\d+)\))?\s+against/i.exec(t);
+  const attack = /\bmake an attack\b/i.test(t) || /\battack (?:against|all)\b/i.test(t);
+  const heal = /\bclear\s+(\d*d\d+(?:[+-]\d+)?|\d+|an?)\s+(?:Hit Points?|HP)\b/i.exec(t);
+  const spec = { kind: "damage", damage: [], dh: info };
+  const first = (x) => !!x && !!react && x.index < react.index;
+  if (react && (!std || react.index < (std.index ?? 0)) && !first(spell) && !first(trait)) {
+    info.roll = "reaction";
+    info.trait = (react[1] ?? "").toLowerCase();
+    if (react[2]) info.difficulty = Number(react[2]);
+    if (/succeed\w*\s+(?:on it\s+)?take half|on a success,? (?:they |the target )?takes? half|half damage on a success/i.test(t)) info.half = true;
+    spec.kind = "save";
+  } else if (spell || trait) {
+    info.roll = "duality";
+    const d = spell?.[1] ?? trait?.[2];
+    if (d) info.difficulty = Number(d);
+    if (trait) info.trait = trait[1].toLowerCase();
+    else info.trait = "spellcast";
+    spec.kind = "attack";
+  } else if (std) {
+    info.roll = "attack";
+    if (/d/.test(std[1])) info.atkDice = std[1].replace(/^\+/, "");
+    else spec.bonus = Number(std[1]);
+    const ts = typesOf(std[5]);
+    info.dice = ts.map((ty, i) => ({ dice: i ? "0" : std[4].replace(/\s+/g, ""), type: ty }));
+    spec.kind = "attack";
+  } else if (attack) {
+    info.roll = "attack";
+    spec.kind = "attack";
+  } else if (heal && !info.dice.length) {
+    info.heal = true;
+    const n = /^an?$/i.test(heal[1]) ? "1" : heal[1];
+    info.dice = [{ dice: n, type: "" }];
+    spec.kind = "heal";
+  } else if (!info.dice.length) return null;
+  spec.damage = info.dice.map((p) => ({ dice: p.dice, type: p.type === "phy" ? "physical" : p.type === "mag" ? "magic" : "" }));
+  const conds = [...new Set([...t.matchAll(/\b(?:becomes?|making them|is|are|they're|be)\s+(?:temporarily\s+)?(Vulnerable|Restrained|Hidden)\b/gi)].map((x) => x[1][0].toUpperCase() + x[1].slice(1).toLowerCase()))];
+  if (conds.length) spec.conds = conds;
+  if (info.roll === "none" && !info.heal && !info.dice.length) return null;
+  return spec;
+}
+function dhStatsOf(f, text) {
+  const t = plain(text);
+  const get2 = (...keys) => {
+    for (const k of keys) {
+      const hit = Object.keys(f).find((x) => x.toLowerCase().replace(/[\s-]+/g, "_") === k);
+      if (hit && f[hit] !== void 0 && f[hit] !== null && String(f[hit]).trim() !== "") return f[hit];
+    }
+    return void 0;
+  };
+  const n = (v) => num(String(v ?? "").match(/[+-]?\d+/)?.[0]);
+  const s = { resist: [], immune: [], traits: {} };
+  s.difficulty = n(get2("difficulty")) ?? num(/\bDifficulty:?\s*(\d+)/i.exec(t)?.[1]);
+  s.evasion = n(get2("evasion")) ?? num(/\bEvasion:?\s*(\d+)/i.exec(t)?.[1]);
+  const th = String(get2("thresholds", "damage_thresholds") ?? "") || (/\bThresholds:?\s*(\d+\s*\/\s*\d+)/i.exec(t)?.[1] ?? "");
+  const tm = /(\d+)\s*\/\s*(\d+)/.exec(th);
+  s.major = n(get2("major", "major_threshold")) ?? num(tm?.[1]) ?? num(/\bMajor(?:\s+threshold)?:?\s*(\d+)/i.exec(t)?.[1]);
+  s.severe = n(get2("severe", "severe_threshold")) ?? num(tm?.[2]) ?? num(/\bSevere(?:\s+threshold)?:?\s*(\d+)/i.exec(t)?.[1]);
+  s.hp = n(get2("hp", "hit_points")) ?? num(/\bHP:?\s*(\d+)/.exec(t)?.[1]);
+  s.atk = n(get2("atk", "attack", "attack_modifier")) ?? num(/\bATK:?\s*([+-]?\d+)/.exec(t)?.[1]);
+  s.armor = n(get2("armor", "armor_score", "armor_slots")) ?? num(/\bArmor(?:\s+Score)?:?\s*(\d+)/i.exec(t)?.[1]);
+  s.proficiency = n(get2("proficiency")) ?? num(/\bProficiency:?\s*(\d+)/i.exec(t)?.[1]);
+  for (const k of TRAITS) {
+    const v = n(get2(k)) ?? num(new RegExp(String.raw`\b${k}:?\s*([+-]?\d+)`, "i").exec(t)?.[1]);
+    if (v !== void 0) s.traits[k] = v;
+  }
+  const sc = get2("spellcast", "spellcast_trait") ?? /\bSpellcast(?:\s+trait)?:?\s*([+-]?\d+|Agility|Strength|Finesse|Instinct|Presence|Knowledge)\b/i.exec(t)?.[1];
+  if (sc !== void 0) {
+    const v = n(sc);
+    s.spellcast = v ?? s.traits[String(sc).toLowerCase()];
+  }
+  for (const m of t.matchAll(/\b(?:is |are )?resist(?:ant|ance) to (physical|magic)(?: and (physical|magic))? damage/gi)) {
+    s.resist.push(typeOf(m[1]));
+    if (m[2]) s.resist.push(typeOf(m[2]));
+  }
+  for (const m of t.matchAll(/\bimmun(?:e|ity) to (physical|magic) damage/gi)) s.immune.push(typeOf(m[1]));
+  const mn = /\bMinion\s*\((\d+)\)/i.exec(t);
+  if (mn) s.minion = Number(mn[1]);
+  if (s.difficulty === void 0 && s.evasion === void 0) {
+    const ac = n(get2("ac", "armor_class"));
+    if (ac !== void 0) s.difficulty = ac;
+  }
+  if (s.difficulty === void 0 && s.evasion === void 0 && s.major === void 0) return null;
+  return s;
+}
+function hpMarked(total, major, severe) {
+  if (total <= 0) return 0;
+  if (major === void 0 || severe === void 0) return void 0;
+  return total >= severe ? 3 : total >= major ? 2 : 1;
+}
+var SEV = ["none", "Minor", "Major", "Severe"];
+function diceMax(f) {
+  const m = /^(\d*)d(\d+)/.exec(f.replace(/\s+/g, ""));
+  return m ? Number(m[1] || 1) * Number(m[2]) : 0;
+}
+function onTarget(total, types, s, direct, half, pc = s?.evasion !== void 0 && s.difficulty === void 0) {
+  let d = half ? Math.ceil(total / 2) : total;
+  const why = [];
+  const all3 = (list) => types.length > 0 && types.every((x) => x && list.includes(x));
+  if (s && all3(s.immune)) return { rolled: d, damage: 0, why: "immune" };
+  if (s && all3(s.resist)) {
+    d = Math.ceil(d / 2);
+    why.push("resistant: halved");
+  }
+  if (s?.minion !== void 0 && d > 0) return { rolled: d, damage: s.hp ?? 1, why: [...why, `Minion: defeated${d >= s.minion ? `, and ${Math.floor(d / s.minion)} more within range` : ""}`].join("; ") };
+  const marks = hpMarked(d, s?.major, s?.severe);
+  if (marks === void 0) return { rolled: d, damage: d === 0 ? 0 : 1, why: [...why, `${d} damage: no thresholds, 1 HP marked (judge it)`].join("; ") };
+  why.push(`${d} damage: ${SEV[marks]}${marks ? `, ${marks} HP` : ""}`);
+  if (s && pc && (s.armor ?? 0) > 0 && !direct && marks > 0) why.push(`an Armor Slot: ${marks - 1} HP`);
+  return { rolled: d, damage: marks, why: why.join("; ") };
+}
+var has = (conds, n) => !!conds?.some((c) => c.toLowerCase().includes(n));
+function edgeOn(base, t) {
+  const a = base === "advantage" || has(t.conds, "vulnerable"), d = base === "disadvantage" || has(t.conds, "hidden");
+  const why = [has(t.conds, "vulnerable") ? "advantage: Vulnerable" : "", has(t.conds, "hidden") ? "disadvantage: Hidden" : ""].filter(Boolean).join("; ");
+  return { edge: a && d ? "normal" : a ? "advantage" : d ? "disadvantage" : "normal", note: why };
+}
+function rollDaggerheart(spec, caster, targets, opts) {
+  const info = spec.dh;
+  const me = caster?.dh;
+  const base = opts.edge ?? "normal";
+  const count2 = info.per === "proficiency" ? me?.proficiency ?? 1 : info.per === "spellcast" ? Math.max(0, me?.spellcast ?? 1) : void 0;
+  const parts = info.dice.map((p) => ({ ...p, dice: /^d\d/.test(p.dice) ? `${count2 ?? 1}${p.dice}` : p.dice }));
+  const formula = parts.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ""}`).join(" + ");
+  const types = parts.map((p) => p.type);
+  const rollAll = (crit) => {
+    let total = 0;
+    const txt = [];
+    for (const p of parts) {
+      const r = opts.roll(p.dice, false);
+      total += r.total + (crit ? diceMax(p.dice) : 0);
+      txt.push(String(r.total) + (crit ? ` + ${diceMax(p.dice)}` : ""));
+    }
+    return { total, text: txt.join(" + ") };
+  };
+  const perNote = info.per && count2 === void 0 ? "" : info.per === "proficiency" && me?.proficiency === void 0 ? "Proficiency ? (1 used)" : info.per === "spellcast" && me?.spellcast === void 0 ? "Spellcast ? (1 used)" : "";
+  const rowOf = (t, outcome, dmg, extra) => ({ id: t.id, name: t.name, outcome, ...dmg, hp: true, ...extra });
+  if (info.heal) {
+    const r = opts.roll(parts[0]?.dice ?? "1", false);
+    return { header: "Clears Hit Points", damageText: `${parts[0]?.dice ?? "1"}: ${r.total}`, rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: "heal", rolled: r.total, damage: r.total, hp: true })) };
+  }
+  if (info.roll === "attack") {
+    const bonus = info.atkDice ? opts.roll(info.atkDice, false).total : spec.bonus ?? me?.atk;
+    const dmgRoll = { n: void 0, c: void 0 };
+    const rows = targets.map((t) => {
+      const s = t.stats?.dh;
+      const against = s?.evasion ?? s?.difficulty;
+      const e = edgeOn(base, t);
+      const { r, k } = opts.d20(e.edge, null, "attack");
+      const crit = k === 20;
+      if (!dmgRoll.n) dmgRoll.n = rollAll(false);
+      const hits = crit || (bonus !== void 0 && against !== void 0 ? k + bonus >= against : void 0);
+      if (crit && !dmgRoll.c) dmgRoll.c = { total: dmgRoll.n.total + parts.reduce((a, p) => a + diceMax(p.dice), 0), text: `${dmgRoll.n.text} + ${parts.reduce((a, p) => a + diceMax(p.dice), 0)}` };
+      const total = crit ? dmgRoll.c.total : dmgRoll.n.total;
+      const outcome = hits === void 0 ? "unknown" : crit ? "crit" : hits ? "hit" : "miss";
+      const dmg = hits === false ? { rolled: 0, damage: 0 } : onTarget(total, types, s, !!info.direct, false, t.pc ?? void 0);
+      const note = [e.note, crit ? "natural 20: its dice\u2019s highest added" : "", bonus === void 0 ? "attack modifier ?" : "", against === void 0 ? "Evasion ?" : ""].filter(Boolean).join("; ");
+      return rowOf(t, outcome, dmg, { d20: r, kept: k, ...bonus !== void 0 ? { bonus } : {}, ...against !== void 0 ? { against } : {}, ...note ? { note } : {}, ...hits !== false && spec.conds?.length ? { conds: spec.conds } : {} });
+    });
+    return { header: `Attack ${bonus === void 0 ? "(modifier ?)" : `${info.atkDice ? `+${info.atkDice} (${bonus})` : `${bonus >= 0 ? "+" : ""}${bonus}`}`} vs Evasion`, damageText: parts.length && dmgRoll.n ? `${formula}: ${dmgRoll.n.total}${dmgRoll.c ? ` (critical: ${dmgRoll.c.total})` : ""}` : "", rows };
+  }
+  if (info.roll === "duality") {
+    const trait = info.trait ?? "spellcast";
+    const bonus = trait === "spellcast" ? me?.spellcast : me?.traits[trait];
+    const hope = opts.roll("1d12", false).total, fear = opts.roll("1d12", false).total;
+    const crit = hope === fear;
+    const withWhat = crit ? "critical success" : hope > fear ? "with Hope" : "with Fear";
+    const n3 = rollAll(false), c = crit ? { total: n3.total + parts.reduce((a, p) => a + diceMax(p.dice), 0) } : null;
+    const advDie = opts.roll("1d6", false).total;
+    const rows = targets.map((t) => {
+      const s = t.stats?.dh;
+      const against = info.difficulty ?? s?.difficulty ?? s?.evasion;
+      const e = edgeOn(base, t);
+      const sum = hope + fear + (bonus ?? 0) + (e.edge === "advantage" ? advDie : e.edge === "disadvantage" ? -advDie : 0);
+      const hits = crit || (against !== void 0 ? sum >= against : void 0);
+      const outcome = hits === void 0 ? "unknown" : crit ? "crit" : hits ? "hit" : "miss";
+      const dmg = !parts.length || hits === false ? { rolled: 0, damage: 0 } : onTarget(c ? c.total : n3.total, types, s, !!info.direct, false);
+      const note = [`${hope} Hope + ${fear} Fear${e.edge !== "normal" ? ` ${e.edge === "advantage" ? "+" : "\u2212"} ${advDie} (${e.edge})` : ""}: ${sum} ${withWhat}`, e.note, bonus === void 0 ? `${trait} ? (+0 used)` : "", perNote].filter(Boolean).join("; ");
+      return rowOf(t, outcome, dmg, { ...bonus !== void 0 ? { bonus } : {}, ...against !== void 0 ? { against } : {}, note, ...hits !== false && spec.conds?.length ? { conds: spec.conds } : {} });
+    });
+    return { header: `${trait === "spellcast" ? "Spellcast Roll" : `${trait[0].toUpperCase()}${trait.slice(1)} Roll`}: ${withWhat}`, damageText: parts.length ? `${formula}: ${n3.total}${c ? ` (critical: ${c.total})` : ""}` : "", rows };
+  }
+  if (info.roll === "reaction") {
+    const dc = info.difficulty ?? me?.difficulty;
+    const n3 = parts.length ? rollAll(false) : { total: 0, text: "" };
+    const trait = info.trait ?? "";
+    const rows = targets.map((t) => {
+      const s = t.stats?.dh;
+      const pcT = t.pc ?? (s?.evasion !== void 0 && s.difficulty === void 0);
+      const failed = parts.length ? onTarget(n3.total, types, s, !!info.direct, false, pcT) : { rolled: 0, damage: 0 };
+      const saved = parts.length && info.half ? onTarget(n3.total, types, s, !!info.direct, true, pcT) : { rolled: 0, damage: 0 };
+      const conds = spec.conds?.length ? { conds: spec.conds } : {};
+      if (t.own) return rowOf(t, "unknown", failed, { ...dc !== void 0 ? { against: dc } : {}, note: `their player rolls a ${trait} Reaction Roll`, own: { saved, failed }, ...conds });
+      const isPc = pcT;
+      const e = edgeOn(base, t);
+      let sum, crit, note, kept, d20;
+      const bonus = isPc ? s?.traits[trait] : void 0;
+      if (isPc) {
+        const h = opts.roll("1d12", false).total, f = opts.roll("1d12", false).total, a = e.edge === "normal" ? 0 : opts.roll("1d6", false).total;
+        crit = h === f;
+        sum = h + f + (bonus ?? 0) + (e.edge === "advantage" ? a : -a);
+        note = `${h} Hope + ${f} Fear: ${sum}${crit ? ", critical success" : ""}${bonus === void 0 ? `; ${trait} ? (+0 used)` : ""}`;
+      } else {
+        const g = opts.d20(e.edge, { id: t.id, name: t.name }, "save");
+        d20 = g.r;
+        kept = g.k;
+        crit = g.k === 20;
+        sum = g.k;
+        note = crit ? "natural 20: succeeds" : "";
+      }
+      note = [note, e.note, dc === void 0 ? "Difficulty ?" : ""].filter(Boolean).join("; ");
+      const ok = crit || (dc !== void 0 ? sum >= dc : void 0);
+      if (ok === void 0) return rowOf(t, "unknown", failed, { ...d20 ? { d20, kept } : {}, note, ...conds });
+      const outcome = crit && isPc ? "critSaved" : ok ? "saved" : "failed";
+      return rowOf(t, outcome, outcome === "failed" ? failed : outcome === "critSaved" ? { rolled: 0, damage: 0 } : saved, { ...d20 ? { d20, kept } : {}, ...bonus !== void 0 ? { bonus } : {}, ...dc !== void 0 ? { against: dc } : {}, note, ...outcome === "failed" ? conds : {} });
+    });
+    return { header: `${trait ? trait[0].toUpperCase() + trait.slice(1) + " " : ""}Reaction Roll${dc === void 0 ? " (Difficulty ?)" : ` (${dc})`}`, damageText: parts.length ? `${formula}: ${n3.total}${info.half ? "; half on a success" : ""}` : "", rows };
+  }
+  const n = rollAll(false);
+  return { header: "Damage", damageText: `${formula}: ${n.total}`, rows: targets.map((t) => rowOf(t, "damage", onTarget(n.total, types, t.stats?.dh, !!info.direct, false), {})) };
+}
+
+// src/pf2e.ts
+var PF_SAVE_LABEL = { fort: "Fortitude", ref: "Reflex", will: "Will" };
+var PF_TYPES = "acid|bludgeoning|cold|electricity|fire|force|mental|piercing|poison|slashing|sonic|spirit|vitality|void|bleed|precision|positive|negative|good|evil|lawful|chaotic|holy|unholy|untyped|physical";
+var DMG = new RegExp(String.raw`(\d+d\d+(?:\s*[+−–-]\s*\d+)?|\b\d+\b)\s+(?:(persistent)\s+)?(?:(${PF_TYPES})\s+)?damage\b`, "gi");
+var VALUED = ["Clumsy", "Doomed", "Drained", "Enfeebled", "Frightened", "Sickened", "Slowed", "Stunned", "Stupefied", "Wounded", "Dying"];
+var PLAIN = ["Blinded", "Confused", "Controlled", "Dazzled", "Deafened", "Fascinated", "Fatigued", "Fleeing", "Grabbed", "Immobilized", "Off-Guard", "Paralyzed", "Petrified", "Prone", "Restrained", "Unconscious", "Quickened", "Invisible", "Concealed", "Hidden"];
+var plain2 = (t) => t.replace(/\*\*|__/g, "").replace(/[ \t]+/g, " ");
+var cleanDice = (d) => d.replace(/\s+/g, "").replace(/[−–]/g, "-");
+function damageIn(text) {
+  const now = [], persistent = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const m of text.matchAll(DMG)) {
+    if (!/d/.test(m[1]) && !m[2] && !m[3]) continue;
+    const p = { dice: cleanDice(m[1]), type: (m[3] ?? "").toLowerCase() };
+    const k = `${m[2] ? "p" : ""}${p.dice}|${p.type}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    (m[2] ? persistent : now).push(p);
+  }
+  return { now, persistent };
+}
+function strikeDamage(text) {
+  const now = [], persistent = [];
+  for (const part of text.split(/\bplus\b|\band\b|,/i)) {
+    const m = new RegExp(String.raw`(\d+d\d+(?:\s*[+−–-]\s*\d+)?|\d+)\s+(persistent\s+)?(${PF_TYPES})?`, "i").exec(part);
+    if (!m) continue;
+    (m[2] ? persistent : now).push({ dice: cleanDice(m[1]), type: (m[3] ?? "").toLowerCase() });
+  }
+  return { now, persistent };
+}
+function condsIn(text) {
+  if (!text) return [];
+  const out = [];
+  for (const n of VALUED) {
+    const m = new RegExp(String.raw`\b${n}\s+(\d+)\b`, "i").exec(text);
+    if (m) out.push(`${n} ${m[1]}`);
+  }
+  for (const n of PLAIN) if (new RegExp(String.raw`\b${n.replace("-", "[- ]?")}\b`, "i").test(text) && !new RegExp(String.raw`\b(?:not|isn['’]t|no longer)\s+${n}`, "i").test(text)) out.push(n);
+  return out;
+}
+function condValue(name) {
+  const m = /^(.*?)\s+(\d+)$/.exec(name.trim());
+  return m ? { name: m[1], value: Number(m[2]) } : { name: name.trim() };
+}
+var PF_DC = /\bDC\s*(\d+)\s+(basic\s+)?(Fortitude|Reflex|Will)\b(?!\s+(?:half|negates|partial|disbelief)\b)/i;
+function isPf2eText(text) {
+  const t = plain2(text);
+  return /\b(?:Defense|Saving Throw)\s*:?\s*(?:basic\s+)?(?:Fortitude|Reflex|Will|AC)\b/i.test(t) || /\bbasic\s+(?:Fortitude|Reflex|Will)\s+sav(?:e|ing throw)\b/i.test(t) || /\b(?:Fortitude|Reflex|Will)\s+save\b[^]*\bCritical (?:Success|Failure)\b/i.test(t) || /\bHeightened\s*\((?:\+\d+|\d+(?:st|nd|rd|th))\)/i.test(t) || /\bspell attack roll\b[^]*\bCritical Success\b/i.test(t) || /^\s*(?:Melee|Ranged)\b(?![^\n]*(?:\bAttack(?: Roll)?:|\bto hit\b|\bHit:))[^\n]*[+−–-]\d+[^\n]*\bDamage\b/m.test(t) || /\bAttack\s+[+−–-]\d+\b[^\n]*?\bDamage\s+\d+d\d+/.test(t) || /\bType\s+(?:Melee|Ranged)\b[^\n]*?\bAttack\s+[+−–-]\d+/.test(t) || PF_DC.test(t);
+}
+function pfSpecOf(text, rank = 1, name = "") {
+  const raw3 = text.replace(/\r/g, "");
+  const t = plain2(raw3);
+  const cut2 = (s) => {
+    const m = /(?:^|\n)\s*(?:Critical Success|Success|Failure|Critical Failure|Heightened\s*\()/i.exec(s);
+    return m ? m.index : s.length;
+  };
+  const body = t.slice(0, cut2(t));
+  const degrees = [void 0, void 0, void 0, void 0];
+  const LABEL = { "critical failure": 0, failure: 1, success: 2, "critical success": 3 };
+  for (const m of t.matchAll(/(?:^|\n)\s*(Critical Success|Success|Failure|Critical Failure)\b[ \t]*([^\n]*(?:\n(?!\s*(?:Critical Success|Success|Failure|Critical Failure|Heightened\s*\()\b)[^\n]+)*)/gi)) {
+    const d = LABEL[m[1].toLowerCase()];
+    if (degrees[d] === void 0) degrees[d] = m[2].trim();
+  }
+  if (degrees[0] && /\bas (?:a )?failure\b|\bthe effects? of (?:a )?failure\b/i.test(degrees[0]) && degrees[1]) degrees[0] = `${degrees[1]} ${degrees[0]}`;
+  if (degrees[3] && /\bas (?:a )?success\b/i.test(degrees[3]) && degrees[2]) degrees[3] = `${degrees[2]} ${degrees[3]}`;
+  const anyDegree = degrees.some((x) => x !== void 0);
+  const cantrip = rank === 0 || /\bcantrip\b/i.test(t.slice(0, 400));
+  const pf = { rank: Math.max(1, rank), ...cantrip ? { cantrip: true } : {}, ...anyDegree ? { degrees } : {} };
+  if (/\bincapacitation\b/i.test(t)) pf.incap = true;
+  const def = /\b(?:Defense|Saving Throw)\s*:?\s*(basic\s+)?(Fortitude|Reflex|Will|AC)\b/i.exec(t) ?? (() => {
+    const m = PF_DC.exec(t);
+    return m ? Object.assign([m[0], m[2], m[3]], { index: m.index, input: t }) : null;
+  })() ?? /\b(basic\s+)?(Fortitude|Reflex|Will)\s+sav(?:e|ing throw)\b/i.exec(t);
+  const ownDc = PF_DC.exec(t);
+  const SAVE = { fortitude: "fort", reflex: "ref", will: "will" };
+  const strike = /^\s*([Mm]elee|[Rr]anged)\b[^\n]*?([+−–-]\d+)\s*(?:\[[^\]]*\])?[^\n]*?\bDamage\s+([^\n;]+?)(?:\.\s|\.?$)/m.exec(t) ?? /()\bAttack\s+([+−–-]\d+)\b[^\n]*?\bDamage\s+(\d+(?:d\d+)?\b[^\n;]*?)(?:\.\s|\.?$)/m.exec(t) ?? /()\bType\s+(?:Melee|Ranged)\b[^\n]*?\bAttack\s+([+−–-]\d+)\b()/.exec(t);
+  const spellAttack = /\bspell attack roll\b|\bmake an? (?:melee |ranged )?(?:spell )?attack\b|\bDefense\s*:?\s*AC\b/i.test(body) || def && /^AC$/i.test(def[2]);
+  let kind;
+  let damage;
+  let persistent = [];
+  let bonus;
+  if (strike && !def) {
+    kind = "attack";
+    bonus = Number(strike[2].replace(/[−–]/, "-"));
+    const d = strikeDamage(strike[3]);
+    damage = d.now;
+    persistent = d.persistent;
+    pf.strike = true;
+    const line = t.slice(t.lastIndexOf("\n", strike.index) + 1, (t.indexOf("\n", strike.index) + 1 || t.length + 1) - 1);
+    if (/\bagile\b/i.test(line)) pf.agile = true;
+  } else {
+    const d = damageIn(body);
+    damage = d.now;
+    persistent = d.persistent;
+    const heal = /\brestores?\s+(\d+d\d+(?:\s*\+\s*\d+)?)\s+Hit Points\b/i.exec(body);
+    if (def && SAVE[def[2].toLowerCase()]) {
+      kind = "save";
+      pf.save = SAVE[def[2].toLowerCase()];
+      if (def[1]) pf.basic = true;
+    } else if (spellAttack) kind = "attack";
+    else if (heal && !damage.length) {
+      kind = "heal";
+      damage = [{ dice: cleanDice(heal[1]), type: "" }];
+    } else if (damage.length) kind = "damage";
+    else if (anyDegree) kind = "save";
+    else return null;
+    if (kind === "save" && !pf.save && anyDegree) pf.save = "will";
+  }
+  const critP = damageIn(degrees[3] ?? "").persistent;
+  if (kind === "attack" && critP.length) pf.critPersistent = critP;
+  const failP = damageIn(degrees[1] ?? "").persistent;
+  if (kind === "save" && failP.length && !persistent.length) persistent = failP;
+  if (persistent.length) pf.persistent = persistent;
+  for (const m of t.matchAll(/Heightened\s*\((\+\d+|\d+)(?:st|nd|rd|th)?\)\s*([^\n]*)/gi)) {
+    const add = [], addP = [], to = [];
+    const clauses = m[2].split(/\band\b(?! (?:the )?(?:\w+ )?damage each)|;|,\s*and\b/i).filter((c) => /\d/.test(c));
+    const initial = clauses.filter((c) => /\binitial\b/i.test(c) && !/persistent/i.test(c));
+    const plainOnes = clauses.filter((c) => !/persistent/i.test(c) && /damage|hit points|healing|amount/i.test(c) && !/\b(?:additional|splash|burning|aura|each turn|ends? its turn)\b/i.test(c));
+    const mains = initial.length ? initial : plainOnes.slice(0, 1);
+    for (const clause of [...mains, ...clauses.filter((c) => /persistent/i.test(c))]) {
+      const pers = /persistent/i.test(clause);
+      const by = /\b(?:by|plus)\s+(\d+d\d+(?:\s*\+\s*\d+)?)\b/i.exec(clause) ?? (pers ? /\b(?:by|plus)\s+(\d+)\b/i.exec(clause) : null);
+      const into = /\bincreases? to\s+(\d+d\d+(?:\s*\+\s*\d+)?)/i.exec(clause);
+      const types = [...clause.matchAll(new RegExp(String.raw`\b(${PF_TYPES})\b`, "gi"))].map((x) => x[1].toLowerCase());
+      const each = /\beach\b/i.test(clause) && types.length > 1 ? types : [types[0] ?? ""];
+      for (const typ of each) {
+        const part = (dice) => ({ dice: cleanDice(dice), type: typ && !pers ? typ : "" });
+        if (into) to.push(part(into[1]));
+        else if (by) (pers ? addP : add).push(part(by[1]));
+      }
+    }
+    if (m[1].startsWith("+")) {
+      pf.every = Number(m[1].slice(1));
+      if (add.length) pf.add = add;
+      if (addP.length) pf.addPersistent = addP;
+    } else if (add.length || to.length) (pf.at ??= []).push({ rank: Number(m[1]), ...add.length ? { add } : {}, ...to.length ? { to } : {} });
+  }
+  const conds = [...new Set([...condsIn(degrees[1]), ...condsIn(degrees[0])].map((c) => condValue(c).name))];
+  return {
+    kind,
+    damage,
+    ...bonus !== void 0 ? { bonus } : {},
+    ...ownDc && kind === "save" ? { dc: Number(ownDc[1]) } : {},
+    ...pf.basic ? { half: true } : {},
+    level: pf.rank,
+    spell: !pf.strike,
+    ...name ? { spellName: name } : {},
+    ...cantrip ? { cantrip: true } : {},
+    ...conds.length ? { conds } : {},
+    pf
+  };
+}
+function plus(a, b) {
+  const x = /^(\d+)d(\d+)([+-]\d+)?$/.exec(a), y = /^(\d+)d(\d+)([+-]\d+)?$/.exec(b);
+  if (x && y && x[2] === y[2]) {
+    const k = Number(x[3] ?? 0) + Number(y[3] ?? 0);
+    return `${Number(x[1]) + Number(y[1])}d${x[2]}${k ? (k > 0 ? "+" : "") + k : ""}`;
+  }
+  return `${a}+${b}`;
+}
+function addParts(base, more) {
+  const out = base.map((p) => ({ ...p }));
+  for (const m of more) {
+    const i = m.type ? out.findIndex((p) => p.type === m.type) : 0;
+    if (i >= 0 && out[i]) out[i] = { ...out[i], dice: plus(out[i].dice, m.dice) };
+    else out.push({ ...m });
+  }
+  return out;
+}
+function rankOf(pf, slot, level) {
+  if (slot && slot > 0) return Math.min(10, slot);
+  if (pf.cantrip) return Math.max(1, Math.ceil((level ?? 1) / 2));
+  return pf.rank;
+}
+function pfDamageAt(spec, rank) {
+  const pf = spec.pf;
+  let now = spec.damage.map((p) => ({ ...p })), persistent = (pf.persistent ?? []).map((p) => ({ ...p }));
+  const steps = pf.every ? Math.floor(Math.max(0, rank - pf.rank) / pf.every) : 0;
+  for (let i = 0; i < steps; i++) {
+    if (pf.add) now = addParts(now, pf.add);
+    if (pf.addPersistent) persistent = addParts(persistent, pf.addPersistent);
+  }
+  for (const a of (pf.at ?? []).filter((x) => x.rank <= rank).sort((x, y) => x.rank - y.rank)) {
+    if (a.to) now = a.to.map((p, i) => ({ dice: p.dice, type: p.type || now[i]?.type || now[0]?.type || "" }));
+    if (a.add) now = addParts(now, a.add);
+  }
+  return { now, persistent };
+}
+function degreeOf(total, dc, natural) {
+  let d = total >= dc + 10 ? 3 : total >= dc ? 2 : total <= dc - 10 ? 0 : 1;
+  if (natural === 20) d = Math.min(3, d + 1);
+  if (natural === 1) d = Math.max(0, d - 1);
+  return d;
+}
+function amountsOf(v) {
+  const by = {}, except = {};
+  const s = Array.isArray(v) ? v.map((x) => typeof x === "object" && x ? Object.values(x).join(" ") : String(x)).join(", ") : String(v ?? "");
+  for (const m of s.matchAll(/([a-z][a-z' -]*?)\s+(\d+)(?:\s*\(([^)]*)\))?/gi)) {
+    const k = m[1].trim().toLowerCase().replace(/^all damage$/, "all").replace(/\s+damage$/, "");
+    by[k] = Math.max(by[k] ?? 0, Number(m[2]));
+    if (m[3] && /except/i.test(m[3])) except[k] = m[3].replace(/^\s*except\s*/i, "").toLowerCase();
+  }
+  return { by, except };
+}
+function pfStatsOf(f, text) {
+  const get2 = (...keys) => {
+    for (const k of keys) {
+      const hit = Object.keys(f).find((x) => x.toLowerCase().replace(/[\s-]+/g, "_") === k);
+      if (hit && f[hit] !== void 0 && f[hit] !== null && f[hit] !== "") return f[hit];
+    }
+    return void 0;
+  };
+  const num4 = (v) => {
+    const n = Number(String(v ?? "").replace(/[−–]/, "-").match(/[+-]?\d+/)?.[0]);
+    return Number.isFinite(n) && String(v ?? "").trim() !== "" ? n : void 0;
+  };
+  const saves = {};
+  const fort = num4(get2("fort", "fortitude")), ref = num4(get2("ref", "reflex")), will = num4(get2("will"));
+  if (fort !== void 0) saves.fort = fort;
+  if (ref !== void 0) saves.ref = ref;
+  if (will !== void 0) saves.will = will;
+  const t = text.replace(/\*\*|__/g, "");
+  for (const [k, re] of [["fort", /\bFort(?:itude)?\s*([+−–-]\d+)/i], ["ref", /\bRef(?:lex)?\s*([+−–-]\d+)/i], ["will", /\bWill\s*([+−–-]\d+)/i]]) {
+    if (saves[k] === void 0) {
+      const m = re.exec(t);
+      if (m) saves[k] = Number(m[1].replace(/[−–]/, "-"));
+    }
+  }
+  if (!Object.keys(saves).length) return null;
+  const w = amountsOf(get2("weaknesses", "weakness")), r = amountsOf(get2("resistances", "resistance"));
+  const lv = num4(get2("level"));
+  return { saves, ...lv !== void 0 ? { level: lv } : {}, weak: w.by, res: r.by, ...Object.keys(r.except).length ? { resExcept: r.except } : {} };
+}
+function pfSpellNumbers(f, text) {
+  const all3 = `${text} ${JSON.stringify(f)}`.replace(/\*\*|__/g, "");
+  const dc = /"dc"\s*:\s*"?(\d+)/i.exec(all3) ?? /\bSpells?\s+DC\s*(\d+)/i.exec(all3) ?? /\bspell DC\s*(\d+)/i.exec(all3);
+  const hit = /"attack"\s*:\s*"?([+−–-]?\d+)/i.exec(all3) ?? /\bDC\s*\d+\s*,\s*attack\s*([+−–-]\d+)/i.exec(all3) ?? /\bspell attack(?: modifier| roll)?\s*([+−–-]\d+)/i.exec(all3);
+  return { ...dc ? { dc: Number(dc[1]) } : {}, ...hit ? { hit: Number(hit[1].replace(/[−–]/, "-")) } : {} };
+}
+var PHYSICAL = ["bludgeoning", "piercing", "slashing"];
+function valueOf(t, name) {
+  const has3 = (t.conds ?? []).some((c) => c.toLowerCase().replace(/\s+\d+$/, "") === name.toLowerCase());
+  if (!has3) return 0;
+  return Math.max(1, t.condValues?.[name.toLowerCase()] ?? Number((t.conds ?? []).find((c) => c.toLowerCase().startsWith(name.toLowerCase()))?.match(/\d+$/)?.[0] ?? 1));
+}
+function pfDamageOn(amount, type, s) {
+  if (!s || amount <= 0) return { damage: amount };
+  if (type && s.immune.includes(type)) return { damage: 0, why: `immune to ${type}` };
+  const p = s.pf;
+  if (!p) return { damage: amount };
+  const keys = [type, ...PHYSICAL.includes(type) ? ["physical"] : [], ...type && !PHYSICAL.includes(type) ? ["energy"] : [], "all"].filter(Boolean);
+  const weak = Math.max(0, ...keys.map((k) => p.weak[k] ?? 0));
+  const res = Math.max(0, ...keys.filter((k) => !(p.resExcept?.[k] && type && p.resExcept[k].includes(type))).map((k) => p.res[k] ?? 0));
+  const d = Math.max(0, amount + weak - res);
+  const why = [weak ? `weak ${type || "all"} +${weak}` : "", res ? `resists ${type || "all"} \u2212${res}` : ""].filter(Boolean).join(", ");
+  return { damage: d, ...why ? { why } : {} };
+}
+var OUT_SAVE = ["critFailed", "failed", "saved", "critSaved"];
+var OUT_ATTACK = ["fumble", "miss", "hit", "crit"];
+function shareOf(spec, d) {
+  const pf = spec.pf;
+  if (pf.basic || !pf.degrees) return [2, 1, 0.5, 0][d];
+  const words2 = pf.degrees[d] ?? "";
+  if (/\bdouble damage\b/i.test(words2)) return 2;
+  if (/\bhalf damage\b|\bhalf the damage\b/i.test(words2)) return 0.5;
+  if (/\bfull damage\b|\btakes? (?:the )?damage\b|\bdamage\b/i.test(words2)) return 1;
+  if (/\bunaffected\b|\bno damage\b|\bno effect\b/i.test(words2)) return 0;
+  return [2, 1, 0.5, 0][d];
+}
+function rollPf2e(spec, caster, targets, opts) {
+  const pf = spec.pf;
+  const rank = rankOf(pf, opts.slot, opts.level);
+  const { now, persistent } = pfDamageAt(spec, rank);
+  const me = { conds: opts.casterConds, condValues: opts.casterValues };
+  const status = (x) => Math.max(valueOf(x, "frightened"), valueOf(x, "sickened"));
+  const head = (h) => `${h} \xB7 rank ${rank}${pf.cantrip ? " (cantrip)" : ""}`;
+  const dmgText = now.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ""}`).join(" + ");
+  const pText = persistent.map((p) => `${p.dice} persistent${p.type ? ` ${p.type}` : ""}`).join(" + ");
+  const onTarget2 = (parts, share, s) => {
+    let rolled2 = 0, damage = 0;
+    const whys = [];
+    for (const p of parts) {
+      const base = share === 0.5 ? Math.floor(p.total / 2) : Math.floor(p.total * share);
+      rolled2 += base;
+      const d = pfDamageOn(base, p.type, s);
+      damage += d.damage;
+      if (d.why) whys.push(d.why);
+    }
+    return { rolled: rolled2, damage, ...whys.length ? { why: whys.join(", ") } : {} };
+  };
+  const incapShift = (t) => pf.incap && t.stats?.pf?.level !== void 0 && t.stats.pf.level > 2 * rank ? 1 : 0;
+  const condsAt = (d, pers) => {
+    const c = condsIn(pf.degrees?.[d]);
+    if (pers) c.push("Persistent Damage");
+    return [...new Set(c)];
+  };
+  if (spec.kind === "save") {
+    const save = pf.save ?? "will";
+    const dc0 = spec.dc ?? caster?.dc;
+    const dc = dc0 === void 0 ? void 0 : dc0 - status(me) - valueOf(me, "stupefied");
+    const rolled2 = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
+    const rows = targets.map((t) => {
+      const base = t.stats?.pf?.saves[save];
+      const pen = status(t) + (save === "ref" ? valueOf(t, "clumsy") : save === "fort" ? valueOf(t, "drained") : valueOf(t, "stupefied"));
+      const bonus = base === void 0 ? void 0 : base - pen;
+      if (t.own) {
+        const ownDegrees = [0, 1, 2, 3].map((d2) => {
+          const pers2 = d2 <= 1 && persistent.length > 0;
+          const c = condsAt(d2, pers2);
+          return { ...onTarget2(rolled2, shareOf(spec, d2), t.stats), ...c.length ? { conds: c } : {} };
+        });
+        return { id: t.id, name: t.name, ...bonus !== void 0 ? { bonus } : {}, ...dc !== void 0 ? { against: dc } : {}, outcome: "unknown", ...ownDegrees[1], note: "their player rolls this save", ownDegrees };
+      }
+      const { r, k } = opts.d20(opts.edge ?? "normal", { id: t.id, name: t.name }, "save");
+      if (bonus === void 0 || dc === void 0) return { id: t.id, name: t.name, d20: r, kept: k, ...dc !== void 0 ? { against: dc } : {}, outcome: "unknown", ...onTarget2(rolled2, shareOf(spec, 1), t.stats), note: bonus === void 0 ? `no ${PF_SAVE_LABEL[save]} on its statblock` : "no spell DC: set it on the caster" };
+      let d = degreeOf(k + bonus, dc, k);
+      const shift = incapShift(t);
+      if (shift) d = Math.min(3, d + shift);
+      const share = shareOf(spec, d);
+      const tot = onTarget2(rolled2, share, t.stats);
+      const pers = d <= 1 && persistent.length > 0;
+      const note = [shift ? "incapacitation: a degree better" : "", pen ? `\u2212${pen} from its conditions` : "", pers ? `${pText} damage` : ""].filter(Boolean).join("; ");
+      const conds = condsAt(d, pers);
+      return { id: t.id, name: t.name, d20: r, kept: k, bonus, against: dc, outcome: OUT_SAVE[d], ...tot, note, ...conds.length ? { conds } : {}, degree: d };
+    });
+    return { header: head(`${pf.basic ? "basic " : ""}${PF_SAVE_LABEL[save]} save${dc === void 0 ? " (DC ?)" : ` DC ${dc}`}`), damageText: rolled2.length ? `${dmgText}: ${rolled2.map((p) => p.total).join(" + ")}${pText ? `; ${pText} on a failure` : ""}` : "", rows, slot: rank };
+  }
+  if (spec.kind === "attack") {
+    const mapPen = !pf.strike || !opts.map ? 0 : (pf.agile ? [0, 4, 8] : [0, 5, 10])[Math.min(2, opts.map)];
+    const own = spec.bonus ?? caster?.hit;
+    const casterPen = status(me) + (pf.strike ? valueOf(me, "enfeebled") : valueOf(me, "stupefied"));
+    const bonus = own === void 0 ? void 0 : own - mapPen - casterPen;
+    const rows = targets.map((t) => {
+      const off = ["off-guard", "prone", "grabbed", "restrained", "paralyzed", "unconscious"].some((c) => valueOf(t, c) > 0);
+      const acPen = status(t) + valueOf(t, "clumsy") + (off ? 2 : 0) + (valueOf(t, "unconscious") ? 2 : 0);
+      const ac = t.stats?.ac === void 0 ? void 0 : t.stats.ac - acPen;
+      const { r, k } = opts.d20(opts.edge ?? "normal", null, "attack");
+      let d = bonus === void 0 || ac === void 0 ? void 0 : degreeOf(k + bonus, ac, k);
+      const shift = d !== void 0 ? incapShift(t) : 0;
+      if (shift && d !== void 0) d = Math.max(0, d - shift);
+      const outcome = d === void 0 ? "unknown" : OUT_ATTACK[d];
+      const hits = d === void 0 || d >= 2;
+      const crit = d === 3;
+      const parts = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
+      const tot = hits ? onTarget2(parts, crit ? 2 : 1, t.stats) : { rolled: 0, damage: 0 };
+      const pers = hits && (persistent.length > 0 || crit && !!pf.critPersistent?.length);
+      const persText = [crit && persistent.length ? persistent.map((p) => `${p.dice} persistent ${p.type} (doubled)`).join(" + ") : pText, crit ? (pf.critPersistent ?? []).map((p) => `${p.dice} persistent ${p.type}`).join(" + ") : ""].filter(Boolean).join(" + ");
+      const note = [mapPen ? `\u2212${mapPen} (attack ${Math.min(3, (opts.map ?? 0) + 1)})` : "", casterPen ? `\u2212${casterPen} from the attacker\u2019s conditions` : "", acPen ? `AC \u2212${acPen} from its conditions` : "", shift ? "incapacitation: a degree worse" : "", pers ? `${persText} damage` : ""].filter(Boolean).join("; ");
+      const conds = d !== void 0 ? condsAt(d, pers) : [];
+      return { id: t.id, name: t.name, d20: r, kept: k, ...bonus !== void 0 ? { bonus } : {}, ...ac !== void 0 ? { against: ac } : {}, outcome, ...tot, ...note ? { note } : {}, ...conds.length ? { conds } : {}, ...d !== void 0 ? { degree: d } : {} };
+    });
+    return { header: head(`${pf.strike ? "Strike" : "Spell attack"} ${bonus === void 0 ? "(bonus ?)" : `${bonus >= 0 ? "+" : ""}${bonus}`}`), damageText: `${dmgText}${pText ? `; ${pText}` : ""}`, rows, slot: rank };
+  }
+  if (spec.kind === "heal") {
+    const r = now[0] ? opts.roll(now[0].dice, false) : { total: 0, text: "" };
+    return { header: head("Healing"), damageText: `${now[0]?.dice ?? ""}: ${r.total}`, rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: "heal", rolled: r.total, damage: r.total })), slot: rank };
+  }
+  const rolled = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
+  return {
+    header: head("Damage"),
+    damageText: `${dmgText}: ${rolled.map((p) => p.total).join(" + ")}${pText ? `; ${pText}` : ""}`,
+    rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: "damage", ...onTarget2(rolled, 1, t.stats), ...persistent.length ? { note: `${pText} damage`, conds: ["Persistent Damage"] } : {} })),
+    slot: rank
+  };
+}
+
 // src/rolls.ts
 var ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
 var ABILITY_NAMES = {
@@ -3234,7 +4048,7 @@ function bonusesFor(spec, caster) {
   }
   return out;
 }
-var DICE = String.raw`(\d+d\d+(?:\s*[+−–-]\s*\d+)?)`;
+var DICE2 = String.raw`(\d+d\d+(?:\s*[+−–-]\s*\d+)?)`;
 var TYPES = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
 var clean = (d) => d.replace(/\s+/g, "").replace(/[−–]/g, "-");
 var WORDS2 = [];
@@ -3278,7 +4092,13 @@ function untag(text) {
     }
   });
 }
+var ruleSystem = "";
+function setRuleSystem(presetId) {
+  ruleSystem = presetId === "builtin:pathfinder2e" ? "pf2e" : presetId === "builtin:daggerheart" ? "daggerheart" : presetId.startsWith("builtin:") ? "other" : "";
+}
 function rollSpecOf(text) {
+  if (text && (ruleSystem === "daggerheart" || ruleSystem === "" && isDhText(text))) return dhSpecOf(text);
+  if (text && (ruleSystem === "pf2e" || ruleSystem === "" && isPf2eText(text))) return pfSpecOf(text, 1);
   let t = untag(String(text ?? "")).replace(/\s+/g, " ").replace(/(Attack(?: Roll)?:)\s*Bonus equals your spell attack modifier,?/gi, "$1").replace(/[+−–-]?\s*\d*\s*(?:\+|plus)?\s*(?:PB|your (?:\w+ )?spell attack (?:modifier|bonus))\s+to hit\b/gi, "to hit").replace(/\s*(?:\+|plus)\s*(?:the spell's level|PB|(?:your|its|the (?:caster|summoner)'s) (?:\w+ )?(?:modifier|proficiency bonus))\b/gi, "").replace(/[^.]*(?:^|[,;:]\s*|\.\s*|\b(?:if|then)\s+)(?:you|You|the caster)\s+(?:and\s+[^.]{0,60}?\s+)?(?:each\s+|both\s+)?(?:take|suffer)\s+(?:\d+\s*\(\s*)?\d+d\d+[^.]*\.?/gi, "");
   if (!t) return null;
   t = t.replace(/\((\s*\d+d\d+(?:\s*[+−–-]\s*\d+)?)\s+plus\s+(\d+d\d+)\s*\)\s+([A-Za-z]+)\s+damage/gi, "($1) $3 damage plus $2 $3 damage");
@@ -3300,7 +4120,7 @@ function rollSpecOf(text) {
   let hurt;
   let firstAt = 0, lastEnd = 0;
   let m0;
-  for (const m2 of t.matchAll(new RegExp(String.raw`(?:\d+\s*\(\s*` + DICE + String.raw`\s*\)|` + DICE + String.raw`)\s+([A-Za-z]+)\s+damage`, "gi"))) {
+  for (const m2 of t.matchAll(new RegExp(String.raw`(?:\d+\s*\(\s*` + DICE2 + String.raw`\s*\)|` + DICE2 + String.raw`)\s+([A-Za-z]+)\s+damage`, "gi"))) {
     const dice = clean(m2[1] ?? m2[2] ?? "");
     const type = (m2[3] ?? "").toLowerCase();
     if (!dice || type === "extra" || type === "additional") continue;
@@ -3323,10 +4143,10 @@ function rollSpecOf(text) {
     damage.push({ dice, type });
     if (damage.length >= 3) break;
   }
-  if (!damage.length && (m0 = new RegExp(DICE + String.raw`\s*\)?\s+damage of (?:the|a|that|your) (?:chosen |same )?(?:type|kind)\b`, "i").exec(t))) damage.push({ dice: clean(m0[1]), type: "" });
+  if (!damage.length && (m0 = new RegExp(DICE2 + String.raw`\s*\)?\s+damage of (?:the|a|that|your) (?:chosen |same )?(?:type|kind)\b`, "i").exec(t))) damage.push({ dice: clean(m0[1]), type: "" });
   const hit = /\b(?:Hit|Failed save|Failure|On a failed save):\s*([^]*?)(?=\.\s+(?:[A-Z][a-z]+:|Mastery\b|If\b|The\b|On\b)|$)/i.exec(t)?.[1] ?? "";
   if (!damage.length && hit) {
-    for (const m2 of hit.matchAll(new RegExp(String.raw`(?:\d+\s*\(\s*` + DICE + String.raw`\s*\)|` + DICE + String.raw`|\b(\d+))\s+(` + TYPES + String.raw`)\b`, "gi"))) {
+    for (const m2 of hit.matchAll(new RegExp(String.raw`(?:\d+\s*\(\s*` + DICE2 + String.raw`\s*\)|` + DICE2 + String.raw`|\b(\d+))\s+(` + TYPES + String.raw`)\b`, "gi"))) {
       const dice = clean(m2[1] ?? m2[2] ?? m2[3] ?? "");
       const type = (m2[4] ?? "").toLowerCase();
       if (!dice || damage.some((d) => d.dice === dice && d.type === type)) continue;
@@ -3355,9 +4175,9 @@ function rollSpecOf(text) {
     spec.kind = "attack";
   }
   if (spec.kind === "attack" || spec.kind === "save") {
-    if (!damage.length && (m0 = new RegExp(String.raw`\b(` + TYPES + String.raw`) damage equal to ` + DICE, "i").exec(t))) damage.push({ dice: clean(m0[2]), type: m0[1].toLowerCase() });
-    if (!damage.length && (m0 = new RegExp(DICE + String.raw`\s+(?:(?:` + TYPES + String.raw`),?\s+)+or\s+(?:` + TYPES + String.raw`)\s+damage\b`, "i").exec(t))) damage.push({ dice: clean(m0[1]), type: "" });
-    if (!damage.length && (m0 = new RegExp(String.raw`\bbase damage is ` + DICE, "i").exec(t))) damage.push({ dice: clean(m0[1]), type: (new RegExp(String.raw`\b(` + TYPES + String.raw`) damage\b`, "i").exec(t)?.[1] ?? "").toLowerCase() });
+    if (!damage.length && (m0 = new RegExp(String.raw`\b(` + TYPES + String.raw`) damage equal to ` + DICE2, "i").exec(t))) damage.push({ dice: clean(m0[2]), type: m0[1].toLowerCase() });
+    if (!damage.length && (m0 = new RegExp(DICE2 + String.raw`\s+(?:(?:` + TYPES + String.raw`),?\s+)+or\s+(?:` + TYPES + String.raw`)\s+damage\b`, "i").exec(t))) damage.push({ dice: clean(m0[1]), type: "" });
+    if (!damage.length && (m0 = new RegExp(String.raw`\bbase damage is ` + DICE2, "i").exec(t))) damage.push({ dice: clean(m0[1]), type: (new RegExp(String.raw`\b(` + TYPES + String.raw`) damage\b`, "i").exec(t)?.[1] ?? "").toLowerCase() });
     if (!damage.length && (m0 = new RegExp(String.raw`\b(?:takes?|taking|deals?|dealing)\s+(\d+)\s+(` + TYPES + String.raw`)\s+damage\b`, "i").exec(t))) damage.push({ dice: m0[1], type: m0[2].toLowerCase() });
   }
   if (spec.kind === "attack") {
@@ -3393,7 +4213,7 @@ function rollSpecOf(text) {
       const m2 = re.exec(t);
       if (!m2) return void 0;
       const w = m2[1].trim();
-      const rest = w.replace(new RegExp(String.raw`\b\d+\s*\(\s*` + DICE + String.raw`\s*\)\s*\w*\s*damage\b|` + DICE + String.raw`\s+\w+\s+damage\b|\bhalf (?:as much )?damage\b|\btakes?\b`, "gi"), "").replace(/[^A-Za-z]+/g, " ").trim();
+      const rest = w.replace(new RegExp(String.raw`\b\d+\s*\(\s*` + DICE2 + String.raw`\s*\)\s*\w*\s*damage\b|` + DICE2 + String.raw`\s+\w+\s+damage\b|\bhalf (?:as much )?damage\b|\btakes?\b`, "gi"), "").replace(/[^A-Za-z]+/g, " ").trim();
       return rest.split(" ").length >= 4 ? w.length > 240 ? `${w.slice(0, 237).trimEnd()}\u2026` : w : void 0;
     };
     const f = said(/\bFailure:\s*([^]*?)(?=\s*(?:Success:|Failure or Success:|First Failure:|Second Failure:)|$)/i) ?? said(/\bOn a failed save,\s*([^.]*\.(?:[^.]*\.)?)/i) ?? said(/\bor (be(?:come)? [^.]*|have the [^.]* condition[^.]*)\./i);
@@ -3413,7 +4233,7 @@ function rollSpecOf(text) {
     delete spec.scale;
   }
   if (spec.kind === "damage" && !damage.length && !spec.temp) {
-    const h = new RegExp(String.raw`\bregains? (?:a number of )?Hit Points equal to ` + DICE + String.raw`(\s*(?:\+|plus)\s*your spellcasting (?:ability )?modifier)?`, "i").exec(t) ?? new RegExp(String.raw`\bregains? ` + DICE + String.raw`(\s*(?:\+|plus)\s*your spellcasting (?:ability )?modifier)? Hit Points`, "i").exec(t);
+    const h = new RegExp(String.raw`\bregains? (?:a number of )?Hit Points equal to ` + DICE2 + String.raw`(\s*(?:\+|plus)\s*your spellcasting (?:ability )?modifier)?`, "i").exec(t) ?? new RegExp(String.raw`\bregains? ` + DICE2 + String.raw`(\s*(?:\+|plus)\s*your spellcasting (?:ability )?modifier)? Hit Points`, "i").exec(t);
     if (h) {
       spec.kind = "heal";
       damage.push({ dice: clean(h[1]), type: "" });
@@ -3435,7 +4255,7 @@ function rollSpecOf(text) {
     }
   }
   if (spec.kind === "damage" && !damage.length && !spec.temp && !/\b(?:damage|hit|attack|saving throw|regains?|hit points?|DC)\b/i.test(t) && !/\b(?:the|you|your|and|creature|target|each|its|with|plus|player|character|level|of|to|is|for)\b/i.test(t)) {
-    const dice = [...t.matchAll(new RegExp(DICE + String.raw`(?![\p{L}\p{N}])(?!\s*(?:\)\s*)?(?:rounds?|turns?|minutes?|hours?|days?|weeks?|months?|years?|feet|ft|miles?|runden?|minuten?|stunden?|tage?|rondas?|turnos?|minutos?|horas?|d[ií]as?|round[s]?|tours?|heures?|jours?|turni|minuti|ore|giorni|ronde|rodadas?|metr|m\b|piedi|pieds|pies|pés|fuß|fuss|quadr|casill|cases?|felder))`, "giu"))].map((m2) => clean(m2[1]));
+    const dice = [...t.matchAll(new RegExp(DICE2 + String.raw`(?![\p{L}\p{N}])(?!\s*(?:\)\s*)?(?:rounds?|turns?|minutes?|hours?|days?|weeks?|months?|years?|feet|ft|miles?|runden?|minuten?|stunden?|tage?|rondas?|turnos?|minutos?|horas?|d[ií]as?|round[s]?|tours?|heures?|jours?|turni|minuti|ore|giorni|ronde|rodadas?|metr|m\b|piedi|pieds|pies|pés|fuß|fuss|quadr|casill|cases?|felder))`, "giu"))].map((m2) => clean(m2[1]));
     if (dice.length) {
       damage.push({ dice: dice[0], type: "" });
       return spec;
@@ -3468,8 +4288,8 @@ function damageAt(spec, level, slot) {
   for (const [lv, d] of spec.scale) if (level >= lv) dice = d;
   if (!dice) return spec.damage;
   const first = spec.damage[0];
-  const plus = /([+-]\d+)$/.exec(first.dice)?.[1] ?? "";
-  return [{ dice: dice + plus, type: first.type }, ...spec.damage.slice(1)];
+  const plus2 = /([+-]\d+)$/.exec(first.dice)?.[1] ?? "";
+  return [{ dice: dice + plus2, type: first.type }, ...spec.damage.slice(1)];
 }
 var thrower = null;
 function withThrower(f, run) {
@@ -3499,15 +4319,15 @@ function rollDice(formula, crit = false, random, kind = "damage") {
     const n = Number(formula) || 0;
     return { total: n, dice: [], text: String(n) };
   }
-  const count2 = Number(m[1]) * (crit ? 2 : 1), sides = Number(m[2]), plus = Number(m[3] ?? 0);
+  const count2 = Number(m[1]) * (crit ? 2 : 1), sides = Number(m[2]), plus2 = Number(m[3] ?? 0);
   if (thrower && !random) {
-    const text = `${count2}d${sides}${plus ? (plus > 0 ? "+" : "") + plus : ""}`;
+    const text = `${count2}d${sides}${plus2 ? (plus2 > 0 ? "+" : "") + plus2 : ""}`;
     const t = thrower(text, null, kind);
     if (t) return { total: Math.max(0, t.total), dice: t.kept, text };
   }
   const dice = Array.from({ length: Math.min(count2, 100) }, () => die(sides, random));
-  const total = Math.max(0, dice.reduce((a, b) => a + b, 0) + plus);
-  return { total, dice, text: `${count2}d${sides}${plus ? (plus > 0 ? "+" : "") + plus : ""}` };
+  const total = Math.max(0, dice.reduce((a, b) => a + b, 0) + plus2);
+  return { total, dice, text: `${count2}d${sides}${plus2 ? (plus2 > 0 ? "+" : "") + plus2 : ""}` };
 }
 function levelIn(cls) {
   const m = /\bRogue\s*(\d+)/i.exec(cls) ?? /\b(\d+)\b/.exec(cls);
@@ -3541,7 +4361,7 @@ function extrasOf(fields, text, level) {
   }
   return out;
 }
-var num = (v) => {
+var num2 = (v) => {
   if (typeof v === "number" && Number.isFinite(v)) return v;
   const m = /-?\d+/.exec(String(v ?? ""));
   return m ? Number(m[0]) : void 0;
@@ -3578,21 +4398,21 @@ function statsOf(fields, rawText = "") {
   const [resAll, resMundane] = split(get2("damage_resistances", "resistances") ?? (typeof defences === "string" ? defences.split(",").filter((x) => !/\(condition\)/i.test(x)).join(",") : void 0));
   const s = { mods: {}, saves: {}, resist: words(resAll), resistMundane: resMundane, immune: words(get2("damage_immunities", "immunities")), vulnerable: words(get2("damage_vulnerabilities", "vulnerabilities")) };
   const ac = get2("ac", "armor_class", "armour_class");
-  s.ac = num(typeof ac === "object" && ac && !Array.isArray(ac) ? ac["value"] : ac);
+  s.ac = num2(typeof ac === "object" && ac && !Array.isArray(ac) ? ac["value"] : ac);
   const stats = get2("stats", "abilities");
   if (Array.isArray(stats)) stats.slice(0, 6).forEach((v, i) => {
-    const n = num(v);
+    const n = num2(v);
     if (n !== void 0) s.mods[ABILITIES[i]] = mod(n);
   });
   for (const a of ABILITIES) {
     const full = Object.keys(ABILITY_NAMES).find((k) => k.length > 3 && ABILITY_NAMES[k] === a) ?? a;
-    const n = num(get2(full, a));
+    const n = num2(get2(full, a));
     if (n !== void 0 && s.mods[a] === void 0) s.mods[a] = mod(n);
   }
   const sv = get2("saves", "saving_throws");
   const put = (k, v) => {
     const a = ABILITY_NAMES[k.toLowerCase().trim()];
-    const n = num(v);
+    const n = num2(v);
     if (a && n !== void 0) s.saves[a] = n;
   };
   if (Array.isArray(sv)) for (const o of sv) {
@@ -3600,8 +4420,8 @@ function statsOf(fields, rawText = "") {
   }
   else if (sv && typeof sv === "object") for (const [k, v] of Object.entries(sv)) put(k, v);
   else if (typeof sv === "string") for (const m of sv.matchAll(/\b(str|dex|con|int|wis|cha)\w*\s*([+-]\s*\d+)/gi)) put(m[1], m[2].replace(/\s/g, ""));
-  s.prof = num(get2("proficiency_bonus", "pb", "prof")) ?? profFromCr(get2("cr", "challenge")) ?? (() => {
-    const lv = num(get2("level"));
+  s.prof = num2(get2("proficiency_bonus", "pb", "prof")) ?? profFromCr(get2("cr", "challenge")) ?? (() => {
+    const lv = num2(get2("level"));
     return lv ? 2 + Math.floor((lv - 1) / 4) : void 0;
   })();
   const all3 = (text + " " + JSON.stringify(f)).replace(/\s+/g, " ");
@@ -3618,7 +4438,7 @@ function statsOf(fields, rawText = "") {
     s.dc ??= 8 + s.prof + best;
     s.hit ??= s.prof + best;
   }
-  const extras = extrasOf(f, text, num(get2("level")) ?? levelIn(String(get2("class", "classes") ?? "")));
+  const extras = extrasOf(f, text, num2(get2("level")) ?? levelIn(String(get2("class", "classes") ?? "")));
   const genie = /Genie['’]s Vessel/i.test(all3) ? /\b(Dao|Djinni|Efreeti|Marid)\b/i.exec(all3) : null;
   if (genie && s.prof) extras.push({ name: "Genie\u2019s Wrath", dice: String(s.prof), type: { dao: "bludgeoning", djinni: "thunder", efreeti: "fire", marid: "cold" }[genie[1].toLowerCase()] });
   if (extras.length) s.extras = extras;
@@ -3631,6 +4451,19 @@ function statsOf(fields, rawText = "") {
     }
   }
   if (bonuses.length) s.bonuses = bonuses;
+  if (ruleSystem === "daggerheart" || ruleSystem === "" && isDhText(text)) {
+    const dh = dhStatsOf(f, text);
+    if (dh) s.dh = dh;
+  }
+  const pf = pfStatsOf(f, text);
+  if (pf) {
+    s.pf = pf;
+    const sp = pfSpellNumbers(f, text);
+    if (sp.dc !== void 0) s.dc = sp.dc;
+    if (sp.hit !== void 0) s.hit = sp.hit;
+    s.resist = [];
+    s.vulnerable = [];
+  }
   return s;
 }
 function damageOn(amount, type, s, magical = true) {
@@ -3671,7 +4504,7 @@ function totalOn(parts, s, half, magical = true) {
   }
   return { rolled, damage, ...whys.length ? { why: whys.join(", ") } : {} };
 }
-var has = (conds, ...names) => !!conds?.some((c) => names.some((n) => c.toLowerCase().includes(n)));
+var has2 = (conds, ...names) => !!conds?.some((c) => names.some((n) => c.toLowerCase().includes(n)));
 function edgeOf(base, adv, dis) {
   const a = base === "advantage" || adv.length > 0, d = base === "disadvantage" || dis.length > 0;
   const note = [...adv.map((x) => `advantage: ${x}`), ...dis.map((x) => `disadvantage: ${x}`)].join("; ");
@@ -3679,9 +4512,9 @@ function edgeOf(base, adv, dis) {
 }
 function rollAgainst(spec, caster, targets, opts = {}) {
   const plainParts = damageAt(spec, opts.level, opts.slot);
-  const plus = bonusesFor(spec, caster);
+  const plus2 = bonusesFor(spec, caster);
   const parts = plainParts.map((p) => {
-    const add = plus.filter((b) => b.type === p.type).reduce((a, b) => a + b.amount, 0);
+    const add = plus2.filter((b) => b.type === p.type).reduce((a, b) => a + b.amount, 0);
     return add ? { ...p, dice: `${p.dice}${add > 0 ? "+" : ""}${add}` } : p;
   });
   const hurtParts = spec.hurt && parts.length ? [{ dice: parts[0].dice.replace(/d\d+/, `d${/d(\d+)/.exec(spec.hurt.dice)?.[1] ?? "12"}`), type: spec.hurt.type }, ...parts.slice(1)] : null;
@@ -3699,8 +4532,10 @@ function rollAgainst(spec, caster, targets, opts = {}) {
     const r = edge !== "normal" ? [die(20, opts.random), die(20, opts.random)] : [die(20, opts.random)];
     return { r, k: edge === "advantage" ? Math.max(...r) : edge === "disadvantage" ? Math.min(...r) : r[0] };
   };
+  if (spec.dh) return rollDaggerheart(spec, caster, targets, { ...opts.edge ? { edge: opts.edge } : {}, d20: (edge, whose, kind) => throwD20(edge, whose, kind), roll: (f, crit) => rollDice(f, crit, opts.random) });
+  if (spec.pf) return rollPf2e(spec, caster, targets, { ...opts, d20: (edge, whose, kind) => throwD20(edge, whose, kind), roll: (f, crit) => rollDice(f, crit, opts.random) });
   const slot = opts.slot && spec.level && opts.slot > spec.level ? opts.slot : void 0;
-  const dmgText = plainParts.map((p) => `${p.dice} ${p.type}`).join(" + ") + plus.map((b) => ` ${b.amount >= 0 ? "+" : "\u2212"} ${Math.abs(b.amount)} (${b.name})`).join("");
+  const dmgText = plainParts.map((p) => `${p.dice} ${p.type}`).join(" + ") + plus2.map((b) => ` ${b.amount >= 0 ? "+" : "\u2212"} ${Math.abs(b.amount)} (${b.name})`).join("");
   const magical = spec.spell !== false || !!spec.magic;
   const temp = tempAt(spec, opts.slot);
   const giveTemp = () => temp ? { temp: rollDice(temp, false, opts.random).total } : {};
@@ -3710,29 +4545,29 @@ function rollAgainst(spec, caster, targets, opts = {}) {
     const rows = targets.map((t) => {
       const adv = [], dis = [];
       const near = t.feet !== void 0 && t.feet <= 5;
-      if (has(t.conds, "paralyz", "stunned", "unconscious", "petrified", "restrained")) adv.push(`target ${(t.conds ?? []).find((c) => /paralyz|stunned|unconscious|petrified|restrained/i.test(c))}`);
-      if (has(t.conds, "blinded")) adv.push("target can\u2019t see");
-      if (has(t.conds, "prone")) (near ? adv : dis).push(near ? "target prone, within 5 ft" : "target prone, beyond 5 ft");
-      if (has(t.conds, "invisible")) dis.push("target unseen");
-      if (has(opts.casterConds, "blinded")) dis.push("caster can\u2019t see");
-      if (has(opts.casterConds, "poisoned")) dis.push("caster poisoned");
-      if (has(opts.casterConds, "prone")) dis.push("caster prone");
-      if (has(opts.casterConds, "restrained")) dis.push("caster restrained");
-      if (has(opts.casterConds, "invisible")) adv.push("caster unseen");
+      if (has2(t.conds, "paralyz", "stunned", "unconscious", "petrified", "restrained")) adv.push(`target ${(t.conds ?? []).find((c) => /paralyz|stunned|unconscious|petrified|restrained/i.test(c))}`);
+      if (has2(t.conds, "blinded")) adv.push("target can\u2019t see");
+      if (has2(t.conds, "prone")) (near ? adv : dis).push(near ? "target prone, within 5 ft" : "target prone, beyond 5 ft");
+      if (has2(t.conds, "invisible")) dis.push("target unseen");
+      if (has2(opts.casterConds, "blinded")) dis.push("caster can\u2019t see");
+      if (has2(opts.casterConds, "poisoned")) dis.push("caster poisoned");
+      if (has2(opts.casterConds, "prone")) dis.push("caster prone");
+      if (has2(opts.casterConds, "restrained")) dis.push("caster restrained");
+      if (has2(opts.casterConds, "invisible")) adv.push("caster unseen");
       const melee = spec.reach !== void 0 && t.feet !== void 0 && t.feet <= spec.reach + 0.5;
       let far = "";
       if (!melee && t.feet !== void 0) {
         if (spec.long !== void 0 && t.feet > spec.long + 0.5) far = `out of range (${Math.round(t.feet)} ft, long range ${spec.long} ft)`;
         else if (spec.long === void 0 && spec.short !== void 0 && t.feet > spec.short + 0.5) far = `out of range (${Math.round(t.feet)} ft, range ${spec.short} ft)`;
         else if (spec.short !== void 0 && t.feet > spec.short + 0.5) dis.push(`long range (${Math.round(t.feet)} ft)`);
-        if ((spec.ranged || spec.short !== void 0) && near && !has(t.conds, "paralyz", "stunned", "unconscious", "petrified", "incapacitated")) dis.push("ranged, target within 5 ft");
+        if ((spec.ranged || spec.short !== void 0) && near && !has2(t.conds, "paralyz", "stunned", "unconscious", "petrified", "incapacitated")) dis.push("ranged, target within 5 ft");
       }
       const e = edgeOf(base, adv, dis);
       const { r, k } = throwD20(e.edge);
       const ac = t.stats?.ac;
       let outcome = k === 20 ? "crit" : k === 1 ? "fumble" : bonus === void 0 || ac === void 0 ? "unknown" : k + bonus >= ac ? "hit" : "miss";
       let note = [e.note, far].filter(Boolean).join("; ") || void 0;
-      if (outcome === "hit" && near && has(t.conds, "paralyz", "unconscious")) {
+      if (outcome === "hit" && near && has2(t.conds, "paralyz", "unconscious")) {
         outcome = "crit";
         note = [note, "crit: paralyzed or unconscious, within 5 ft"].filter(Boolean).join("; ");
       }
@@ -3752,8 +4587,8 @@ function rollAgainst(spec, caster, targets, opts = {}) {
       const rolled3 = t.hurt && rolledHurt ? rolledHurt : rolledAll;
       const adv = [], dis = [];
       if (spec.spell !== false && t.stats?.magicRes) adv.push("Magic Resistance");
-      if (ab === "dex" && has(t.conds, "restrained")) dis.push("restrained");
-      const autoFail = (ab === "str" || ab === "dex") && has(t.conds, "paralyz", "stunned", "unconscious", "petrified");
+      if (ab === "dex" && has2(t.conds, "restrained")) dis.push("restrained");
+      const autoFail = (ab === "str" || ab === "dex") && has2(t.conds, "paralyz", "stunned", "unconscious", "petrified");
       const e = edgeOf(base, adv, dis);
       const { r, k } = throwD20(e.edge, { id: t.id, name: t.name }, "save");
       const bonus = t.stats ? t.stats.saves[ab] ?? t.stats.mods[ab] : void 0;
@@ -3793,7 +4628,7 @@ function rollAgainst(spec, caster, targets, opts = {}) {
 }
 
 // src/areas.ts
-var num2 = (s) => {
+var num3 = (s) => {
   const n = Number(s);
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
@@ -3848,9 +4683,9 @@ function rangeOf(spell) {
   if (/^touch/i.test(r)) return square();
   if (/^melee/i.test(r) && !bandSize("melee")) return square();
   let m;
-  if (m = new RegExp(String.raw`(\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(r)) return toGame(num2(m[1]), m[2]);
-  if (m = /\bwithin (\d+)\b/i.exec(r)) return toGame(num2(m[1]), "");
-  if (m = /^(\d+)$/.exec(r)) return toGame(num2(m[1]), "");
+  if (m = new RegExp(String.raw`(\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(r)) return toGame(num3(m[1]), m[2]);
+  if (m = /\bwithin (\d+)\b/i.exec(r)) return toGame(num3(m[1]), "");
+  if (m = /^(\d+)$/.exec(r)) return toGame(num3(m[1]), "");
   const bands = bandsRe();
   if (bands && (m = new RegExp(`\\b(${bands})\\b`, "i").exec(r))) return bandSize(m[1]) || null;
   return null;
@@ -3861,12 +4696,12 @@ function teleportOf(spell) {
   if (!m) return null;
   const after = d.slice(m.index, m.index + 160);
   const up = new RegExp(String.raw`up to (\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(after);
-  if (up) return toGame(num2(up[1]), up[2] ?? "");
+  if (up) return toGame(num3(up[1]), up[2] ?? "");
   const rel2 = new RegExp(String.raw`within (?:(\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(?:one of the targets|a target|the target|the (?:far )?end|the (?:line|area|cone|point))|the spell'?s area)`, "i").exec(after);
   if (rel2) {
     const a = areaOf(spell);
     const reach = (rangeOf(spell) ?? 0) + (a && !a.target ? a.from === "caster" ? a.size : a.size : 0);
-    return reach + (rel2[1] ? toGame(num2(rel2[1]), rel2[2] ?? "") : 0);
+    return reach + (rel2[1] ? toGame(num3(rel2[1]), rel2[2] ?? "") : 0);
   }
   return rangeOf(spell);
 }
@@ -3885,7 +4720,7 @@ function walkOf(text) {
   const PART = { "half": 0.5, "twice": 2, "double": 2, "three times": 3, "a quarter of": 0.25 };
   let m = new RegExp(WHO + VERB + String.raw`\s+(?:up to |a distance (?:of |up to )?)?(half|twice|double|three times|a quarter of)?\s*(?:its|his|her|their)\s+(?:full\s+)?(?:walking\s+|flying\s+|swimming\s+|climbing\s+|burrowing\s+|fly\s+|swim\s+|climb\s+|burrow\s+)?speed\b`, "i").exec(t);
   let w = m ? { of: m[1] ? PART[m[1].toLowerCase()] ?? 1 : 1 } : null;
-  if (!w && (m = new RegExp(WHO + VERB + String.raw`\s+(?:up to |a distance (?:of |up to )?)?(\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(t))) w = { size: toGame(num2(m[1]), m[2]) };
+  if (!w && (m = new RegExp(WHO + VERB + String.raw`\s+(?:up to |a distance (?:of |up to )?)?(\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(t))) w = { size: toGame(num3(m[1]), m[2]) };
   if (!w && (m = /\b(?:It |The [\w'’-]+(?: [\w'’-]+){0,2} |[.;]\s*|^)(Strides)\b(?!\s+(?:up to|a distance))(\s+(?:twice|two times|three times))?/.exec(t))) w = { of: m[2] ? /three/i.test(m[2]) ? 3 : 2 : 1 };
   const bands = bandsRe();
   if (!w && bands && (m = new RegExp(WHO + VERB + String.raw`\s+(?:anywhere\s+|up\s+to\s+|to\s+(?:a\s+(?:point|spot|place)\s+)?)?(?:within\s+)?(` + bands + String.raw`)(?:\s+range)?\b`, "i").exec(t))) w = { size: bandSize(m[1]) };
@@ -3943,22 +4778,22 @@ function areaInText(spell) {
     const m2 = re.exec(text);
     if (m2) found.push({ at: m2.index, area: make(m2) });
   };
-  look(/(\d+)-foot-long,?\s+(\d+)-foot-wide\s+Line/i, (m2) => ({ shape: "line", size: num2(m2[1]), width: num2(m2[2]), from: "caster", lasting: last }));
-  look(/(\d+)-foot-wide,?\s+(\d+)-foot-long\s+Line/i, (m2) => ({ shape: "line", size: num2(m2[2]), width: num2(m2[1]), from: "caster", lasting: last }));
-  look(/\bLine\b[^.]*?(\d+) feet long and (\d+) feet wide/i, (m2) => ({ shape: "line", size: num2(m2[1]), width: num2(m2[2]), from: "caster", lasting: last }));
-  look(/(\d+)-foot Cone/i, (m2) => ({ shape: "cone", size: num2(m2[1]), from: "caster", lasting: last }));
-  look(/(\d+)-foot Emanation(\s+originating from (?:and including )?(?:the|that|a) (?:target|creature)\b)?/i, (m2) => ({ shape: "emanation", size: num2(m2[1]), from: "caster", lasting: last, ...spell.ability && m2[2] ? { target: "on" } : {} }));
-  look(/(\d+)-foot[- ]radius/i, (m2) => ({ shape: "radius", size: num2(m2[1]), from: self ? "caster" : "point", lasting: last }));
-  look(/(\d+)-foot Cube/i, (m2) => ({ shape: "cube", size: num2(m2[1]), from: self || /Cube originating from you/i.test(text) ? "caster" : "point", lasting: last }));
+  look(/(\d+)-foot-long,?\s+(\d+)-foot-wide\s+Line/i, (m2) => ({ shape: "line", size: num3(m2[1]), width: num3(m2[2]), from: "caster", lasting: last }));
+  look(/(\d+)-foot-wide,?\s+(\d+)-foot-long\s+Line/i, (m2) => ({ shape: "line", size: num3(m2[2]), width: num3(m2[1]), from: "caster", lasting: last }));
+  look(/\bLine\b[^.]*?(\d+) feet long and (\d+) feet wide/i, (m2) => ({ shape: "line", size: num3(m2[1]), width: num3(m2[2]), from: "caster", lasting: last }));
+  look(/(\d+)-foot Cone/i, (m2) => ({ shape: "cone", size: num3(m2[1]), from: "caster", lasting: last }));
+  look(/(\d+)-foot Emanation(\s+originating from (?:and including )?(?:the|that|a) (?:target|creature)\b)?/i, (m2) => ({ shape: "emanation", size: num3(m2[1]), from: "caster", lasting: last, ...spell.ability && m2[2] ? { target: "on" } : {} }));
+  look(/(\d+)-foot[- ]radius/i, (m2) => ({ shape: "radius", size: num3(m2[1]), from: self ? "caster" : "point", lasting: last }));
+  look(/(\d+)-foot Cube/i, (m2) => ({ shape: "cube", size: num3(m2[1]), from: self || /Cube originating from you/i.test(text) ? "caster" : "point", lasting: last }));
   const wall = /\bwall\b[^.]*?up to (\d+) feet long|\b(ten|six|five|four|three|two|\d+) (\d+)-foot(?:-by-\d+-foot|-square) panels/i.exec(text);
   if (wall) {
     const words2 = { two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10 };
-    const length = wall[1] ? num2(wall[1]) : (words2[wall[2].toLowerCase()] ?? num2(wall[2])) * num2(wall[3]);
+    const length = wall[1] ? num3(wall[1]) : (words2[wall[2].toLowerCase()] ?? num3(wall[2])) * num3(wall[3]);
     const thick = /(\d+) (?:feet|foot) thick/i.exec(text);
     const inches = /(\d+) inch(?:es)? thick/i.exec(text);
     const ring = /ring(?:ed wall)? up to (\d+) feet in diameter|circle that has an? (\d+)-foot diameter/i.exec(text);
     const blocks = /blocks line of sight|is opaque|opaque wall/i.test(text) ? "sight" : /Nothing can physically pass through/i.test(text) ? "movement" : /Wall of (Stone|Ice|Iron)/i.test(String(spell.name)) ? "solid" : "none";
-    found.push({ at: wall.index, area: { shape: "wall", size: length, width: thick ? num2(thick[1]) : inches ? Math.max(0.1, num2(inches[1]) / 12) : 1, ...ring ? { ring: num2(ring[1] ?? ring[2]) } : {}, blocks, from: "point", lasting: last } });
+    found.push({ at: wall.index, area: { shape: "wall", size: length, width: thick ? num3(thick[1]) : inches ? Math.max(0.1, num3(inches[1]) / 12) : 1, ...ring ? { ring: num3(ring[1] ?? ring[2]) } : {}, blocks, from: "point", lasting: last } });
   }
   for (const f of found) f.area = inGame(f.area);
   const onOne = /\b(?:one|a|an) (?:creature|target)\b[^.]{0,40}\b(?:you can see|within range)\b/i.test(text);
@@ -3976,15 +4811,15 @@ function areaInText(spell) {
     const named = new RegExp(String.raw`\b(?:each|every|all|any)\s+(?:other\s+)?(?:[\w'’-]+\s+)?(?:creatures?|enemies|foes|targets?|humanoids?)\b[^.]{0,40}?\bwithin\b`, "i").test(text);
     for (const x of text.matchAll(new RegExp(String.raw`\b(?:each|every|all|any)\b[^.]*?\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`\s+of\s+(the|it|its|him|her|them|that|[\w'’-]+)\b`, "gi"))) {
       const of = x[3] ?? "";
-      if (/^(?:the|it|its|him|her|them|that)$/i.test(of) || /^[A-Z]/.test(of) && named) return { shape: "emanation", size: toGame(num2(x[1]), x[2]), from: "caster", lasting: last };
+      if (/^(?:the|it|its|him|her|them|that)$/i.test(of) || /^[A-Z]/.test(of) && named) return { shape: "emanation", size: toGame(num3(x[1]), x[2]), from: "caster", lasting: last };
     }
   }
   if (spell.ability && (m = new RegExp(String.raw`\b(?:each|every|all|any|anyone|anybody|everyone|everything)\b(?:\s+(?:other\s+)?(?:creatures?|enemies|foes|targets?|living|beings?|others?))?(?:\s+(?:meeting|hearing|seeing|who|that|which)\b[^.,;]{0,24}?)?\s+within (\d+(?:\.\d+)?)\s*-?\s*` + UNIT + String.raw`(?!\s*of\b)`, "i").exec(text)))
-    return { shape: "emanation", size: toGame(num2(m[1]), m[2]), from: "caster", lasting: last };
+    return { shape: "emanation", size: toGame(num3(m[1]), m[2]), from: "caster", lasting: last };
   if (m = /^S:(\d+)-?ft\s*(rad|cone|cube|line)/i.exec(range)) {
     const k = m[2].toLowerCase();
     const shape = k === "rad" ? "emanation" : k;
-    return inGame({ shape, size: num2(m[1]), ...shape === "line" ? { width: 5 } : {}, from: "caster", lasting: last });
+    return inGame({ shape, size: num3(m[1]), ...shape === "line" ? { width: 5 } : {}, from: "caster", lasting: last });
   }
   return null;
 }
@@ -4000,7 +4835,7 @@ function generic(text, range, self, last, found) {
       if (a && a.size > 0) found.push({ at: m.index, area: a });
     }
   };
-  const ft = (n, u) => toGame(num2(n), u);
+  const ft = (n, u) => toGame(num3(n), u);
   look(new RegExp(D + String.raw`(?:radius\s+)?(burst|sphere|radius|circle)\b`, "i"), (m) => ({ shape: "radius", size: ft(m[1], m[2]), from: self ? "caster" : "point", lasting: last }));
   look(new RegExp(D + String.raw`(emanation|aura)\b`, "i"), (m) => ({ shape: "emanation", size: ft(m[1], m[2]), from: "caster", lasting: last || /aura/i.test(m[3]) }));
   look(new RegExp(String.raw`\(\s*aura\b[^)]*\)\s*` + D, "i"), (m) => ({ shape: "emanation", size: ft(m[1], m[2]), from: "caster", lasting: true }));
@@ -4086,7 +4921,7 @@ function abilityEntry(name, text) {
   if (!a || !(a.size > 0)) {
     const r = rollSpecOf(t);
     const lead = /^\s*(?:Melee|Ranged)(?: or Ranged)? (?:Spell |Weapon )?Attack(?: Roll)?:/i.test(t);
-    const attack = !!r && r.kind === "attack" && (r.bonus !== void 0 || lead) && (r.damage.length > 0 || !!r.after || /\bHit:/i.test(t));
+    const attack = !!r && r.kind === "attack" && (r.bonus !== void 0 || lead) && (r.damage.length > 0 || !!r.after || /\bHit:/i.test(t) || !!r.pf?.strike);
     const save = !!r && r.kind === "save" && /Saving Throw:\s*DC|\bmust (?:make|succeed on)\b[^.]{0,40}\bsaving throw|\b(?:target|creature)\b[^.]{0,40}\b(?:makes?|succeeds?)\b[^.]{0,40}\bsaving throw/i.test(t) && !/\ballows? (?:it|you|them) to make\b|\bwhen (?:it|you) (?:make|succeed|fail)/i.test(t);
     const dealt2 = !!r && r.kind === "damage" && r.damage.length > 0 && /\b(?:one|a|that|the|each|this) (?:creature|target|attacker|enemy|humanoid|foe)\b|\btargets? (?:one|a)\b|\bto (?:it|the creature|the target|the attacker|that creature)\b/i.test(t) && !/\b(?:extra|additional)\b[^.]{0,40}\bdamage\b|\bmakes? (?:one|a|an|two|three)\b[^.]{0,40}\battacks?\b|\buses? (?:its )?Multiattack\b|\bwhen (?:it|he|she|they|the \w+) (?:takes?|is hit)\b[^.]{0,30}$|\badds? \d+d\d+\b/i.test(t);
     const bands2 = bandsRe();
@@ -4127,7 +4962,7 @@ function abilityEntry(name, text) {
     else if (within3) e.range = `${within3[1]} ${within3[2]}`;
     return e;
   }
-  if (within3 && (a.from === "point" || a.target) && toGame(num2(within3[1]), within3[2]) !== a.size) e.range = `${within3[1]} ${within3[2]}`;
+  if (within3 && (a.from === "point" || a.target) && toGame(num3(within3[1]), within3[2]) !== a.size) e.range = `${within3[1]} ${within3[2]}`;
   const bands = bandsRe();
   const bandAt = bands && a.from === "point" && !e.range ? new RegExp(`\\b(?:point|spot|location|place|creature|target)\\b[^.]*?\\bwithin (${bands})(?: range)?\\b`, "i").exec(t) : null;
   if (bandAt && bandSize(bandAt[1]) !== a.size) e.range = bandAt[1];
@@ -4196,8 +5031,13 @@ var Painter = class {
           if (e.file && !isPreview(e)) this.placeWall(el, e, wallPieces(e, s, tok, true), m, s, info, wallPoints(e, tok));
           else this.drawWall(el, e, s, tok, m);
         } else {
-          this.place(el, boxOf(e, s, tok, info ? { aspect: info.aspect, feet: info.feet } : null), m, s);
+          const bx = boxOf(e, s, tok, info ? { aspect: info.aspect, feet: info.feet } : null);
+          this.place(el, bx, m, s);
           this.fit(el, e);
+          if (e.reach === "cells" || e.reach === "hexes") {
+            const go = gridOutline(e, bx) ?? [];
+            setVar(el, "--sfx-clip", `polygon(${go.map((q) => `${((q.x / bx.w + 0.5) * 100).toFixed(2)}% ${((q.y / bx.h + 0.5) * 100).toFixed(2)}%`).join(",")})`);
+          }
         }
         if (el.classList.contains("sfx-out") !== out.has(e.id)) el.classList.toggle("sfx-out", out.has(e.id));
         keep2.add(e.id);
@@ -5263,9 +6103,11 @@ Vol volBurst() {
   vec2 warp = vec2(fbm3(q + vec3(0.0, 0.0, 4.0)), fbm3(q + vec3(5.2, 1.3, 7.0)));
   float n = fbm(q + vec3(warp * vWarp, 0.0));
   float n2 = fbm3(vec3(sq(uOrigin + rel) * vTurb * 2.6, (lasting ? time * 1.4 : t * 9.6 * vSpeed) + S) + vec3(warp, 0.0));
-  float front = grow * (1.0 + vRag * n + vRag * 0.5 * n2);
+  // (ragged only while it bursts out; once out, or lasting, its edge is its shape's own: a true circle)
+  float settle = (uKind == 0 || uKind == 1) ? (lasting ? 1.0 : smoothstep(0.80, 1.0, grow)) : 0.0;
+  float front = grow * (1.0 + mix(vRag * n + vRag * 0.5 * n2, 0.45, settle));
   float body = smoothstep(front, front * mix(0.72, 0.86, dense), g);
-  body *= smoothstep(-0.04, 0.08, sd + 0.10 * n + 0.06 * n2);
+  body *= smoothstep(-0.04, mix(0.08, 0.03, settle), sd + mix(0.10 * n + 0.06 * n2, 0.0, settle));
   float cl = clamp(0.5 + 0.9 * n + 0.5 * n2, 0.0, 1.0);
   cl = pow(cl, mix(0.9, vSharp, lasting ? 0.4 : smoothstep(0.1, 0.6, t)));
   cl = mix(cl, 0.72 + 0.28 * cl, dense);
@@ -5497,9 +6339,11 @@ void main() {
   float n = fbm(q + vec3(warp * 1.6, 0.0));
   float n2 = fbm3(vec3(sq(px) * 1.1, (lasting ? time * 1.4 : t * 9.6) + S) + vec3(warp, 0.0));
   // its edge: ragged, tongues of flame reaching out; and its front, while it bursts or sweeps out
-  float front = grow * (1.0 + 0.30 * n + 0.15 * n2);
+  // (ragged only while it bursts out; once out, or lasting, its edge is its shape's own: a true circle)
+  float settle = (uKind == 0 || uKind == 1) ? (lasting ? 1.0 : smoothstep(0.80, 1.0, grow)) : 0.0;
+  float front = grow * (1.0 + mix(0.30 * n + 0.15 * n2, 0.45, settle));
   float body = smoothstep(front, front * mix(0.72, 0.86, dense), g);
-  body *= smoothstep(-0.04, 0.08, sd + 0.10 * n + 0.06 * n2);
+  body *= smoothstep(-0.04, mix(0.08, 0.03, settle), sd + mix(0.10 * n + 0.06 * n2, 0.0, settle));
   // billows: bright churning cells, soot between them as it cools
   float cells = clamp(0.5 + 0.9 * n + 0.5 * n2, 0.0, 1.0);
   cells = pow(cells, mix(0.9, 1.8, lasting ? 0.4 : smoothstep(0.1, 0.6, t)));
@@ -8381,7 +9225,16 @@ function markOf(name) {
   if (/freedom of movement/.test(n)) return 7;
   if (/magic weapon|shillelagh|elemental weapon|holy weapon|divine favou?r|true strike|magic stone|weapon of|blessed weapon|spirit shroud/.test(n)) return 1;
   if (/enlarge|reduce|\bgrow(?:th)?\b|\bshrink/.test(n)) return 14;
-  if (/\bgrappl/.test(n)) return 18;
+  if (/\bgrappl|\bgrabbed\b/.test(n)) return 18;
+  if (/persistent damage/.test(n)) return 29;
+  if (/\bimmobili[sz]ed\b/.test(n)) return 12;
+  if (/\bconcealed\b|\bundetected\b|\bunnoticed\b/.test(n)) return 20;
+  if (/\bdazzled\b/.test(n)) return 15;
+  if (/\bcontrolled\b|\bfascinated\b/.test(n)) return 5;
+  if (/\bfleeing\b/.test(n)) return 6;
+  if (/\bdoomed\b/.test(n)) return 8;
+  if (/\bdrained\b|\benfeebled\b|\bencumbered\b/.test(n)) return 17;
+  if (/\bclumsy\b|\bstupefied\b|\boff-?guard\b|\bflat-?footed\b|\bvulnerable\b/.test(n)) return 4;
   if (/\bchains?\b|manacle|shackle|\bbind(?:ing)?\b|restrain|hold person|hold monster|\bfetter|entangled/.test(n)) return 12;
   if (/\bblind/.test(n)) return 15;
   if (/\bdeaf|\bsilenc/.test(n)) return 16;
@@ -9169,7 +10022,7 @@ function rgba(hex, a) {
   const n = parseInt(h, 16);
   return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
 }
-function drawnCanvas(e, w, h) {
+function drawnCanvas(e, w, h, grid = null) {
   const k = Math.min(1, 1024 / Math.max(w, h, 1));
   const pad = Math.max(w, h) * 0.08;
   const cw = Math.max(2, Math.round((w + pad * 2) * k)), ch = Math.max(2, Math.round((h + pad * 2) * k));
@@ -9191,8 +10044,8 @@ function drawnCanvas(e, w, h) {
         else g.moveTo(x, y);
       });
       g.closePath();
-    } else if ((e.shape === "radius" || e.shape === "emanation") && e.reach) {
-      reachPoly(e.reach, Math.min(w, h) / 2).forEach((p, i) => {
+    } else if ((e.shape === "radius" || e.shape === "emanation") && grid && grid.length) {
+      grid.forEach((p, i) => {
         if (i) g.lineTo(p.x, p.y);
         else g.moveTo(p.x, p.y);
       });
@@ -9241,9 +10094,9 @@ function drawnCanvas(e, w, h) {
     g.shadowColor = rgba(c2, 1);
     g.shadowBlur = glow * k * 2;
     g.fillStyle = rg;
-    if (e.reach && e.shape !== "cube") {
+    if (grid && grid.length && e.shape !== "cube") {
       g.beginPath();
-      reachPoly(e.reach, Math.min(w, h) / 2).forEach((p, i) => {
+      grid.forEach((p, i) => {
         if (i) g.lineTo(p.x, p.y);
         else g.moveTo(p.x, p.y);
       });
@@ -9622,8 +10475,12 @@ var PixiPainter = class _PixiPainter {
       }
       return;
     }
-    if (!m || m.sfxReach !== e.reach) {
+    const b = boxOf(e, s, tok, null);
+    const poly = gridOutline(e, b) ?? [];
+    const sig = `${e.reach}:` + poly.map((q) => `${Math.round(q.x / Math.max(1, b.w) * 512)},${Math.round(q.y / Math.max(1, b.w) * 512)}`).join(" ");
+    if (!m || m.sfxReach !== sig) {
       if (m) {
+        it.node.mask = null;
         it.node.removeChild(m);
         m.destroy({ texture: true, textureSource: true });
       }
@@ -9631,12 +10488,13 @@ var PixiPainter = class _PixiPainter {
       c.width = 256;
       c.height = 256;
       const g = c.getContext("2d");
+      const k = 254 / Math.max(1, b.w);
       if (g) {
         g.fillStyle = "#fff";
         g.beginPath();
-        reachPoly(e.reach, 127).forEach((p, i) => {
-          if (i) g.lineTo(128 + p.x, 128 + p.y);
-          else g.moveTo(128 + p.x, 128 + p.y);
+        poly.forEach((p, n) => {
+          if (n) g.lineTo(128 + p.x * k, 128 + p.y * k);
+          else g.moveTo(128 + p.x * k, 128 + p.y * k);
         });
         g.closePath();
         g.fill();
@@ -9644,11 +10502,10 @@ var PixiPainter = class _PixiPainter {
       m = new this.kit.Sprite(this.kit.texture(c));
       m.anchor.set(0.5);
       m.label = "sfx-reach-mask";
-      m.sfxReach = e.reach;
+      m.sfxReach = sig;
       it.node.addChild(m);
       it.node.mask = m;
     }
-    const b = boxOf(e, s, tok, null);
     m.x = 0;
     m.y = 0;
     m.width = b.w;
@@ -9679,7 +10536,7 @@ var PixiPainter = class _PixiPainter {
         }
         this.undress(it);
         if (e.outline) {
-          const canvas = drawnCanvas(e, b.w, b.h);
+          const canvas = drawnCanvas(e, b.w, b.h, e.shape === "radius" || e.shape === "emanation" ? gridOutline(e, b) : null);
           const sp2 = new this.kit.Sprite(this.kit.texture(canvas));
           sp2.anchor.set(0.5);
           sp2.sfxKey = key;
@@ -9690,7 +10547,7 @@ var PixiPainter = class _PixiPainter {
           it.node.addChild(sp2);
           it.sprites = [sp2];
         } else {
-          this.dress(it, e, geoOf(e, b.w, b.h), { x: 0, y: 0 });
+          this.dress(it, e, geoOf(e, b.w, b.h, e.shape === "radius" || e.shape === "emanation" ? gridOutline(e, b) : null), { x: 0, y: 0 });
           it.sprites[0].sfxKey = key;
         }
       }
@@ -10164,7 +11021,7 @@ var AREA_LOOKS = ["fire", "frost", "lightning", "mist", "radiance", "shadow"];
 var LOOK_COLOURS = { fire: "#ec7500", frost: "#8ad1f8", lightning: "#086ddd", mist: "#ffffff", radiance: "#e0ac00", shadow: "#7852ee" };
 var LOOK_NAMES = { fire: "Fire", frost: "Frost", lightning: "Lightning", mist: "Mist", radiance: "Radiance", shadow: "Shadow" };
 var r1 = (v) => Math.round(v * 10) / 10;
-function areaOf2(e, b, all3 = false, wall) {
+function areaOf2(e, b, all3 = false, wall, tok) {
   if (e.shape === "wall" && all3 && wall && wall.points.length >= 2) {
     const color2 = e.areaColour ?? (e.look && e.look in LOOK_COLOURS ? LOOK_COLOURS[e.look] : e.colour);
     const ps = wall.points;
@@ -10192,9 +11049,14 @@ function areaOf2(e, b, all3 = false, wall) {
   switch (e.shape) {
     case "radius":
     case "emanation": {
-      const r = b.w / 2;
+      const r = b.w / 2 - hexPad(e);
       if (!(r > 0)) return null;
-      if (e.reach && !all3) return null;
+      const grouped = e.token && tok ? { follows: e.token, anchor: { x: r1(tok.x), y: r1(tok.y), rotation: r1((tok.rot ?? 0) * 180 / Math.PI) } } : {};
+      if (e.reach === "diamond") {
+        const side = r * Math.SQRT2, d = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
+        return { shape: "square", points: [{ x: r1(b.cx - d.x * side / 2), y: r1(b.cy - d.y * side / 2) }, { x: r1(b.cx + d.x * side / 2), y: r1(b.cy + d.y * side / 2) }], color, ...grouped };
+      }
+      if (e.square && e.token && tok) return { shape: "square", points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color, ...grouped };
       if (e.square && !e.token) return { shape: "square", points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
       const pts = [{ x: r1(b.cx), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }];
       if (e.shape === "emanation" && e.token) return { shape: "circle", points: pts, color, follows: e.token, aura: Math.max(0, e.size) };
@@ -10262,6 +11124,11 @@ function effectFromArea(e, a, ppf, cell) {
   void _d;
   void _c;
   const base = { ...rest, ...areaColour ? { areaColour } : {} };
+  if (a.follows && a.aura === void 0 && (e.square || e.reach)) {
+    const { areaColour: _c3, ...keep2 } = e;
+    void _c3;
+    return { ...keep2, ...areaColour ? { areaColour } : {}, token: a.follows };
+  }
   if (a.follows) {
     const { areaColour: _c2, ...keep2 } = e;
     void _c2;
@@ -10273,6 +11140,10 @@ function effectFromArea(e, a, ppf, cell) {
     case "circle":
       return e.shape === "emanation" ? { ...base, shape: "emanation", at: { x: o.x, y: o.y }, size: Math.max(0, (len - cell / 2) / ppf) } : { ...base, shape: "radius", at: { x: o.x, y: o.y }, size: len / ppf };
     case "square":
+      if ((e.square || e.reach === "diamond") && (e.shape === "radius" || e.shape === "emanation")) {
+        const half = e.reach === "diamond" ? len / Math.SQRT2 : len / 2;
+        return { ...base, at: { x: o.x + dx / 2, y: o.y + dy / 2 }, size: Math.max(0, (e.shape === "emanation" ? half - cell / 2 : half) / ppf) };
+      }
       return { ...base, shape: "cube", at: { x: o.x + dx / 2, y: o.y + dy / 2 }, size: len / ppf, spin: dir };
     case "cone":
       return { ...base, shape: "cone", at: { x: o.x, y: o.y }, dir, size: len / ppf };
@@ -10365,10 +11236,10 @@ function moreOf(spell, area) {
   let m;
   const denied = (at2) => /\b(?:can['’]?t|cannot|isn['’]?t|aren['’]?t|not|never|without being)\s+(?:be\s+)?$/i.test(t.slice(Math.max(0, at2 - 24), at2));
   if ((m = new RegExp(String.raw`\b(push|pull)(?:ed|es|s|ing)?\b(?![^.;]{0,20}\b(?:can't|cannot|isn't|aren't|not)\b)[^.;]{0,60}?(\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(t)) && !denied(m.index)) {
-    const d = toGame(num2(m[2]), m[3] ?? "");
+    const d = toGame(num3(m[2]), m[3] ?? "");
     if (d > 0) out.push = m[1].toLowerCase() === "pull" ? -d : d;
   } else if ((m = /\b(push|pull)\s+(\d+)\b/i.exec(t)) && !denied(m.index)) {
-    const d = num2(m[2]) * square();
+    const d = num3(m[2]) * square();
     if (d > 0) out.push = m[1].toLowerCase() === "pull" ? -d : d;
   }
   if ((m = new RegExp(String.raw`\b(?:creat|hurl|fir|launch|mak|shoot|conjur|loos|fling|throw|summon|send)\w*\s+(?:up to\s+)?` + N + String.raw`\s+(?:[\w'’-]+\s+){0,3}?` + THINGS + String.raw`\b(?!\s+at\s+(?:levels?\s+\d|\d+(?:st|nd|rd|th)\s+level))`, "i").exec(t)) ?? (m = new RegExp(String.raw`\bat\s+` + N + String.raw`\s+(?:different\s+|separate\s+)?(?:points|locations|spots)\b`, "i").exec(t))) {
@@ -10382,7 +11253,7 @@ function moreOf(spell, area) {
   }
   if (steps.length) out.steps = steps.sort((a, b) => a[0] - b[0]);
   if (m = new RegExp(String.raw`\b(?:leap|jump|arc|bounce|chain)s?\b[^.]*?\b(?:as many as|up to)\s+` + N + String.raw`\s+other\b[^.]*?\bwithin\s+(\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(t)) {
-    const n = count(m[1]), r = toGame(num2(m[2]), m[3] ?? "");
+    const n = count(m[1]), r = toGame(num3(m[2]), m[3] ?? "");
     if (n > 0 && r > 0) {
       out.chain = n;
       out.chainRange = r;
@@ -10395,7 +11266,7 @@ function moreOf(spell, area) {
     if (k > 0 && k <= 12) out.along = k;
     const w = new RegExp(String.raw`willing creatures?[^.]{0,20}\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT, "i").exec(t);
     if (out.along && w) {
-      const d = toGame(num2(w[1]), w[2] ?? "");
+      const d = toGame(num3(w[1]), w[2] ?? "");
       if (d > square()) out.alongWithin = d;
     }
   }
@@ -11243,15 +12114,15 @@ function multiOf(text, attacks) {
   const either = (list) => list.length > 1 ? { ...list[0], alts: list } : list[0];
   const names = [...alias.keys()].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length);
   if (!names.length) return out;
-  const num3 = String.raw`(\d+|one|two|three|four|five|six|seven|eight|an?|once|twice)`;
-  const re = new RegExp(String.raw`\b` + num3 + String.raw`\s+(` + names.join("|") + String.raw`)\s+attacks?\b|\b` + num3 + String.raw`\s+(?:attacks?\s+)?with (?:its|their|his|her) (` + names.join("|") + String.raw`)s?\b|\battacks? (` + "once|twice|" + String.raw`\d+ times) with (?:its|their) (` + names.join("|") + String.raw`)s?\b`, "gi");
+  const num4 = String.raw`(\d+|one|two|three|four|five|six|seven|eight|an?|once|twice)`;
+  const re = new RegExp(String.raw`\b` + num4 + String.raw`\s+(` + names.join("|") + String.raw`)\s+attacks?\b|\b` + num4 + String.raw`\s+(?:attacks?\s+)?with (?:its|their|his|her) (` + names.join("|") + String.raw`)s?\b|\battacks? (` + "once|twice|" + String.raw`\d+ times) with (?:its|their) (` + names.join("|") + String.raw`)s?\b`, "gi");
   for (const m of t.matchAll(re)) {
     const n = WORDS4[(m[1] ?? m[3] ?? m[5] ?? "").toLowerCase()] ?? (parseInt(m[1] ?? m[3] ?? m[5] ?? "", 10) || 1);
     const a = byName2(m[2] ?? m[4] ?? m[6] ?? "");
     if (!a) continue;
     for (let i = 0; i < Math.min(n, 8); i++) out.push(a);
   }
-  if (!out.length) for (const m of t.matchAll(new RegExp(String.raw`\b` + num3 + String.raw`\s+(` + names.join("|") + String.raw`)\s+or\s+(` + names.join("|") + String.raw`)\s+attacks?\b|\bas many (` + names.join("|") + String.raw`) attacks\b`, "gi"))) {
+  if (!out.length) for (const m of t.matchAll(new RegExp(String.raw`\b` + num4 + String.raw`\s+(` + names.join("|") + String.raw`)\s+or\s+(` + names.join("|") + String.raw`)\s+attacks?\b|\bas many (` + names.join("|") + String.raw`) attacks\b`, "gi"))) {
     const n = m[1] ? WORDS4[m[1].toLowerCase()] ?? (parseInt(m[1], 10) || 1) : 1;
     const list = [m[2], m[3], m[4]].map((x) => x ? byName2(x) : void 0).filter((x) => !!x);
     if (!list.length) continue;
@@ -11262,7 +12133,7 @@ function multiOf(text, attacks) {
     if (a) out.push(a);
   }
   if (out.length) return out;
-  const any = new RegExp(String.raw`\bmakes ` + num3 + String.raw`\s+(?:\w+\s+)?attacks?\b([^.]*)`, "i").exec(t);
+  const any = new RegExp(String.raw`\bmakes ` + num4 + String.raw`\s+(?:\w+\s+)?attacks?\b([^.]*)`, "i").exec(t);
   if (any) {
     const n = WORDS4[any[1].toLowerCase()] ?? (parseInt(any[1], 10) || 1);
     const said = [...any[2].matchAll(new RegExp(String.raw`\b(` + names.join("|") + String.raw`)\b`, "gi"))].map((m) => byName2(m[1])).filter((x) => !!x);
@@ -11322,16 +12193,16 @@ function multiOf(text, attacks) {
     for (let i = 0; i < n; i++) out.push(either(pool.length ? pool : attacks));
     return out;
   }
-  const plain = new RegExp(String.raw`\bmakes? (?:up to\s+)?` + numD + String.raw`\s+(melee |ranged |weapon )?(?:weapon )?attacks?\b(?:[^.]*?\bor\s+(?:makes?\s+)?` + numD + String.raw`\s+(melee |ranged )?(?:weapon )?attacks?\b)?`, "i").exec(t);
-  if (plain) {
+  const plain3 = new RegExp(String.raw`\bmakes? (?:up to\s+)?` + numD + String.raw`\s+(melee |ranged |weapon )?(?:weapon )?attacks?\b(?:[^.]*?\bor\s+(?:makes?\s+)?` + numD + String.raw`\s+(melee |ranged )?(?:weapon )?attacks?\b)?`, "i").exec(t);
+  if (plain3) {
     const far = (a) => {
       const r = rollSpecOf(a.text);
       return !!r && (!!r.ranged || r.short !== void 0 && r.reach === void 0);
     };
     const kind = (k) => k?.trim() === "melee" ? attacks.filter((a) => !far(a)) : k?.trim() === "ranged" ? attacks.filter(far) : attacks;
-    const pool = plain[3] ? [...kind(plain[2]), ...kind(plain[4])] : kind(plain[2]);
+    const pool = plain3[3] ? [...kind(plain3[2]), ...kind(plain3[4])] : kind(plain3[2]);
     const list = (pool.length ? pool : attacks).filter((a, i, all3) => all3.indexOf(a) === i);
-    for (let i = 0; i < Math.min(count2(plain[1]), 8); i++) out.push(either(list));
+    for (let i = 0; i < Math.min(count2(plain3[1]), 8); i++) out.push(either(list));
   }
   return out;
 }
@@ -11417,6 +12288,7 @@ function shownText(n) {
   if (n.nodeType === 1 && (n.matches(UNSEEN) || n.classList.contains(CAST_BTN))) return "";
   let out = "";
   for (const c of Array.from(n.childNodes)) out += shownText(c);
+  if (n.nodeType === 1 && n.classList.contains("atlas-sb-entry-extra")) out += " ";
   return out;
 }
 var HL = "sfx-spell";
@@ -12413,16 +13285,16 @@ function looksLikeSpell(fm, bodyTags = []) {
   return tagsOf(fm, bodyTags).some((t) => /(^|\/)spells?(\/|$)/.test(t) || /^spell[-/]/.test(t));
 }
 function looksLikeStatblock(fm, bodyTags = [], body = "") {
-  const has2 = (...k) => !!fm && k.some((x) => fm[x] !== void 0 && fm[x] !== null && fm[x] !== "");
-  if (fm && (fm["statblock"] === true || has2("layout", "cr", "challenge", "challenge_rating", "stats", "hit_dice", "hit_points") || has2("ac", "armor_class", "armour_class") && has2("hp", "hit_points"))) return true;
+  const has3 = (...k) => !!fm && k.some((x) => fm[x] !== void 0 && fm[x] !== null && fm[x] !== "");
+  if (fm && (fm["statblock"] === true || has3("layout", "cr", "challenge", "challenge_rating", "stats", "hit_dice", "hit_points") || has3("ac", "armor_class", "armour_class") && has3("hp", "hit_points"))) return true;
   if (tagsOf(fm, bodyTags).some((t) => /(^|\/)(statblocks?|monsters?|creatures?|npcs?|bestiary|beasts?|characters?|pcs?)(\/|$)/.test(t))) return true;
   return /```statblock\b/.test(body);
 }
 function looksLikeItem(fm, bodyTags = [], body = "") {
   const spellish = !!fm && ["school", "casting_time", "casting-time", "components"].some((k) => fm[k] !== void 0 && fm[k] !== null && fm[k] !== "");
   if (spellish) return false;
-  const has2 = (...k) => !!fm && k.some((x) => fm[x] !== void 0 && fm[x] !== null && fm[x] !== "");
-  if (has2("rarity", "attunement", "requires_attunement", "item_type", "item-type", "weapon_category", "mastery")) return true;
+  const has3 = (...k) => !!fm && k.some((x) => fm[x] !== void 0 && fm[x] !== null && fm[x] !== "");
+  if (has3("rarity", "attunement", "requires_attunement", "item_type", "item-type", "weapon_category", "mastery")) return true;
   const type = str(fm?.["type"] ?? fm?.["category"]).toLowerCase();
   if (/\b(item|weapon|armou?r|gear|equipment|wondrous|potion|ring|rod|staff|wand|scroll|ammunition|shield|loot|vehicle)\b/.test(type)) return true;
   if (tagsOf(fm, bodyTags).some((t) => /(^|\/)(items?|magic-?items?|weapons?|armou?r|gear|equipment|loot|treasure|wondrous)(\/|$)/.test(t))) return true;
@@ -12624,10 +13496,10 @@ function settled(r, now) {
   return out;
 }
 function rowText(r, withDamage = true) {
-  const OUT = { crit: "crit!", hit: "hit", miss: "miss", fumble: "natural 1, miss", failed: "failed", saved: "saved", damage: "", heal: "", unknown: "?" };
+  const OUT = r.hp ? { crit: "critical success", hit: "success", miss: "failure", failed: "failure", saved: "success", critSaved: "critical success", damage: "", heal: "", unknown: "?" } : r.degree !== void 0 ? { crit: "critical hit", hit: "hit", miss: "miss", fumble: "critical miss", critFailed: "critical failure", failed: "failure", saved: "success", critSaved: "critical success", unknown: "?" } : { crit: "crit!", hit: "hit", miss: "miss", fumble: "natural 1, miss", failed: "failed", saved: "saved", critSaved: "critical success", critFailed: "critical failure", damage: "", heal: "", unknown: "?" };
   const dice = r.d20 ? `${r.d20.length > 1 ? `[${r.d20.join(", ")}] ` : ""}${r.kept}${r.bonus !== void 0 ? `${r.bonus >= 0 ? "+" : ""}${r.bonus} = ${(r.kept ?? 0) + r.bonus}` : ""}${r.against !== void 0 ? ` vs ${r.outcome === "failed" || r.outcome === "saved" ? "DC" : "AC"} ${r.against}` : ""}` : "";
   const out = OUT[r.outcome] ?? "";
-  return [dice, out].filter(Boolean).join(": ") + (withDamage ? `${dice || out ? ", " : ""}${r.outcome === "heal" ? `heals ${r.damage}` : `${r.damage} damage`}${r.why ? ` (${r.why})` : ""}` : "");
+  return [dice, out].filter(Boolean).join(": ") + (withDamage ? `${dice || out ? ", " : ""}${r.hp ? r.outcome === "heal" ? `clears ${r.damage} HP` : `marks ${r.damage} HP` : r.outcome === "heal" ? `heals ${r.damage}` : `${r.damage} damage`}${r.why ? ` (${r.why})` : ""}` : "");
 }
 function cellsAcross(size) {
   const s = typeof size === "number" && size > 0 ? size : 1;
@@ -12655,6 +13527,7 @@ function storeMatters(now, before) {
   return false;
 }
 var isCanvas = (c) => !!c && typeof c.instanceOf === "function" && c.instanceOf(HTMLCanvasElement);
+var NOT_DND = /* @__PURE__ */ new Set(["builtin:pathfinder2e", "builtin:daggerheart"]);
 var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, pactChain: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: "auto", words: "", storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", aimWho: "all", aimRange: false, drawnStyle: "hd", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 var byName = new Intl.Collator();
 function changedAt(f) {
@@ -14352,7 +15225,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
   srdAbilities = [];
   joinAbilities() {
     const mine = new Set(this.ownAbilities.map((c) => (c.owner ?? "").toLowerCase()));
-    const srd = this.settings.srdSpells ? this.srdAbilities.filter((c) => !mine.has((c.owner ?? "").toLowerCase())) : [];
+    const srd = this.srdHere() ? this.srdAbilities.filter((c) => !mine.has((c.owner ?? "").toLowerCase())) : [];
     this.abilityChoices = [...this.ownAbilities, ...srd].sort((a, b) => byName.compare(a.name, b.name) || byName.compare(a.owner ?? "", b.owner ?? ""));
     this.namesChanged();
   }
@@ -14396,7 +15269,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       add(c);
     }
     for (const n of this.noteChoices) add(n);
-    if (this.settings.srdSpells) for (const c of this.srdChoices) add(c);
+    if (this.srdHere()) for (const c of this.srdChoices) add(c);
     return out;
   }
   /** A picker of the SRD's creatures (its edition's), or all of them: written as Atlas statblock notes. */
@@ -14786,8 +15659,23 @@ ${text}`);
   atlasTab() {
     const all3 = this.atlasTabs();
     const active = this.app.workspace.getMostRecentLeaf?.();
-    return all3.find((t) => t.leaf === active) ?? all3.find((t) => t.canvas.isConnected && this.sizeOf(t.canvas).w > 0) ?? all3[0] ?? null;
+    const t = all3.find((x) => x.leaf === active) ?? all3.find((x) => x.canvas.isConnected && this.sizeOf(x.canvas).w > 0) ?? all3[0] ?? null;
+    const map = t ? this.mapOf(t) : "";
+    const now = Date.now();
+    if (t && (map !== this.sysSeen.map || now - this.sysSeen.at > 5e3)) {
+      const sid = this.systemOf(t);
+      const was = this.sysSeen.sid;
+      this.sysSeen = { map, at: now, sid };
+      setRuleSystem(sid);
+      if (was !== void 0 && was !== sid && this.settings.srdSpells) this.joinAbilities();
+    }
+    return t;
   }
+  /** The built-in SRD spells (D&D 5e) are offered here: they're on, and the open map isn't another game's (Pathfinder 2e, Daggerheart). */
+  srdHere() {
+    return this.settings.srdSpells && !NOT_DND.has(this.sysSeen.sid ?? "");
+  }
+  sysSeen = { map: "\0", at: 0 };
   mapOf(t) {
     return String(t.store.getState()?.mapPath ?? "");
   }
@@ -15096,13 +15984,25 @@ ${text}`);
    * hexes, and for a spell on a creature.
    */
   gridArea(t, a) {
-    if (!this.settings.squareEmanations || a.target || a.shape !== "radius" && a.shape !== "emanation") return {};
-    this.scaleOf(t);
-    if (this.hex) return {};
+    const mode = this.gridAreasMode();
+    if (mode === "off" || a.target || a.shape !== "radius" && a.shape !== "emanation") return {};
+    const cell = this.scaleOf(t).cell;
+    if (this.hex) {
+      const g = t.store.getState()?.grid ?? {};
+      return { reach: "hexes", hexGrid: { size: cell, x: g.offsetX ?? 0, y: g.offsetY ?? 0, pointy: this.hex === "pointy", rule: this.cellRule, ...mode === "euclid" ? {} : { count: "steps" } } };
+    }
+    const cells = () => {
+      const g = t.store.getState()?.grid ?? {};
+      return { reach: "cells", cellGrid: { size: cell, x: g.offsetX ?? 0, y: g.offsetY ?? 0, rule: this.cellRule } };
+    };
+    if (mode === "euclid" || this.diagonal === "euclidean") return cells();
     if (this.diagonal === "equidistant") return { square: true };
     if (this.diagonal === "manhattan") return { reach: "diamond" };
-    if (this.diagonal === "alternating") return { reach: "octagon" };
-    return {};
+    return { reach: "octagon" };
+  }
+  /** How spheres and emanations are shaped (the setting; one saved before it was a choice: on or off). */
+  gridAreasMode() {
+    return this.settings.gridAreas ?? (this.settings.squareEmanations ? "map" : "off");
   }
   /** A reach round a point drawn as the map's rules make it: a square where diagonals count as one, a diamond where they count as two, an octagon for 5-10-5, else a circle. */
   reachShape(t, base, radius) {
@@ -15877,7 +16777,7 @@ ${text}`);
         if (e.map !== map || e.id.startsWith("preview") || e.draw === "animation" && !this.settings.online) continue;
         const tok = e.token ? this.tokenOf(t, e.token) : null;
         if (e.token && !tok) continue;
-        const want = areaOf2(e, boxOf(e, sc, tok), this.settings.online || this.atlasOnly(e), e.shape === "wall" ? { points: wallPoints(e, tok), width: wallThickness(e, sc, false) } : void 0);
+        const want = areaOf2(e, boxOf(e, sc, tok), this.settings.online || this.atlasOnly(e), e.shape === "wall" ? { points: wallPoints(e, tok), width: wallThickness(e, sc, false) } : void 0, tok);
         if (!want) continue;
         if (this.fitCone(e, t)) changed = true;
         const pierce = !!e.throughWalls || this.settings.throughWalls;
@@ -15931,7 +16831,7 @@ ${text}`);
             if (moved.dir === void 0) delete e.dir;
           }
           const tk2 = e.token ? this.tokenOf(t, e.token) : null;
-          const again = areaOf2(e, boxOf(e, sc, tk2), this.settings.online || this.atlasOnly(e), e.shape === "wall" ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : void 0);
+          const again = areaOf2(e, boxOf(e, sc, tk2), this.settings.online || this.atlasOnly(e), e.shape === "wall" ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : void 0, tk2);
           this.areaSeen.set(e.id, { ...seen, shape: areaKey(again ?? m), at: (again ?? m).points?.[0] });
           if (e.shape === "wall" && again && areaKey(again) !== now) {
             this.untracked(t, () => opsOf(st).updateMeasure(e.measure, { points: again.points, width: again.width }));
@@ -16133,23 +17033,44 @@ ${text}`);
     this.saveSoon();
     this.wake();
   }
+  /** (Pathfinder 2e) a player's own save, as they rolled it: its degree, with its damage and conditions then. */
+  ownDegree(id, token, d) {
+    const c = this.settings.caught.find((x) => x.id === id);
+    const r = c?.roll?.rows.find((x) => x.id === token);
+    const at2 = r?.ownDegrees?.[d];
+    if (!r || !at2 || r.applied) return;
+    const OUTS = ["critFailed", "failed", "saved", "critSaved"];
+    Object.assign(r, { outcome: OUTS[d], degree: d, rolled: at2.rolled, damage: at2.damage, note: "their player rolled" });
+    if (at2.why) r.why = at2.why;
+    else delete r.why;
+    if (at2.conds?.length) r.conds = at2.conds;
+    else delete r.conds;
+    delete r.ownDegrees;
+    this.saveSoon();
+    this.wake();
+  }
   /** A condition put on a creature from a hit card (once; not tracked: you take it off). */
   giveCondition(map, token, name, b) {
     const t = this.atlasTabs().find((x) => this.mapOf(x) === map);
     const st = t?.store.getState?.();
     if (!t || !st) return;
-    const [id] = idsOf([name], this.conditionDefs(t));
+    const { name: bare2, value } = condValue(name);
+    const [id] = idsOf([bare2], this.conditionDefs(t));
     if (!id) {
-      new import_obsidian5.Notice(`Combat+: no \u201C${name}\u201D condition in this collection.`);
+      new import_obsidian5.Notice(`Combat+: no \u201C${bare2}\u201D condition in this collection.`);
       return;
     }
     const en = this.entryOf(t, token);
     if (en) {
       if (typeof st.updateInitiativeEntry !== "function") return;
-      st.updateInitiativeEntry(en.id, { conditions: [.../* @__PURE__ */ new Set([...en.conditions ?? [], id])] });
+      const vals = en.conditionValues ?? {};
+      st.updateInitiativeEntry(en.id, { conditions: [.../* @__PURE__ */ new Set([...en.conditions ?? [], id])], ...value ? { conditionValues: { ...vals, [id]: Math.max(vals[id] ?? 0, value) } } : {} });
     } else {
       if (typeof st.setTokensCondition !== "function") return;
       st.setTokensCondition([token], id, true);
+      const had = (st.objects?.tokens?.[token]?.conditionValues ?? {})[id] ?? 0;
+      const setV = st.setTokensConditionValue;
+      if (value && typeof setV === "function" && value > had) setV([token], id, value);
     }
     if (b) {
       b.textContent = `${name} given`;
@@ -16203,7 +17124,7 @@ ${text}`);
   /** The tokens inside an effect on a tab's map now (any part of their space: their middle, or round it). */
   insideOf(t, e) {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
-    const counted = e.measure && e.shape !== "wall" && !tilted(e) && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
+    const counted = e.measure && e.shape !== "wall" && !tilted(e) && e.reach !== "octagon" && !(e.reach === "hexes" && e.hexGrid?.count === "steps") && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
     const selfToo = e.roll?.kind === "heal" && (e.shape === "emanation" || e.shape === "radius");
     const leftOut = (id) => !selfToo && (id === e.caster || e.shape === "emanation" && id === e.token);
     if (e.on) {
@@ -16274,7 +17195,7 @@ ${text}`);
         if (!conds.length) continue;
         for (const token of this.insideOf(t, e)) for (const cond of conds) want.set(`${e.id}|${token}|${cond}`, { from: e.id, token, cond });
       }
-      const has2 = (token, cond) => (tokens[token]?.conditions ?? []).includes(cond);
+      const has3 = (token, cond) => (tokens[token]?.conditions ?? []).includes(cond);
       const add = /* @__PURE__ */ new Map(), drop = /* @__PURE__ */ new Map();
       const push = (m, cond, token) => {
         const l = m.get(cond) ?? [];
@@ -16291,23 +17212,23 @@ ${text}`);
         const key2 = `${m.from}|${m.token}|${m.cond}`;
         if (want.has(key2)) {
           known.add(key2);
-          if (m.state === "on" && !has2(m.token, m.cond)) {
+          if (m.state === "on" && !has3(m.token, m.cond)) {
             kept.push({ ...m, state: "off" });
             changed = true;
           } else kept.push(m);
           continue;
         }
         changed = true;
-        if (m.state === "on" && has2(m.token, m.cond) && ![...want.values()].some((w) => w.token === m.token && w.cond === m.cond)) push(drop, m.cond, m.token);
+        if (m.state === "on" && has3(m.token, m.cond) && ![...want.values()].some((w) => w.token === m.token && w.cond === m.cond)) push(drop, m.cond, m.token);
       }
       for (const [key2, w] of want) {
         if (known.has(key2)) continue;
         changed = true;
         const other = kept.some((m) => m.map === map && m.token === w.token && m.cond === w.cond && m.state === "on");
-        if (has2(w.token, w.cond) && !other) kept.push({ map, ...w, state: "theirs" });
+        if (has3(w.token, w.cond) && !other) kept.push({ map, ...w, state: "theirs" });
         else {
           kept.push({ map, ...w, state: "on" });
-          if (!has2(w.token, w.cond)) push(add, w.cond, w.token);
+          if (!has3(w.token, w.cond)) push(add, w.cond, w.token);
         }
       }
       if (changed) this.settings.marks = kept;
@@ -16509,7 +17430,7 @@ ${text}`);
     const out = (id) => rows.find((x) => x.id === id)?.outcome;
     const go = ids.filter((id) => {
       const o = out(id);
-      return o !== void 0 && o !== "saved" && o !== "miss" && o !== "fumble" && o !== "unknown";
+      return o !== void 0 && o !== "saved" && o !== "critSaved" && o !== "miss" && o !== "fumble" && o !== "unknown";
     });
     const wait = ids.filter((id) => out(id) === "unknown");
     const card = this.settings.caught.find((c) => c.id === cardId);
@@ -16564,7 +17485,7 @@ ${text}`);
       const rid = uid();
       void this.rollOn(t, rid, pending.name, pending.roll, [target2], casterId).then((roll) => {
         const o0 = roll?.rows[0]?.outcome;
-        if (!pending.area.lasting && pending.conditions?.length && o0 !== "saved" && o0 !== "miss" && o0 !== "fumble") this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target2]);
+        if (!pending.area.lasting && pending.conditions?.length && o0 !== "saved" && o0 !== "critSaved" && o0 !== "miss" && o0 !== "fumble") this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target2]);
         if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target2], roll), 350);
         if (!after) return;
         const o = roll?.rows[0]?.outcome;
@@ -16589,11 +17510,11 @@ ${text}`);
         const d = this.feetApart(t, k, o) * ppf;
         if (d <= reach + 0.5) near.push({ id, d });
       }
-      const plain = { ...pending };
-      delete plain.more;
+      const plain3 = { ...pending };
+      delete plain3.more;
       near.sort((x, y) => x.d - y.d).slice(0, m.chain).forEach((o, i) => window.setTimeout(() => {
-        const fx = this.targetEffect(t, plain, { x: k.x, y: k.y }, uid(), { x: 0, y: 0 }, o.id);
-        if (fx) this.castTarget(fx, plain);
+        const fx = this.targetEffect(t, plain3, { x: k.x, y: k.y }, uid(), { x: 0, y: 0 }, o.id);
+        if (fx) this.castTarget(fx, plain3);
       }, 220 + i * 90));
     }
     if (m.push && caster && !rolled) window.setTimeout(() => {
@@ -16665,9 +17586,9 @@ ${text}`);
       const ids2 = this.insideOf(t2, e);
       const push = this.pushOf(e, t2);
       if (ids2.length) void this.rollOn(t2, e.id, e.name, e.roll, ids2, e.rollBy ?? e.caster).then((roll) => {
-        const failed = roll ? roll.rows.filter((r) => r.outcome === "failed" || r.outcome === "unknown").map((r) => r.id) : ids2;
+        const failed = roll ? roll.rows.filter((r) => r.outcome === "failed" || r.outcome === "critFailed" || r.outcome === "unknown").map((r) => r.id) : ids2;
         if (e.sticks) this.stickOn(t2, e, failed);
-        this.giveConditions(t2, e, roll ? roll.rows.filter((r) => r.outcome !== "saved" && r.outcome !== "miss" && r.outcome !== "fumble").map((r) => r.id) : ids2);
+        this.giveConditions(t2, e, roll ? roll.rows.filter((r) => r.outcome !== "saved" && r.outcome !== "critSaved" && r.outcome !== "miss" && r.outcome !== "fumble").map((r) => r.id) : ids2);
         if (push && e.push) this.pushRolled(t2, e.id, e.name, e.push, push.from, push.r, push.ids, roll);
       });
       return true;
@@ -16944,24 +17865,24 @@ ${text}`);
     return null;
   }
   /** A spell's rolls against these creatures, onto its card (and Atlas's table log, if asked and a table runs). */
-  async rollOn(t, id, name, spec, ids, by, edge = "normal", slot) {
+  async rollOn(t, id, name, spec, ids, by, edge = "normal", slot, attackNo) {
     try {
-      return await this.rollOnNow(t, id, name, spec, ids, by, edge, slot);
+      return await this.rollOnNow(t, id, name, spec, ids, by, edge, slot, attackNo);
     } catch (e) {
       console.error("Combat+: could not roll", name, e);
       new import_obsidian5.Notice(`Combat+: couldn\u2019t roll ${name}: ${e instanceof Error ? e.message : String(e)}`);
       return null;
     }
   }
-  async rollOnNow(t, id, name, spec, ids, by, edge, slot) {
+  async rollOnNow(t, id, name, spec, ids, by, edge, slot, attackNo) {
     const caster = await this.statsOfToken(t, by);
     if (caster) await this.chooseBonuses(t, by, caster, spec);
     const c0 = by ? this.tokenOf(t, by) : null;
     const map = this.mapOf(t);
     const targets = await Promise.all(ids.map((k) => this.rollTarget(t, k, c0, map)));
     const level = this.levelOf(t, by);
-    const roll = withThrower(this.throwerFor(t, by, name), () => rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...by ? { casterConds: this.condNames(t, by) } : {} }));
-    const c = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...by ? { by } : {}, level, edge, ...slot ? { slot } : {}, ...spec.kind === "attack" && caster?.extras?.length ? { extras: caster.extras } : {} };
+    const roll = withThrower(this.throwerFor(t, by, name), () => rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...by ? { casterConds: this.condNames(t, by), casterValues: this.condValues(t, by) } : {}, ...attackNo ? { map: attackNo } : {} }));
+    const c = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...by ? { by } : {}, level, edge, ...slot ? { slot } : {}, ...attackNo ? { attackNo } : {}, ...spec.kind === "attack" && caster?.extras?.length ? { extras: caster.extras } : {} };
     const at2 = this.settings.caught.findIndex((x) => x.id === id);
     if (at2 >= 0) this.settings.caught[at2] = c;
     else this.settings.caught.push(c);
@@ -16998,8 +17919,9 @@ ${text}`);
     const hp = t.store.getState()?.objects?.tokens?.[k]?.resources ?? {};
     const hk = this.hpOf(t, hp);
     const hurt = !!hk && hp[hk.key].max > 0 && (hk.fills ? hp[hk.key].current > 0 : hp[hk.key].current < hp[hk.key].max);
-    const own = this.settings.rollWho === "npcs" && this.isPC(t, k);
-    return { id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), ...feet2 !== void 0 ? { feet: Math.round(feet2 * 10) / 10 } : {}, ...hurt ? { hurt } : {}, ...own ? { own } : {} };
+    const pc = this.isPC(t, k);
+    const own = this.settings.rollWho === "npcs" && pc;
+    return { ...pc ? { pc } : {}, id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), condValues: this.condValues(t, k), ...feet2 !== void 0 ? { feet: Math.round(feet2 * 10) / 10 } : {}, ...hurt ? { hurt } : {}, ...own ? { own } : {} };
   }
   /**
    * One more creature on a spell's card, rolled for as the rest were (a player at the table caught in a Fireball,
@@ -17033,6 +17955,17 @@ ${text}`);
     }
   }
   /** A token's conditions as names (and ids), for rolls: Paralyzed, Prone… */
+  /** A creature's valued conditions (Pathfinder 2e's Frightened 2), by name in lower case. */
+  condValues(t, id) {
+    const tok = this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id];
+    const defs = this.conditionDefs(t);
+    const out = {};
+    for (const [cid, v] of Object.entries(tok?.conditionValues ?? {})) {
+      const n = defs.find((d) => d.id === cid)?.name ?? cid;
+      if (typeof v === "number") out[n.toLowerCase()] = v;
+    }
+    return out;
+  }
   condNames(t, id) {
     const ids = (this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id])?.conditions ?? [];
     const defs = this.conditionDefs(t);
@@ -17432,8 +18365,15 @@ ${text}`);
           if (r2.temp) left2.createSpan({ cls: "sfx-roll-why", text: `gains ${r2.temp} temporary hit points` });
           const had = t3 ? this.tempOf(t3, r2.id).value : 0;
           if (had > 0 && r2.damage > 0 && !r2.applied) left2.createSpan({ cls: "sfx-roll-why", text: `${had} temporary hit points go first` });
+          if (r2.ownDegrees && !r2.applied) {
+            ["Critical failure", "Failure", "Success", "Critical success"].forEach((text, d) => {
+              const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-own", text });
+              b.dataset.act = "1";
+              this.caughtActs.set(b, () => this.ownDegree(c.id, r2.id, d));
+            });
+          }
           if (r2.own && !r2.applied) {
-            for (const [text, saved] of [["Saved", true], ["Failed", false]]) {
+            for (const [text, saved] of r2.hp ? [["Success", true], ["Failure", false]] : [["Saved", true], ["Failed", false]]) {
               const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-own", text });
               b.dataset.act = "1";
               this.caughtActs.set(b, () => this.ownSave(c.id, r2.id, saved));
@@ -17449,10 +18389,13 @@ ${text}`);
             b.dataset.act = "1";
             this.caughtActs.set(b, () => this.useLegendary(c.id, r2.id));
           }
-          if (c.spec?.conds?.length && ["failed", "hit", "crit", "unknown"].includes(r2.outcome)) {
-            for (const name of c.spec.conds) {
-              const [cid] = t3 ? idsOf([name], this.conditionDefs(t3)) : [];
-              const on2 = !!cid && !!t3 && (((t3 && this.entryOf(t3, r2.id)) ?? t3.store.getState?.()?.objects?.tokens?.[r2.id])?.conditions ?? []).includes(cid);
+          const condsHere = c.spec?.pf ? r2.conds ?? [] : c.spec?.conds?.length && ["failed", "hit", "crit", "unknown"].includes(r2.outcome) ? c.spec.conds : [];
+          if (condsHere.length) {
+            for (const name of condsHere) {
+              const { name: bare2, value } = condValue(name);
+              const [cid] = t3 ? idsOf([bare2], this.conditionDefs(t3)) : [];
+              const holder = t3 ? (t3 && this.entryOf(t3, r2.id)) ?? t3.store.getState?.()?.objects?.tokens?.[r2.id] : void 0;
+              const on2 = !!cid && !!holder && (holder.conditions ?? []).includes(cid) && (!value || (holder.conditionValues?.[cid] ?? 0) >= value);
               const b = left2.createEl("button", { cls: "sfx-roll-btn sfx-roll-cond", text: on2 ? `${name} given` : `Give ${name}` });
               b.dataset.act = "1";
               if (on2) b.toggleAttribute("disabled", true);
@@ -17508,9 +18451,26 @@ ${text}`);
         if (c.spec?.damage.length !== 0 || c.spec?.weapon || c.roll.rows.some((r2) => r2.temp || r2.damage > 0)) act(left ? c.spec?.kind === "heal" || c.manual?.heal ? "Apply healing" : c.roll.rows.some((r2) => r2.damage > 0) ? "Apply damage" : "Give temp HP" : "Applied", () => this.applyRoll(c.id), "mod-cta").toggleAttribute("disabled", !left);
         const again = (edge, slot = c.slot) => () => {
           const t2 = this.atlasTabs().find((x2) => this.mapOf(x2) === c.map);
-          if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, slot);
+          if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, slot, c.attackNo);
         };
-        if (c.spec?.level && (c.spec.upcast || c.spec.tempUp) && !c.roll.rows.some((r2) => r2.applied)) {
+        const pfs = c.spec?.pf;
+        if (pfs && (pfs.every || pfs.at?.length || pfs.cantrip) && !c.roll.rows.some((r2) => r2.applied)) {
+          const sel = acts.createEl("select", { cls: "sfx-roll-slot", attr: { "aria-label": "Spell rank" } });
+          for (let lv = pfs.cantrip ? 1 : pfs.rank; lv <= 10; lv++) sel.createEl("option", { value: String(lv), text: `Rank ${lv}` });
+          sel.value = String(c.roll.slot ?? c.slot ?? pfs.rank);
+          sel.addEventListener("change", () => again(c.edge ?? "normal", Number(sel.value))());
+        }
+        if (pfs?.strike && !c.roll.rows.some((r2) => r2.applied)) {
+          const sel = acts.createEl("select", { cls: "sfx-roll-slot", attr: { "aria-label": "Which attack this turn" } });
+          const pen = pfs.agile ? [0, 4, 8] : [0, 5, 10];
+          ["First attack", `Second (\u2212${pen[1]})`, `Third (\u2212${pen[2]})`].forEach((text, i) => sel.createEl("option", { value: String(i), text }));
+          sel.value = String(c.attackNo ?? 0);
+          sel.addEventListener("change", () => {
+            const t2 = this.atlasTabs().find((x2) => this.mapOf(x2) === c.map);
+            if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, c.edge ?? "normal", c.slot, Number(sel.value));
+          });
+        }
+        if (!pfs && c.spec?.level && (c.spec.upcast || c.spec.tempUp) && !c.roll.rows.some((r2) => r2.applied)) {
           const sel = acts.createEl("select", { cls: "sfx-roll-slot", attr: { "aria-label": "Spell slot level" } });
           for (let lv = c.spec.level; lv <= 9; lv++) sel.createEl("option", { value: String(lv), text: `Slot ${lv}` });
           sel.value = String(c.slot ?? c.spec.level);
@@ -18072,8 +19032,8 @@ ${text}`);
     const spot = this.gridSpot(t, at2, cells * this.scaleOf(t).cell / 2);
     const id = addTok({ kind: "character", name: pending.name, x: spot.x, y: spot.y, imagePath: img, size: cells, showNameplate: true });
     if (!id) return;
-    const plain = { ...pending };
-    delete plain.more;
+    const plain3 = { ...pending };
+    delete plain3.more;
     const fx = {
       id: uid(),
       map: this.mapOf(t),
@@ -18091,7 +19051,7 @@ ${text}`);
       started: Date.now(),
       ...pending.file ? { file: pending.file } : {},
       ...pending.light ? { light: { ...pending.light } } : {},
-      ...condsOf(plain)
+      ...condsOf(plain3)
     };
     this.settings.made.push({ map: fx.map, effect: fx.id, kind: "token", id });
     if (pending.file) await this.ensureFile(pending.file).then(() => this.indexVault()).catch(() => void 0);
@@ -18819,9 +19779,9 @@ ${text}`);
         if (!below) lastDir = dirTo(c, p);
         const file = pending.file ? burstFor(pending.file, this.files)?.path : void 0;
         if (file && id !== "preview") void this.ensureFile(file).catch(() => void 0);
-        const { file: _cone, ...plain } = base;
+        const { file: _cone, ...plain3 } = base;
         void _cone;
-        return { ...plain, ...file ? { file } : {}, at: { x: c.x, y: c.y }, dir: lastDir, tilt: below ? Math.PI / 2 : Math.atan2(up, away), rise: up, ...c.token ? { caster: c.token } : {}, ...c.token && pending.attach ? { token: c.token } : {} };
+        return { ...plain3, ...file ? { file } : {}, at: { x: c.x, y: c.y }, dir: lastDir, tilt: below ? Math.PI / 2 : Math.atan2(up, away), rise: up, ...c.token ? { caster: c.token } : {}, ...c.token && pending.attach ? { token: c.token } : {} };
       }
       if (aims2 && c) return { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...c.token ? { caster: c.token } : {}, ...c.token && (pending.attach || a.shape === "cube") ? { token: c.token } : {} };
       if (needsCaster && c) return { ...base, at: { x: c.x, y: c.y }, ...c.token ? { token: c.token, caster: c.token } : {} };
@@ -20995,6 +21955,12 @@ var CastModal = class extends import_obsidian5.Modal {
         spec.level = lv;
         if (spec.after) spec.after.level ??= lv;
       }
+      if (spec.pf && !(this.roll && this.roll.pf)) {
+        if (lv > 0 && lv <= 10) {
+          spec.pf.rank = lv;
+          spec.level = lv;
+        } else if (lv === 0 || this.choice?.entry?.level === 0) spec.pf.cantrip = true;
+      }
       if (spec.after) spec.after.spell = !this.choice?.ability;
       spec.spell = !this.choice?.ability;
       if (!this.choice?.ability) {
@@ -21063,7 +22029,7 @@ var CastModal = class extends import_obsidian5.Modal {
     box.createDiv({ cls: "sfx-label", text: "Also" });
     const after = [this.teleport > 0 && main ? "the caster teleports" : "", m.summon && thingAfter ? "its thing appears (click where)" : "", m.summons ? "its creatures are summoned" : ""].filter(Boolean);
     if (after.length) box.createDiv({ cls: "sfx-note", text: `${main ? "Once it\u2019s cast" : this.teleport > 0 ? "After the teleport" : "When cast"}: ${after.join(", then ")}.` });
-    const num3 = (row, value, set, min = 0) => row.addText((t) => {
+    const num4 = (row, value, set, min = 0) => row.addText((t) => {
       t.inputEl.type = "number";
       t.inputEl.addClass("sfx-num");
       t.setValue(String(value));
@@ -21080,14 +22046,14 @@ var CastModal = class extends import_obsidian5.Modal {
         else m.push = v === "pull" ? -d0 : d0;
         this.render();
       }));
-      if (m.push) num3(pr, Math.abs(m.push), (n) => {
+      if (m.push) num4(pr, Math.abs(m.push), (n) => {
         if (n > 0) m.push = (m.push ?? 1) < 0 ? -n : n;
       }, 0);
     }
     if (main && !wall && !thingIsIt && (!a.self && a.from !== "caster" || aimed)) {
       const steps = m.steps?.length ? ` More as the caster\u2019s level goes up (${m.steps.map(([lv, c]) => `${c} at level ${lv}`).join(", ")}), when cast from a statblock that gives its level.` : "";
       const cr = new import_obsidian5.Setting(box).setName("How many").setDesc(((m.count ?? 1) > 1 || steps ? aimed ? `${bolt2 ? "Bolts" : "Targets"} to click, one after another; it stops by itself after the last.` : "Areas to place, one after another." : "One.") + steps);
-      num3(cr, m.count ?? 1, (n) => {
+      num4(cr, m.count ?? 1, (n) => {
         const k = Math.round(n);
         if (k > 1) m.count = Math.min(12, k);
         else delete m.count;
@@ -21106,10 +22072,10 @@ var CastModal = class extends import_obsidian5.Modal {
         this.render();
       }));
       if (m.chain) {
-        num3(ch, m.chain, (n) => {
+        num4(ch, m.chain, (n) => {
           if (n >= 1) m.chain = Math.min(12, Math.round(n));
         }, 1);
-        num3(ch, m.chainRange ?? 30, (n) => {
+        num4(ch, m.chainRange ?? 30, (n) => {
           if (n > 0) m.chainRange = n;
         });
       }
@@ -21166,14 +22132,14 @@ var CastModal = class extends import_obsidian5.Modal {
           if (x) sm.tag = x;
           else delete sm.tag;
         }));
-        num3(new import_obsidian5.Setting(box).setName("Highest challenge rating").setDesc("At the spell\u2019s own level."), sm.cr ?? 0, (n) => {
+        num4(new import_obsidian5.Setting(box).setName("Highest challenge rating").setDesc("At the spell\u2019s own level."), sm.cr ?? 0, (n) => {
           sm.cr = n;
         }, 0);
-        num3(new import_obsidian5.Setting(box).setName("Higher for each slot level above").setDesc("Upcast: how much the highest challenge rating goes up per level. 0: it doesn\u2019t."), sm.perLevel ?? 0, (n) => {
+        num4(new import_obsidian5.Setting(box).setName("Higher for each slot level above").setDesc("Upcast: how much the highest challenge rating goes up per level. 0: it doesn\u2019t."), sm.perLevel ?? 0, (n) => {
           if (n > 0) sm.perLevel = n;
           else delete sm.perLevel;
         }, 0);
-        num3(new import_obsidian5.Setting(box).setName("How many creatures"), sm.count ?? 1, (n) => {
+        num4(new import_obsidian5.Setting(box).setName("How many creatures"), sm.count ?? 1, (n) => {
           const k = Math.round(n);
           if (k > 1) sm.count = Math.min(12, k);
           else delete sm.count;
@@ -21303,7 +22269,7 @@ var CastModal = class extends import_obsidian5.Modal {
     }));
     const s = this.roll;
     if (!s) return;
-    const num3 = (row, value, placeholder, set) => row.addText((t) => {
+    const num4 = (row, value, placeholder, set) => row.addText((t) => {
       t.inputEl.type = "number";
       t.inputEl.addClass("sfx-num");
       t.setPlaceholder(placeholder);
@@ -21313,7 +22279,7 @@ var CastModal = class extends import_obsidian5.Modal {
         set(v.trim() === "" || !Number.isFinite(n) ? void 0 : n);
       });
     });
-    if (s.kind === "attack") num3(new import_obsidian5.Setting(box).setName("Attack bonus").setDesc("Empty: its caster\u2019s spell attack bonus (or asked on its card)."), s.bonus, "caster\u2019s", (n) => {
+    if (s.kind === "attack") num4(new import_obsidian5.Setting(box).setName("Attack bonus").setDesc("Empty: its caster\u2019s spell attack bonus (or asked on its card)."), s.bonus, "caster\u2019s", (n) => {
       if (n === void 0) delete s.bonus;
       else s.bonus = Math.round(n);
     });
@@ -21321,7 +22287,7 @@ var CastModal = class extends import_obsidian5.Modal {
       new import_obsidian5.Setting(box).setName("Saving throw").addDropdown((d) => d.addOptions({ str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" }).setValue(s.save ?? "dex").onChange((v) => {
         s.save = v;
       }));
-      num3(new import_obsidian5.Setting(box).setName("DC").setDesc("Empty: its caster\u2019s spell save DC (or asked on its card)."), s.dc, "caster\u2019s", (n) => {
+      num4(new import_obsidian5.Setting(box).setName("DC").setDesc("Empty: its caster\u2019s spell save DC (or asked on its card)."), s.dc, "caster\u2019s", (n) => {
         if (n === void 0) delete s.dc;
         else s.dc = Math.round(n);
       });
@@ -21380,7 +22346,7 @@ var CastModal = class extends import_obsidian5.Modal {
         else if (!x) delete s.upcast;
       });
     });
-    num3(up, s.level, "its level", (n) => {
+    num4(up, s.level, "its level", (n) => {
       if (n !== void 0 && n >= 0 && n <= 9) s.level = Math.round(n);
       else delete s.level;
     });
@@ -21769,7 +22735,7 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
         new FolderSuggest(this.app, t.inputEl, set, many);
       });
     };
-    top.push({ name: "Combat+ for Atlas VTT", desc: "Spell effects, areas and D&D 5e rolls on your Atlas maps. Cast with \u2728 in Atlas\u2019s toolbar, or from a statblock.", render: (st) => {
+    top.push({ name: "Combat+ for Atlas VTT", desc: "Spell effects, areas and rolls (D&D 5e, Pathfinder 2e, Daggerheart) on your Atlas maps. Cast with \u2728 in Atlas\u2019s toolbar, or from a statblock.", render: (st) => {
       st.addButton((b) => b.setButtonText("What\u2019s new").onClick(() => p.showWhatsNew()));
       st.addButton((b) => b.setButtonText("Set hotkeys").onClick(() => p.openHotkeys()));
     } });
@@ -21794,8 +22760,9 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     top.push(toggle("Spell effects", "Off: no animations. Areas, rolls, conditions and pushes still work.", () => s.animations, (v) => {
       s.animations = v;
     }));
-    const notDnd = p.systemOf() && !p.systemOf().startsWith("builtin:dnd5e");
-    top.push({ name: "Rolling", desc: `Rolls spells, abilities and attacks against the creatures they hit, from their statblocks, with results on a card. D&D 5e and 2024 only${notDnd ? " (your open map isn\u2019t D&D 5e)" : ""}.`, render: (st) => {
+    const sysId = p.systemOf();
+    const rolledHere = !sysId || /^builtin:(dnd5e|pathfinder2e|daggerheart)/.test(sysId);
+    top.push({ name: "Rolling", desc: `Rolls spells, abilities and attacks against the creatures they hit, from their statblocks, with results on a card. D&D 5e and 2024, Pathfinder 2e and Daggerheart, by the game system set on the map\u2019s collection in Atlas${rolledHere ? "" : " (your open map is another game\u2019s: its rolls are read as D&D\u2019s)"}.`, render: (st) => {
       st.addDropdown((d) => d.addOption("off", "Off").addOption("npcs", "NPCs only (players roll their own)").addOption("all", "Everyone").setValue(!s.rolling ? "off" : s.rollWho).onChange((v) => {
         void (async () => {
           s.rolling = v !== "off";
@@ -21954,9 +22921,14 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     map.push(toggle("Condition auras", "Combat+: tokens show their conditions round them: hearts when charmed, chains when restrained, flames when burning, and the rest.", () => s.conditionAuras, (v) => {
       s.conditionAuras = v;
     }));
-    map.push(toggle("Areas along the grid", "Spheres and emanations (Fireball, Spirit Guardians) follow the grid as your map counts diagonals: a square where diagonals count 5 ft, an octagon for 5-10-5, a diamond where they count 10 ft (round where it measures straight). Who\u2019s caught counts the same way. Atlas shows auras that follow a creature round.", () => s.squareEmanations, (v) => {
-      s.squareEmanations = v;
-    }));
+    map.push({ name: "Areas along the grid", desc: "Spheres and emanations (Fireball, Spirit Guardians). Round: as drawn. As the map counts diagonals: a square where diagonals count 5 ft, an octagon for 5-10-5, a diamond where they count 10 ft, the squares inside the circle where it measures straight. Measured straight: always the squares whose middles lie inside the true circle, as Foundry counts. On hexes: the hexes as many steps out as it reaches, or (measured straight) those the circle covers. Who\u2019s caught counts the same way.", render: (st) => {
+      st.addDropdown((d) => d.addOption("off", "Round").addOption("map", "As the map counts diagonals").addOption("euclid", "Measured straight (Foundry)").setValue(p.gridAreasMode()).onChange((v) => {
+        const m = v === "map" || v === "euclid" ? v : "off";
+        s.gridAreas = m;
+        s.squareEmanations = m !== "off";
+        void p.save();
+      }));
+    } });
     map.push(toggle("Areas go through walls", "Off: areas stop at walls (each spell can still go through, in its cast window).", () => s.throughWalls, (v) => {
       s.throughWalls = v;
     }));
@@ -22192,7 +23164,7 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     });
     srd.push({
       name: "Built-in SRD spells",
-      desc: "Cast any SRD spell with no note of its own (yours win if they share a name). From the SRD 5.2.1 and 5.1 by Wizards of the Coast LLC, under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).",
+      desc: "Cast any SRD spell with no note of its own (yours win if they share a name). D&D maps only: not offered on a Pathfinder 2e or Daggerheart one. From the SRD 5.2.1 and 5.1 by Wizards of the Coast LLC, under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).",
       render: (st) => {
         st.addDropdown((d) => d.addOption("2024", "D&D 2024 (SRD 5.2.1)").addOption("2014", "D&D 2014 (SRD 5.1)").setValue(s.srdEdition).onChange((v) => {
           void (async () => {

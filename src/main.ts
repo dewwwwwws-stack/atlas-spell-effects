@@ -19,7 +19,8 @@ import { hasDrawn, KINDS, FORMS, TIMES, SIGILS, THINGS, MARKS, BOLTS, type Drawn
 import { burstFor, fiveEFile } from './fives';
 import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES } from './attacks';
 import { paletteOf } from './elements';
-import { rollSpecOf, setWords, statsOf, rollAgainst, withThrower, type Thrower, addExtra, type RollSpec, type CastRoll, type Edge, type Stats, type Ability } from './rolls';
+import { rollSpecOf, setWords, statsOf, rollAgainst, withThrower, type Thrower, addExtra, type RollSpec, type CastRoll, type Edge, type Stats, type Ability, setRuleSystem } from './rolls';
+import { condValue } from './pf2e';
 import { IN_SPELL_ID, IN_SPELL, ROUND_SECS, idsOf, upFor, timeOf, secondsOf, spellConditions, type ConditionDef } from './conditions';
 import { call, field, playersViewOf, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike, opsOf } from './atlas';
 import { FolderSuggest, BaseSuggest } from './suggest';
@@ -31,7 +32,7 @@ import { looksLikeItem, looksLikeSpell, looksLikeStatblock, spellFromNote } from
 import { loadSrd, splitNote, type SrdEdition } from './srd';
 import { lightOf, placedLights, adoptLook, lightKey, LIGHT_COLOUR, type EffectLight } from './lights';
 
-import { boxOf, tilted, inTiltedCone, wallThickness, dirTo, hitEffect, MOTIONS, MOTION_SPEEDS, motionOf, motionKey, snapCorner, placeOf, pxPerFoot, attachTo, detach, wallPieces, wallPoints, ringPoints, pathLength, within, controlsOf, stepSize, dragHandle, aims, CONE_ANGLE, coneLocal, type Box, type Effect, type Point, type Scale, type TokenAt } from './geometry';
+import { boxOf, tilted, inTiltedCone, wallThickness, dirTo, hitEffect, MOTIONS, MOTION_SPEEDS, motionOf, motionKey, snapCorner, placeOf, pxPerFoot, attachTo, detach, wallPieces, wallPoints, ringPoints, pathLength, within, controlsOf, stepSize, dragHandle, aims, CONE_ANGLE, coneLocal, type Box, type Effect, type Point, type Scale, type TokenAt, type HexGrid } from './geometry';
 import { Painter, artInfo, instantMs, FADE_MS, paintHandles, drawnSample, moving, type Surface, type World, type Mapping } from './overlay';
 
 const ATLAS_VIEW = 'atlas-vtt';
@@ -148,6 +149,8 @@ interface Settings {
   conditionAuras: boolean;
   /** Emanations drawn and counted square, along the grid (as the 2024 rules on a grid), not round. */
   squareEmanations: boolean;
+  /** Spheres and emanations: round (off), along the grid as the map counts diagonals, or the squares whose middles lie in their true circle (measured straight, as Foundry counts). Missing: from `squareEmanations`. */
+  gridAreas?: 'off' | 'map' | 'euclid';
   showRounds: boolean;             // how long each lasting spell has been up, by Atlas's initiative, beside it
   /** Every spell's and ability's area goes through walls (each one's own choice aside). */
   throughWalls: boolean;
@@ -171,6 +174,8 @@ interface Caught {
   id: string; map: string; name: string; tokens: { id: string; name: string }[];
   /** Its rolls against each one (rolling on), and what made them, to roll again. */
   roll?: CastRoll; spec?: RollSpec; by?: string; level?: number | null; edge?: Edge; slot?: number;
+  /** (Pathfinder 2e) a Strike's place in its turn: 0 the first, 1 the second, 2 the third (the multiple attack penalty). */
+  attackNo?: number;
   /** The attacker's extra damage on a hit (Sneak Attack), offered as buttons; and those already added. */
   extras?: { name: string; dice: string; type?: string }[]; added?: string[];
   /** A roll from Atlas's dice (a player's), its total applied by hand to creatures picked: damage, or healing. */
@@ -180,10 +185,16 @@ interface Caught {
 }
 /** A card's row in words: its roll and what came of it ("17+5 = 22 vs AC 15: hit, 14"). */
 function rowText(r: import('./rolls').RollRow, withDamage = true): string {
-  const OUT: Record<string, string> = { crit: 'crit!', hit: 'hit', miss: 'miss', fumble: 'natural 1, miss', failed: 'failed', saved: 'saved', damage: '', heal: '', unknown: '?' };
+  const OUT: Record<string, string> = r.hp
+    // (Daggerheart: a success or failure, a critical; damage as Hit Points marked)
+    ? { crit: 'critical success', hit: 'success', miss: 'failure', failed: 'failure', saved: 'success', critSaved: 'critical success', damage: '', heal: '', unknown: '?' }
+    : r.degree !== undefined
+    // (Pathfinder 2e's four degrees)
+    ? { crit: 'critical hit', hit: 'hit', miss: 'miss', fumble: 'critical miss', critFailed: 'critical failure', failed: 'failure', saved: 'success', critSaved: 'critical success', unknown: '?' }
+    : { crit: 'crit!', hit: 'hit', miss: 'miss', fumble: 'natural 1, miss', failed: 'failed', saved: 'saved', critSaved: 'critical success', critFailed: 'critical failure', damage: '', heal: '', unknown: '?' };
   const dice = r.d20 ? `${r.d20.length > 1 ? `[${r.d20.join(', ')}] ` : ''}${r.kept}${r.bonus !== undefined ? `${r.bonus >= 0 ? '+' : ''}${r.bonus} = ${(r.kept ?? 0) + r.bonus}` : ''}${r.against !== undefined ? ` vs ${r.outcome === 'failed' || r.outcome === 'saved' ? 'DC' : 'AC'} ${r.against}` : ''}` : '';
   const out = OUT[r.outcome] ?? '';
-  return [dice, out].filter(Boolean).join(': ') + (withDamage ? `${dice || out ? ', ' : ''}${r.outcome === 'heal' ? `heals ${r.damage}` : `${r.damage} damage`}${r.why ? ` (${r.why})` : ''}` : '');
+  return [dice, out].filter(Boolean).join(': ') + (withDamage ? `${dice || out ? ', ' : ''}${r.hp ? (r.outcome === 'heal' ? `clears ${r.damage} HP` : `marks ${r.damage} HP`) : r.outcome === 'heal' ? `heals ${r.damage}` : `${r.damage} damage`}${r.why ? ` (${r.why})` : ''}` : '');
 }
 
 /**
@@ -231,6 +242,8 @@ export function storeMatters(now: unknown, before: unknown): boolean {
 /** A canvas, whichever window it's in (a popped-out one's too). */
 const isCanvas = (c: unknown): c is HTMLCanvasElement => !!c && typeof (c as Node).instanceOf === 'function' && (c as Node).instanceOf(HTMLCanvasElement);
 
+/** Game systems with their own spells and rules: the D&D SRD's aren't offered on their maps. */
+const NOT_DND = new Set(['builtin:pathfinder2e', 'builtin:daggerheart']);
 const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, pactChain: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: 'auto', words: '', storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', aimWho: 'all', aimRange: false, drawnStyle: 'hd', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 
 /** A spell to pick in the cast window: a saved one, or a spell note (from a Base or found in the vault). */
@@ -1578,7 +1591,7 @@ export default class AtlasSpellEffects extends Plugin {
   private srdAbilities: Choice[] = [];
   private joinAbilities(): void {
     const mine = new Set(this.ownAbilities.map((c) => (c.owner ?? '').toLowerCase()));
-    const srd = this.settings.srdSpells ? this.srdAbilities.filter((c) => !mine.has((c.owner ?? '').toLowerCase())) : [];
+    const srd = this.srdHere() ? this.srdAbilities.filter((c) => !mine.has((c.owner ?? '').toLowerCase())) : [];
     this.abilityChoices = [...this.ownAbilities, ...srd].sort((a, b) => byName.compare(a.name, b.name) || byName.compare(a.owner ?? '', b.owner ?? ''));
     this.namesChanged();
   }
@@ -1615,7 +1628,7 @@ export default class AtlasSpellEffects extends Plugin {
     }
     for (const n of this.noteChoices) add(n);
     // the SRD's, where you have none of that name
-    if (this.settings.srdSpells) for (const c of this.srdChoices) add(c);
+    if (this.srdHere()) for (const c of this.srdChoices) add(c);
     return out;
   }
 
@@ -1926,8 +1939,20 @@ export default class AtlasSpellEffects extends Plugin {
   atlasTab(): Tab | null {
     const all = this.atlasTabs();
     const active = this.app.workspace.getMostRecentLeaf?.();
-    return all.find((t) => t.leaf === active) ?? all.find((t) => t.canvas.isConnected && this.sizeOf(t.canvas).w > 0) ?? all[0] ?? null;
+    const t = all.find((x) => x.leaf === active) ?? all.find((x) => x.canvas.isConnected && this.sizeOf(x.canvas).w > 0) ?? all[0] ?? null;
+    // (the rules its rolls follow: its game system's, looked at again when the map changes and every few seconds)
+    const map = t ? this.mapOf(t) : ''; const now = Date.now();
+    if (t && (map !== this.sysSeen.map || now - this.sysSeen.at > 5000)) {
+      const sid = this.systemOf(t); const was = this.sysSeen.sid;
+      this.sysSeen = { map, at: now, sid }; setRuleSystem(sid);
+      // (the SRD's D&D spells and creatures: offered on a D&D map, not a Pathfinder or Daggerheart one)
+      if (was !== undefined && was !== sid && this.settings.srdSpells) this.joinAbilities();
+    }
+    return t;
   }
+  /** The built-in SRD spells (D&D 5e) are offered here: they're on, and the open map isn't another game's (Pathfinder 2e, Daggerheart). */
+  srdHere(): boolean { return this.settings.srdSpells && !NOT_DND.has(this.sysSeen.sid ?? ''); }
+  private sysSeen: { map: string; at: number; sid?: string } = { map: '\0', at: 0 };
 
   mapOf(t: Tab): string { return String(t.store.getState()?.mapPath ?? ''); }
 
@@ -2211,15 +2236,24 @@ export default class AtlasSpellEffects extends Plugin {
    * diagonals count 5 ft, a diamond where they count 10, an octagon for 5-10-5; round where it measures straight, on
    * hexes, and for a spell on a creature.
    */
-  gridArea(t: Tab, a: Pick<Area, 'shape' | 'target'>): { square?: true; reach?: 'diamond' | 'octagon' } {
-    if (!this.settings.squareEmanations || a.target || (a.shape !== 'radius' && a.shape !== 'emanation')) return {};
-    this.scaleOf(t);
-    if (this.hex) return {};
+  gridArea(t: Tab, a: Pick<Area, 'shape' | 'target'>): { square?: true; reach?: 'diamond' | 'octagon' | 'cells' | 'hexes'; cellGrid?: { size: number; x: number; y: number; rule: 'half' | 'centre' | 'any' }; hexGrid?: HexGrid } {
+    const mode = this.gridAreasMode();
+    if (mode === 'off' || a.target || (a.shape !== 'radius' && a.shape !== 'emanation')) return {};
+    const cell = this.scaleOf(t).cell;
+    // on hexes: the hexes as many steps out as it reaches, as the map counts; or those its true circle covers
+    if (this.hex) {
+      const g = (t.store.getState()?.grid ?? {}) as { offsetX?: number; offsetY?: number };
+      return { reach: 'hexes', hexGrid: { size: cell, x: g.offsetX ?? 0, y: g.offsetY ?? 0, pointy: this.hex === 'pointy', rule: this.cellRule, ...(mode === 'euclid' ? {} : { count: 'steps' as const }) } };
+    }
+    // the squares whose middles lie inside its true circle: as chosen, or where the map measures straight
+    const cells = () => { const g = (t.store.getState()?.grid ?? {}) as { offsetX?: number; offsetY?: number }; return { reach: 'cells' as const, cellGrid: { size: cell, x: g.offsetX ?? 0, y: g.offsetY ?? 0, rule: this.cellRule } }; };
+    if (mode === 'euclid' || this.diagonal === 'euclidean') return cells();
     if (this.diagonal === 'equidistant') return { square: true };
     if (this.diagonal === 'manhattan') return { reach: 'diamond' };
-    if (this.diagonal === 'alternating') return { reach: 'octagon' };
-    return {};
+    return { reach: 'octagon' };
   }
+  /** How spheres and emanations are shaped (the setting; one saved before it was a choice: on or off). */
+  gridAreasMode(): 'off' | 'map' | 'euclid' { return this.settings.gridAreas ?? (this.settings.squareEmanations ? 'map' : 'off'); }
 
   /** A reach round a point drawn as the map's rules make it: a square where diagonals count as one, a diamond where they count as two, an octagon for 5-10-5, else a circle. */
   reachShape(t: Tab, base: Omit<Effect, 'shape' | 'size'>, radius: number): Effect {
@@ -2849,7 +2883,7 @@ export default class AtlasSpellEffects extends Plugin {
         if (e.map !== map || e.id.startsWith('preview') || (e.draw === 'animation' && !this.settings.online)) continue;
         const tok = e.token ? this.tokenOf(t, e.token) : null;
         if (e.token && !tok) continue;
-        const want = atlasAreaOf(e, boxOf(e, sc, tok), this.settings.online || this.atlasOnly(e), e.shape === 'wall' ? { points: wallPoints(e, tok), width: wallThickness(e, sc, false) } : undefined);
+        const want = atlasAreaOf(e, boxOf(e, sc, tok), this.settings.online || this.atlasOnly(e), e.shape === 'wall' ? { points: wallPoints(e, tok), width: wallThickness(e, sc, false) } : undefined, tok);
         if (!want) continue;
         if (this.fitCone(e, t)) changed = true;
         // through walls, the GM's alone: as chosen in the cast window
@@ -2888,7 +2922,7 @@ export default class AtlasSpellEffects extends Plugin {
           const moved = e.shape === 'wall' ? (p0 && was && e.at ? { ...e, at: { x: e.at.x + p0.x - was.x, y: e.at.y + p0.y - was.y } } : null) : effectFromArea(e, m as unknown as AreaShape, ppf, sc.cell);
           if (moved) { Object.assign(e, moved); if (!moved.token) { delete e.token; delete e.offset; delete e.turn; } if (moved.dir === undefined) delete e.dir; }
           const tk2 = e.token ? this.tokenOf(t, e.token) : null;
-          const again = atlasAreaOf(e, boxOf(e, sc, tk2), this.settings.online || this.atlasOnly(e), e.shape === 'wall' ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : undefined);
+          const again = atlasAreaOf(e, boxOf(e, sc, tk2), this.settings.online || this.atlasOnly(e), e.shape === 'wall' ? { points: wallPoints(e, tk2), width: wallThickness(e, sc, false) } : undefined, tk2);
           this.areaSeen.set(e.id, { ...seen, shape: areaKey(again ?? m), at: (again ?? (m as unknown as AreaShape)).points?.[0] });
           // (a wall's own area put where the wall now is, its length and corners as they were)
           if (e.shape === 'wall' && again && areaKey(again) !== now) { this.untracked(t, () => opsOf(st).updateMeasure!(e.measure!, { points: again.points, width: again.width })); this.areaSeen.set(e.id, { ...seen, shape: areaKey(again), at: again.points[0] }); }
@@ -3065,15 +3099,37 @@ export default class AtlasSpellEffects extends Plugin {
     if (!saved && c?.push && !c.push.at?.[token]) { const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t) this.pushNow(t, c.name, c.push.dist, c.push.from, c.push.r, [token], c); }
     this.saveSoon(); this.wake();
   }
+  /** (Pathfinder 2e) a player's own save, as they rolled it: its degree, with its damage and conditions then. */
+  ownDegree(id: string, token: string, d: number): void {
+    const c = this.settings.caught.find((x) => x.id === id); const r = c?.roll?.rows.find((x) => x.id === token);
+    const at = r?.ownDegrees?.[d]; if (!r || !at || r.applied) return;
+    const OUTS = ['critFailed', 'failed', 'saved', 'critSaved'] as const;
+    Object.assign(r, { outcome: OUTS[d], degree: d, rolled: at.rolled, damage: at.damage, note: 'their player rolled' });
+    if (at.why) r.why = at.why; else delete r.why;
+    if (at.conds?.length) r.conds = at.conds; else delete r.conds;
+    delete r.ownDegrees;
+    this.saveSoon(); this.wake();
+  }
   /** A condition put on a creature from a hit card (once; not tracked: you take it off). */
   giveCondition(map: string, token: string, name: string, b?: HTMLElement): void {
     const t = this.atlasTabs().find((x) => this.mapOf(x) === map); const st = t?.store.getState?.();
     if (!t || !st) return;
-    const [id] = idsOf([name], this.conditionDefs(t)); if (!id) { new Notice(`Combat+: no “${name}” condition in this collection.`); return; }
+    // (a valued one, Pathfinder 2e's "Frightened 2": its value, or the one it has if higher; they don't add up)
+    const { name: bare, value } = condValue(name);
+    const [id] = idsOf([bare], this.conditionDefs(t)); if (!id) { new Notice(`Combat+: no “${bare}” condition in this collection.`); return; }
     // (one in the initiative tracker with no token keeps its conditions there)
     const en = this.entryOf(t, token);
-    if (en) { if (typeof st.updateInitiativeEntry !== 'function') return; st.updateInitiativeEntry(en.id, { conditions: [...new Set([...(en.conditions ?? []), id])] }); }
-    else { if (typeof st.setTokensCondition !== 'function') return; st.setTokensCondition([token], id, true); }
+    if (en) {
+      if (typeof st.updateInitiativeEntry !== 'function') return;
+      const vals = (en as { conditionValues?: Record<string, number> }).conditionValues ?? {};
+      st.updateInitiativeEntry(en.id, { conditions: [...new Set([...(en.conditions ?? []), id])], ...(value ? { conditionValues: { ...vals, [id]: Math.max(vals[id] ?? 0, value) } } : {}) } as never);
+    } else {
+      if (typeof st.setTokensCondition !== 'function') return;
+      st.setTokensCondition([token], id, true);
+      const had = ((st.objects?.tokens?.[token] as { conditionValues?: Record<string, number> } | undefined)?.conditionValues ?? {})[id] ?? 0;
+      const setV = (st as unknown as { setTokensConditionValue?: (ids: string[], c: string, v: number) => void }).setTokensConditionValue;
+      if (value && typeof setV === 'function' && value > had) setV([token], id, value);
+    }
     if (b) { b.textContent = `${name} given`; b.toggleAttribute('disabled', true); }
   }
   conditionNames(t: Tab | null = this.atlasTab()): string[] { return this.conditionDefs(t).filter((c) => c.id !== IN_SPELL_ID).map((c) => c.name); }
@@ -3118,7 +3174,8 @@ export default class AtlasSpellEffects extends Plugin {
   insideOf(t: Tab, e: Effect): string[] {
     const tokens = t.store.getState()?.objects?.tokens ?? {};
     // its Atlas area: Atlas's own count (its grid's rule, as far as walls let it), as Atlas rings them
-    const counted = e.measure && e.shape !== 'wall' && !tilted(e) && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
+    // (an octagon's Atlas area is only its circle: Combat+ counts it)
+    const counted = e.measure && e.shape !== 'wall' && !tilted(e) && e.reach !== 'octagon' && !(e.reach === 'hexes' && e.hexGrid?.count === 'steps') && this.areasOn(t) ? this.atlasCount(t, e.measure) : null;
     // (a healing burst around its caster heals them too: Second Wind cast as an area, a healing aura)
     const selfToo = e.roll?.kind === 'heal' && (e.shape === 'emanation' || e.shape === 'radius');
     const leftOut = (id: string) => !selfToo && (id === e.caster || (e.shape === 'emanation' && id === e.token));
@@ -3390,7 +3447,7 @@ export default class AtlasSpellEffects extends Plugin {
   private pushRolled(t: Tab, cardId: string, name: string, dist: number, from: Point, r: number, ids: string[], roll: CastRoll | null): void {
     const rows = roll?.rows ?? [];
     const out = (id: string) => rows.find((x) => x.id === id)?.outcome;
-    const go = ids.filter((id) => { const o = out(id); return o !== undefined && o !== 'saved' && o !== 'miss' && o !== 'fumble' && o !== 'unknown'; });
+    const go = ids.filter((id) => { const o = out(id); return o !== undefined && o !== 'saved' && o !== 'critSaved' && o !== 'miss' && o !== 'fumble' && o !== 'unknown'; });
     const wait = ids.filter((id) => out(id) === 'unknown');
     const card = this.settings.caught.find((c) => c.id === cardId);
     if (card) card.push = { from, dist, r };
@@ -3445,7 +3502,7 @@ export default class AtlasSpellEffects extends Plugin {
       void this.rollOn(t, rid, pending.name, pending.roll, [target], casterId).then((roll) => {
         // an instant spell's conditions on it, if it failed its save or was hit (they stay once the spell is over)
         const o0 = roll?.rows[0]?.outcome;
-        if (!pending.area.lasting && pending.conditions?.length && o0 !== 'saved' && o0 !== 'miss' && o0 !== 'fumble') this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target]);
+        if (!pending.area.lasting && pending.conditions?.length && o0 !== 'saved' && o0 !== 'critSaved' && o0 !== 'miss' && o0 !== 'fumble') this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target]);
         // pushed (Repelling Blast, Thunderwave's one) only on a hit or a failed save
         if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target], roll), 350);
         // what follows (Ice Knife's burst, hit or miss; a spider's poison, on a hit): its save for the target and those
@@ -3523,11 +3580,11 @@ export default class AtlasSpellEffects extends Plugin {
       const push = this.pushOf(e, t);
       // (a spell that stays on those it affects: on each that failed its save, or whose save is yours to judge)
       if (ids.length) void this.rollOn(t, e.id, e.name, e.roll, ids, e.rollBy ?? e.caster).then((roll) => {
-        const failed = roll ? roll.rows.filter((r) => r.outcome === 'failed' || r.outcome === 'unknown').map((r) => r.id) : ids;
+        const failed = roll ? roll.rows.filter((r) => r.outcome === 'failed' || r.outcome === 'critFailed' || r.outcome === 'unknown').map((r) => r.id) : ids;
         if (e.sticks) this.stickOn(t, e, failed);
         // (its conditions on those that failed their saves (or whose saves are yours to judge), those it hit, or all it
         // reached when nothing was rolled against them; one that saved or was missed: none)
-        this.giveConditions(t, e, roll ? roll.rows.filter((r) => r.outcome !== 'saved' && r.outcome !== 'miss' && r.outcome !== 'fumble').map((r) => r.id) : ids);
+        this.giveConditions(t, e, roll ? roll.rows.filter((r) => r.outcome !== 'saved' && r.outcome !== 'critSaved' && r.outcome !== 'miss' && r.outcome !== 'fumble').map((r) => r.id) : ids);
         // (pushed only once the saves are in: those that failed)
         if (push && e.push) this.pushRolled(t, e.id, e.name, e.push, push.from, push.r, push.ids, roll);
       });
@@ -3728,23 +3785,23 @@ export default class AtlasSpellEffects extends Plugin {
   }
 
   /** A spell's rolls against these creatures, onto its card (and Atlas's table log, if asked and a table runs). */
-  async rollOn(t: Tab, id: string, name: string, spec: RollSpec, ids: string[], by: string | undefined, edge: Edge = 'normal', slot?: number): Promise<CastRoll | null> {
-    try { return await this.rollOnNow(t, id, name, spec, ids, by, edge, slot); } catch (e) {
+  async rollOn(t: Tab, id: string, name: string, spec: RollSpec, ids: string[], by: string | undefined, edge: Edge = 'normal', slot?: number, attackNo?: number): Promise<CastRoll | null> {
+    try { return await this.rollOnNow(t, id, name, spec, ids, by, edge, slot, attackNo); } catch (e) {
       // never silently: say so, and why
       console.error('Combat+: could not roll', name, e);
       new Notice(`Combat+: couldn’t roll ${name}: ${e instanceof Error ? e.message : String(e)}`);
       return null;
     }
   }
-  private async rollOnNow(t: Tab, id: string, name: string, spec: RollSpec, ids: string[], by: string | undefined, edge: Edge, slot?: number): Promise<CastRoll | null> {
+  private async rollOnNow(t: Tab, id: string, name: string, spec: RollSpec, ids: string[], by: string | undefined, edge: Edge, slot?: number, attackNo?: number): Promise<CastRoll | null> {
     const caster = await this.statsOfToken(t, by);
     if (caster) await this.chooseBonuses(t, by!, caster, spec);
     const c0 = by ? this.tokenOf(t, by) : null;
     const map = this.mapOf(t);
     const targets = await Promise.all(ids.map((k) => this.rollTarget(t, k, c0, map)));
     const level = this.levelOf(t, by);
-    const roll = withThrower(this.throwerFor(t, by, name), () => rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...(by ? { casterConds: this.condNames(t, by) } : {}) }));
-    const c: Caught = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...(by ? { by } : {}), level, edge, ...(slot ? { slot } : {}), ...(spec.kind === 'attack' && caster?.extras?.length ? { extras: caster.extras } : {}) };
+    const roll = withThrower(this.throwerFor(t, by, name), () => rollAgainst(spec, caster, targets, { level, edge, slot: slot ?? null, ...(by ? { casterConds: this.condNames(t, by), casterValues: this.condValues(t, by) } : {}), ...(attackNo ? { map: attackNo } : {}) }));
+    const c: Caught = { id, map, name, tokens: targets.map((x) => ({ id: x.id, name: x.name })), roll, spec, ...(by ? { by } : {}), level, edge, ...(slot ? { slot } : {}), ...(attackNo ? { attackNo } : {}), ...(spec.kind === 'attack' && caster?.extras?.length ? { extras: caster.extras } : {}) };
     const at = this.settings.caught.findIndex((x) => x.id === id);
     if (at >= 0) this.settings.caught[at] = c; else this.settings.caught.push(c);
     if (this.dmReturn && this.mapOf(this.dmReturn.tab) === map) this.dmReturn.cards.add(id);
@@ -3782,8 +3839,9 @@ export default class AtlasSpellEffects extends Plugin {
       const hp = ((t.store.getState()?.objects?.tokens?.[k] as { resources?: Record<string, { current: number; max: number }> } | undefined)?.resources ?? {});
       const hk = this.hpOf(t, hp);
       const hurt = !!hk && hp[hk.key].max > 0 && (hk.fills ? hp[hk.key].current > 0 : hp[hk.key].current < hp[hk.key].max);
-      const own = this.settings.rollWho === 'npcs' && this.isPC(t, k);
-      return { id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), ...(feet !== undefined ? { feet: Math.round(feet * 10) / 10 } : {}), ...(hurt ? { hurt } : {}), ...(own ? { own } : {}) };
+      const pc = this.isPC(t, k);
+      const own = this.settings.rollWho === 'npcs' && pc;
+      return { ...(pc ? { pc } : {}), id: k, name: this.tokenName(t, k), stats, conds: this.condNames(t, k), condValues: this.condValues(t, k), ...(feet !== undefined ? { feet: Math.round(feet * 10) / 10 } : {}), ...(hurt ? { hurt } : {}), ...(own ? { own } : {}) };
   }
 
   /**
@@ -3812,6 +3870,13 @@ export default class AtlasSpellEffects extends Plugin {
   }
 
   /** A token's conditions as names (and ids), for rolls: Paralyzed, Prone… */
+  /** A creature's valued conditions (Pathfinder 2e's Frightened 2), by name in lower case. */
+  condValues(t: Tab, id: string): Record<string, number> {
+    const tok = (this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id]) as { conditionValues?: Record<string, number> } | undefined;
+    const defs = this.conditionDefs(t); const out: Record<string, number> = {};
+    for (const [cid, v] of Object.entries(tok?.conditionValues ?? {})) { const n = defs.find((d) => d.id === cid)?.name ?? cid; if (typeof v === 'number') out[n.toLowerCase()] = v; }
+    return out;
+  }
   condNames(t: Tab, id: string): string[] {
     const ids = (((this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id]) as { conditions?: unknown } | undefined)?.conditions ?? []) as unknown[];
     const defs = this.conditionDefs(t);
@@ -4117,8 +4182,14 @@ export default class AtlasSpellEffects extends Plugin {
           const had = t3 ? this.tempOf(t3, r.id).value : 0;
           if (had > 0 && r.damage > 0 && !r.applied) left.createSpan({ cls: 'sfx-roll-why', text: `${had} temporary hit points go first` });
           // a player's own save: what they rolled, told to you
+          if (r.ownDegrees && !r.applied) {
+            ['Critical failure', 'Failure', 'Success', 'Critical success'].forEach((text, d) => {
+              const b = left.createEl('button', { cls: 'sfx-roll-btn sfx-roll-own', text }); b.dataset.act = '1';
+              this.caughtActs.set(b, () => this.ownDegree(c.id, r.id, d));
+            });
+          }
           if (r.own && !r.applied) {
-            for (const [text, saved] of [['Saved', true], ['Failed', false]] as const) {
+            for (const [text, saved] of (r.hp ? [['Success', true], ['Failure', false]] : [['Saved', true], ['Failed', false]]) as [string, boolean][]) {
               const b = left.createEl('button', { cls: 'sfx-roll-btn sfx-roll-own', text }); b.dataset.act = '1';
               this.caughtActs.set(b, () => this.ownSave(c.id, r.id, saved));
             }
@@ -4133,10 +4204,13 @@ export default class AtlasSpellEffects extends Plugin {
             this.caughtActs.set(b, () => this.useLegendary(c.id, r.id));
           }
           // the conditions it gives, on a failed save or a hit (or what you judge): one click each, yours to take off
-          if (c.spec?.conds?.length && ['failed', 'hit', 'crit', 'unknown'].includes(r.outcome)) {
-            for (const name of c.spec.conds) {
-              const [cid] = t3 ? idsOf([name], this.conditionDefs(t3)) : [];
-              const on = !!cid && !!t3 && (((t3 && this.entryOf(t3, r.id)) ?? t3.store.getState?.()?.objects?.tokens?.[r.id])?.conditions ?? []).includes(cid);
+          const condsHere = c.spec?.pf ? (r.conds ?? []) : c.spec?.conds?.length && ['failed', 'hit', 'crit', 'unknown'].includes(r.outcome) ? c.spec.conds : [];
+          if (condsHere.length) {
+            for (const name of condsHere) {
+              const { name: bare, value } = condValue(name);
+              const [cid] = t3 ? idsOf([bare], this.conditionDefs(t3)) : [];
+              const holder = t3 ? ((t3 && this.entryOf(t3, r.id)) ?? t3.store.getState?.()?.objects?.tokens?.[r.id]) as { conditions?: string[]; conditionValues?: Record<string, number> } | undefined : undefined;
+              const on = !!cid && !!holder && (holder.conditions ?? []).includes(cid) && (!value || (holder.conditionValues?.[cid] ?? 0) >= value);
               const b = left.createEl('button', { cls: 'sfx-roll-btn sfx-roll-cond', text: on ? `${name} given` : `Give ${name}` }); b.dataset.act = '1';
               if (on) b.toggleAttribute('disabled', true);
               this.caughtActs.set(b, () => this.giveCondition(c.map, r.id, name, b));
@@ -4172,9 +4246,24 @@ export default class AtlasSpellEffects extends Plugin {
         }
         // (nothing to apply where it deals no damage and gives no hit points: a grapple, a charm)
         if (c.spec?.damage.length !== 0 || c.spec?.weapon || c.roll.rows.some((r) => r.temp || r.damage > 0)) act(left ? (c.spec?.kind === 'heal' || c.manual?.heal ? 'Apply healing' : c.roll.rows.some((r) => r.damage > 0) ? 'Apply damage' : 'Give temp HP') : 'Applied', () => this.applyRoll(c.id), 'mod-cta').toggleAttribute('disabled', !left);
-        const again = (edge: Edge, slot = c.slot) => () => { const t2 = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, slot); };
+        const again = (edge: Edge, slot = c.slot) => () => { const t2 = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, slot, c.attackNo); };
+        // (Pathfinder 2e) its rank (a heightened spell, a cantrip), and a Strike's place in the turn: rolled again at it
+        const pfs = c.spec?.pf;
+        if (pfs && (pfs.every || pfs.at?.length || pfs.cantrip) && !c.roll.rows.some((r) => r.applied)) {
+          const sel = acts.createEl('select', { cls: 'sfx-roll-slot', attr: { 'aria-label': 'Spell rank' } });
+          for (let lv = pfs.cantrip ? 1 : pfs.rank; lv <= 10; lv++) sel.createEl('option', { value: String(lv), text: `Rank ${lv}` });
+          sel.value = String(c.roll.slot ?? c.slot ?? pfs.rank);
+          sel.addEventListener('change', () => again(c.edge ?? 'normal', Number(sel.value))());
+        }
+        if (pfs?.strike && !c.roll.rows.some((r) => r.applied)) {
+          const sel = acts.createEl('select', { cls: 'sfx-roll-slot', attr: { 'aria-label': 'Which attack this turn' } });
+          const pen = pfs.agile ? [0, 4, 8] : [0, 5, 10];
+          ['First attack', `Second (−${pen[1]})`, `Third (−${pen[2]})`].forEach((text, i) => sel.createEl('option', { value: String(i), text }));
+          sel.value = String(c.attackNo ?? 0);
+          sel.addEventListener('change', () => { const t2 = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, c.edge ?? 'normal', c.slot, Number(sel.value)); });
+        }
         // a higher slot (a spell that does more with one): rolled again at it
-        if (c.spec?.level && (c.spec.upcast || c.spec.tempUp) && !c.roll.rows.some((r) => r.applied)) {
+        if (!pfs && c.spec?.level && (c.spec.upcast || c.spec.tempUp) && !c.roll.rows.some((r) => r.applied)) {
           const sel = acts.createEl('select', { cls: 'sfx-roll-slot', attr: { 'aria-label': 'Spell slot level' } });
           for (let lv = c.spec.level; lv <= 9; lv++) sel.createEl('option', { value: String(lv), text: `Slot ${lv}` });
           sel.value = String(c.slot ?? c.spec.level);
@@ -6681,6 +6770,8 @@ class CastModal extends Modal {
       if (spec) {
         const lv = Number(this.choice?.entry?.level);
         if (lv > 0 && lv <= 9 && !(this.roll && this.roll.level)) { spec.level = lv; if (spec.after) spec.after.level ??= lv; }
+        // (Pathfinder 2e: its rank, up to 10; a cantrip's is its caster's, when cast)
+        if (spec.pf && !(this.roll && this.roll.pf)) { if (lv > 0 && lv <= 10) { spec.pf.rank = lv; spec.level = lv; } else if (lv === 0 || this.choice?.entry?.level === 0) spec.pf.cantrip = true; }
         if (spec.after) spec.after.spell = !this.choice?.ability;
         spec.spell = !this.choice?.ability;
         // which spell it is, for the caster's damage bonuses (Empowered Evocation: an Evocation spell)
@@ -7158,7 +7249,7 @@ class EffectSettings extends PluginSettingTab {
     };
 
     // ── at the top: what it looks like, whether it rolls ──
-    top.push({ name: 'Combat+ for Atlas VTT', desc: 'Spell effects, areas and D&D 5e rolls on your Atlas maps. Cast with ✨ in Atlas’s toolbar, or from a statblock.', render: (st) => {
+    top.push({ name: 'Combat+ for Atlas VTT', desc: 'Spell effects, areas and rolls (D&D 5e, Pathfinder 2e, Daggerheart) on your Atlas maps. Cast with ✨ in Atlas’s toolbar, or from a statblock.', render: (st) => {
       st.addButton((b) => b.setButtonText('What’s new').onClick(() => p.showWhatsNew()));
       st.addButton((b) => b.setButtonText('Set hotkeys').onClick(() => p.openHotkeys()));
     } });
@@ -7174,8 +7265,9 @@ class EffectSettings extends PluginSettingTab {
       }); },
     });
     top.push(toggle('Spell effects', 'Off: no animations. Areas, rolls, conditions and pushes still work.', () => s.animations, (v) => { s.animations = v; }));
-    const notDnd = p.systemOf() && !p.systemOf().startsWith('builtin:dnd5e');
-    top.push({ name: 'Rolling', desc: `Rolls spells, abilities and attacks against the creatures they hit, from their statblocks, with results on a card. D&D 5e and 2024 only${notDnd ? ' (your open map isn’t D&D 5e)' : ''}.`, render: (st) => { st.addDropdown((d) => d.addOption('off', 'Off').addOption('npcs', 'NPCs only (players roll their own)').addOption('all', 'Everyone').setValue(!s.rolling ? 'off' : s.rollWho).onChange((v) => { void (async () => { s.rolling = v !== 'off'; if (v === 'npcs' || v === 'all') s.rollWho = v; await p.save(); p.wake(); p.rescanStatblocks(); this.redraw(); })(); })); } });
+    // (the games it rolls for; another's map is told so)
+    const sysId = p.systemOf(); const rolledHere = !sysId || /^builtin:(dnd5e|pathfinder2e|daggerheart)/.test(sysId);
+    top.push({ name: 'Rolling', desc: `Rolls spells, abilities and attacks against the creatures they hit, from their statblocks, with results on a card. D&D 5e and 2024, Pathfinder 2e and Daggerheart, by the game system set on the map’s collection in Atlas${rolledHere ? '' : ' (your open map is another game’s: its rolls are read as D&D’s)'}.`, render: (st) => { st.addDropdown((d) => d.addOption('off', 'Off').addOption('npcs', 'NPCs only (players roll their own)').addOption('all', 'Everyone').setValue(!s.rolling ? 'off' : s.rollWho).onChange((v) => { void (async () => { s.rolling = v !== 'off'; if (v === 'npcs' || v === 'all') s.rollWho = v; await p.save(); p.wake(); p.rescanStatblocks(); this.redraw(); })(); })); } });
 
     // ── animations: the packs in the order they're tried, then what shows where none has one ──
     const remote = p.files.filter((f) => f.remote).length;
@@ -7245,7 +7337,7 @@ class EffectSettings extends PluginSettingTab {
     map.push(toggle('Spells as Atlas areas', 'Each spell is also an Atlas area: lit, saved with the scene, stopped by walls, seen online. Move or delete it in Atlas and the spell follows.', () => s.atlasAreas, (v) => { s.atlasAreas = v; }));
     map.push({ name: 'Spells over tokens', desc: 'Token bars and names stay on top either way.', render: (st) => { st.addDropdown((d) => d.addOption('none', 'Under the tokens').addOption('instant', 'Instant spells and bolts over them').addOption('all', 'All over them').setValue(s.above).onChange((v) => { void (async () => { s.above = v === 'all' || v === 'instant' ? v : 'none'; await p.save(); p.wake(); })(); })); } });
     map.push(toggle('Condition auras', 'Combat+: tokens show their conditions round them: hearts when charmed, chains when restrained, flames when burning, and the rest.', () => s.conditionAuras, (v) => { s.conditionAuras = v; }));
-    map.push(toggle('Areas along the grid', 'Spheres and emanations (Fireball, Spirit Guardians) follow the grid as your map counts diagonals: a square where diagonals count 5 ft, an octagon for 5-10-5, a diamond where they count 10 ft (round where it measures straight). Who’s caught counts the same way. Atlas shows auras that follow a creature round.', () => s.squareEmanations, (v) => { s.squareEmanations = v; }));
+    map.push({ name: 'Areas along the grid', desc: 'Spheres and emanations (Fireball, Spirit Guardians). Round: as drawn. As the map counts diagonals: a square where diagonals count 5 ft, an octagon for 5-10-5, a diamond where they count 10 ft, the squares inside the circle where it measures straight. Measured straight: always the squares whose middles lie inside the true circle, as Foundry counts. On hexes: the hexes as many steps out as it reaches, or (measured straight) those the circle covers. Who’s caught counts the same way.', render: (st) => { st.addDropdown((d) => d.addOption('off', 'Round').addOption('map', 'As the map counts diagonals').addOption('euclid', 'Measured straight (Foundry)').setValue(p.gridAreasMode()).onChange((v) => { const m = v === 'map' || v === 'euclid' ? v : 'off'; s.gridAreas = m; s.squareEmanations = m !== 'off'; void p.save(); })); } });
     map.push(toggle('Areas go through walls', 'Off: areas stop at walls (each spell can still go through, in its cast window).', () => s.throughWalls, (v) => { s.throughWalls = v; }));
     map.push(toggle('Mark creatures in spells', 'Creatures in a lasting spell get an “In a spell” condition. (The conditions a spell gives, Silence’s Deafened, go on either way.)', () => s.markCreatures, (v) => { s.markCreatures = v; }));
     map.push({
@@ -7377,7 +7469,7 @@ class EffectSettings extends PluginSettingTab {
     // ── the SRD ──
     srd.push({
       name: 'Built-in SRD spells',
-      desc: 'Cast any SRD spell with no note of its own (yours win if they share a name). From the SRD 5.2.1 and 5.1 by Wizards of the Coast LLC, under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).',
+      desc: 'Cast any SRD spell with no note of its own (yours win if they share a name). D&D maps only: not offered on a Pathfinder 2e or Daggerheart one. From the SRD 5.2.1 and 5.1 by Wizards of the Coast LLC, under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).',
       render: (st) => {
         st.addDropdown((d) => d.addOption('2024', 'D&D 2024 (SRD 5.2.1)').addOption('2014', 'D&D 2014 (SRD 5.1)').setValue(s.srdEdition).onChange((v) => { void (async () => { s.srdEdition = v === '2014' ? '2014' : '2024'; await p.save(); await p.readSrd(); })(); }));
         st.addToggle((t) => t.setValue(s.srdSpells).onChange((v) => { void (async () => { s.srdSpells = v; await p.save(); await p.readSrd(); this.redraw(); })(); }));

@@ -104,7 +104,7 @@ Every spell Combat+ knows gets a **Cast** button in Atlas's statblocks (spell li
 - **From the DM screen** it steps aside while you aim and comes back when you're done.
 - **Spellcasters to try:** the [Fantasy Statblocks](https://github.com/javalent/fantasy-statblocks) plugin's SRD creatures, or [`examples/Battle Mage (statblock with spells).md`](examples/Battle%20Mage%20(statblock%20with%20spells).md).
 
-## Rolling (D&D 5e and 2024 only)
+## Rolling (D&D 5e, 2024, Pathfinder 2e and Daggerheart)
 Set **Rolling** in the settings: *Off*, *NPCs only* (player characters' saves get **Saved** / **Failed** buttons instead), or *Everyone*. Each cast rolls:
 - **an attack** against each target's AC (natural 20 crits, natural 1 misses), **or each creature's save** against the DC (half on a save where the text says so);
 - **damage** by type, with resistances, immunities and vulnerabilities from the statblock; cantrips scale with level; **upcasting** gets a **Slot** picker;
@@ -120,7 +120,23 @@ Everything comes from the text and the statblocks; anything unreadable shows as 
 
 **A player's roll:** right-click a roll in Atlas's dice (its card or the log) to apply it as damage, half damage, healing or temp HP, then click the creatures (Shift+click: half; middle-click a roll to skip the menu). Combatants in Atlas's initiative tracker with no token can be targeted too.
 
-**Still yours to run:** concentration, damage from lasting spells each turn, and other game systems.
+**Pathfinder 2e:** on a map whose collection is set to Pathfinder 2e in Atlas, everything is rolled by the PF2e rules (with no system set, text written the PF2e way is: *basic Reflex*, degrees of success, *Heightened (+1)*, Strikes), and Atlas's PF2e creature statblock is read for Fortitude, Reflex, Will, level, weaknesses, resistances and immunities:
+- **four degrees of success** (10 over or under, natural 20 and 1 move a degree); basic saves deal double, full, half or none; a critical hit doubles damage;
+- **heightening** with a **Rank** picker, cantrips at half the caster's level; **incapacitation**;
+- the **multiple attack penalty** (a *First / Second / Third attack* picker on a Strike's card, agile too);
+- frightened, sickened, clumsy, drained, stupefied, enfeebled and off-guard change the rolls; a degree's conditions go on at their value (*Frightened 2*); persistent damage is shown and given as a condition;
+- a player's own save gets a button for each degree.
+
+**Daggerheart:** on a map whose collection is set to Daggerheart in Atlas (or text written its way):
+- an adversary's attack is the GM's d20 plus its attack modifier against Evasion (a natural 20: critical damage); its standard attack line (*ATK: +2 | Club: Melee | 2d6+2 phy*) gets a button;
+- a PC's Spellcast Roll or trait attack rolls the Duality Dice once against each target's Difficulty, *with Hope* or *with Fear*, matching dice a critical success;
+- reaction rolls against the Difficulty given; a player's own gets **Success** / **Failure** buttons;
+- damage is Hit Points marked by the target's thresholds (resistance halves it first); **Apply** marks them; an Armor Slot's effect is shown for PCs;
+- Vulnerable targets give advantage, Hidden ones disadvantage.
+
+Hope, Fear and Stress spending stay with the table.
+
+**Still yours to run:** concentration, damage from lasting spells each turn, and game systems other than these.
 
 **Combat+'s HD animations** cover every kind of spell: fire, frost, lightning, thunder, acid, poison, necrotic, radiant, force, psychic, healing, nature, webs, swarms, fog, darkness, portals, wards, time and more, as bursts, cones, lines, walls (straight, bent or round) and lasting areas. Also:
 - **Bolts and rays** fly from the caster (Fire Bolt, Eldritch Blast, Magic Missile's darts, Disintegrate's beam), and plain weapon attacks show their swing, arrow, bolt or bullet.

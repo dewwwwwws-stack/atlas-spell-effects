@@ -1,7 +1,7 @@
 // Draws effects over a map: the DM's Atlas view and the player window each get a layer laid exactly over the
 // map canvas (turned with the TV), and every effect is an element placed in it from its box in the world.
 // Animations are the vault's files (video or image); without one, the add-on draws the shape itself.
-import { boxOf, tilted, onCreature, coneWidth, conePercent, motionOf, wallPieces, wallPoints, wallThickness, type Controls, type Point, type Box, type Effect, type Scale, type TokenAt } from './geometry';
+import { boxOf, gridOutline, tilted, onCreature, coneWidth, conePercent, motionOf, wallPieces, wallPoints, wallThickness, type Controls, type Point, type Box, type Effect, type Scale, type TokenAt } from './geometry';
 import { fromFeet, unitLabel, type Shape } from './areas';
 import { fitOf, type Trim } from './trim';
 
@@ -101,7 +101,12 @@ export class Painter {
         let el = this.els.get(e.id);
         if (!el) { const made = this.make(e, e.lasting && !isPreview(e) && !onCreature(e) ? this.under : layer); if (!made) continue; el = made; this.els.set(e.id, el); }
         if (e.shape === 'wall') { if (e.file && !isPreview(e)) this.placeWall(el, e, wallPieces(e, s, tok, true), m, s, info, wallPoints(e, tok)); else this.drawWall(el, e, s, tok, m); }
-        else { this.place(el, boxOf(e, s, tok, info ? { aspect: info.aspect, feet: info.feet } : null), m, s); this.fit(el, e); }
+        else {
+          const bx = boxOf(e, s, tok, info ? { aspect: info.aspect, feet: info.feet } : null);
+          this.place(el, bx, m, s); this.fit(el, e);
+          // (the squares inside a circle: their outline, which changes with where it stands on the grid)
+          if (e.reach === 'cells' || e.reach === 'hexes') { const go = gridOutline(e, bx) ?? []; setVar(el, '--sfx-clip', `polygon(${go.map((q) => `${((q.x / bx.w + 0.5) * 100).toFixed(2)}% ${((q.y / bx.h + 0.5) * 100).toFixed(2)}%`).join(',')})`); }
+        }
         if (el.classList.contains('sfx-out') !== out.has(e.id)) el.classList.toggle('sfx-out', out.has(e.id));
         keep.add(e.id);
       }

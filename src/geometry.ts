@@ -86,8 +86,15 @@ export interface Effect {
   /** An emanation or sphere drawn and counted square, along the grid (the grid-areas setting, diagonals counting 5 ft), not round. */
   square?: boolean;
   /** An emanation or sphere along the grid where the map counts diagonals otherwise: a diamond (each diagonal 10 ft)
-   * or an octagon (5-10-5), as far as the map's own count reaches; not round. */
-  reach?: 'diamond' | 'octagon';
+   * or an octagon (5-10-5), as far as the map's own count reaches; or `cells`, the squares whose middles lie inside
+   * its true circle (measured straight, as Foundry and other VTTs count an area); not round. */
+  reach?: 'diamond' | 'octagon' | 'cells' | 'hexes';
+  /** The grid `cells` is counted on: its square's size, where its lines are (world px), and when the circle covers a
+   * square (Atlas's area rule: half of it, its middle, or any of it). */
+  cellGrid?: CellGrid;
+  /** The hex grid `hexes` is counted on: the hexes as far as the map counts (`count: 'steps'`), or those its true
+   * circle covers by Atlas's area rule. */
+  hexGrid?: HexGrid;
   /** The initiative round it has been counted from (the round it was cast in, or the fight's first). */
   round?: number;
   /** Its area among Atlas's own (a kept measurement's id): Atlas draws, lights and counts it. */
@@ -292,14 +299,14 @@ export function boxOf(e: Effect, s: Scale, tokenAt?: TokenAt | null, art?: { asp
   const spin = (e.spin ?? 0) + (e.token && e.turn ? tokenAt?.rot ?? 0 : 0);
   switch (e.shape) {
     case 'radius': {
-      const d = 2 * e.size * ppf;
+      const d = 2 * e.size * ppf + 2 * hexPad(e);
       return { cx: at.x, cy: at.y, w: d, h: d, rot: e.square || e.reach ? 0 : spin };
     }
     case 'emanation': {
       // "extends N feet from the creature in every direction": from the token's edge (an effect on a creature
       // reaches a little past it, so it shows round it)
       const r = tokenAt?.r ?? s.cell / 2;
-      const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
+      const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r) + 2 * hexPad(e);
       // (a square one: along the grid, never turned)
       return { cx: at.x, cy: at.y, w: d, h: d, rot: e.square || e.reach ? 0 : spin };
     }
@@ -421,10 +428,11 @@ export function controlsOf(e: Effect, s: Scale, tokenAt: TokenAt | null, b: Box,
     pts.forEach((p, i) => put('p' + i, p, 'move'));
     return { outline: { poly: pts, closed: !!e.closed }, handles: h };
   }
-  if ((e.shape === 'emanation' || e.shape === 'radius') && e.reach) {
+  const go = (e.shape === 'emanation' || e.shape === 'radius') ? gridOutline(e, b) : null;
+  if (go && go.length) {
     put('chev-l', { x: b.cx - hw - 14 * px, y: b.cy }, 'ew-resize');
     put('chev-r', { x: b.cx + hw + 14 * px, y: b.cy }, 'ew-resize');
-    return { outline: { poly: reachPoly(e.reach, hw).map((q) => ({ x: b.cx + q.x, y: b.cy + q.y })), closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
+    return { outline: { poly: go.map((q) => ({ x: b.cx + q.x, y: b.cy + q.y })), closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
   }
   if ((e.shape === 'emanation' || e.shape === 'radius') && e.square) {
     put('chev-l', { x: b.cx - hw - 14 * px, y: b.cy }, 'ew-resize');
@@ -541,7 +549,147 @@ export function reachPoly(kind: 'diamond' | 'octagon', r: number): Point[] {
   return [{ x: r, y: 0 }, { x: d, y: d }, { x: 0, y: r }, { x: -d, y: d }, { x: -r, y: 0 }, { x: -d, y: -d }, { x: 0, y: -r }, { x: d, y: -d }];
 }
 
-export function hitEffect(e: Pick<Effect, 'shape'> & ConeIn & { square?: boolean; reach?: 'diamond' | 'octagon' }, b: Box, p: Point, pieces?: readonly Box[]): boolean {
+/** A grid squares are counted on, and when a circle covers one (Atlas's area rule; missing: its middle). */
+export interface CellGrid { size: number; x: number; y: number; rule?: 'half' | 'centre' | 'any' }
+
+/** Whether a circle (middle `c`, radius `r`) covers the square whose corner is (x0, y0), by the grid's rule. */
+function covers(c: Point, r: number, x0: number, y0: number, g: CellGrid): boolean {
+  const s = g.size, rule = g.rule ?? 'centre', e = 1e-6;
+  if (rule === 'centre') return Math.hypot(x0 + s / 2 - c.x, y0 + s / 2 - c.y) <= r + e;
+  if (rule === 'any') { const nx = Math.max(x0, Math.min(c.x, x0 + s)), ny = Math.max(y0, Math.min(c.y, y0 + s)); return Math.hypot(nx - c.x, ny - c.y) < r - e; }
+  // half of it: 8 × 8 spots across the square
+  let got = 0;
+  for (let u = 0; u < 8; u++) for (let v = 0; v < 8; v++) if (Math.hypot(x0 + (u + 0.5) * s / 8 - c.x, y0 + (v + 0.5) * s / 8 - c.y) <= r) got++;
+  return got >= 32;
+}
+
+/**
+ * The squares a circle (`r` round (cx, cy)) covers on the grid `g` by its rule, as one outline (world px, from (cx, cy)): row by
+ * row, down its right side and back up its left. Empty when none does.
+ */
+export function cellsPoly(cx: number, cy: number, r: number, g: CellGrid): Point[] {
+  const s = g.size; if (!(s > 0) || !(r > 0)) return [];
+  const c = { x: cx, y: cy };
+  const rows: { y0: number; y1: number; x0: number; x1: number }[] = [];
+  const j0 = Math.floor((cy - r - g.y) / s), j1 = Math.floor((cy + r - g.y) / s);
+  const i0 = Math.floor((cx - r - g.x) / s), i1 = Math.floor((cx + r - g.x) / s);
+  for (let j = j0; j <= j1; j++) {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = i0; i <= i1; i++) if (covers(c, r, g.x + i * s, g.y + j * s, g)) { lo = Math.min(lo, i); hi = Math.max(hi, i); }
+    if (lo > hi) continue;
+    rows.push({ y0: g.y + j * s - cy, y1: g.y + (j + 1) * s - cy, x0: g.x + lo * s - cx, x1: g.x + (hi + 1) * s - cx });
+  }
+  if (!rows.length) return [];
+  const out: Point[] = [];
+  for (const w of rows) { out.push({ x: w.x1, y: w.y0 }, { x: w.x1, y: w.y1 }); }
+  for (let k = rows.length - 1; k >= 0; k--) { const w = rows[k]; out.push({ x: w.x0, y: w.y1 }, { x: w.x0, y: w.y0 }); }
+  return out;
+}
+
+/**
+ * A hex grid as Atlas lays it out: `size` across a hex's flat sides, its lines' origin (x, y) the top-left of hex 0,0's
+ * box; pointy-topped hexes in rows (Atlas's hex-vertical) or flat-topped in columns (hex-horizontal). An area on it
+ * covers the hexes as many steps out as it reaches (`count: 'steps'`), or those its true circle covers by `rule`.
+ */
+export interface HexGrid { size: number; x: number; y: number; pointy: boolean; rule?: 'half' | 'centre' | 'any'; count?: 'steps' }
+const SQ3 = Math.sqrt(3);
+/** How far past its reach an area along hexes is drawn: to its outer hexes' corners (its box is that much bigger). */
+export function hexPad(e: Pick<Effect, 'reach' | 'hexGrid'>): number { return e.reach === 'hexes' && e.hexGrid ? e.hexGrid.size / SQ3 : 0; }
+function hexOrigin(g: HexGrid): Point { const rad = g.size / SQ3; return { x: g.x + (g.pointy ? g.size : 2 * rad) / 2, y: g.y + (g.pointy ? 2 * rad : g.size) / 2 }; }
+/** The hex a point is in (axial q, r). */
+export function hexAt(g: HexGrid, p: Point): [number, number] {
+  const rad = g.size / SQ3, o = hexOrigin(g), dx = p.x - o.x, dy = p.y - o.y;
+  const fq = g.pointy ? ((SQ3 / 3) * dx - dy / 3) / rad : ((2 / 3) * dx) / rad;
+  const fr = g.pointy ? ((2 / 3) * dy) / rad : (-dx / 3 + (SQ3 / 3) * dy) / rad;
+  const fs = -fq - fr;
+  let q = Math.round(fq), r = Math.round(fr); const s = Math.round(fs);
+  const qd = Math.abs(q - fq), rd = Math.abs(r - fr), sd = Math.abs(s - fs);
+  if (qd > rd && qd > sd) q = -r - s; else if (rd > sd) r = -q - s;
+  return [q, r];
+}
+/** A hex's middle. */
+export function hexMiddle(g: HexGrid, q: number, r: number): Point {
+  const rad = g.size / SQ3, o = hexOrigin(g);
+  return g.pointy ? { x: o.x + g.size * (q + r / 2), y: o.y + 1.5 * rad * r } : { x: o.x + 1.5 * rad * q, y: o.y + g.size * (r + q / 2) };
+}
+/** A hex's six corners round its middle `m`. */
+function hexCorners(g: HexGrid, m: Point): Point[] {
+  const rad = g.size / SQ3;
+  return [0, 1, 2, 3, 4, 5].map((i) => { const a = (Math.PI / 3) * i + (g.pointy ? Math.PI / 6 : 0); return { x: m.x + rad * Math.cos(a), y: m.y + rad * Math.sin(a) }; });
+}
+function inPoly(poly: readonly Point[], p: Point): boolean {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y || 1e-12) + a.x) c = !c; }
+  return c;
+}
+const hexSets = new Map<string, Set<string>>();
+/** The hexes an area (`r` round c) covers, as "q,r". */
+export function hexesOf(c: Point, r: number, g: HexGrid): Set<string> {
+  const key = `${c.x.toFixed(2)},${c.y.toFixed(2)},${r.toFixed(2)},${g.size},${g.x},${g.y},${g.pointy},${g.rule ?? ''},${g.count ?? ''}`;
+  const had = hexSets.get(key); if (had) return had;
+  const out = new Set<string>();
+  if (g.size > 0 && r > 0) {
+    const [q0, r0] = hexAt(g, c);
+    const n = Math.ceil(r / g.size) + 2;
+    // (as many whole steps as it reaches: an emanation's half a hex for its creature's own hex left over)
+    const steps = Math.floor(r / g.size + 0.01);
+    for (let dq = -n; dq <= n; dq++) for (let dr = Math.max(-n, -dq - n); dr <= Math.min(n, -dq + n); dr++) {
+      const q = q0 + dq, rr = r0 + dr;
+      if (g.count === 'steps') { if ((Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2 <= steps) out.add(`${q},${rr}`); continue; }
+      const m = hexMiddle(g, q, rr), rule = g.rule ?? 'centre';
+      if (rule === 'centre') { if (Math.hypot(m.x - c.x, m.y - c.y) <= r + 1e-6) out.add(`${q},${rr}`); continue; }
+      // (half of it, or any of it: spots across the hex)
+      const poly = hexCorners(g, m), rad = g.size / SQ3; let got = 0, all = 0;
+      for (let u = 0; u < 10; u++) for (let v = 0; v < 10; v++) {
+        const p = { x: m.x - rad + (u + 0.5) * rad / 5, y: m.y - rad + (v + 0.5) * rad / 5 };
+        if (!inPoly(poly, p)) continue; all++;
+        if (Math.hypot(p.x - c.x, p.y - c.y) <= r) got++;
+      }
+      if (rule === 'any' ? got > 0 : got * 2 >= all) out.add(`${q},${rr}`);
+    }
+  }
+  if (hexSets.size > 64) hexSets.clear();
+  hexSets.set(key, out);
+  return out;
+}
+/** The outline of the hexes an area covers (world px, from c): their outer edges, joined. */
+export function hexesPoly(c: Point, r: number, g: HexGrid): Point[] {
+  const set = hexesOf(c, r, g); if (!set.size) return [];
+  const k = (p: Point) => `${Math.round(p.x * 100)},${Math.round(p.y * 100)}`;
+  const edges = new Map<string, [Point, Point]>();
+  for (const id of set) {
+    const [q, rr] = id.split(',').map(Number); const cs = hexCorners(g, hexMiddle(g, q, rr));
+    for (let i = 0; i < 6; i++) {
+      const a = cs[i], b = cs[(i + 1) % 6], ka = k(a), kb = k(b), key = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+      if (edges.has(key)) edges.delete(key); else edges.set(key, [a, b]);
+    }
+  }
+  // (the outer edges, walked round: the longest loop, the area's own edge)
+  const from = new Map<string, Point[]>();
+  for (const [a, b] of edges.values()) { (from.get(k(a)) ?? from.set(k(a), []).get(k(a))!).push(b); (from.get(k(b)) ?? from.set(k(b), []).get(k(b))!).push(a); }
+  const seen = new Set<string>(); let best: Point[] = [];
+  for (const [a] of edges.values()) {
+    if (seen.has(k(a))) continue;
+    const loop: Point[] = []; let prev: Point | null = null, cur = a;
+    for (let guard = 0; guard < 10000; guard++) {
+      loop.push(cur); seen.add(k(cur));
+      const next = (from.get(k(cur)) ?? []).find((p) => !prev || k(p) !== k(prev)); if (!next) break;
+      prev = cur; cur = next; if (k(cur) === k(a)) break;
+    }
+    if (loop.length > best.length) best = loop;
+  }
+  return best.map((p) => ({ x: p.x - c.x, y: p.y - c.y }));
+}
+
+/** The outline of an area along the grid (from its middle, world px): its diamond, octagon, squares or hexes; null when it has none. */
+export function gridOutline(e: Pick<Effect, 'reach' | 'cellGrid' | 'hexGrid'>, b: Box): Point[] | null {
+  if (e.reach === 'hexes' && e.hexGrid) return hexesPoly({ x: b.cx, y: b.cy }, b.w / 2 - hexPad(e), e.hexGrid);
+  if (e.reach === 'diamond' || e.reach === 'octagon') return reachPoly(e.reach, b.w / 2);
+  if (e.reach === 'cells' && e.cellGrid) return cellsPoly(b.cx, b.cy, b.w / 2, e.cellGrid);
+  return null;
+}
+
+export function hitEffect(e: Pick<Effect, 'shape'> & ConeIn & { square?: boolean; reach?: Effect['reach']; cellGrid?: CellGrid; hexGrid?: HexGrid }, b: Box, p: Point, pieces?: readonly Box[]): boolean {
   if (e.shape === 'wall' && pieces) return pieces.some((q) => hitEffect({ shape: 'line' }, q, p));
   const dx = p.x - b.cx, dy = p.y - b.cy;
   const c = Math.cos(-b.rot), s = Math.sin(-b.rot);
@@ -554,6 +702,13 @@ export function hitEffect(e: Pick<Effect, 'shape'> & ConeIn & { square?: boolean
       if (e.square) return Math.abs(dx) <= r && Math.abs(dy) <= b.h / 2;
       if (e.reach === 'diamond') return Math.abs(dx) + Math.abs(dy) <= r;
       if (e.reach === 'octagon') { const a = Math.abs(dx), c2 = Math.abs(dy); return Math.max(a, c2) + Math.min(a, c2) / 2 <= r; }
+      // the square it's in counts if that square's middle is inside the circle
+      if (e.reach === 'cells' && e.cellGrid && e.cellGrid.size > 0) {
+        const g = e.cellGrid, s = g.size;
+        return covers({ x: b.cx, y: b.cy }, r, g.x + Math.floor((p.x - g.x) / s) * s, g.y + Math.floor((p.y - g.y) / s) * s, g);
+      }
+      // the hex it's in counts if the area covers that hex
+      if (e.reach === 'hexes' && e.hexGrid && e.hexGrid.size > 0) return hexesOf({ x: b.cx, y: b.cy }, r - hexPad(e), e.hexGrid).has(hexAt(e.hexGrid, p).join(','));
       return Math.hypot(dx, dy) <= r;
     }
     case 'cone': {

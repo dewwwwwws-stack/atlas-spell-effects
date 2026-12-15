@@ -6,7 +6,7 @@
 // Container, and a Sprite and Texture from a picture on it. When they can't be found, the overlay (overlay.ts)
 // draws effects instead, as before.
 
-import { boxOf, onCreature, coneLocal, motionAt, wallPieces, wallPoints, wallThickness, reachPoly, type Effect, type Point, type Scale, type TokenAt } from './geometry';
+import { boxOf, onCreature, coneLocal, motionAt, wallPieces, wallPoints, wallThickness, gridOutline, type Effect, type Point, type Scale, type TokenAt } from './geometry';
 import { artInfo, instantMs, FADE_MS, DRAWN_MS, type World } from './overlay';
 import { fitOf, rangedLayout } from './trim';
 import { fromFeet } from './areas';
@@ -178,7 +178,7 @@ function rgba(hex: string | undefined, a: number): string {
 }
 
 /** A drawn effect's picture, w × h world units (drawn at up to 1024 pixels), its colours as in the cast window. */
-function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
+function drawnCanvas(e: Effect, w: number, h: number, grid: Point[] | null = null): HTMLCanvasElement {
   const k = Math.min(1, 1024 / Math.max(w, h, 1));
   const pad = Math.max(w, h) * 0.08;                            // room for the glow
   const cw = Math.max(2, Math.round((w + pad * 2) * k)), ch = Math.max(2, Math.round((h + pad * 2) * k));
@@ -195,8 +195,8 @@ function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
       // (5-10-5's reach: out to R straight, to 2R/3 each way on a diagonal)
       const R = Math.min(w, h) / 2, d = R * 2 / 3;
       [[R, 0], [d, d], [0, R], [-d, d], [-R, 0], [-d, -d], [0, -R], [d, -d]].forEach(([x, y], i) => { if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath();
-    } else if ((e.shape === 'radius' || e.shape === 'emanation') && e.reach) {
-      reachPoly(e.reach, Math.min(w, h) / 2).forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath();
+    } else if ((e.shape === 'radius' || e.shape === 'emanation') && grid && grid.length) {
+      grid.forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath();
     } else if ((e.shape === 'radius' || e.shape === 'emanation') && !e.square) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
     else if (e.shape === 'cone') { coneLocal(e, w, h).forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath(); }
     else g.rect(-w / 2, -h / 2, w, h);
@@ -219,7 +219,7 @@ function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
     g.shadowColor = rgba(c2, 1); g.shadowBlur = glow * k * 2;
     g.fillStyle = rg;
     // (along the grid: a square, or a diamond or octagon)
-    if (e.reach && e.shape !== 'cube') { g.beginPath(); reachPoly(e.reach, Math.min(w, h) / 2).forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath(); g.fill(); }
+    if (grid && grid.length && e.shape !== 'cube') { g.beginPath(); grid.forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath(); g.fill(); }
     else g.fillRect(-w / 2, -h / 2, w, h);
   } else if (e.shape === 'line') {
     const lg = g.createLinearGradient(0, -h / 2, 0, h / 2);
@@ -545,16 +545,20 @@ export class PixiPainter {
       if (m) { (it.node as unknown as { mask: unknown }).mask = null; it.node.removeChild(m); m.destroy({ texture: true, textureSource: true }); }
       return;
     }
-    if (!m || m.sfxReach !== e.reach) {
-      if (m) { it.node.removeChild(m); m.destroy({ texture: true, textureSource: true }); }
+    const b = boxOf(e, s, tok, null);
+    const poly = gridOutline(e, b) ?? [];
+    // (made again when its outline changes: the squares inside its circle change with where it stands on the grid)
+    const sig = `${e.reach}:` + poly.map((q) => `${Math.round(q.x / Math.max(1, b.w) * 512)},${Math.round(q.y / Math.max(1, b.w) * 512)}`).join(' ');
+    if (!m || m.sfxReach !== sig) {
+      if (m) { (it.node as unknown as { mask: unknown }).mask = null; it.node.removeChild(m); m.destroy({ texture: true, textureSource: true }); }
       const c = createEl('canvas'); c.width = 256; c.height = 256;
       const g = c.getContext('2d');
-      if (g) { g.fillStyle = '#fff'; g.beginPath(); reachPoly(e.reach, 127).forEach((p, i) => { if (i) g.lineTo(128 + p.x, 128 + p.y); else g.moveTo(128 + p.x, 128 + p.y); }); g.closePath(); g.fill(); }
+      const k = 254 / Math.max(1, b.w);
+      if (g) { g.fillStyle = '#fff'; g.beginPath(); poly.forEach((p, n) => { if (n) g.lineTo(128 + p.x * k, 128 + p.y * k); else g.moveTo(128 + p.x * k, 128 + p.y * k); }); g.closePath(); g.fill(); }
       m = new this.kit.Sprite(this.kit.texture(c)) as PSprite & { sfxReach?: string };
-      m.anchor.set(0.5); m.label = 'sfx-reach-mask'; m.sfxReach = e.reach;
+      m.anchor.set(0.5); m.label = 'sfx-reach-mask'; m.sfxReach = sig;
       it.node.addChild(m); (it.node as unknown as { mask: unknown }).mask = m;
     }
-    const b = boxOf(e, s, tok, null);
     // (in the node's own frame: the node is at the area's middle, never turned along the grid)
     m.x = 0; m.y = 0; m.width = b.w; m.height = b.h;
   }
@@ -580,7 +584,7 @@ export class PixiPainter {
         for (const sp of it.sprites) { it.node.removeChild(sp); sp.destroy({ texture: true, textureSource: true }); }
         this.undress(it);
         if (e.outline) {
-          const canvas = drawnCanvas(e, b.w, b.h);
+          const canvas = drawnCanvas(e, b.w, b.h, (e.shape === 'radius' || e.shape === 'emanation') ? gridOutline(e, b) : null);
           const sp = new this.kit.Sprite(this.kit.texture(canvas)) as PSprite & { sfxKey?: string };
           sp.anchor.set(0.5); sp.sfxKey = key;
           // the picture has room round it for the glow: the shape itself is the box
@@ -589,7 +593,7 @@ export class PixiPainter {
           (sp as PSprite & { sfxBase?: { x: number; y: number } }).sfxBase = { x: sp.scale.x, y: sp.scale.y };
           it.node.addChild(sp); it.sprites = [sp];
         } else {
-          this.dress(it, e, geoOf(e, b.w, b.h), { x: 0, y: 0 });
+          this.dress(it, e, geoOf(e, b.w, b.h, (e.shape === 'radius' || e.shape === 'emanation') ? gridOutline(e, b) : null), { x: 0, y: 0 });
           (it.sprites[0] as PSprite & { sfxKey?: string }).sfxKey = key;
         }
       }

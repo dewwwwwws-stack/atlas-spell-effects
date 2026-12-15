@@ -209,6 +209,8 @@ export function shownText(n: Node | null | undefined): string {
   if (n.nodeType === 1 && ((n as Element).matches(UNSEEN) || (n as Element).classList.contains(CAST_BTN))) return '';
   let out = '';
   for (const c of Array.from(n.childNodes)) out += shownText(c);
+  // (an entry's labelled parts, Atlas's "Type Melee" "Attack +15" "Damage 2d8+7": drawn apart, read apart)
+  if (n.nodeType === 1 && (n as Element).classList.contains('atlas-sb-entry-extra')) out += ' ';
   return out;
 }
 const HL = 'sfx-spell';

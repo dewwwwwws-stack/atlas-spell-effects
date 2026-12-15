@@ -362,9 +362,11 @@ Vol volBurst() {
   vec2 warp = vec2(fbm3(q + vec3(0.0, 0.0, 4.0)), fbm3(q + vec3(5.2, 1.3, 7.0)));
   float n = fbm(q + vec3(warp * vWarp, 0.0));
   float n2 = fbm3(vec3(sq(uOrigin + rel) * vTurb * 2.6, (lasting ? time * 1.4 : t * 9.6 * vSpeed) + S) + vec3(warp, 0.0));
-  float front = grow * (1.0 + vRag * n + vRag * 0.5 * n2);
+  // (ragged only while it bursts out; once out, or lasting, its edge is its shape's own: a true circle)
+  float settle = (uKind == 0 || uKind == 1) ? (lasting ? 1.0 : smoothstep(0.80, 1.0, grow)) : 0.0;
+  float front = grow * (1.0 + mix(vRag * n + vRag * 0.5 * n2, 0.45, settle));
   float body = smoothstep(front, front * mix(0.72, 0.86, dense), g);
-  body *= smoothstep(-0.04, 0.08, sd + 0.10 * n + 0.06 * n2);
+  body *= smoothstep(-0.04, mix(0.08, 0.03, settle), sd + mix(0.10 * n + 0.06 * n2, 0.0, settle));
   float cl = clamp(0.5 + 0.9 * n + 0.5 * n2, 0.0, 1.0);
   cl = pow(cl, mix(0.9, vSharp, lasting ? 0.4 : smoothstep(0.1, 0.6, t)));
   cl = mix(cl, 0.72 + 0.28 * cl, dense);
@@ -597,9 +599,11 @@ void main() {
   float n = fbm(q + vec3(warp * 1.6, 0.0));
   float n2 = fbm3(vec3(sq(px) * 1.1, (lasting ? time * 1.4 : t * 9.6) + S) + vec3(warp, 0.0));
   // its edge: ragged, tongues of flame reaching out; and its front, while it bursts or sweeps out
-  float front = grow * (1.0 + 0.30 * n + 0.15 * n2);
+  // (ragged only while it bursts out; once out, or lasting, its edge is its shape's own: a true circle)
+  float settle = (uKind == 0 || uKind == 1) ? (lasting ? 1.0 : smoothstep(0.80, 1.0, grow)) : 0.0;
+  float front = grow * (1.0 + mix(0.30 * n + 0.15 * n2, 0.45, settle));
   float body = smoothstep(front, front * mix(0.72, 0.86, dense), g);
-  body *= smoothstep(-0.04, 0.08, sd + 0.10 * n + 0.06 * n2);
+  body *= smoothstep(-0.04, mix(0.08, 0.03, settle), sd + mix(0.10 * n + 0.06 * n2, 0.0, settle));
   // billows: bright churning cells, soot between them as it cools
   float cells = clamp(0.5 + 0.9 * n + 0.5 * n2, 0.0, 1.0);
   cells = pow(cells, mix(0.9, 1.8, lasting ? 0.4 : smoothstep(0.1, 0.6, t)));
@@ -3543,7 +3547,17 @@ export function markOf(name: string | undefined): number {
   if (/freedom of movement/.test(n)) return 7;
   if (/magic weapon|shillelagh|elemental weapon|holy weapon|divine favou?r|true strike|magic stone|weapon of|blessed weapon|spirit shroud/.test(n)) return 1;
   if (/enlarge|reduce|\bgrow(?:th)?\b|\bshrink/.test(n)) return 14;
-  if (/\bgrappl/.test(n)) return 18;
+  if (/\bgrappl|\bgrabbed\b/.test(n)) return 18;
+  // (Pathfinder 2e's and Daggerheart's own conditions, each to the nearest look)
+  if (/persistent damage/.test(n)) return 29;
+  if (/\bimmobili[sz]ed\b/.test(n)) return 12;
+  if (/\bconcealed\b|\bundetected\b|\bunnoticed\b/.test(n)) return 20;
+  if (/\bdazzled\b/.test(n)) return 15;
+  if (/\bcontrolled\b|\bfascinated\b/.test(n)) return 5;
+  if (/\bfleeing\b/.test(n)) return 6;
+  if (/\bdoomed\b/.test(n)) return 8;
+  if (/\bdrained\b|\benfeebled\b|\bencumbered\b/.test(n)) return 17;
+  if (/\bclumsy\b|\bstupefied\b|\boff-?guard\b|\bflat-?footed\b|\bvulnerable\b/.test(n)) return 4;
   if (/\bchains?\b|manacle|shackle|\bbind(?:ing)?\b|restrain|hold person|hold monster|\bfetter|entangled/.test(n)) return 12;
   if (/\bblind/.test(n)) return 15;
   if (/\bdeaf|\bsilenc/.test(n)) return 16;

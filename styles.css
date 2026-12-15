@@ -29,6 +29,8 @@
 .sfx.sfx-range .sfx-drawn{background:none;box-shadow:none;outline:none;opacity:.9;border:2px dashed color-mix(in srgb,var(--c) 85%,white);border-radius:50%;box-sizing:border-box}
 .sfx.sfx-range.sfx-cube .sfx-drawn{border-radius:0}
 .sfx.sfx-grid-square .sfx-drawn,.sfx.sfx-grid-diamond .sfx-drawn,.sfx.sfx-grid-octagon .sfx-drawn,.sfx.sfx-grid-square video,.sfx.sfx-grid-square img{border-radius:0}
+.sfx.sfx-grid-cells .sfx-drawn,.sfx.sfx-grid-cells video,.sfx.sfx-grid-cells img,.sfx.sfx-grid-hexes .sfx-drawn,.sfx.sfx-grid-hexes video,.sfx.sfx-grid-hexes img{border-radius:0}
+.sfx.sfx-grid-cells>*,.sfx.sfx-grid-hexes>*{clip-path:var(--sfx-clip,none)}
 .sfx.sfx-grid-diamond>*{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .sfx.sfx-grid-octagon>*{clip-path:polygon(100% 50%,83.33% 83.33%,50% 100%,16.67% 83.33%,0 50%,16.67% 16.67%,50% 0,83.33% 16.67%)}
 .sfx.sfx-range.sfx-oct .sfx-drawn{border:none}

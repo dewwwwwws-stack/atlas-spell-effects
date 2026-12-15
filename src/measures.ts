@@ -8,7 +8,7 @@
 
 import { spellStyle, type Style } from './looks';
 import { elementsOf, type Element } from './elements';
-import { tilted, type Box, type Effect, type Point } from './geometry';
+import { tilted, type Box, type Effect, type Point, hexPad } from './geometry';
 
 /** Atlas's looks for an area (drawn in its own colour). */
 export type AreaLook = 'fire' | 'frost' | 'lightning' | 'mist' | 'radiance' | 'shadow';
@@ -26,6 +26,8 @@ export interface AreaShape {
   color?: string;
   follows?: string;
   aura?: number;
+  /** Grouped with its token (`follows` without `aura`): where the token stood and how it was turned (degrees) when its points were written. */
+  anchor?: { x: number; y: number; rotation: number };
 }
 
 const r1 = (v: number): number => Math.round(v * 10) / 10;
@@ -34,7 +36,7 @@ const r1 = (v: number): number => Math.round(v * 10) / 10;
  * An effect's area as Atlas keeps it, from where it lies (its box, as the add-on draws it), or null for what has
  * no area of Atlas's (a wall, an effect on a creature, a bolt). `ppf`: world pixels a game unit.
  */
-export function areaOf(e: Effect, b: Box, all = false, wall?: { points: Point[]; width: number }): AreaShape | null {
+export function areaOf(e: Effect, b: Box, all = false, wall?: { points: Point[]; width: number }, tok?: { x: number; y: number; rot?: number } | null): AreaShape | null {
   // (a spell on a creature, or a bolt at one, has an Atlas area only when asked for all: Atlas Online view, so online
   // players see it too: a circle round the creature, following it; a line from caster to target. So does a wall, as
   // a line along it (a straight one), or a circle round it (a ring))
@@ -60,12 +62,20 @@ export function areaOf(e: Effect, b: Box, all = false, wall?: { points: Point[];
   switch (e.shape) {
     case 'radius':
     case 'emanation': {
-      const r = b.w / 2;
+      // (one along hexes is drawn out to its outer hexes' corners: its circle is its reach)
+      const r = b.w / 2 - hexPad(e);
       if (!(r > 0)) return null;
-      // along the grid as a diamond or an octagon: Atlas has no such area, so Combat+ draws and counts it (Atlas
-      // Online view: its nearest, the circle, so online players see it)
-      if (e.reach && !all) return null;
-      // a square one not round a creature: Atlas's square (round a creature, Atlas's auras are round)
+      // along the grid (the grid-areas setting): Atlas's square for a square, its square turned a quarter for a
+      // diamond, each grouped with its creature when round one (it moves with them); Atlas has no octagon, so an
+      // octagon's area is its circle (Combat+ counts who's in it); the squares inside a circle are Atlas's circle,
+      // which Atlas counts by the same area rule
+      const grouped = e.token && tok ? { follows: e.token, anchor: { x: r1(tok.x), y: r1(tok.y), rotation: r1(((tok.rot ?? 0) * 180) / Math.PI) } } : {};
+      if (e.reach === 'diamond') {
+        const side = r * Math.SQRT2, d = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
+        return { shape: 'square', points: [{ x: r1(b.cx - d.x * side / 2), y: r1(b.cy - d.y * side / 2) }, { x: r1(b.cx + d.x * side / 2), y: r1(b.cy + d.y * side / 2) }], color, ...grouped };
+      }
+      if (e.square && e.token && tok) return { shape: 'square', points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color, ...grouped };
+      // a square one not round a creature: Atlas's square
       if (e.square && !e.token) return { shape: 'square', points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
       const pts = [{ x: r1(b.cx), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }];
       // round a creature it follows: an aura (it follows them in Atlas too)
@@ -137,6 +147,8 @@ export function effectFromArea(e: Effect, a: AreaShape, ppf: number, cell: numbe
   const areaColour = given && given.toLowerCase() !== own.toLowerCase() ? given : undefined;
   const { token: _t, offset: _o, turn: _u, dir: _d, areaColour: _c, ...rest } = e; void _t; void _o; void _u; void _d; void _c;
   const base: Effect = { ...rest, ...(areaColour ? { areaColour } : {}) };
+  // (a square or diamond grouped with its creature: as it was, round them; its size is the spell's)
+  if (a.follows && a.aura === undefined && (e.square || e.reach)) { const { areaColour: _c3, ...keep } = e; void _c3; return { ...keep, ...(areaColour ? { areaColour } : {}), token: a.follows }; }
   if (a.follows) { const { areaColour: _c2, ...keep } = e; void _c2; return { ...keep, ...(areaColour ? { areaColour } : {}), shape: 'emanation', token: a.follows, size: Math.max(0, Number(a.aura) || 0) }; }
   if (!(len > 0)) return null;
   const dir = Math.atan2(dy, dx);
@@ -145,6 +157,11 @@ export function effectFromArea(e: Effect, a: AreaShape, ppf: number, cell: numbe
       // an emanation not round a creature reaches half a square past its middle (as the add-on draws one)
       return e.shape === 'emanation' ? { ...base, shape: 'emanation', at: { x: o.x, y: o.y }, size: Math.max(0, (len - cell / 2) / ppf) } : { ...base, shape: 'radius', at: { x: o.x, y: o.y }, size: len / ppf };
     case 'square':
+      // a sphere or emanation along the grid, moved or resized in Atlas: still that, its middle and reach from its square
+      if ((e.square || e.reach === 'diamond') && (e.shape === 'radius' || e.shape === 'emanation')) {
+        const half = e.reach === 'diamond' ? len / Math.SQRT2 : len / 2;
+        return { ...base, at: { x: o.x + dx / 2, y: o.y + dy / 2 }, size: Math.max(0, (e.shape === 'emanation' ? half - cell / 2 : half) / ppf) };
+      }
       return { ...base, shape: 'cube', at: { x: o.x + dx / 2, y: o.y + dy / 2 }, size: len / ppf, spin: dir };
     case 'cone':
       return { ...base, shape: 'cone', at: { x: o.x, y: o.y }, dir, size: len / ppf };

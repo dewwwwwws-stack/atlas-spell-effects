@@ -232,12 +232,14 @@ export function strikeOf(name: string, ranged: boolean): Strike {
 }
 
 /** The shape of a round, cube, cone or line area, w × h. */
-export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size' | 'bolt' | 'square' | 'reach'>>, w: number, h: number): Geo {
+export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size' | 'bolt' | 'square' | 'reach'>>, w: number, h: number, outline?: readonly Point[] | null): Geo {
   const pad = Math.max(w, h) * 0.08;
   // (a square emanation is drawn as a square: see the end)
   // (along the grid: a diamond or an octagon, as a box in that outline)
-  if ((e.shape === 'radius' || e.shape === 'emanation') && e.reach) {
-    const poly = reachPoly(e.reach, Math.min(w, h) / 2);
+  // (or the squares or hexes it covers: their outline, as given, its edge drawn along them)
+  const along = (e.shape === 'radius' || e.shape === 'emanation') && (e.reach === 'cells' || e.reach === 'hexes') && outline && outline.length > 2;
+  if ((e.shape === 'radius' || e.shape === 'emanation') && (e.reach === 'diamond' || e.reach === 'octagon' || along)) {
+    const poly = along ? [...outline] : reachPoly(e.reach as 'diamond' | 'octagon', Math.min(w, h) / 2);
     const inside = (p: Point): boolean => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y || 1e-12) + a.x) c = !c; } return c; };
     return {
       kind: 'box', w, h, pad, reach: Math.max(w, h) / 2,
@@ -246,7 +248,8 @@ export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 
       out: (p, rng) => (Math.hypot(p.x, p.y) < 1 && rng ? norm(rng() - 0.5, rng() - 0.5) : norm(p.x, p.y)),
     };
   }
-  if ((e.shape === 'radius' || e.shape === 'emanation') && !e.square) {
+  // (squares inside its circle: a box, kept to those squares where it's drawn)
+  if ((e.shape === 'radius' || e.shape === 'emanation') && !e.square && e.reach !== 'cells' && e.reach !== 'hexes') {
     const r = Math.min(w, h) / 2;
     return {
       kind: 'round', w, h, pad, reach: r,
