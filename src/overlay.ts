@@ -127,6 +127,17 @@ export class Painter {
     el.dataset.look = (e.file ?? '') + '|' + (e.colour ?? '');
     moving(el, e.motion);
     if (e.shape !== 'wall') this.fill(el, e);                     // a wall's pieces are made as they are placed
+    // (a reach on a 5-10-5 map: an octagon, out to its radius straight and two thirds of it each way on a diagonal, as
+    // far as a spell can really be placed; the players' view draws it so too)
+    if (e.octagon && e.id === 'preview-range') {
+      const NS = 'http://www.w3.org/2000/svg';
+      el.addClass('sfx-oct');
+      const svg = this.surface.doc.createElementNS(NS, 'svg'); svg.setAttribute('class', 'sfx-oct-edge'); svg.setAttribute('viewBox', '-1 -1 2 2'); svg.setAttribute('preserveAspectRatio', 'none');
+      const d = 2 / 3;
+      const pts = [[1, 0], [d, d], [0, 1], [-d, d], [-1, 0], [-d, -d], [0, -1], [d, -d]].map(([x, y]) => `${x},${y}`).join(' ');
+      for (const cls of ['sfx-oct-under', 'sfx-oct-line']) { const pg = this.surface.doc.createElementNS(NS, 'polygon'); pg.setAttribute('points', pts); pg.setAttribute('class', cls); pg.setAttribute('vector-effect', 'non-scaling-stroke'); svg.appendChild(pg); }
+      el.appendChild(svg);
+    }
     layer.appendChild(el);
     return el;
   }

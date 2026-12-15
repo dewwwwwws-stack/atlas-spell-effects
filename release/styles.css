@@ -28,6 +28,11 @@
 .sfx-preview .sfx-drawn{animation:none;opacity:.55;outline:2px dashed var(--c)}
 .sfx.sfx-range .sfx-drawn{background:none;box-shadow:none;outline:none;opacity:.9;border:2px dashed color-mix(in srgb,var(--c) 85%,white);border-radius:50%;box-sizing:border-box}
 .sfx.sfx-range.sfx-cube .sfx-drawn{border-radius:0}
+.sfx.sfx-range.sfx-oct .sfx-drawn{border:none}
+.sfx.sfx-range .sfx-oct-edge{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sfx.sfx-range .sfx-oct-edge polygon{fill:none;stroke-dasharray:6 4;stroke-linejoin:round}
+.sfx.sfx-range .sfx-oct-under{stroke:rgba(0,0,0,.45);stroke-width:3.5px}
+.sfx.sfx-range .sfx-oct-line{stroke:color-mix(in srgb,var(--c) 85%,white);stroke-width:2px}
 .sfx.sfx-wall{width:0;height:0;transform:none;overflow:visible}
 .sfx-piece{position:absolute;left:0;top:0;transform-origin:50% 50%}
 .sfx-piece>video,.sfx-piece>img{position:absolute;top:0;left:0;height:100%;display:block;object-fit:fill}

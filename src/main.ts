@@ -4906,7 +4906,7 @@ export default class AtlasSpellEffects extends Plugin {
    * isn't in it), or rolling its own with its statblock's initiative bonus (else its Dexterity modifier).
    */
   private joinInitiative(t: Tab, id: string, how: 'after' | 'own', casterId: string | undefined, fm: Record<string, unknown>): void {
-    type S = Record<string, unknown> & { objects?: { tokens?: Record<string, { name?: string; imagePath?: string; statblockPath?: string }> }; initiative?: { entries?: { id: string; tokenId?: string; initiative?: number; tieBreak?: number; initiativeModifier?: number; modifierByHand?: boolean; rolledModifier?: number }[] } };
+    type S = Record<string, unknown> & { objects?: { tokens?: Record<string, { name?: string; imagePath?: string; statblockPath?: string }> }; initiative?: { entries?: { id: string; tokenId?: string; partyMemberId?: string; name?: string; initiative?: number; tieBreak?: number; initiativeModifier?: number; modifierByHand?: boolean; rolledModifier?: number }[] } };
     const st = t.store.getState() as unknown as S;
     const add = st['addToInitiative'] as ((e: Record<string, unknown>) => string) | undefined;
     if (typeof add !== 'function') { new Notice('Combat+: this Atlas can’t be given initiative entries by an add-on.'); return; }
@@ -4922,8 +4922,13 @@ export default class AtlasSpellEffects extends Plugin {
       if (typeof roll === 'function' && eid) roll(eid, undefined, mod);
     } else {
       const entries = s2.initiative?.entries ?? [];
+      // the caster's entry: by its token; a player in the party list has none, so by the library token it was placed
+      // from, else by name
+      const ctok = casterId ? (s2.objects?.tokens?.[casterId] as { name?: string; assetId?: string } | undefined) : undefined;
+      const same = (a?: string, b?: string) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+      const isCaster = (e: { tokenId?: string; partyMemberId?: string; name?: string }) => (!!casterId && e.tokenId === casterId) || (!e.tokenId && !!e.partyMemberId && (e.partyMemberId === ctok?.assetId || same(e.name, ctok?.name)));
       const ci = casterId ? entries.findIndex((e) => e.tokenId === casterId) : -1;
-      const caster = ci >= 0 ? entries[ci] : undefined;
+      const caster = ci >= 0 ? entries[ci] : entries.find(isCaster);
       const up = s2['updateInitiativeEntry'] as ((id: string, ch: Record<string, unknown>) => void) | undefined;
       if (caster && eid && typeof up === 'function') {
         up(eid, { initiative: caster.initiative ?? 0 });
@@ -4935,9 +4940,12 @@ export default class AtlasSpellEffects extends Plugin {
         // right after its caster (the order follows the numbers; ties as Atlas left them, then put after them)
         const s3 = t.store.getState() as unknown as S;
         const list = s3.initiative?.entries ?? [];
-        const from = list.findIndex((e) => e.id === eid), at = list.findIndex((e) => e.tokenId === casterId);
+        const from = list.findIndex((e) => e.id === eid), at = list.findIndex((e) => e.id === caster.id);
         const re = s3['reorderInitiative'] as ((a: number, b: number) => void) | undefined;
         if (from >= 0 && at >= 0 && from !== at + 1 && typeof re === 'function') re(from, from > at ? at + 1 : at);
+        // (on the caster's own number, whatever else changed it on the way)
+        const mine = ((t.store.getState() as unknown as S).initiative?.entries ?? []).find((e) => e.id === eid);
+        if (mine && mine.initiative !== caster.initiative) { up(eid, { initiative: caster.initiative ?? 0 }); up(eid, { tieBreak: tb - 0.001 }); }
       }
     }
     ((t.store.getState() as unknown as S)['setInitiativeTrackerOpen'] as ((o: boolean) => void) | undefined)?.(true);

@@ -121,7 +121,7 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.3", notes: `# Combat+ 1.15.3
+var changelog_default = { releases: [{ version: "1.15.4", notes: "# Combat+ 1.15.4\n\n- **Summons that go right after their caster find a player's entry too.** A player in Atlas's party list has no token in the tracker, so a summon of theirs (Find Steed, Summon Beast and the like) was left without a number. Now it's matched by the token the player was placed from, or by name, and goes on the player's number, right behind them.\n- **The range on your map is the octagon it really is.** On a map counting diagonals 5-10-5, your view drew the spell's range as a circle while the player view drew it as an octagon, so where you aimed stopped short of the circle on a diagonal. Your view now draws the octagon too.\n" }, { version: "1.15.3", notes: `# Combat+ 1.15.3
 
 - **Spells pick up what a new version reads.** Once a spell had been cast, Combat+ remembered everything about it, including what it had read from its text at the time, and kept using that. So a spell first cast on an older version never got what a newer one reads. Find Familiar, cast before 1.15.1, kept summoning nothing and only played its animation. Now Combat+ remembers only what you change. Everything else is read from the spell's text again, so updates reach it. Spells remembered by older versions get the creatures they summon and those they bring along, keeping everything else you'd set.
 - **The summon window lays itself out.** It no longer relies on how Obsidian lays out a window, which some setups broke: the list was squeezed to one side and the creature you point at didn't show.
@@ -4177,6 +4177,24 @@ var Painter = class {
     el.dataset.look = (e.file ?? "") + "|" + (e.colour ?? "");
     moving(el, e.motion);
     if (e.shape !== "wall") this.fill(el, e);
+    if (e.octagon && e.id === "preview-range") {
+      const NS = "http://www.w3.org/2000/svg";
+      el.addClass("sfx-oct");
+      const svg = this.surface.doc.createElementNS(NS, "svg");
+      svg.setAttribute("class", "sfx-oct-edge");
+      svg.setAttribute("viewBox", "-1 -1 2 2");
+      svg.setAttribute("preserveAspectRatio", "none");
+      const d = 2 / 3;
+      const pts = [[1, 0], [d, d], [0, 1], [-d, d], [-1, 0], [-d, -d], [0, -1], [d, -d]].map(([x, y]) => `${x},${y}`).join(" ");
+      for (const cls of ["sfx-oct-under", "sfx-oct-line"]) {
+        const pg = this.surface.doc.createElementNS(NS, "polygon");
+        pg.setAttribute("points", pts);
+        pg.setAttribute("class", cls);
+        pg.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.appendChild(pg);
+      }
+      el.appendChild(svg);
+    }
     layer.appendChild(el);
     return el;
   }
@@ -18361,8 +18379,11 @@ ${text}`);
       if (typeof roll === "function" && eid) roll(eid, void 0, mod2);
     } else {
       const entries = s2.initiative?.entries ?? [];
+      const ctok = casterId ? s2.objects?.tokens?.[casterId] : void 0;
+      const same = (a, b) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+      const isCaster = (e) => !!casterId && e.tokenId === casterId || !e.tokenId && !!e.partyMemberId && (e.partyMemberId === ctok?.assetId || same(e.name, ctok?.name));
       const ci = casterId ? entries.findIndex((e) => e.tokenId === casterId) : -1;
-      const caster = ci >= 0 ? entries[ci] : void 0;
+      const caster = ci >= 0 ? entries[ci] : entries.find(isCaster);
       const up = s2["updateInitiativeEntry"];
       if (caster && eid && typeof up === "function") {
         up(eid, { initiative: caster.initiative ?? 0 });
@@ -18371,9 +18392,14 @@ ${text}`);
         up(eid, { tieBreak: tb - 1e-3 });
         const s3 = t.store.getState();
         const list = s3.initiative?.entries ?? [];
-        const from = list.findIndex((e) => e.id === eid), at2 = list.findIndex((e) => e.tokenId === casterId);
+        const from = list.findIndex((e) => e.id === eid), at2 = list.findIndex((e) => e.id === caster.id);
         const re = s3["reorderInitiative"];
         if (from >= 0 && at2 >= 0 && from !== at2 + 1 && typeof re === "function") re(from, from > at2 ? at2 + 1 : at2);
+        const mine = (t.store.getState().initiative?.entries ?? []).find((e) => e.id === eid);
+        if (mine && mine.initiative !== caster.initiative) {
+          up(eid, { initiative: caster.initiative ?? 0 });
+          up(eid, { tieBreak: tb - 1e-3 });
+        }
       }
     }
     t.store.getState()["setInitiativeTrackerOpen"]?.(true);
