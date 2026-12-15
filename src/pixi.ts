@@ -409,7 +409,7 @@ export class PixiPainter {
     if (this.hostOf !== undefined) return this.hostOf;
     this.hostOf = null;
     try {
-      if ((globalThis as { __sfxNoDirect?: boolean }).__sfxNoDirect) return null;
+      if ((window as { __sfxNoDirect?: boolean }).__sfxNoDirect) return null;
       const app = call<{ renderer?: unknown }>(this.renderer, 'getAppInstance');
       const r = app?.renderer as { gl?: unknown; texture?: { getGlSource?: (s: unknown) => { texture?: WebGLTexture } | undefined } } | undefined;
       const gl = r?.gl as WebGL2RenderingContext | undefined;

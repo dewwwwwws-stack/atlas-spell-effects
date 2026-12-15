@@ -248,7 +248,32 @@ ${KEYS.map((k) => `      - ${prop(k)}`).join('\n')}
 
 /** Creatures a saved spell summons, as a note's property: "creatures: [Bestial Spirit]", or "type: fiend, also: demon, cr: 5, per-level: 1". */
 function summonsTo(sm: Summons): Record<string, unknown> {
-  if (sm.names) return { creatures: [...sm.names], ...(sm.init ? { initiative: sm.init } : {}) };
+  return { ...summonsToBase(sm), ...upcastTo(sm) };
+}
+/** A summoning's choices and its higher slot levels, as properties ("choices: [2 of 1, 4 of 1/2]", "times: [5: 2]"). */
+function upcastTo(sm: Summons): Record<string, unknown> {
+  const o: Record<string, unknown> = {};
+  if (sm.options?.length) o['choices'] = sm.options.map((x) => ({ count: x.count, cr: x.cr }));
+  if (sm.times?.length) o['times'] = sm.times.map(([lv, k]) => [lv, k]);
+  if (sm.countPer) o['count-per-level'] = sm.countPer;
+  if (sm.countAt?.length) o['count-at'] = sm.countAt.map(([lv, k]) => [lv, k]);
+  if (sm.crAt?.length) o['cr-at'] = sm.crAt.map(([lv, k]) => [lv, k]);
+  if (sm.level && sm.names) o['level'] = sm.level;
+  if ((sm.count ?? 1) > 1 && sm.names) o['count'] = sm.count;
+  return o;
+}
+function upcastFrom(o: Record<string, unknown>): Partial<Summons> {
+  const out: Partial<Summons> = {};
+  const pairs = (v: unknown): [number, number][] => Array.isArray(v) ? v.filter((x): x is [number, number] => Array.isArray(x) && x.length === 2 && x.every((y) => Number.isFinite(Number(y)))).map(([a, b]) => [Number(a), Number(b)]) : [];
+  if (Array.isArray(o['choices'])) { const c = (o['choices'] as unknown[]).map((x) => x && typeof x === 'object' ? { count: Number((x as Record<string, unknown>)['count']), cr: Number((x as Record<string, unknown>)['cr']) } : null).filter((x): x is { count: number; cr: number } => !!x && x.count > 0 && Number.isFinite(x.cr)); if (c.length) out.options = c; }
+  const t = pairs(o['times']); if (t.length) out.times = t;
+  const cp = Number(o['count-per-level']); if (Number.isFinite(cp) && cp > 0) out.countPer = cp;
+  const ca = pairs(o['count-at']); if (ca.length) out.countAt = ca;
+  const cr = pairs(o['cr-at']); if (cr.length) out.crAt = cr;
+  return out;
+}
+function summonsToBase(sm: Summons): Record<string, unknown> {
+  if (sm.names) return { creatures: [...sm.names], ...(sm.type ? { type: sm.type } : {}), ...(sm.cr !== undefined ? { cr: sm.cr } : {}), ...(sm.init ? { initiative: sm.init } : {}), ...(sm.pact ? { familiar: true } : {}) };
   const o: Record<string, unknown> = {};
   if (sm.type) o['type'] = sm.type;
   if (sm.tag) o['also'] = sm.tag;
@@ -257,6 +282,7 @@ function summonsTo(sm: Summons): Record<string, unknown> {
   if (sm.level) o['level'] = sm.level;
   if ((sm.count ?? 1) > 1) o['count'] = sm.count;
   if (sm.init) o['initiative'] = sm.init;
+  if (sm.pact) o['familiar'] = true;
   return o;
 }
 function summonsFrom(v: unknown): Summons | undefined {
@@ -265,15 +291,21 @@ function summonsFrom(v: unknown): Summons | undefined {
   const n = (x: unknown): number | undefined => { const k = Number(x); return x !== undefined && x !== null && x !== '' && Number.isFinite(k) && k >= 0 ? k : undefined; };
   const iv = o['initiative'];
   const init: Pick<Summons, 'init'> = iv === 'after' ? { init: 'after' } : iv === 'own' ? { init: 'own' } : {};
-  if (Array.isArray(o['creatures'])) return { names: (o['creatures'] as unknown[]).map((x) => String(x).trim()).filter(Boolean), ...init };
-  const sm: Summons = {};
+  const pact: Pick<Summons, 'pact'> = o['familiar'] === true ? { pact: true } : {};
+  if (Array.isArray(o['creatures'])) {
+    const ty = typeof o['type'] === 'string' && o['type'].trim() ? { type: o['type'].trim().toLowerCase() } : {};
+    const cr0 = n(o['cr']);
+    const lv0 = n(o['level']), c0 = n(o['count']);
+    return { names: (o['creatures'] as unknown[]).map((x) => String(x).trim()).filter(Boolean), ...ty, ...(cr0 !== undefined ? { cr: cr0 } : {}), ...(lv0 ? { level: lv0 } : {}), ...(c0 && c0 > 1 ? { count: Math.min(30, Math.round(c0)) } : {}), ...init, ...pact, ...upcastFrom(o) };
+  }
+  const sm: Summons = { ...pact };
   if (typeof o['type'] === 'string' && o['type'].trim()) sm.type = o['type'].trim().toLowerCase();
   if (typeof o['also'] === 'string' && o['also'].trim()) sm.tag = o['also'].trim().toLowerCase();
   const cr = n(o['cr']); if (cr !== undefined) sm.cr = cr;
   const pl = n(o['per-level']); if (pl) sm.perLevel = pl;
   const lv = n(o['level']); if (lv) sm.level = lv;
   const c = n(o['count']); if (c && c > 1) sm.count = Math.min(12, Math.round(c));
-  Object.assign(sm, init);
+  Object.assign(sm, init, upcastFrom(o));
   return Object.keys(sm).length ? sm : undefined;
 }
 

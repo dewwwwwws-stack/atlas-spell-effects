@@ -24,7 +24,48 @@ export interface Summons {
   level?: number;
   /** Into Atlas's initiative: right after its caster (sharing their count), or rolling its own; missing: not added. */
   init?: 'after' | 'own';
+  /** A familiar (Find Familiar): a warlock's Pact of the Chain adds its forms to the choice. */
+  pact?: boolean;
+  /** One of these to choose when cast: "One beast of challenge rating 2 or lower; two of 1 or lower…". */
+  options?: { count: number; cr: number }[];
+  /** More of them at a higher slot level: [slot level, how many times as many] ("twice as many with a 5th-level slot"). */
+  times?: [number, number][];
+  /** This many more for each slot level above the spell's own ("two additional undead creatures for each slot level above 3rd"). */
+  countPer?: number;
+  /** How many at a slot level: [slot level, how many] ("a 7th-level spell slot … four ghouls"). */
+  countAt?: [number, number][];
+  /** The highest challenge rating at a slot level: [slot level, challenge rating] ("a 9th-level spell slot … challenge rating 5"). */
+  crAt?: [number, number][];
 }
+
+/** How many to summon, of what highest challenge rating, at this slot level (and option chosen). */
+export function summonPlan(sm: Summons, slot: number, option?: number): { count: number; cr: number | undefined } {
+  const opt = sm.options?.[option ?? 0];
+  const above = sm.level ? Math.max(0, slot - sm.level) : 0;
+  let n = opt ? opt.count : Math.max(1, sm.count ?? 1);
+  for (const [lv, c] of sm.countAt ?? []) if (slot >= lv) n = Math.max(n, c);
+  n += (sm.countPer ?? 0) * above;
+  let times = 1;
+  for (const [lv, k] of sm.times ?? []) if (slot >= lv) times = Math.max(times, k);
+  n *= times;
+  let cr = opt ? opt.cr : sm.cr;
+  if (cr !== undefined) {
+    cr += (sm.perLevel ?? 0) * above;
+    for (const [lv, c] of sm.crAt ?? []) if (slot >= lv) cr = Math.max(cr, c);
+  }
+  return { count: Math.max(1, Math.min(30, Math.round(n))), cr };
+}
+/** Whether a summoning changes with the slot it's cast with. */
+export const summonsUpcast = (sm: Summons): boolean => !!sm.level && !!(sm.perLevel || sm.countPer || sm.times?.length || sm.countAt?.length || sm.crAt?.length);
+const crNum = (x: string): number => x.includes('/') ? Number(x.split('/')[0]) / Number(x.split('/')[1]) : Number(x);
+const ORD = String.raw`(\d+)(?:st|nd|rd|th)`;
+
+/** The forms Pact of the Chain adds to Find Familiar's: the 2024 rules', or the 2014 rules' (`older`). */
+export function pactForms(older: boolean): string[] {
+  return older ? ['Imp', 'Pseudodragon', 'Quasit', 'Sprite'] : ['Imp', 'Pseudodragon', 'Quasit', 'Skeleton', 'Slaad Tadpole', 'Sphinx of Wonder', 'Sprite', 'Venomous Snake'];
+}
+/** Whether a familiar's forms are the 2014 rules' (their list has the forms only those have). */
+export const olderForms = (sm: Summons): boolean => !!sm.names?.some((n) => /^(?:crab|poisonous snake|sea horse|fish)$/i.test(n));
 
 export interface More {
   /** Pushes those it catches (or its target) this far (game units) from where it comes from; negative: pulls them towards it. */
@@ -94,6 +135,9 @@ export function moreOf(spell: SpellEntry, area?: Area | null): More {
   }
   // "you can move the weapon up to 20 feet": a thing of its own (its area none, or no bigger than a square)
   if (/\bmove\s+(?:it|the\s+[\w'’-]+(?:\s+[\w'’-]+)?)\s+up to\s+\d/i.test(t) && (!area || area.target || area.size <= square())) out.summon = true;
+  // a thing of its own that isn't moved by the spell: "The servant springs into existence…" (Unseen Servant), "You
+  // conjure a phantom watchdog in an unoccupied space" (Faithful Hound)
+  if (/\b(?:servant|hound|watchdog|steed|guardian)\s+springs? into existence\b|\bconjure an? (?:phantom |spectral |invisible )?(?:watchdog|hound|servant)\b/i.test(t) && (!area || area.target || area.size <= square())) out.summon = true;
   // "You can also teleport one willing creature", "bring up to eight willing creatures with you"
   if ((m = new RegExp(String.raw`\b(?:also\s+)?(?:teleport|bring|take)\s+(?:along\s+)?(?:up to\s+)?` + N + String.raw`\s+(?:other\s+)?willing creatures?\b`, 'i').exec(t))
     ?? (m = new RegExp(String.raw`\b` + N + String.raw`\s+(?:other\s+)?willing creatures?\b[^.]{0,60}\balso teleports?\b`, 'i').exec(t))) {
@@ -101,7 +145,10 @@ export function moreOf(spell: SpellEntry, area?: Area | null): More {
     const w = new RegExp(String.raw`willing creatures?[^.]{0,20}\bwithin (\d+(?:\.\d+)?)\s*-?\s*` + UNIT, 'i').exec(t);
     if (out.along && w) { const d = toGame(num(w[1]), w[2] ?? ''); if (d > square()) out.alongWithin = d; }
   }
-  const sm = summonsOf(t); if (sm) out.summons = { ...sm, ...(spell.level && sm.perLevel ? { level: spell.level } : {}) };
+  let sm = summonsOf(t);
+  // a creature with a stat block of its own, the spell's: "See the stat block for its statistics" (Tiny Servant)
+  if (!sm && /\bsee the stat ?block\b/i.test(t) && spell.name) { sm = summonsOf(t.replace(/\bsee the stat ?block\b/i, `uses the ${spell.name} stat block`)); }
+  if (sm) out.summons = { ...sm, ...(spell.level && (sm.perLevel || sm.countPer || sm.times || sm.countAt || sm.crAt) ? { level: spell.level } : {}) };
   if (/\bdifficult terrain\b/i.test(t) && !/\b(?:ignore|ignores|ignoring|unaffected by|isn['’]t slowed by|(?:doesn['’]t|does not|don['’]t|do not|no longer) counts? as|isn['’]t|is not)\b[^.]{0,30}difficult terrain/i.test(t) && !/\bdifficult terrain\b[^.]{0,60}\binto ordinary terrain\b/i.test(t)) out.terrain = true;
   // moving through it costs more than that: "must spend 4 feet of movement for every 1 foot it moves" (Plant Growth),
   // "each foot … costs 4 feet of movement" (Transmute Rock), "every foot of movement through the fog costs 2 extra
@@ -142,28 +189,90 @@ const TAGS = 'demon|devil|yugoloth|elemental|dinosaur|shapechanger|titan|angel';
  */
 export function summonsOf(text: string): Summons | null {
   const t = text.replace(/\s+/g, ' ');
+  let sm = summonsRead(t);
+  // "the same rules and options for a familiar conjured by the Find Familiar spell" (Flock of Familiars)
+  if (!sm && /\bfamiliars?\b[^.]{0,80}\bfind familiar\b/i.test(t) && /\bsummon|\bconjur/i.test(t)) sm = { type: 'beast', cr: 0, pact: true, init: 'own' };
+  if (!sm) return null;
+  // one of a list to choose: "One beast of challenge rating 2 or lower - Two beasts of challenge rating 1 or lower…",
+  // "Two demons of challenge rating 1 or lower; Four demons of challenge rating 1/2 or lower…"
+  // (a table run together: "…or lower3-4Four demons…or lowerThe DM…")
+  const tt = t.replace(/\b(or lower)(?=[A-Z0-9])/g, '$1. ');
+  const opts = [...tt.matchAll(/(?<![a-z])(one|two|three|four|five|six|eight|ten|twelve)\s+(?:[\w-]+\s+){0,2}?of challenge rating (\d+(?:\/\d+)?) or lower\b/gi)].map((m) => ({ count: count(m[1]), cr: crNum(m[2]) }));
+  const seen = new Set<string>();
+  const options = opts.filter((o) => o.count > 0 && !seen.has(`${o.count}|${o.cr}`) && seen.add(`${o.count}|${o.cr}`));
+  if (options.length >= 2 && !sm.names) { sm.options = options; sm.cr = Math.max(...options.map((o) => o.cr)); delete sm.count; }
+  // how many: "Choose up to three corpses", "pierce up to five … corpses", "animate up to four trees", "summon three familiars"
+  if (!sm.count && !sm.options) {
+    const m = /\b(?:choose|pierce|animate|summon|conjure|target)\w*\s+(?:up to\s+)?(two|three|four|five|six|eight|ten|twelve|\d+)\s+(?!additional\b)(?:[\w-]+\s+){0,3}?(?:corpses?|piles?|objects?|creatures?|familiars?|spirits?|demons?|beasts?|trees?|humanoids?|sticks?)\b/i.exec(t);
+    const k = count(m?.[1]); if (k > 1 && k <= 12) sm.count = k;
+  }
+  // more at higher levels: "two additional undead creatures for each slot level above 3rd", "an additional familiar for
+  // each spell slot level above 2"
+  const per = /\b(one|an?|two|three|four|\d+)\s+additional\s+(?:[\w-]+\s+){0,2}?(?:corpses?|creatures?|undead|objects?|familiars?|ghouls?|spirits?|demons?|beasts?|elementals?)\s+for each (?:spell )?slot level above\b/i.exec(t);
+  if (per) { const k = /^an?$/i.test(per[1]) ? 1 : count(per[1]); if (k > 0) sm.countPer = k; }
+  // "twice as many with a 5th-level slot, three times as many with a 7th-level"; "a spell slot of 6th or 7th level, you
+  // summon twice as many demons"
+  const times: [number, number][] = [];
+  const TIMES: Record<string, number> = { twice: 2, 'three times': 3, 'four times': 4 };
+  for (const m of t.matchAll(new RegExp(String.raw`\b(twice|three times|four times) as many\b[^.;]{0,30}?\bwith an? ${ORD}-level`, 'gi'))) times.push([Number(m[2]), TIMES[m[1].toLowerCase()]]);
+  for (const m of t.matchAll(new RegExp(String.raw`\bslot of ${ORD}(?: or \d+(?:st|nd|rd|th))? level\b[^.]{0,40}?\b(twice|three times|four times) as many\b`, 'gi'))) times.push([Number(m[1]), TIMES[m[2].toLowerCase()]]);
+  if (times.length) sm.times = times;
+  // "using a 7th-level spell slot, you can animate or reassert control over four ghouls"; "If you use a level 8 spell
+  // slot, … five Ghouls"
+  const at: [number, number][] = [];
+  for (const m of t.matchAll(/\b(?:using an?|use an?)\s+(?:(\d+)(?:st|nd|rd|th)-level|level (\d+))\s+spell slot,\s+you can (?:animate|summon)[^.]{0,30}?\b(?:over\s+)?(two|three|four|five|six|seven|eight|\d+)\b/gi)) { const lv = Number(m[1] ?? m[2]), k = count(m[3]); if (lv && k) at.push([lv, k]); }
+  if (at.length) sm.countAt = at;
+  // "When you cast this spell using a 9th-level spell slot, you summon a celestial of challenge rating 5 or lower"
+  const crs: [number, number][] = [];
+  for (const m of t.matchAll(new RegExp(String.raw`\busing an? ${ORD}-level spell slot, you summon [^.]{0,40}?\bchallenge rating (\d+(?:\/\d+)?) or lower`, 'gi'))) crs.push([Number(m[1]), crNum(m[2])]);
+  if (crs.length) sm.crAt = crs;
+  // how it joins initiative: "It rolls its own Initiative" (Find Familiar); "shares your Initiative count, but it takes
+  // its turn immediately after yours" (the 2024 Summon spells)
+  if (/\brolls? (?:its|their) own initiative\b|\broll initiative for the summoned\b/i.test(t)) sm.init = 'own';
+  else if (/\bshares? your initiative\b|\bturns? immediately after yours\b/i.test(t)) sm.init = 'after';
+  if (/\b(?:gain|gains) the service of a familiar\b/i.test(t)) sm.pact = true;
+  return sm;
+}
+function summonsRead(t: string): Summons | null {
   // "uses the Animated Object stat block", "the reaper spirit stat block" (not "its stat block")
   const block = /\b(?:uses?|use|has|with|see)\s+the\s+((?!(?:its|their|your|creature'?s?|monster'?s?)\b)[\w'’-]+(?:\s+[\w'’-]+){0,3}?)\s+stat ?block\b/i.exec(t);
   const title = (x: string) => x.trim().replace(/\b\w/g, (c) => c.toUpperCase());
   if (block && !/^(?:same|following|new|appropriate)$/i.test(block[1].trim())) return { names: [title(block[1])] };
+  // "The creature uses the statistics for a riding horse, except…", "These trees have the same statistics as an awakened tree"
+  const stats = /(?<!\bmight\s)\b(?:uses?|use|has|have)\s+the\s+(?:same\s+)?statistics\s+(?:for|of|as)\s+an?\s+([a-z][\w'’-]*(?:\s+[a-z][\w'’-]*){0,2}?)(?=\s*(?:,|\.|\bexcept\b|\bwhich\b|\())/i.exec(t);
+  if (stats && !/^(?:chosen|normal|new|creature|beast)\b/i.test(stats[1])) return { names: [title(stats[1])] };
   // a form chosen from a list: "takes an animal form you choose: Bat, Cat, Frog…, or another Beast", "takes on a form
   // you choose: a griffon, a pegasus…"
-  const forms = /\b(?:takes?|assumes?)\s+(?:on\s+)?(?:an?\s+|the\s+)?(?:\w+\s+)?form(?:\s+(?:you choose|of your choice))?\s*:\s*([^.]+)\./i.exec(t);
+  // (or "takes on a form that you choose, such as a warhorse, a pony, a camel, an elk, or a mastiff")
+  const forms = /\b(?:takes?|assumes?)\s+(?:on\s+)?(?:an?\s+|the\s+)?(?:\w+\s+)?form(?:\s+(?:that\s+)?(?:you choose|of your choice))?\s*(?::|,\s*such as)\s*([^.]+)\./i.exec(t);
   if (forms) {
     const list = forms[1].split(/,\s*(?:or\s+)?|\s+or\s+/).map((x) => x.replace(/\([^)]*\)/g, '').replace(/^(?:an?|the)\s+/i, '').trim()).filter((x) => x && !/\banother\b|\bany\b|\bchallenge\b/i.test(x) && x.split(' ').length <= 3);
-    if (list.length >= 2) return { names: list.map(title) };
+    if (list.length >= 2) {
+      const out: Summons = { names: list.map(title) };
+      // "…, or another Beast that has a Challenge Rating of 0": any of that type up to it too
+      const other = new RegExp(String.raw`\b(?:another|any other)\s+(${TYPES})\s+(?:that has|with|of)\s+(?:a\s+)?(?:challenge rating|CR)\s+(?:of\s+)?(\d+(?:\/\d+)?)`, 'i').exec(forms[1]);
+      if (other) { out.type = other[1].toLowerCase(); out.cr = other[2].includes('/') ? Number(other[2].split('/')[0]) / Number(other[2].split('/')[1]) : Number(other[2]); }
+      return out;
+    }
   }
   // a corpse or bones made a creature: "becomes … a Skeleton if you chose bones or a Zombie if you chose a corpse",
   // "Each one becomes a Ghoul"; and more at higher levels: "two Ghasts or Wights, or two Mummies"
-  if (/\b(?:animat|becomes?\b)/i.test(t)) {
+  if (/\b(?:animat|becomes?\b)/i.test(t) && /\b(?:corpses?|bones|undead|becomes? an? giant)\b/i.test(t)) {
     const names = new Set<string>();
-    for (const m of t.matchAll(/\b(?:becomes?\b[^.]{0,40}?\b|or\s+)an?\s+([A-Z][a-z'’-]+)\b(?=\s+(?:if|under|that|which|\(|,|\.))/g)) if (!/^(?:Undead|Construct|Creature|Beast|Fiend|Celestial|Elemental|Fey)$/.test(m[1])) names.add(m[1]);
+    const NOT = /^(?:undead|construct|creatures?|beasts?|fiends?|celestials?|elementals?|fey|corpses?|objects?|targets?|piles?|bones?|humanoids?|spirits?|additional|nonmagical|small|medium|large|huge|tiny|hit|slot|levels?|hours?|minutes?|rounds?|turns?|times|feet|foot|miles?|allies|ally|more|different|other|single|new|normal|willing|hostile|friendly|loyal)$/i;
+    const up = (x: string) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase();
+    for (const m of t.matchAll(/\b(?:becomes?\b[^.]{0,40}?\b|or\s+)an?\s+([A-Za-z][a-z'’-]+)\b(?=\s+(?:if|under|that|which|\(|,|\.))/g)) if (!NOT.test(m[1])) names.add(up(m[1]));
+    // "a centipede becomes a giant centipede, a spider becomes a giant spider…" (the 2014 Giant Insect)
+    for (const m of t.matchAll(/\bbecomes? an? giant ([a-z][a-z'’-]+)\b/gi)) names.add(`Giant ${up(m[1])}`);
+    for (const m of t.matchAll(/\bwhether it is an?\s+([a-z][a-z'’-]+)\s+or an?\s+([a-z][a-z'’-]+)/gi)) for (const x of [m[1], m[2]]) if (!NOT.test(x)) names.add(up(x));
+    // (more at higher levels: "four ghouls", "two ghasts or wights"; not the insects a giant one is made from)
     if (names.size) {
-      for (const m of t.matchAll(/\b(?:two|three|four|five|six|seven|eight|\d+)\s+([A-Z][a-z'’-]+?)(?:ies|es|s)\b(?:\s+or\s+([A-Z][a-z'’-]+?)(?:ies|es|s)\b)?/g)) {
-        for (const raw of [m[0].match(/\s([A-Z][a-z'’-]+)\b/)?.[1], m[2] ? (/\bor\s+([A-Z][a-z'’-]+)/.exec(m[0])?.[1]) : undefined]) {
-          if (!raw) continue;
-          const one = raw.endsWith('ies') ? raw.slice(0, -3) + 'y' : raw.replace(/(?:es|s)$/, (e) => (/(?:ch|sh|x|ss)es$/.test(raw) ? '' : e === 'es' ? 'e' : ''));
-          names.add(one);
+      const single = (raw: string) => raw.endsWith('ies') ? raw.slice(0, -3) + 'y' : raw.replace(/(?:es|s)$/, (e) => (/(?:ch|sh|x|ss)es$/.test(raw) ? '' : e === 'es' ? 'e' : ''));
+      if (![...names].some((x) => x.startsWith('Giant '))) for (const m of t.matchAll(/\b(?:two|three|four|five|six|seven|eight|\d+)\s+([A-Za-z][a-z'’-]+?(?:ies|es|s))\b(?:\s+or\s+([A-Za-z][a-z'’-]+?(?:ies|es|s))\b)?/g)) {
+        for (const raw of [m[1], m[2]]) {
+          if (!raw || NOT.test(raw)) continue;
+          const one = single(raw);
+          if (!NOT.test(one) && one.length > 2) names.add(up(one));
         }
       }
       return { names: [...names] };

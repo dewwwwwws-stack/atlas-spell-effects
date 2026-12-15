@@ -121,7 +121,21 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.1", notes: `# Combat+ 1.15.1
+var changelog_default = { releases: [{ version: "1.15.3", notes: `# Combat+ 1.15.3
+
+- **Spells pick up what a new version reads.** Once a spell had been cast, Combat+ remembered everything about it, including what it had read from its text at the time, and kept using that. So a spell first cast on an older version never got what a newer one reads. Find Familiar, cast before 1.15.1, kept summoning nothing and only played its animation. Now Combat+ remembers only what you change. Everything else is read from the spell's text again, so updates reach it. Spells remembered by older versions get the creatures they summon and those they bring along, keeping everything else you'd set.
+- **The summon window lays itself out.** It no longer relies on how Obsidian lays out a window, which some setups broke: the list was squeezed to one side and the creature you point at didn't show.
+- **Find Familiar offers every form it allows:** the forms it names first, then any other Beast of challenge rating 0 in Atlas's token library.
+- **Pact of the Chain.** Find Familiar's summon window has a *Pact of the Chain* tickbox that adds its forms: Imp, Pseudodragon, Quasit, Skeleton, Slaad Tadpole, Sphinx of Wonder, Sprite and Venomous Snake (Imp, Pseudodragon, Quasit and Sprite with the 2014 rules). It's ticked by itself for a caster whose note names Pact of the Chain, and remembers what you last ticked for each caster.
+- **Summoned creatures join initiative as their spell says.** "It rolls its own Initiative" (Find Familiar) rolls its own. "Shares your Initiative count \u2026 immediately after yours" (Animate Objects, Giant Insect, Summon Dragon and the like) goes right after its caster. You can still change it in the cast window.
+- **Every summoning spell checked** (the SRD's, both rule sets, and a full library of others):
+  - **How many, and of what.** The summon window now asks, when it matters, which **slot level** it's cast with and **what appears** (the 2014 Conjure Animals, Conjure Woodland Beings and Conjure Minor Elementals: one of CR 2, two of CR 1, four of CR 1/2 or eight of CR 1/4; Summon Lesser Demons' table). It then summons that many, one after another, more at higher slots: "twice as many with a 5th-level slot", "two additional undead creatures for each slot level above 3rd", Create Undead's four, five and six ghouls, Conjure Celestial's CR 5 at 9th level. A **How many** box shows the total, and you can change it (Esc stops early).
+  - **Now read:** the 2014 Animate Dead and Create Undead (skeletons, zombies, ghouls, ghasts, wights, mummies), Danse Macabre, the 2014 Find Steed's forms (warhorse, pony, camel, elk, mastiff), the 2014 Phantom Steed (riding horse), the 2014 Giant Insect (giant centipede, spider, wasp, scorpion), Tiny Servant, Flock of Familiars (with Pact of the Chain), Druid Grove's awakened trees, Sticks to Snakes' four snakes.
+  - **Things of their own:** Unseen Servant and the 2014 Faithful Hound now put a token down too.
+  - Summon Lesser Demons rolls its own initiative, as a group.
+  - The 2024 Conjure spells (Animals, Elemental, Fey, Celestial and the rest) aren't creatures with stat blocks, so they stay areas or a thing of their own, as before.
+- **In the cast window**, *Summons creatures* \u2192 *These creatures* has *Or any other*: a creature type and challenge rating to offer as well as those named.
+` }, { version: "1.15.2", notes: "# Combat+ 1.15.2\n\n- **Code tidy for Obsidian's plugin review.** Two test switches now read from `window` rather than `globalThis` (so they work in popped-out windows), and an unneeded type cast is gone. Nothing changes in how Combat+ works.\n" }, { version: "1.15.1", notes: `# Combat+ 1.15.1
 
 - **Much faster animations.** Combat+'s spell animations are now drawn inside Atlas's own map drawing instead of being copied into it frame by frame, which is what made them lag. Lasting spells also share one steady clock, and Atlas is only asked to redraw when an animation has actually changed. Each frame, Atlas's drawing settings are saved and put back once for all spells together, not once per spell. With several spells on the map, Combat+'s own work per frame dropped by over a hundred times in testing.
 - **Riders work with every kind of spell, together.** A spell's main cast (an area, creatures clicked, a bolt or a wall) comes first, as usual. Then, in this order:
@@ -8531,7 +8545,7 @@ function startMaking(g, key, salt = "") {
   if (!v || !f || !p) return null;
   gl.shaderSource(v, VERT);
   gl.compileShader(v);
-  const test = globalThis.__sfxShaderSalt ?? "";
+  const test = window.__sfxShaderSalt ?? "";
   gl.shaderSource(f, COMMON + src + salt + test);
   gl.compileShader(f);
   gl.attachShader(p, v);
@@ -9348,7 +9362,7 @@ var PixiPainter = class _PixiPainter {
     if (this.hostOf !== void 0) return this.hostOf;
     this.hostOf = null;
     try {
-      if (globalThis.__sfxNoDirect) return null;
+      if (window.__sfxNoDirect) return null;
       const app = call(this.renderer, "getAppInstance");
       const r = app?.renderer;
       const gl = r?.gl;
@@ -10184,6 +10198,29 @@ function toolShapeOf(area) {
 }
 
 // src/more.ts
+function summonPlan(sm, slot, option) {
+  const opt = sm.options?.[option ?? 0];
+  const above = sm.level ? Math.max(0, slot - sm.level) : 0;
+  let n = opt ? opt.count : Math.max(1, sm.count ?? 1);
+  for (const [lv, c] of sm.countAt ?? []) if (slot >= lv) n = Math.max(n, c);
+  n += (sm.countPer ?? 0) * above;
+  let times = 1;
+  for (const [lv, k] of sm.times ?? []) if (slot >= lv) times = Math.max(times, k);
+  n *= times;
+  let cr = opt ? opt.cr : sm.cr;
+  if (cr !== void 0) {
+    cr += (sm.perLevel ?? 0) * above;
+    for (const [lv, c] of sm.crAt ?? []) if (slot >= lv) cr = Math.max(cr, c);
+  }
+  return { count: Math.max(1, Math.min(30, Math.round(n))), cr };
+}
+var summonsUpcast = (sm) => !!sm.level && !!(sm.perLevel || sm.countPer || sm.times?.length || sm.countAt?.length || sm.crAt?.length);
+var crNum = (x) => x.includes("/") ? Number(x.split("/")[0]) / Number(x.split("/")[1]) : Number(x);
+var ORD = String.raw`(\d+)(?:st|nd|rd|th)`;
+function pactForms(older) {
+  return older ? ["Imp", "Pseudodragon", "Quasit", "Sprite"] : ["Imp", "Pseudodragon", "Quasit", "Skeleton", "Slaad Tadpole", "Sphinx of Wonder", "Sprite", "Venomous Snake"];
+}
+var olderForms = (sm) => !!sm.names?.some((n) => /^(?:crab|poisonous snake|sea horse|fish)$/i.test(n));
 var WORDS3 = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
 var N = String.raw`(one|two|three|four|five|six|seven|eight|nine|ten|twelve|\d+)`;
 var count = (w) => {
@@ -10222,6 +10259,7 @@ function moreOf(spell, area) {
     }
   }
   if (/\bmove\s+(?:it|the\s+[\w'’-]+(?:\s+[\w'’-]+)?)\s+up to\s+\d/i.test(t) && (!area || area.target || area.size <= square())) out.summon = true;
+  if (/\b(?:servant|hound|watchdog|steed|guardian)\s+springs? into existence\b|\bconjure an? (?:phantom |spectral |invisible )?(?:watchdog|hound|servant)\b/i.test(t) && (!area || area.target || area.size <= square())) out.summon = true;
   if ((m = new RegExp(String.raw`\b(?:also\s+)?(?:teleport|bring|take)\s+(?:along\s+)?(?:up to\s+)?` + N + String.raw`\s+(?:other\s+)?willing creatures?\b`, "i").exec(t)) ?? (m = new RegExp(String.raw`\b` + N + String.raw`\s+(?:other\s+)?willing creatures?\b[^.]{0,60}\balso teleports?\b`, "i").exec(t))) {
     const k = count(m[1]);
     if (k > 0 && k <= 12) out.along = k;
@@ -10231,8 +10269,11 @@ function moreOf(spell, area) {
       if (d > square()) out.alongWithin = d;
     }
   }
-  const sm = summonsOf(t);
-  if (sm) out.summons = { ...sm, ...spell.level && sm.perLevel ? { level: spell.level } : {} };
+  let sm = summonsOf(t);
+  if (!sm && /\bsee the stat ?block\b/i.test(t) && spell.name) {
+    sm = summonsOf(t.replace(/\bsee the stat ?block\b/i, `uses the ${spell.name} stat block`));
+  }
+  if (sm) out.summons = { ...sm, ...spell.level && (sm.perLevel || sm.countPer || sm.times || sm.countAt || sm.crAt) ? { level: spell.level } : {} };
   if (/\bdifficult terrain\b/i.test(t) && !/\b(?:ignore|ignores|ignoring|unaffected by|isn['’]t slowed by|(?:doesn['’]t|does not|don['’]t|do not|no longer) counts? as|isn['’]t|is not)\b[^.]{0,30}difficult terrain/i.test(t) && !/\bdifficult terrain\b[^.]{0,60}\binto ordinary terrain\b/i.test(t)) out.terrain = true;
   const W = { one: 1, a: 1, an: 1, two: 2, three: 3, four: 4, five: 5 };
   const nw = (x) => W[x.toLowerCase()] ?? Number(x);
@@ -10258,23 +10299,80 @@ var TYPES2 = "aberration|beast|celestial|construct|dragon|elemental|fey|fiend|gi
 var TAGS = "demon|devil|yugoloth|elemental|dinosaur|shapechanger|titan|angel";
 function summonsOf(text) {
   const t = text.replace(/\s+/g, " ");
+  let sm = summonsRead(t);
+  if (!sm && /\bfamiliars?\b[^.]{0,80}\bfind familiar\b/i.test(t) && /\bsummon|\bconjur/i.test(t)) sm = { type: "beast", cr: 0, pact: true, init: "own" };
+  if (!sm) return null;
+  const tt = t.replace(/\b(or lower)(?=[A-Z0-9])/g, "$1. ");
+  const opts = [...tt.matchAll(/(?<![a-z])(one|two|three|four|five|six|eight|ten|twelve)\s+(?:[\w-]+\s+){0,2}?of challenge rating (\d+(?:\/\d+)?) or lower\b/gi)].map((m) => ({ count: count(m[1]), cr: crNum(m[2]) }));
+  const seen = /* @__PURE__ */ new Set();
+  const options = opts.filter((o) => o.count > 0 && !seen.has(`${o.count}|${o.cr}`) && seen.add(`${o.count}|${o.cr}`));
+  if (options.length >= 2 && !sm.names) {
+    sm.options = options;
+    sm.cr = Math.max(...options.map((o) => o.cr));
+    delete sm.count;
+  }
+  if (!sm.count && !sm.options) {
+    const m = /\b(?:choose|pierce|animate|summon|conjure|target)\w*\s+(?:up to\s+)?(two|three|four|five|six|eight|ten|twelve|\d+)\s+(?!additional\b)(?:[\w-]+\s+){0,3}?(?:corpses?|piles?|objects?|creatures?|familiars?|spirits?|demons?|beasts?|trees?|humanoids?|sticks?)\b/i.exec(t);
+    const k = count(m?.[1]);
+    if (k > 1 && k <= 12) sm.count = k;
+  }
+  const per = /\b(one|an?|two|three|four|\d+)\s+additional\s+(?:[\w-]+\s+){0,2}?(?:corpses?|creatures?|undead|objects?|familiars?|ghouls?|spirits?|demons?|beasts?|elementals?)\s+for each (?:spell )?slot level above\b/i.exec(t);
+  if (per) {
+    const k = /^an?$/i.test(per[1]) ? 1 : count(per[1]);
+    if (k > 0) sm.countPer = k;
+  }
+  const times = [];
+  const TIMES2 = { twice: 2, "three times": 3, "four times": 4 };
+  for (const m of t.matchAll(new RegExp(String.raw`\b(twice|three times|four times) as many\b[^.;]{0,30}?\bwith an? ${ORD}-level`, "gi"))) times.push([Number(m[2]), TIMES2[m[1].toLowerCase()]]);
+  for (const m of t.matchAll(new RegExp(String.raw`\bslot of ${ORD}(?: or \d+(?:st|nd|rd|th))? level\b[^.]{0,40}?\b(twice|three times|four times) as many\b`, "gi"))) times.push([Number(m[1]), TIMES2[m[2].toLowerCase()]]);
+  if (times.length) sm.times = times;
+  const at2 = [];
+  for (const m of t.matchAll(/\b(?:using an?|use an?)\s+(?:(\d+)(?:st|nd|rd|th)-level|level (\d+))\s+spell slot,\s+you can (?:animate|summon)[^.]{0,30}?\b(?:over\s+)?(two|three|four|five|six|seven|eight|\d+)\b/gi)) {
+    const lv = Number(m[1] ?? m[2]), k = count(m[3]);
+    if (lv && k) at2.push([lv, k]);
+  }
+  if (at2.length) sm.countAt = at2;
+  const crs = [];
+  for (const m of t.matchAll(new RegExp(String.raw`\busing an? ${ORD}-level spell slot, you summon [^.]{0,40}?\bchallenge rating (\d+(?:\/\d+)?) or lower`, "gi"))) crs.push([Number(m[1]), crNum(m[2])]);
+  if (crs.length) sm.crAt = crs;
+  if (/\brolls? (?:its|their) own initiative\b|\broll initiative for the summoned\b/i.test(t)) sm.init = "own";
+  else if (/\bshares? your initiative\b|\bturns? immediately after yours\b/i.test(t)) sm.init = "after";
+  if (/\b(?:gain|gains) the service of a familiar\b/i.test(t)) sm.pact = true;
+  return sm;
+}
+function summonsRead(t) {
   const block = /\b(?:uses?|use|has|with|see)\s+the\s+((?!(?:its|their|your|creature'?s?|monster'?s?)\b)[\w'’-]+(?:\s+[\w'’-]+){0,3}?)\s+stat ?block\b/i.exec(t);
   const title = (x) => x.trim().replace(/\b\w/g, (c) => c.toUpperCase());
   if (block && !/^(?:same|following|new|appropriate)$/i.test(block[1].trim())) return { names: [title(block[1])] };
-  const forms = /\b(?:takes?|assumes?)\s+(?:on\s+)?(?:an?\s+|the\s+)?(?:\w+\s+)?form(?:\s+(?:you choose|of your choice))?\s*:\s*([^.]+)\./i.exec(t);
+  const stats = /(?<!\bmight\s)\b(?:uses?|use|has|have)\s+the\s+(?:same\s+)?statistics\s+(?:for|of|as)\s+an?\s+([a-z][\w'’-]*(?:\s+[a-z][\w'’-]*){0,2}?)(?=\s*(?:,|\.|\bexcept\b|\bwhich\b|\())/i.exec(t);
+  if (stats && !/^(?:chosen|normal|new|creature|beast)\b/i.test(stats[1])) return { names: [title(stats[1])] };
+  const forms = /\b(?:takes?|assumes?)\s+(?:on\s+)?(?:an?\s+|the\s+)?(?:\w+\s+)?form(?:\s+(?:that\s+)?(?:you choose|of your choice))?\s*(?::|,\s*such as)\s*([^.]+)\./i.exec(t);
   if (forms) {
     const list = forms[1].split(/,\s*(?:or\s+)?|\s+or\s+/).map((x) => x.replace(/\([^)]*\)/g, "").replace(/^(?:an?|the)\s+/i, "").trim()).filter((x) => x && !/\banother\b|\bany\b|\bchallenge\b/i.test(x) && x.split(" ").length <= 3);
-    if (list.length >= 2) return { names: list.map(title) };
+    if (list.length >= 2) {
+      const out2 = { names: list.map(title) };
+      const other = new RegExp(String.raw`\b(?:another|any other)\s+(${TYPES2})\s+(?:that has|with|of)\s+(?:a\s+)?(?:challenge rating|CR)\s+(?:of\s+)?(\d+(?:\/\d+)?)`, "i").exec(forms[1]);
+      if (other) {
+        out2.type = other[1].toLowerCase();
+        out2.cr = other[2].includes("/") ? Number(other[2].split("/")[0]) / Number(other[2].split("/")[1]) : Number(other[2]);
+      }
+      return out2;
+    }
   }
-  if (/\b(?:animat|becomes?\b)/i.test(t)) {
+  if (/\b(?:animat|becomes?\b)/i.test(t) && /\b(?:corpses?|bones|undead|becomes? an? giant)\b/i.test(t)) {
     const names = /* @__PURE__ */ new Set();
-    for (const m of t.matchAll(/\b(?:becomes?\b[^.]{0,40}?\b|or\s+)an?\s+([A-Z][a-z'’-]+)\b(?=\s+(?:if|under|that|which|\(|,|\.))/g)) if (!/^(?:Undead|Construct|Creature|Beast|Fiend|Celestial|Elemental|Fey)$/.test(m[1])) names.add(m[1]);
+    const NOT = /^(?:undead|construct|creatures?|beasts?|fiends?|celestials?|elementals?|fey|corpses?|objects?|targets?|piles?|bones?|humanoids?|spirits?|additional|nonmagical|small|medium|large|huge|tiny|hit|slot|levels?|hours?|minutes?|rounds?|turns?|times|feet|foot|miles?|allies|ally|more|different|other|single|new|normal|willing|hostile|friendly|loyal)$/i;
+    const up = (x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase();
+    for (const m of t.matchAll(/\b(?:becomes?\b[^.]{0,40}?\b|or\s+)an?\s+([A-Za-z][a-z'’-]+)\b(?=\s+(?:if|under|that|which|\(|,|\.))/g)) if (!NOT.test(m[1])) names.add(up(m[1]));
+    for (const m of t.matchAll(/\bbecomes? an? giant ([a-z][a-z'’-]+)\b/gi)) names.add(`Giant ${up(m[1])}`);
+    for (const m of t.matchAll(/\bwhether it is an?\s+([a-z][a-z'’-]+)\s+or an?\s+([a-z][a-z'’-]+)/gi)) for (const x of [m[1], m[2]]) if (!NOT.test(x)) names.add(up(x));
     if (names.size) {
-      for (const m of t.matchAll(/\b(?:two|three|four|five|six|seven|eight|\d+)\s+([A-Z][a-z'’-]+?)(?:ies|es|s)\b(?:\s+or\s+([A-Z][a-z'’-]+?)(?:ies|es|s)\b)?/g)) {
-        for (const raw3 of [m[0].match(/\s([A-Z][a-z'’-]+)\b/)?.[1], m[2] ? /\bor\s+([A-Z][a-z'’-]+)/.exec(m[0])?.[1] : void 0]) {
-          if (!raw3) continue;
-          const one = raw3.endsWith("ies") ? raw3.slice(0, -3) + "y" : raw3.replace(/(?:es|s)$/, (e) => /(?:ch|sh|x|ss)es$/.test(raw3) ? "" : e === "es" ? "e" : "");
-          names.add(one);
+      const single = (raw3) => raw3.endsWith("ies") ? raw3.slice(0, -3) + "y" : raw3.replace(/(?:es|s)$/, (e) => /(?:ch|sh|x|ss)es$/.test(raw3) ? "" : e === "es" ? "e" : "");
+      if (![...names].some((x) => x.startsWith("Giant "))) for (const m of t.matchAll(/\b(?:two|three|four|five|six|seven|eight|\d+)\s+([A-Za-z][a-z'’-]+?(?:ies|es|s))\b(?:\s+or\s+([A-Za-z][a-z'’-]+?(?:ies|es|s))\b)?/g)) {
+        for (const raw3 of [m[1], m[2]]) {
+          if (!raw3 || NOT.test(raw3)) continue;
+          const one = single(raw3);
+          if (!NOT.test(one) && one.length > 2) names.add(up(one));
         }
       }
       return { names: [...names] };
@@ -12054,7 +12152,38 @@ ${KEYS.map((k) => `      - ${prop(k)}`).join("\n")}
 `;
 }
 function summonsTo(sm) {
-  if (sm.names) return { creatures: [...sm.names], ...sm.init ? { initiative: sm.init } : {} };
+  return { ...summonsToBase(sm), ...upcastTo(sm) };
+}
+function upcastTo(sm) {
+  const o = {};
+  if (sm.options?.length) o["choices"] = sm.options.map((x) => ({ count: x.count, cr: x.cr }));
+  if (sm.times?.length) o["times"] = sm.times.map(([lv, k]) => [lv, k]);
+  if (sm.countPer) o["count-per-level"] = sm.countPer;
+  if (sm.countAt?.length) o["count-at"] = sm.countAt.map(([lv, k]) => [lv, k]);
+  if (sm.crAt?.length) o["cr-at"] = sm.crAt.map(([lv, k]) => [lv, k]);
+  if (sm.level && sm.names) o["level"] = sm.level;
+  if ((sm.count ?? 1) > 1 && sm.names) o["count"] = sm.count;
+  return o;
+}
+function upcastFrom(o) {
+  const out = {};
+  const pairs = (v) => Array.isArray(v) ? v.filter((x) => Array.isArray(x) && x.length === 2 && x.every((y) => Number.isFinite(Number(y)))).map(([a, b]) => [Number(a), Number(b)]) : [];
+  if (Array.isArray(o["choices"])) {
+    const c = o["choices"].map((x) => x && typeof x === "object" ? { count: Number(x["count"]), cr: Number(x["cr"]) } : null).filter((x) => !!x && x.count > 0 && Number.isFinite(x.cr));
+    if (c.length) out.options = c;
+  }
+  const t = pairs(o["times"]);
+  if (t.length) out.times = t;
+  const cp = Number(o["count-per-level"]);
+  if (Number.isFinite(cp) && cp > 0) out.countPer = cp;
+  const ca = pairs(o["count-at"]);
+  if (ca.length) out.countAt = ca;
+  const cr = pairs(o["cr-at"]);
+  if (cr.length) out.crAt = cr;
+  return out;
+}
+function summonsToBase(sm) {
+  if (sm.names) return { creatures: [...sm.names], ...sm.type ? { type: sm.type } : {}, ...sm.cr !== void 0 ? { cr: sm.cr } : {}, ...sm.init ? { initiative: sm.init } : {}, ...sm.pact ? { familiar: true } : {} };
   const o = {};
   if (sm.type) o["type"] = sm.type;
   if (sm.tag) o["also"] = sm.tag;
@@ -12063,6 +12192,7 @@ function summonsTo(sm) {
   if (sm.level) o["level"] = sm.level;
   if ((sm.count ?? 1) > 1) o["count"] = sm.count;
   if (sm.init) o["initiative"] = sm.init;
+  if (sm.pact) o["familiar"] = true;
   return o;
 }
 function summonsFrom(v) {
@@ -12074,8 +12204,14 @@ function summonsFrom(v) {
   };
   const iv = o["initiative"];
   const init = iv === "after" ? { init: "after" } : iv === "own" ? { init: "own" } : {};
-  if (Array.isArray(o["creatures"])) return { names: o["creatures"].map((x) => String(x).trim()).filter(Boolean), ...init };
-  const sm = {};
+  const pact = o["familiar"] === true ? { pact: true } : {};
+  if (Array.isArray(o["creatures"])) {
+    const ty = typeof o["type"] === "string" && o["type"].trim() ? { type: o["type"].trim().toLowerCase() } : {};
+    const cr0 = n(o["cr"]);
+    const lv0 = n(o["level"]), c0 = n(o["count"]);
+    return { names: o["creatures"].map((x) => String(x).trim()).filter(Boolean), ...ty, ...cr0 !== void 0 ? { cr: cr0 } : {}, ...lv0 ? { level: lv0 } : {}, ...c0 && c0 > 1 ? { count: Math.min(30, Math.round(c0)) } : {}, ...init, ...pact, ...upcastFrom(o) };
+  }
+  const sm = { ...pact };
   if (typeof o["type"] === "string" && o["type"].trim()) sm.type = o["type"].trim().toLowerCase();
   if (typeof o["also"] === "string" && o["also"].trim()) sm.tag = o["also"].trim().toLowerCase();
   const cr = n(o["cr"]);
@@ -12086,7 +12222,7 @@ function summonsFrom(v) {
   if (lv) sm.level = lv;
   const c = n(o["count"]);
   if (c && c > 1) sm.count = Math.min(12, Math.round(c));
-  Object.assign(sm, init);
+  Object.assign(sm, init, upcastFrom(o));
   return Object.keys(sm).length ? sm : void 0;
 }
 var n2 = (v) => {
@@ -12333,6 +12469,30 @@ var PLAYER_VIEW = "atlas-vtt-local-player";
 var PLAYER_CANVAS = "atlas-player-canvas";
 var RECENT = 5;
 var uid = () => "fx" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function stable(v) {
+  return JSON.stringify(v, (_k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x) ?? "undefined";
+}
+function settled(r, now) {
+  const out = { ...r };
+  if (r.read) {
+    if (out.more !== void 0 && stable(out.more) === stable(r.read.more)) delete out.more;
+    if (out.conditions !== void 0 && stable(out.conditions) === stable(r.read.conditions)) delete out.conditions;
+    if (out.teleport !== void 0 && out.teleport === r.read.teleport) delete out.teleport;
+    if (out.light !== void 0 && stable(out.light) === stable(r.read.light)) delete out.light;
+    if (out.look !== void 0 && out.look === r.read.look) delete out.look;
+    return out;
+  }
+  if (out.more) {
+    const m = { ...out.more };
+    if (now.more.summons) m.summons = m.summons ? { ...now.more.summons, ...m.summons } : now.more.summons;
+    if (now.more.along && m.along === void 0) {
+      m.along = now.more.along;
+      if (now.more.alongWithin) m.alongWithin = now.more.alongWithin;
+    }
+    out.more = m;
+  }
+  return out;
+}
 function rowText(r, withDamage = true) {
   const OUT = { crit: "crit!", hit: "hit", miss: "miss", fumble: "natural 1, miss", failed: "failed", saved: "saved", damage: "", heal: "", unknown: "?" };
   const dice = r.d20 ? `${r.d20.length > 1 ? `[${r.d20.join(", ")}] ` : ""}${r.kept}${r.bonus !== void 0 ? `${r.bonus >= 0 ? "+" : ""}${r.bonus} = ${(r.kept ?? 0) + r.bonus}` : ""}${r.against !== void 0 ? ` vs ${r.outcome === "failed" || r.outcome === "saved" ? "DC" : "AC"} ${r.against}` : ""}` : "";
@@ -12365,7 +12525,7 @@ function storeMatters(now, before) {
   return false;
 }
 var isCanvas = (c) => !!c && typeof c.instanceOf === "function" && c.instanceOf(HTMLCanvasElement);
-var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: "auto", words: "", storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", aimWho: "all", aimRange: false, drawnStyle: "hd", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, pactChain: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: "auto", words: "", storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", aimWho: "all", aimRange: false, drawnStyle: "hd", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 var byName = new Intl.Collator();
 function changedAt(f) {
   const st = f.stat;
@@ -13912,6 +14072,21 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       this.baseState.set(path, await r.start());
     }
     respell();
+  }
+  /** A token on the map by its id: its name and the note it's linked to. */
+  tokenById(t, id) {
+    const tok = t.store.getState()?.objects?.tokens?.[id];
+    return tok ? { ...typeof tok.name === "string" ? { name: tok.name } : {}, ...typeof tok.statblockPath === "string" ? { statblockPath: tok.statblockPath } : {} } : void 0;
+  }
+  /** Whether a note's text says this (false: no such note, or it can't be read). */
+  async notesSay(path, what) {
+    const f = this.app.vault.getAbstractFileByPath(path.replace(/^\/+/, ""));
+    if (!(f instanceof import_obsidian5.TFile)) return false;
+    try {
+      return what.test(await this.app.vault.cachedRead(f));
+    } catch {
+      return false;
+    }
   }
   async save() {
     this.names = null;
@@ -18051,12 +18226,11 @@ ${text}`);
       }, near);
       return;
     }
-    const n = Math.max(1, Math.min(12, sm.count ?? 1));
-    let slot = sm.level ?? 0;
+    const plan = { slot: sm.level ?? 0, option: 0, pact: void 0 };
+    const total = () => plan.count ?? summonPlan(sm, plan.slot, plan.option).count;
     const next = (i) => {
-      if (i >= n) return;
-      new SummonPicker(this.app, this, tab, pending.name + (n > 1 ? ` (${i + 1} of ${n})` : ""), sm, slot, (pick, s) => {
-        slot = s;
+      if (i >= total()) return;
+      new SummonPicker(this.app, this, tab, pending.name, sm, plan, i, casterId, (pick) => {
         if (!pick) return;
         const cells = Math.max(1, Math.round(cellsAcross(pick.size)));
         this.pickSpot(tab, pending, `click where ${pick.name} appears`, cells, casterId, (p) => {
@@ -18106,7 +18280,7 @@ ${text}`);
     }
   }
   /** The library's tokens a summoning can bring: those it names, or those that match (from their statblocks). */
-  summonable(t, sm, slot) {
+  summonable(t, sm, slot, extra = [], option = 0) {
     const svc = call(t.view.serviceManager, "getAssetService");
     let lib = [];
     try {
@@ -18117,15 +18291,17 @@ ${text}`);
     const fmOf = (a) => this.statblockFields(a.statblockPath);
     const low = (x) => String(x ?? "").trim().toLowerCase();
     const out = [];
-    const max = sm.cr === void 0 ? Infinity : sm.cr + (sm.perLevel ?? 0) * Math.max(0, slot - (sm.level ?? slot));
-    const names = (sm.names ?? []).map(low).filter(Boolean);
+    const max = summonPlan(sm, slot, option).cr ?? Infinity;
+    const names = [...sm.names ?? [], ...extra].map(low).filter(Boolean);
+    const byFilter = !sm.names || sm.type !== void 0 || sm.tag !== void 0 || sm.cr !== void 0;
     for (const a of lib) {
       if (!a || typeof a.imagePath !== "string" || a.playerCharacter) continue;
       const fm = fmOf(a), cr = crOf(fm);
-      if (sm.names) {
-        if (names.includes(low(a.name)) || names.includes(low(fm["name"]))) out.push({ asset: a, cr });
+      if (names.includes(low(a.name)) || names.includes(low(fm["name"]))) {
+        out.push({ asset: a, cr, named: true });
         continue;
       }
+      if (!byFilter) continue;
       const said = [fm["type"], fm["subtype"], fm["creature_type"], fm["creatureType"], fm["race"], fm["tags"], a.tags].flat(2).map(low).join(" ");
       const word = (w) => new RegExp(String.raw`\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\b`, "i").test(said);
       if (sm.type && !word(sm.type)) continue;
@@ -18133,7 +18309,7 @@ ${text}`);
       if (Number.isFinite(max) && (cr === null || cr > max + 1e-9)) continue;
       out.push({ asset: a, cr });
     }
-    return out.sort((x, y) => (y.cr ?? -1) - (x.cr ?? -1) || x.asset.name.localeCompare(y.asset.name));
+    return out.sort((x, y) => Number(!!y.named) - Number(!!x.named) || (y.cr ?? -1) - (x.cr ?? -1) || x.asset.name.localeCompare(y.asset.name));
   }
   /** A library creature put on the map as Atlas puts one: its picture, size, statblock and its collection resources. */
   summonCreature(t, pending, a, at2, casterId) {
@@ -20023,6 +20199,8 @@ var CastModal = class extends import_obsidian5.Modal {
   walk = null;
   /** Whether the move was changed here (kept when saved; else read from its text each time). */
   walkSet = false;
+  /** What the spell's text gives now (kept with its choices, to tell which the DM changed). */
+  readNow;
   /** The sections opened or closed by hand, kept while the window is open. */
   opened = /* @__PURE__ */ new Set();
   closed = /* @__PURE__ */ new Set();
@@ -20059,6 +20237,7 @@ var CastModal = class extends import_obsidian5.Modal {
   async pick(c) {
     this.choice = c;
     this.saved = "";
+    this.readNow = void 0;
     const P = this.plugin;
     this.colour2 = void 0;
     this.alpha = void 0;
@@ -20151,7 +20330,14 @@ var CastModal = class extends import_obsidian5.Modal {
         }
       }
       this.attach = false;
-      this.light = r && r.light !== void 0 ? r.light : lightOf(entry, this.area);
+      const readMore = entry ? moreOf(entry, this.area) : {};
+      {
+        const { steps, ...rest } = readMore;
+        void steps;
+        this.readNow = { more: rest, conditions: spellConditions(entry, P.conditionNames()), teleport: entry ? teleportOf(entry) ?? 0 : 0, light: lightOf(entry, this.area), look: lookOf(entry) ?? "" };
+      }
+      if (r) r = settled(r, this.readNow);
+      this.light = r && r.light !== void 0 ? r.light : this.readNow.light;
       this.conditions = r?.conditions ?? spellConditions(entry, P.conditionNames());
       this.range = entry ? rangeOf(entry) ?? void 0 : void 0;
       this.teleport = r?.teleport ?? (entry ? teleportOf(entry) ?? 0 : 0);
@@ -20160,10 +20346,7 @@ var CastModal = class extends import_obsidian5.Modal {
       this.walk = entry?.ability && !this.teleport ? walkOf(said) : then ? { then: then.then, ...then.count > 1 ? { count: then.count } : {}, first: true } : null;
       this.walkSet = r?.walk !== void 0;
       if (r?.walk !== void 0) this.walk = r.walk;
-      {
-        const read = entry ? moreOf(entry, this.area) : {};
-        this.more = r?.more ? { ...r.more, ...read.steps ? { steps: read.steps } : {} } : read;
-      }
+      this.more = r?.more ? { ...r.more, ...readMore.steps ? { steps: readMore.steps } : {} } : readMore;
       this.atlas = { ...r?.atlas ?? {} };
       this.look = r?.look !== void 0 ? AREA_LOOKS.includes(r.look) ? r.look : "" : lookOf(entry) ?? "";
     } else {
@@ -20635,7 +20818,7 @@ var CastModal = class extends import_obsidian5.Modal {
   }
   /** The choices made here, to be remembered. */
   memo() {
-    return { styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...hasDrawn(this.drawn) ? { drawn: { ...this.drawn } } : {}, ...this.roll !== void 0 ? { roll: this.roll && structuredClone(this.roll) } : {}, ...this.motion ? { motion: this.motion } : {}, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, shape: this.area.shape, size: this.area.size, ...this.area.width ? { width: this.area.width } : {}, ...this.area.angle ? { angle: this.area.angle } : {}, from: this.area.from, lasting: this.area.lasting, ...this.area.sticks ? { sticks: true } : {}, light: this.light, ...this.area.ring ? { ring: this.area.ring } : {}, ...this.area.round ? { round: true } : {}, ...this.area.blocks ? { blocks: this.area.blocks } : {}, ...this.area.target ? { target: this.area.target } : {}, ...this.area.self ? { self: true } : {}, conditions: [...this.conditions], teleport: this.teleport, ...this.walkSet ? { walk: this.walk } : {}, look: this.look, atlas: { ...this.atlas } };
+    return { ...this.readNow ? { read: this.readNow } : {}, styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...hasDrawn(this.drawn) ? { drawn: { ...this.drawn } } : {}, ...this.roll !== void 0 ? { roll: this.roll && structuredClone(this.roll) } : {}, ...this.motion ? { motion: this.motion } : {}, ...this.file ? { file: this.file } : {}, colour: this.colour, ...this.colour2 ? { colour2: this.colour2 } : {}, ...this.alpha ? { alpha: this.alpha } : {}, shape: this.area.shape, size: this.area.size, ...this.area.width ? { width: this.area.width } : {}, ...this.area.angle ? { angle: this.area.angle } : {}, from: this.area.from, lasting: this.area.lasting, ...this.area.sticks ? { sticks: true } : {}, light: this.light, ...this.area.ring ? { ring: this.area.ring } : {}, ...this.area.round ? { round: true } : {}, ...this.area.blocks ? { blocks: this.area.blocks } : {}, ...this.area.target ? { target: this.area.target } : {}, ...this.area.self ? { self: true } : {}, conditions: [...this.conditions], teleport: this.teleport, ...this.walkSet ? { walk: this.walk } : {}, look: this.look, atlas: { ...this.atlas } };
   }
   /** What is set up now, ready to place (its animation fetched first; a spell's choices remembered). */
   async pending() {
@@ -20799,6 +20982,27 @@ var CastModal = class extends import_obsidian5.Modal {
         new import_obsidian5.Setting(box).setName("Creatures").setDesc("Token names in Atlas\u2019s library, separated by commas.").addText((t) => t.setPlaceholder("Bestial Spirit").setValue(sm.names.join(", ")).onChange((v) => {
           sm.names = v.split(",").map((x) => x.trim()).filter(Boolean);
         }));
+        new import_obsidian5.Setting(box).setName("Or any other").setDesc(sm.type ? `Any other ${sm.type} up to the challenge rating beside it, as well as those named.` : "A creature type (beast, fey\u2026) to offer as well as those named, up to a challenge rating. Empty: only those named.").addText((t) => t.setPlaceholder("beast").setValue(sm.type ?? "").onChange((v) => {
+          const x = v.trim().toLowerCase();
+          if (x) {
+            sm.type = x;
+            sm.cr ??= 0;
+          } else {
+            delete sm.type;
+            delete sm.cr;
+          }
+        })).addText((t) => {
+          t.inputEl.type = "number";
+          t.inputEl.min = "0";
+          t.inputEl.step = "0.125";
+          t.inputEl.addClass("sfx-num");
+          t.setPlaceholder("CR").setValue(sm.cr !== void 0 ? String(sm.cr) : "").onChange((v) => {
+            const n = Number(v);
+            if (v.trim() && Number.isFinite(n) && n >= 0) sm.cr = n;
+            else delete sm.cr;
+          });
+        });
+        if (sm.pact) new import_obsidian5.Setting(box).setName("A familiar").setDesc("Its summon window offers Pact of the Chain\u2019s forms too, ticked for a caster whose note names it.");
       } else if (sm) {
         new import_obsidian5.Setting(box).setName("Creature type").setDesc("Its type in the statblock (fiend, beast, fey\u2026). Empty: any.").addText((t) => t.setPlaceholder("fiend").setValue(sm.type ?? "").onChange((v) => {
           const x = v.trim().toLowerCase();
@@ -21916,31 +22120,42 @@ function resourceValue(v, spent) {
 }
 var crText = (cr) => cr === null ? "CR ?" : `CR ${cr === 0.125 ? "1/8" : cr === 0.25 ? "1/4" : cr === 0.5 ? "1/2" : String(cr)}`;
 var SummonPicker = class extends import_obsidian5.Modal {
-  constructor(app, plugin, tab, title, sm, slot, done) {
+  constructor(app, plugin, tab, title, sm, plan, index, casterId, done) {
     super(app);
     this.plugin = plugin;
     this.tab = tab;
     this.title = title;
     this.sm = sm;
-    this.slot = slot;
+    this.plan = plan;
+    this.index = index;
+    this.casterId = casterId;
     this.done = done;
   }
   plugin;
   tab;
   title;
   sm;
-  slot;
+  plan;
+  index;
+  casterId;
   done;
   picked = false;
+  get slot() {
+    return this.plan.slot;
+  }
   onOpen() {
     this.modalEl.addClass("sfx-modal");
     this.modalEl.addClass("sfx-summon");
-    this.titleEl.setText(`Summon: ${this.title}`);
     const el = this.contentEl;
     const sm = this.sm;
+    const plan = this.plan;
+    const total = () => plan.count ?? summonPlan(sm, plan.slot, plan.option).count;
+    const heading = () => this.titleEl.setText(`Summon: ${this.title}${total() > 1 ? ` (${this.index + 1} of ${total()})` : ""}`);
+    heading();
     const what = sm.names ? sm.names.join(", ") || "no creatures named" : [sm.type, sm.tag].filter(Boolean).join(", ") || "any creature";
-    const left = el.createDiv({ cls: "sfx-summon-pick" });
-    const view = el.createDiv({ cls: "sfx-summon-view" });
+    const body = el.createDiv({ cls: "sfx-summon-body" });
+    const left = body.createDiv({ cls: "sfx-summon-pick" });
+    const view = body.createDiv({ cls: "sfx-summon-view" });
     const info = left.createDiv({ cls: "sfx-note" });
     const bar = left.createDiv({ cls: "sfx-summon-bar" });
     const box = left.createDiv({ cls: "sfx-list" });
@@ -21990,18 +22205,25 @@ var SummonPicker = class extends import_obsidian5.Modal {
       go.onclick = () => {
         this.picked = true;
         this.close();
-        this.done(a, this.slot);
+        this.done(a);
       };
     };
     const cache = /* @__PURE__ */ new Map();
+    const caster = this.casterId ? this.plugin.tokenById(this.tab, this.casterId) : void 0;
+    const who = caster?.name?.trim() ?? "";
+    let pact = plan.pact ?? false;
+    const extra = () => pact ? pactForms(olderForms(sm)) : [];
     const draw = () => {
-      let all3 = cache.get(this.slot);
+      heading();
+      const k = `${this.slot}|${pact}|${plan.option}`;
+      let all3 = cache.get(k);
       if (!all3) {
-        all3 = this.plugin.summonable(this.tab, sm, this.slot);
-        cache.set(this.slot, all3);
+        all3 = this.plugin.summonable(this.tab, sm, this.slot, extra(), plan.option);
+        cache.set(k, all3);
       }
-      const max = sm.cr === void 0 ? null : sm.cr + (sm.perLevel ?? 0) * Math.max(0, this.slot - (sm.level ?? this.slot));
-      info.setText(`From Atlas\u2019s token library: ${what}${max !== null && !sm.names ? `, challenge rating ${crText(max).slice(3)} or lower` : ""}. Point at one to see it; click to summon it.`);
+      const max = summonPlan(sm, plan.slot, plan.option).cr ?? null;
+      const also = sm.names && sm.type ? `, or any other ${sm.type}${max !== null ? ` of challenge rating ${crText(max).slice(3)} or lower` : ""}` : "";
+      info.setText(`From Atlas\u2019s token library: ${what}${pact ? `, ${extra().join(", ")} (Pact of the Chain)` : ""}${also}${max !== null && !sm.names ? `, challenge rating ${crText(max).slice(3)} or lower` : ""}. Point at one to see it; click to summon it.`);
       box.empty();
       const list = all3.filter((x) => !filter || x.asset.name.toLowerCase().includes(filter));
       if (!list.length) {
@@ -22029,23 +22251,81 @@ var SummonPicker = class extends import_obsidian5.Modal {
         it.onclick = () => {
           this.picked = true;
           this.close();
-          this.done(asset, this.slot);
+          this.done(asset);
         };
       }
-      const first = list[0];
+      const first2 = list[0];
       shown = null;
-      show(first.asset, first.cr);
+      show(first2.asset, first2.cr);
       box.querySelector(".sfx-item")?.addClass("is-on");
     };
-    if (sm.perLevel && sm.level) {
-      this.slot = Math.max(sm.level, this.slot);
+    const first = this.index === 0;
+    if (first && summonsUpcast(sm) && sm.level) {
+      plan.slot = Math.max(sm.level, plan.slot);
       const sel = bar.createEl("select", { cls: "dropdown", attr: { "aria-label": "Spell slot level" } });
       for (let lv = sm.level; lv <= 9; lv++) sel.createEl("option", { value: String(lv), text: `Slot ${lv}` });
-      sel.value = String(this.slot);
+      sel.value = String(plan.slot);
       sel.onchange = () => {
-        this.slot = Number(sel.value);
+        plan.slot = Number(sel.value);
+        delete plan.count;
+        howMany();
         draw();
       };
+    }
+    if (first && sm.options && sm.options.length > 1) {
+      const sel = bar.createEl("select", { cls: "dropdown", attr: { "aria-label": "What appears" } });
+      sm.options.forEach((o, i) => sel.createEl("option", { value: String(i), text: `${o.count} of ${crText(o.cr)} or lower` }));
+      sel.value = String(plan.option);
+      sel.onchange = () => {
+        plan.option = Number(sel.value);
+        delete plan.count;
+        howMany();
+        draw();
+      };
+    }
+    let howMany = () => {
+    };
+    if (first) {
+      const lab = bar.createEl("label", { cls: "sfx-summon-count", attr: { title: "How many to summon in all, one after another (Esc stops early)" } });
+      lab.appendText("How many");
+      const n = lab.createEl("input", { type: "number", attr: { min: "1", max: "30", step: "1" } });
+      howMany = () => {
+        n.value = String(total());
+      };
+      howMany();
+      n.onchange = () => {
+        const k = Math.round(Number(n.value));
+        if (Number.isFinite(k) && k >= 1) plan.count = Math.min(30, k);
+        else delete plan.count;
+        howMany();
+        heading();
+      };
+    }
+    if (sm.pact && first) {
+      const lab = bar.createEl("label", { cls: "sfx-summon-pact", attr: { title: "A warlock with Pact of the Chain can choose these forms too" } });
+      const tick = lab.createEl("input", { type: "checkbox" });
+      lab.appendText("Pact of the Chain");
+      const remembered = who ? this.plugin.settings.pactChain[who] : void 0;
+      pact = remembered ?? false;
+      plan.pact = pact;
+      tick.checked = pact;
+      tick.onchange = () => {
+        pact = tick.checked;
+        plan.pact = pact;
+        if (who) {
+          this.plugin.settings.pactChain[who] = pact;
+          void this.plugin.save();
+        }
+        draw();
+      };
+      if (remembered === void 0 && caster?.statblockPath) void this.plugin.notesSay(caster.statblockPath, /\bpact of the chain\b/i).then((yes2) => {
+        if (yes2 && !pact && this.contentEl.isConnected) {
+          pact = true;
+          plan.pact = true;
+          tick.checked = true;
+          draw();
+        }
+      });
     }
     const find = bar.createEl("input", { type: "search", attr: { placeholder: "Search by name" } });
     find.oninput = () => {
@@ -22067,7 +22347,7 @@ var SummonPicker = class extends import_obsidian5.Modal {
   }
   onClose() {
     this.contentEl.empty();
-    if (!this.picked) this.done(null, this.slot);
+    if (!this.picked) this.done(null);
   }
 };
 function imageUrl(app, path) {

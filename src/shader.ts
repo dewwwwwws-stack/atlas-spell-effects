@@ -3766,7 +3766,7 @@ function startMaking(g: Gpu, key: ProgKey, salt = ''): Making | null {
   if (!v || !f || !p) return null;
   gl.shaderSource(v, VERT); gl.compileShader(v);
   // (the speed test marks them, so it sees them made from scratch as the first time ever)
-  const test = (globalThis as { __sfxShaderSalt?: string }).__sfxShaderSalt ?? '';
+  const test = (window as { __sfxShaderSalt?: string }).__sfxShaderSalt ?? '';
   gl.shaderSource(f, COMMON + src + salt + test); gl.compileShader(f);
   gl.attachShader(p, v); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
   return { p, v, f };

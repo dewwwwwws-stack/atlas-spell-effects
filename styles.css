@@ -343,12 +343,17 @@ canvas.sfx-cursor-move{cursor:move}
 .sfx-release-body { padding-top: var(--size-4-1); }
 .sfx-whatsnew-pref { margin-right: auto; display: flex; align-items: center; gap: var(--size-4-1); color: var(--text-muted); }
 .sfx-modal.sfx-summon{width:min(760px,94vw)}
-.sfx-summon .modal-content{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+.sfx-modal.sfx-summon .modal-content{display:block}
+.sfx-modal.sfx-summon .sfx-summon-body{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start;width:100%}
+@media (max-width:640px){.sfx-modal.sfx-summon .sfx-summon-body{grid-template-columns:minmax(0,1fr)}}
 .sfx-summon .sfx-summon-pick{display:flex;flex-direction:column;min-width:0}
-.sfx-summon .sfx-note{color:var(--text-muted);margin-bottom:6px}
-.sfx-summon .sfx-summon-bar{display:flex;gap:8px;margin:0 0 8px}
+.sfx-summon .sfx-note{color:var(--text-muted);margin-bottom:6px;white-space:normal;overflow-wrap:anywhere}
+.sfx-summon .sfx-summon-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.sfx-summon .sfx-summon-count{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--text-muted)}
+.sfx-summon .sfx-summon-count input{width:6ch}
+.sfx-summon .sfx-summon-pact{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--text-muted);cursor:pointer}
 .sfx-summon .sfx-summon-bar input{flex:1;min-width:0}
-.sfx-summon .sfx-list{max-height:min(56vh,520px);overflow:auto}
+.sfx-summon .sfx-list{flex:none;display:block;max-height:min(56vh,520px);overflow:auto}
 .sfx-summon .sfx-summon-thumb{width:24px;height:24px;flex:none;border-radius:50%;overflow:hidden;background:var(--background-modifier-hover)}
 .sfx-summon .sfx-summon-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .sfx-summon .sfx-summon-view{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:var(--radius-l);background:var(--background-secondary);min-height:200px}
@@ -367,3 +372,5 @@ canvas.sfx-cursor-move{cursor:move}
 .sfx-roll-part input{width:110px}
 .sfx-roll-part input.is-bad{border-color:var(--text-error)}
 .sfx-roll-parts>button{align-self:flex-start}
+
+.sfx-cast input.sfx-num,.sfx-edit input.sfx-num{width:7ch}

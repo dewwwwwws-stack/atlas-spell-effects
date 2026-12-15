@@ -14,7 +14,7 @@ import { markOf, variantsFor, hasShader, ShaderLook, tempoOf, natureModeOf, thin
 import { AURAS } from './pixel';
 import { pixelThumb } from './pixel';
 import { areaOf as atlasAreaOf, wallMore, areaKey, effectFromArea, lookOf, areaCarries, atlasLightOf, toolShapeOf, AREA_LOOKS, LOOK_NAMES, LOOK_COLOURS, type AreaShape, type AreaLook } from './measures';
-import { moreOf, countAt, hasMore, terrainCost, type More, type Summons } from './more';
+import { moreOf, countAt, hasMore, terrainCost, pactForms, olderForms, summonPlan, summonsUpcast, type More, type Summons } from './more';
 import { hasDrawn, KINDS, FORMS, TIMES, SIGILS, THINGS, MARKS, BOLTS, type DrawnChoice } from './drawn';
 import { burstFor, fiveEFile } from './fives';
 import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES } from './attacks';
@@ -45,10 +45,42 @@ const uid = () => 'fx' + Date.now().toString(36) + Math.random().toString(36).sl
 
 /** A preset, from versions before 1.4: made into a saved spell (a note of its own) when the add-on loads. */
 export interface Preset { id: string; name: string; of: string; area: Area; file?: string; colour: string; colour2?: string; alpha?: number; attach?: boolean; light?: EffectLight | null }
-interface Remembered { /** Its rolls as set in its window (null: none; missing: from its text). */ roll?: RollSpec | null; /** Combat+'s own look as chosen. */ drawn?: DrawnChoice; /** The animation packs in use (in order) when it was cast: a pack's animation picked again after they change. */ styleWas?: string; /** An ability given its button by hand (its text names nothing the add-on reads): its shape and size are these. */ own?: boolean; /** How it moves its creature (null: it doesn't), when changed from its text's. */ walk?: Walk | null; more?: More; motion?: string; atlas?: AtlasChoices; look?: string; teleport?: number; conditions?: string[]; range?: number; unit?: string; angle?: number; target?: 'on' | 'bolt'; self?: boolean; colour2?: string; alpha?: number; file?: string; colour?: string; shape?: Shape; size?: number; width?: number; from?: 'caster' | 'point'; lasting?: boolean; sticks?: boolean; light?: EffectLight | null; ring?: number; round?: boolean; blocks?: WallBlocks }
+/** What a spell's text gives for the choices that newer versions of Combat+ read better. */
+interface ReadNow { more: More; conditions: string[]; teleport: number; light: EffectLight | null; look: string }
+/** A stable text of a value, to compare (keys in order). */
+function stable(v: unknown): string {
+  return JSON.stringify(v, (_k, x: unknown) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b))) : x) ?? 'undefined';
+}
+/**
+ * A spell's remembered choices, leaving out those the DM never changed from what its text gave: those are read from
+ * its text again, so a newer Combat+'s reading reaches them. Remembered by 1.15.2 or older (what its text gave then
+ * isn't known): what those didn't read yet is added (the creatures it summons, those it brings along).
+ */
+function settled(r: Remembered, now: ReadNow): Remembered {
+  const out: Remembered = { ...r };
+  if (r.read) {
+    if (out.more !== undefined && stable(out.more) === stable(r.read.more)) delete out.more;
+    if (out.conditions !== undefined && stable(out.conditions) === stable(r.read.conditions)) delete out.conditions;
+    if (out.teleport !== undefined && out.teleport === r.read.teleport) delete out.teleport;
+    if (out.light !== undefined && stable(out.light) === stable(r.read.light)) delete out.light;
+    if (out.look !== undefined && out.look === r.read.look) delete out.look;
+    return out;
+  }
+  if (out.more) {
+    const m: More = { ...out.more };
+    if (now.more.summons) m.summons = m.summons ? { ...now.more.summons, ...m.summons } : now.more.summons;
+    if (now.more.along && m.along === undefined) { m.along = now.more.along; if (now.more.alongWithin) m.alongWithin = now.more.alongWithin; }
+    out.more = m;
+  }
+  return out;
+}
+
+interface Remembered { /** What its text gave when this was kept: a choice still the same is read from its text again (a newer Combat+ reads more). Missing: kept by 1.15.2 or older. */ read?: ReadNow; /** Its rolls as set in its window (null: none; missing: from its text). */ roll?: RollSpec | null; /** Combat+'s own look as chosen. */ drawn?: DrawnChoice; /** The animation packs in use (in order) when it was cast: a pack's animation picked again after they change. */ styleWas?: string; /** An ability given its button by hand (its text names nothing the add-on reads): its shape and size are these. */ own?: boolean; /** How it moves its creature (null: it doesn't), when changed from its text's. */ walk?: Walk | null; more?: More; motion?: string; atlas?: AtlasChoices; look?: string; teleport?: number; conditions?: string[]; range?: number; unit?: string; angle?: number; target?: 'on' | 'bolt'; self?: boolean; colour2?: string; alpha?: number; file?: string; colour?: string; shape?: Shape; size?: number; width?: number; from?: 'caster' | 'point'; lasting?: boolean; sticks?: boolean; light?: EffectLight | null; ring?: number; round?: boolean; blocks?: WallBlocks }
 interface Settings {
   folders: string;                 // vault folders with effect files, comma-separated; '' = any folder named like JB2A or "Spell Effects"
   remember: Record<string, Remembered>;
+  /** Casters whose Find Familiar offers Pact of the Chain's forms, or doesn't, as last ticked (by token name). */
+  pactChain: Record<string, boolean>;
   /** Buttons taken away by hand (right-click: Take its button away): 'spell:<name>' or 'ability:<name>', any case. */
   noButton: string[];
   /** Saved abilities (not spells), by name: how every statblock's Fire Breath looks. Their shape and size come from each statblock's own text. */
@@ -199,7 +231,7 @@ export function storeMatters(now: unknown, before: unknown): boolean {
 /** A canvas, whichever window it's in (a popped-out one's too). */
 const isCanvas = (c: unknown): c is HTMLCanvasElement => !!c && typeof (c as Node).instanceOf === 'function' && (c as Node).instanceOf(HTMLCanvasElement);
 
-const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: 'auto', words: '', storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', aimWho: 'all', aimRange: false, drawnStyle: 'hd', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, pactChain: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: 'auto', words: '', storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', aimWho: 'all', aimRange: false, drawnStyle: 'hd', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
 
 /** A spell to pick in the cast window: a saved one, or a spell note (from a Base or found in the vault). */
 export interface Choice { key: string; name: string; source: 'stored' | 'note'; entry?: SpellEntry; stored?: StoredSpell; notePath?: string; /** A creature's ability from a statblock (Fire Breath), not a spell. */ ability?: boolean; /** Whose ability it is (its creature's name). */ owner?: string; /** A built-in SRD spell (no note of its own). */ srd?: boolean }
@@ -1422,6 +1454,18 @@ export default class AtlasSpellEffects extends Plugin {
       this.baseState.set(path, await r.start());
     }
     respell();
+  }
+
+  /** A token on the map by its id: its name and the note it's linked to. */
+  tokenById(t: Tab, id: string): { name?: string; statblockPath?: string } | undefined {
+    const tok = t.store.getState()?.objects?.tokens?.[id] as { name?: unknown; statblockPath?: unknown } | undefined;
+    return tok ? { ...(typeof tok.name === 'string' ? { name: tok.name } : {}), ...(typeof tok.statblockPath === 'string' ? { statblockPath: tok.statblockPath } : {}) } : undefined;
+  }
+  /** Whether a note's text says this (false: no such note, or it can't be read). */
+  async notesSay(path: string, what: RegExp): Promise<boolean> {
+    const f = this.app.vault.getAbstractFileByPath(path.replace(/^\/+/, ''));
+    if (!(f instanceof TFile)) return false;
+    try { return what.test(await this.app.vault.cachedRead(f)); } catch { return false; }
   }
 
   async save(): Promise<void> {
@@ -4763,12 +4807,12 @@ export default class AtlasSpellEffects extends Plugin {
       this.pickSpot(tab, pending, 'click where it appears', cells, casterId, (p) => { void this.summonAt(tab, pending, p); done?.(p); }, near);
       return;
     }
-    const n = Math.max(1, Math.min(12, sm.count ?? 1));
-    let slot = sm.level ?? 0;
+    // what's chosen in the first window (slot level, option, how many, Pact of the Chain) holds for the rest
+    const plan: SummonChoice = { slot: sm.level ?? 0, option: 0, pact: undefined };
+    const total = () => plan.count ?? summonPlan(sm, plan.slot, plan.option).count;
     const next = (i: number): void => {
-      if (i >= n) return;
-      new SummonPicker(this.app, this, tab, pending.name + (n > 1 ? ` (${i + 1} of ${n})` : ''), sm, slot, (pick, s) => {
-        slot = s;
+      if (i >= total()) return;
+      new SummonPicker(this.app, this, tab, pending.name, sm, plan, i, casterId, (pick) => {
         if (!pick) return;
         const cells = Math.max(1, Math.round(cellsAcross(pick.size)));
         this.pickSpot(tab, pending, `click where ${pick.name} appears`, cells, casterId, (p) => { this.summonCreature(tab, pending, pick, p, casterId); window.setTimeout(() => next(i + 1), 60); });
@@ -4783,7 +4827,7 @@ export default class AtlasSpellEffects extends Plugin {
    */
   statblockFields(path: string | undefined): Record<string, unknown> {
     if (!path) return {};
-    const fm = (this.app.metadataCache.getCache(path)?.frontmatter as Record<string, unknown> | undefined) ?? {};
+    const fm: Record<string, unknown> = this.app.metadataCache.getCache(path)?.frontmatter ?? {};
     const read = this.sbFields.get(path);
     return read ? { ...fm, ...read.f } : fm;
   }
@@ -4805,22 +4849,23 @@ export default class AtlasSpellEffects extends Plugin {
   }
 
   /** The library's tokens a summoning can bring: those it names, or those that match (from their statblocks). */
-  summonable(t: Tab, sm: Summons, slot: number): { asset: LibToken; cr: number | null }[] {
+  summonable(t: Tab, sm: Summons, slot: number, extra: string[] = [], option = 0): { asset: LibToken; cr: number | null; named?: boolean }[] {
     const svc = call<{ loadedTokenAssets?: () => LibToken[] }>(t.view.serviceManager, 'getAssetService');
     let lib: LibToken[] = [];
     try { lib = typeof svc?.loadedTokenAssets === 'function' ? svc.loadedTokenAssets() ?? [] : []; } catch { lib = []; }
     const fmOf = (a: LibToken): Record<string, unknown> => this.statblockFields(a.statblockPath);
     const low = (x: unknown) => String(x ?? '').trim().toLowerCase();
-    const out: { asset: LibToken; cr: number | null }[] = [];
-    const max = sm.cr === undefined ? Infinity : sm.cr + (sm.perLevel ?? 0) * Math.max(0, slot - (sm.level ?? slot));
-    const names = (sm.names ?? []).map(low).filter(Boolean);
+    const out: { asset: LibToken; cr: number | null; named?: boolean }[] = [];
+    const max = summonPlan(sm, slot, option).cr ?? Infinity;
+    const names = [...(sm.names ?? []), ...extra].map(low).filter(Boolean);
+    // (named ones only, unless it also takes any of a type or challenge rating: "or another Beast that has a
+    // Challenge Rating of 0")
+    const byFilter = !sm.names || sm.type !== undefined || sm.tag !== undefined || sm.cr !== undefined;
     for (const a of lib) {
       if (!a || typeof a.imagePath !== 'string' || a.playerCharacter) continue;
       const fm = fmOf(a), cr = crOf(fm);
-      if (sm.names) {
-        if (names.includes(low(a.name)) || names.includes(low(fm['name']))) out.push({ asset: a, cr });
-        continue;
-      }
+      if (names.includes(low(a.name)) || names.includes(low(fm['name']))) { out.push({ asset: a, cr, named: true }); continue; }
+      if (!byFilter) continue;
       // (its type, subtype and tags as the statblock and the library give them: "fiend (demon)", tags: [demon])
       const said = [fm['type'], fm['subtype'], fm['creature_type'], fm['creatureType'], fm['race'], fm['tags'], a.tags].flat(2).map(low).join(' ');
       const word = (w: string) => new RegExp(String.raw`\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\b`, 'i').test(said);
@@ -4829,7 +4874,8 @@ export default class AtlasSpellEffects extends Plugin {
       if (Number.isFinite(max) && (cr === null || cr > max + 1e-9)) continue;
       out.push({ asset: a, cr });
     }
-    return out.sort((x, y) => (y.cr ?? -1) - (x.cr ?? -1) || x.asset.name.localeCompare(y.asset.name));
+    // (those it names first, as it lists them; then the highest challenge rating)
+    return out.sort((x, y) => Number(!!y.named) - Number(!!x.named) || (y.cr ?? -1) - (x.cr ?? -1) || x.asset.name.localeCompare(y.asset.name));
   }
 
   /** A library creature put on the map as Atlas puts one: its picture, size, statblock and its collection resources. */
@@ -6163,6 +6209,8 @@ class CastModal extends Modal {
   private walk: Walk | null = null;
   /** Whether the move was changed here (kept when saved; else read from its text each time). */
   private walkSet = false;
+  /** What the spell's text gives now (kept with its choices, to tell which the DM changed). */
+  private readNow: ReadNow | undefined;
   /** The sections opened or closed by hand, kept while the window is open. */
   private opened = new Set<string>();
   private closed = new Set<string>();
@@ -6194,6 +6242,7 @@ class CastModal extends Modal {
 
   async pick(c: Choice | null): Promise<void> {
     this.choice = c; this.saved = '';
+    this.readNow = undefined;
     const P = this.plugin;
     this.colour2 = undefined; this.alpha = undefined; this.motion = undefined; this.drawn = undefined; this.roll = undefined;
     if (c?.stored) {
@@ -6254,7 +6303,11 @@ class CastModal extends Modal {
       // Ray of Frost pale blue), else its school's colours
       if (!this.file && !r?.colour) { const pal = paletteOf(c.name, entry?.descFull ?? entry?.desc, entry?.school); if (pal) { this.colour = pal.colour; this.colour2 = r?.colour2 ?? pal.colour2; this.motion = r?.motion ?? (pal.motion || undefined); } }
       this.attach = false;
-      this.light = r && r.light !== undefined ? r.light : lightOf(entry, this.area);
+      // what its text gives now; a choice the DM never changed is read from it again
+      const readMore = entry ? moreOf(entry, this.area) : {};
+      { const { steps, ...rest } = readMore; void steps; this.readNow = { more: rest, conditions: spellConditions(entry, P.conditionNames()), teleport: entry ? teleportOf(entry) ?? 0 : 0, light: lightOf(entry, this.area), look: lookOf(entry) ?? '' }; }
+      if (r) r = settled(r, this.readNow);
+      this.light = r && r.light !== undefined ? r.light : this.readNow.light;
       this.conditions = r?.conditions ?? spellConditions(entry, P.conditionNames());
       this.range = entry ? rangeOf(entry) ?? undefined : undefined;
       this.teleport = r?.teleport ?? (entry ? teleportOf(entry) ?? 0 : 0);
@@ -6266,7 +6319,7 @@ class CastModal extends Modal {
       this.walk = entry?.ability && !this.teleport ? walkOf(said) : then ? { then: then.then, ...(then.count > 1 ? { count: then.count } : {}), first: true } : null;
       this.walkSet = r?.walk !== undefined;
       if (r?.walk !== undefined) this.walk = r.walk;
-      { const read = entry ? moreOf(entry, this.area) : {}; this.more = r?.more ? { ...r.more, ...(read.steps ? { steps: read.steps } : {}) } : read; }
+      this.more = r?.more ? { ...r.more, ...(readMore.steps ? { steps: readMore.steps } : {}) } : readMore;
       this.atlas = { ...(r?.atlas ?? {}) };
       this.look = r?.look !== undefined ? ((AREA_LOOKS as readonly string[]).includes(r.look) ? r.look as AreaLook : '') : lookOf(entry) ?? '';
     } else {
@@ -6583,7 +6636,7 @@ class CastModal extends Modal {
 
   /** The choices made here, to be remembered. */
   memo(): Remembered {
-    return { styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...(hasDrawn(this.drawn) ? { drawn: { ...this.drawn } } : {}), ...(this.roll !== undefined ? { roll: this.roll && structuredClone(this.roll) } : {}), ...(this.motion ? { motion: this.motion } : {}), ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), shape: this.area.shape, size: this.area.size, ...(this.area.width ? { width: this.area.width } : {}), ...(this.area.angle ? { angle: this.area.angle } : {}), from: this.area.from, lasting: this.area.lasting, ...(this.area.sticks ? { sticks: true } : {}), light: this.light, ...(this.area.ring ? { ring: this.area.ring } : {}), ...(this.area.round ? { round: true } : {}), ...(this.area.blocks ? { blocks: this.area.blocks } : {}), ...(this.area.target ? { target: this.area.target } : {}), ...(this.area.self ? { self: true } : {}), conditions: [...this.conditions], teleport: this.teleport, ...(this.walkSet ? { walk: this.walk } : {}), look: this.look, atlas: { ...this.atlas } };
+    return { ...(this.readNow ? { read: this.readNow } : {}), styleWas: this.plugin.packSig(), unit: unitNow(), more: this.kept(), ...(hasDrawn(this.drawn) ? { drawn: { ...this.drawn } } : {}), ...(this.roll !== undefined ? { roll: this.roll && structuredClone(this.roll) } : {}), ...(this.motion ? { motion: this.motion } : {}), ...(this.file ? { file: this.file } : {}), colour: this.colour, ...(this.colour2 ? { colour2: this.colour2 } : {}), ...(this.alpha ? { alpha: this.alpha } : {}), shape: this.area.shape, size: this.area.size, ...(this.area.width ? { width: this.area.width } : {}), ...(this.area.angle ? { angle: this.area.angle } : {}), from: this.area.from, lasting: this.area.lasting, ...(this.area.sticks ? { sticks: true } : {}), light: this.light, ...(this.area.ring ? { ring: this.area.ring } : {}), ...(this.area.round ? { round: true } : {}), ...(this.area.blocks ? { blocks: this.area.blocks } : {}), ...(this.area.target ? { target: this.area.target } : {}), ...(this.area.self ? { self: true } : {}), conditions: [...this.conditions], teleport: this.teleport, ...(this.walkSet ? { walk: this.walk } : {}), look: this.look, atlas: { ...this.atlas } };
   }
 
   /** What is set up now, ready to place (its animation fetched first; a spell's choices remembered). */
@@ -6706,6 +6759,11 @@ class CastModal extends Modal {
       if (sm?.names) {
         new Setting(box).setName('Creatures').setDesc('Token names in Atlas’s library, separated by commas.')
           .addText((t) => t.setPlaceholder('Bestial Spirit').setValue(sm.names!.join(', ')).onChange((v) => { sm.names = v.split(',').map((x) => x.trim()).filter(Boolean); }));
+        // "…, or another Beast that has a Challenge Rating of 0" (Find Familiar)
+        new Setting(box).setName('Or any other').setDesc(sm.type ? `Any other ${sm.type} up to the challenge rating beside it, as well as those named.` : 'A creature type (beast, fey…) to offer as well as those named, up to a challenge rating. Empty: only those named.')
+          .addText((t) => t.setPlaceholder('beast').setValue(sm.type ?? '').onChange((v) => { const x = v.trim().toLowerCase(); if (x) { sm.type = x; sm.cr ??= 0; } else { delete sm.type; delete sm.cr; } }))
+          .addText((t) => { t.inputEl.type = 'number'; t.inputEl.min = '0'; t.inputEl.step = '0.125'; t.inputEl.addClass('sfx-num'); t.setPlaceholder('CR').setValue(sm.cr !== undefined ? String(sm.cr) : '').onChange((v) => { const n = Number(v); if (v.trim() && Number.isFinite(n) && n >= 0) sm.cr = n; else delete sm.cr; }); });
+        if (sm.pact) new Setting(box).setName('A familiar').setDesc('Its summon window offers Pact of the Chain’s forms too, ticked for a caster whose note names it.');
       } else if (sm) {
         new Setting(box).setName('Creature type').setDesc('Its type in the statblock (fiend, beast, fey…). Empty: any.')
           .addText((t) => t.setPlaceholder('fiend').setValue(sm.type ?? '').onChange((v) => { const x = v.trim().toLowerCase(); if (x) sm.type = x; else delete sm.type; }));
@@ -7360,17 +7418,26 @@ function resourceValue(v: unknown, spent: boolean): { current: number; max: numb
 const crText = (cr: number | null): string => cr === null ? 'CR ?' : `CR ${cr === 0.125 ? '1/8' : cr === 0.25 ? '1/4' : cr === 0.5 ? '1/2' : String(cr)}`;
 
 /** The DM picks a creature to summon from Atlas's library: those the spell names, or those that match. */
+/** A summoning's choices, made in its first window and kept for the creatures after: slot level, option, how many. */
+interface SummonChoice { slot: number; option: number; /** As the DM set it; missing: as the spell says. */ count?: number; pact: boolean | undefined }
+
 class SummonPicker extends Modal {
   private picked = false;
-  constructor(app: App, private readonly plugin: AtlasSpellEffects, private readonly tab: Tab, private readonly title: string, private readonly sm: Summons, private slot: number, private readonly done: (pick: LibToken | null, slot: number) => void) { super(app); }
+  constructor(app: App, private readonly plugin: AtlasSpellEffects, private readonly tab: Tab, private readonly title: string, private readonly sm: Summons, private readonly plan: SummonChoice, private readonly index: number, private readonly casterId: string | undefined, private readonly done: (pick: LibToken | null) => void) { super(app); }
+  private get slot(): number { return this.plan.slot; }
   onOpen(): void {
     this.modalEl.addClass('sfx-modal'); this.modalEl.addClass('sfx-summon');
-    this.titleEl.setText(`Summon: ${this.title}`);
     const el = this.contentEl;
     const sm = this.sm;
+    const plan = this.plan;
+    const total = () => plan.count ?? summonPlan(sm, plan.slot, plan.option).count;
+    const heading = () => this.titleEl.setText(`Summon: ${this.title}${total() > 1 ? ` (${this.index + 1} of ${total()})` : ''}`);
+    heading();
     const what = sm.names ? sm.names.join(', ') || 'no creatures named' : [sm.type, sm.tag].filter(Boolean).join(', ') || 'any creature';
-    const left = el.createDiv({ cls: 'sfx-summon-pick' });
-    const view = el.createDiv({ cls: 'sfx-summon-view' });
+    // (its own two columns, not Obsidian's window's: a theme can lay that out its own way)
+    const body = el.createDiv({ cls: 'sfx-summon-body' });
+    const left = body.createDiv({ cls: 'sfx-summon-pick' });
+    const view = body.createDiv({ cls: 'sfx-summon-view' });
     const info = left.createDiv({ cls: 'sfx-note' });
     const bar = left.createDiv({ cls: 'sfx-summon-bar' });
     const box = left.createDiv({ cls: 'sfx-list' });
@@ -7400,15 +7467,23 @@ class SummonPicker extends Modal {
         b.onclick = () => { void this.app.workspace.openLinkText(a.statblockPath!, '', 'tab'); };
       }
       const go = view.createEl('button', { cls: 'mod-cta', text: `Summon ${a.name}` });
-      go.onclick = () => { this.picked = true; this.close(); this.done(a, this.slot); };
+      go.onclick = () => { this.picked = true; this.close(); this.done(a); };
     };
     // (the library read once per slot level, not at each letter typed in the search)
-    const cache = new Map<number, ReturnType<AtlasSpellEffects['summonable']>>();
+    const cache = new Map<string, ReturnType<AtlasSpellEffects['summonable']>>();
+    // a familiar: Pact of the Chain's forms too, for a warlock with it (its caster's note says so, or as last ticked)
+    const caster = this.casterId ? this.plugin.tokenById(this.tab, this.casterId) : undefined;
+    const who = caster?.name?.trim() ?? '';
+    let pact = plan.pact ?? false;
+    const extra = (): string[] => (pact ? pactForms(olderForms(sm)) : []);
     const draw = () => {
-      let all = cache.get(this.slot);
-      if (!all) { all = this.plugin.summonable(this.tab, sm, this.slot); cache.set(this.slot, all); }
-      const max = sm.cr === undefined ? null : sm.cr + (sm.perLevel ?? 0) * Math.max(0, this.slot - (sm.level ?? this.slot));
-      info.setText(`From Atlas’s token library: ${what}${max !== null && !sm.names ? `, challenge rating ${crText(max).slice(3)} or lower` : ''}. Point at one to see it; click to summon it.`);
+      heading();
+      const k = `${this.slot}|${pact}|${plan.option}`;
+      let all = cache.get(k);
+      if (!all) { all = this.plugin.summonable(this.tab, sm, this.slot, extra(), plan.option); cache.set(k, all); }
+      const max = summonPlan(sm, plan.slot, plan.option).cr ?? null;
+      const also = sm.names && sm.type ? `, or any other ${sm.type}${max !== null ? ` of challenge rating ${crText(max).slice(3)} or lower` : ''}` : '';
+      info.setText(`From Atlas’s token library: ${what}${pact ? `, ${extra().join(', ')} (Pact of the Chain)` : ''}${also}${max !== null && !sm.names ? `, challenge rating ${crText(max).slice(3)} or lower` : ''}. Point at one to see it; click to summon it.`);
       box.empty();
       const list = all.filter((x) => !filter || x.asset.name.toLowerCase().includes(filter));
       if (!list.length) { box.createDiv({ cls: 'sfx-empty', text: all.length ? 'None match that search.' : sm.names ? 'No token with that name is in Atlas’s library. Add its token there, or change the name in the spell’s window.' : 'No token in Atlas’s library matches. Their statblocks need a type and challenge rating; or change what it summons in the spell’s window.' }); show(null, null); return; }
@@ -7419,16 +7494,50 @@ class SummonPicker extends Modal {
         if (src) { const i = th.createEl('img'); i.src = src; i.loading = 'lazy'; i.onerror = () => i.remove(); }
         it.createSpan({ cls: 'sfx-name', text: asset.name }); it.createEl('small', { text: crText(cr) });
         it.onmouseenter = () => { box.querySelectorAll('.is-on').forEach((x) => x.removeClass('is-on')); it.addClass('is-on'); show(asset, cr); };
-        it.onclick = () => { this.picked = true; this.close(); this.done(asset, this.slot); };
+        it.onclick = () => { this.picked = true; this.close(); this.done(asset); };
       }
       const first = list[0]; shown = null; show(first.asset, first.cr); box.querySelector('.sfx-item')?.addClass('is-on');
     };
-    if (sm.perLevel && sm.level) {
-      this.slot = Math.max(sm.level, this.slot);
+    // (chosen in the first window only: the creatures after it follow it)
+    const first = this.index === 0;
+    if (first && summonsUpcast(sm) && sm.level) {
+      plan.slot = Math.max(sm.level, plan.slot);
       const sel = bar.createEl('select', { cls: 'dropdown', attr: { 'aria-label': 'Spell slot level' } });
       for (let lv = sm.level; lv <= 9; lv++) sel.createEl('option', { value: String(lv), text: `Slot ${lv}` });
-      sel.value = String(this.slot);
-      sel.onchange = () => { this.slot = Number(sel.value); draw(); };
+      sel.value = String(plan.slot);
+      sel.onchange = () => { plan.slot = Number(sel.value); delete plan.count; howMany(); draw(); };
+    }
+    // "One beast of challenge rating 2 or lower, two of 1 or lower…": which
+    if (first && sm.options && sm.options.length > 1) {
+      const sel = bar.createEl('select', { cls: 'dropdown', attr: { 'aria-label': 'What appears' } });
+      sm.options.forEach((o, i) => sel.createEl('option', { value: String(i), text: `${o.count} of ${crText(o.cr)} or lower` }));
+      sel.value = String(plan.option);
+      sel.onchange = () => { plan.option = Number(sel.value); delete plan.count; howMany(); draw(); };
+    }
+    // how many in all, as the spell says at this slot level; the DM can change it ("up to", a creature counted twice)
+    let howMany = () => { /* none */ };
+    if (first) {
+      const lab = bar.createEl('label', { cls: 'sfx-summon-count', attr: { title: 'How many to summon in all, one after another (Esc stops early)' } });
+      lab.appendText('How many');
+      const n = lab.createEl('input', { type: 'number', attr: { min: '1', max: '30', step: '1' } });
+      howMany = () => { n.value = String(total()); };
+      howMany();
+      n.onchange = () => { const k = Math.round(Number(n.value)); if (Number.isFinite(k) && k >= 1) plan.count = Math.min(30, k); else delete plan.count; howMany(); heading(); };
+    }
+    if (sm.pact && first) {
+      const lab = bar.createEl('label', { cls: 'sfx-summon-pact', attr: { title: 'A warlock with Pact of the Chain can choose these forms too' } });
+      const tick = lab.createEl('input', { type: 'checkbox' });
+      lab.appendText('Pact of the Chain');
+      const remembered = who ? this.plugin.settings.pactChain[who] : undefined;
+      pact = remembered ?? false; plan.pact = pact;
+      tick.checked = pact;
+      tick.onchange = () => {
+        pact = tick.checked; plan.pact = pact;
+        if (who) { this.plugin.settings.pactChain[who] = pact; void this.plugin.save(); }
+        draw();
+      };
+      // (not ticked before for this caster: ticked when the caster's note names it)
+      if (remembered === undefined && caster?.statblockPath) void this.plugin.notesSay(caster.statblockPath, /\bpact of the chain\b/i).then((yes) => { if (yes && !pact && this.contentEl.isConnected) { pact = true; plan.pact = true; tick.checked = true; draw(); } });
     }
     const find = bar.createEl('input', { type: 'search', attr: { placeholder: 'Search by name' } });
     find.oninput = () => { filter = find.value.trim().toLowerCase(); draw(); };
@@ -7439,7 +7548,7 @@ class SummonPicker extends Modal {
     let lib: LibToken[] = []; try { lib = svc?.loadedTokenAssets?.() ?? []; } catch { lib = []; }
     void this.plugin.loadStatblocks(lib.map((a) => a.statblockPath)).finally(() => { if (this.contentEl.isConnected) draw(); });
   }
-  onClose(): void { this.contentEl.empty(); if (!this.picked) this.done(null, this.slot); }
+  onClose(): void { this.contentEl.empty(); if (!this.picked) this.done(null); }
 }
 
 /** A token's picture to show: a vault file's, or a web or app address as it is. */
