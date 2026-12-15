@@ -6,7 +6,7 @@
 // Container, and a Sprite and Texture from a picture on it. When they can't be found, the overlay (overlay.ts)
 // draws effects instead, as before.
 
-import { boxOf, onCreature, coneLocal, motionAt, wallPieces, wallPoints, wallThickness,type Effect, type Point, type Scale, type TokenAt } from './geometry';
+import { boxOf, onCreature, coneLocal, motionAt, wallPieces, wallPoints, wallThickness, reachPoly, type Effect, type Point, type Scale, type TokenAt } from './geometry';
 import { artInfo, instantMs, FADE_MS, DRAWN_MS, type World } from './overlay';
 import { fitOf, rangedLayout } from './trim';
 import { fromFeet } from './areas';
@@ -195,7 +195,9 @@ function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
       // (5-10-5's reach: out to R straight, to 2R/3 each way on a diagonal)
       const R = Math.min(w, h) / 2, d = R * 2 / 3;
       [[R, 0], [d, d], [0, R], [-d, d], [-R, 0], [-d, -d], [0, -R], [d, -d]].forEach(([x, y], i) => { if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath();
-    } else if (e.shape === 'radius' || (e.shape === 'emanation' && !e.square)) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
+    } else if ((e.shape === 'radius' || e.shape === 'emanation') && e.reach) {
+      reachPoly(e.reach, Math.min(w, h) / 2).forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath();
+    } else if ((e.shape === 'radius' || e.shape === 'emanation') && !e.square) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
     else if (e.shape === 'cone') { coneLocal(e, w, h).forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath(); }
     else g.rect(-w / 2, -h / 2, w, h);
     if (e.id !== AIM && e.id !== AIM_RANGE) { g.fillStyle = rgba(c1, 0.16); g.fill(); }
@@ -205,17 +207,20 @@ function drawnCanvas(e: Effect, w: number, h: number): HTMLCanvasElement {
     g.strokeStyle = rgba(c2, 1); g.lineWidth = lw; g.stroke();
     return c;
   }
-  if (e.shape === 'radius' || (e.shape === 'emanation' && !e.square)) {
+  if ((e.shape === 'radius' || e.shape === 'emanation') && !e.square && !e.reach) {
     const r = Math.min(w, h) / 2;
     const rg = g.createRadialGradient(0, 0, 0, 0, 0, r);
     rg.addColorStop(0, rgba(c1, 0.42)); rg.addColorStop(0.45, rgba(c1, 0.32)); rg.addColorStop(0.72, rgba(c2, 0.42)); rg.addColorStop(1, rgba(c2, 0.75));
     g.shadowColor = rgba(c2, 1); g.shadowBlur = glow * k * 2;
     g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
-  } else if (e.shape === 'cube' || e.shape === 'emanation') {
+  } else if (e.shape === 'cube' || e.shape === 'emanation' || e.shape === 'radius') {
     const rg = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) / 2);
     rg.addColorStop(0, rgba(c1, 0.55)); rg.addColorStop(0.8, rgba(c2, 0.45)); rg.addColorStop(1, rgba(c2, 0.7));
     g.shadowColor = rgba(c2, 1); g.shadowBlur = glow * k * 2;
-    g.fillStyle = rg; g.fillRect(-w / 2, -h / 2, w, h);
+    g.fillStyle = rg;
+    // (along the grid: a square, or a diamond or octagon)
+    if (e.reach && e.shape !== 'cube') { g.beginPath(); reachPoly(e.reach, Math.min(w, h) / 2).forEach((p, i) => { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath(); g.fill(); }
+    else g.fillRect(-w / 2, -h / 2, w, h);
   } else if (e.shape === 'line') {
     const lg = g.createLinearGradient(0, -h / 2, 0, h / 2);
     lg.addColorStop(0, rgba(c2, 0.55)); lg.addColorStop(0.5, rgba(c1, 0.85)); lg.addColorStop(1, rgba(c2, 0.55));
@@ -451,12 +456,13 @@ export class PixiPainter {
       const s = this.world.scale(e.map); if (!s) continue;
       const tok = e.token ? this.world.token(e.map, e.token) : null;
       if (e.token && !tok) continue;
-      const look = [e.file ?? '', e.file || e.outline ? '' : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ':hd' : ''), e.colour, e.colour2 ?? '', e.shape, e.octagon ? 'oct' : '', e.closed ? 1 : 0, e.outline ? (e.id === AIM ? 'a' : 'o') : '', onCreature(e) ? 'c' : '', this.overTokens(e) ? 't' : '', e.shape === 'wall' ? JSON.stringify(e.points ?? []) + (e.width ?? '') : '', e.drawn ? JSON.stringify(e.drawn) : ''].join('|');
+      const look = [e.file ?? '', e.file || e.outline ? '' : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ':hd' : ''), e.colour, e.colour2 ?? '', e.shape, e.octagon ? 'oct' : '', e.square ? 'sq' : '', e.reach ?? '', e.closed ? 1 : 0, e.outline ? (e.id === AIM ? 'a' : 'o') : '', onCreature(e) ? 'c' : '', this.overTokens(e) ? 't' : '', e.shape === 'wall' ? JSON.stringify(e.points ?? []) + (e.width ?? '') : '', e.drawn ? JSON.stringify(e.drawn) : ''].join('|');
       let it = this.items.get(e.id);
       if (it && it.look !== look) { this.drop(e.id); it = undefined; }
       if (!it) { it = this.make(e, look); const into = onCreature(e) && this.over ? this.over : this.top && this.overTokens(e) ? this.top : root; it.node.label = e.id === AIM || e.id === AIM_RANGE ? e.id : 'sfx-effect'; this.items.set(e.id, it); into.addChild(it.node); }
       if (onCreature(e) && e.token) this.onTok.set(e.id, e.token);
       this.place(it, e, s, tok);
+      this.reachMask(it, e, s, tok);
       // fading: in, out, and an instant effect's burst
       let a = e.alpha !== undefined && e.alpha < 1 ? Math.max(0.05, e.alpha) : 1;
       if (out.has(e.id)) { it.outAt ??= now; a *= Math.max(0, 1 - (now - it.outAt) / FADE_MS); animating = true; } else it.outAt = null;
@@ -526,6 +532,31 @@ export class PixiPainter {
       }
     }
     return it;
+  }
+
+  /**
+   * An area along the grid shaped as a diamond or an octagon (the grid-areas setting on a map counting diagonals 10 ft
+   * or 5-10-5): whatever it shows (its animation, Combat+'s look) kept inside that outline.
+   */
+  private reachMask(it: Item, e: Effect, s: Scale, tok: TokenAt | null): void {
+    const kids = it.node.children ?? [];
+    let m = kids.find((k) => k.label === 'sfx-reach-mask') as (PSprite & { sfxReach?: string }) | undefined;
+    if (!e.reach || (e.shape !== 'radius' && e.shape !== 'emanation') || e.outline) {
+      if (m) { (it.node as unknown as { mask: unknown }).mask = null; it.node.removeChild(m); m.destroy({ texture: true, textureSource: true }); }
+      return;
+    }
+    if (!m || m.sfxReach !== e.reach) {
+      if (m) { it.node.removeChild(m); m.destroy({ texture: true, textureSource: true }); }
+      const c = createEl('canvas'); c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      if (g) { g.fillStyle = '#fff'; g.beginPath(); reachPoly(e.reach, 127).forEach((p, i) => { if (i) g.lineTo(128 + p.x, 128 + p.y); else g.moveTo(128 + p.x, 128 + p.y); }); g.closePath(); g.fill(); }
+      m = new this.kit.Sprite(this.kit.texture(c)) as PSprite & { sfxReach?: string };
+      m.anchor.set(0.5); m.label = 'sfx-reach-mask'; m.sfxReach = e.reach;
+      it.node.addChild(m); (it.node as unknown as { mask: unknown }).mask = m;
+    }
+    const b = boxOf(e, s, tok, null);
+    // (in the node's own frame: the node is at the area's middle, never turned along the grid)
+    m.x = 0; m.y = 0; m.width = b.w; m.height = b.h;
   }
 
   /** Where an effect's sprites go: its box, its art fitted (a wall's copies along it). */

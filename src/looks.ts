@@ -6,7 +6,7 @@
 //   - its motes: a few dozen small sprites (embers, snowflakes, sparks, puffs, bubbles…) that drift, rise and fade.
 // Nothing here knows of pixi: the painter (pixi.ts) turns the pictures into sprites and moves the motes.
 
-import { coneLocal, type Effect, type Point, type Strike } from './geometry';
+import { coneLocal, reachPoly, type Effect, type Point, type Strike } from './geometry';
 
 export type Style = 'fire' | 'cold' | 'lightning' | 'thunder' | 'acid' | 'poison' | 'necrotic' | 'eldritch' | 'radiant' | 'force' | 'psychic' | 'mist' | 'dark' | 'water' | 'nature' | 'arcane'
   | 'healing' | 'ward' | 'illusion' | 'portal' | 'web' | 'wind' | 'earth' | 'swarm' | 'prismatic' | 'time';
@@ -232,10 +232,21 @@ export function strikeOf(name: string, ranged: boolean): Strike {
 }
 
 /** The shape of a round, cube, cone or line area, w × h. */
-export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size' | 'bolt' | 'square'>>, w: number, h: number): Geo {
+export function geoOf(e: Pick<Effect, 'shape'> & Partial<Pick<Effect, 'angle' | 'coneRound' | 'tilt' | 'rise' | 'size' | 'bolt' | 'square' | 'reach'>>, w: number, h: number): Geo {
   const pad = Math.max(w, h) * 0.08;
   // (a square emanation is drawn as a square: see the end)
-  if (e.shape === 'radius' || (e.shape === 'emanation' && !e.square)) {
+  // (along the grid: a diamond or an octagon, as a box in that outline)
+  if ((e.shape === 'radius' || e.shape === 'emanation') && e.reach) {
+    const poly = reachPoly(e.reach, Math.min(w, h) / 2);
+    const inside = (p: Point): boolean => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y || 1e-12) + a.x) c = !c; } return c; };
+    return {
+      kind: 'box', w, h, pad, reach: Math.max(w, h) / 2,
+      path: (g) => { g.beginPath(); poly.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.closePath(); },
+      spawn: (rng) => { for (let k = 0; k < 24; k++) { const p = { x: (rng() - 0.5) * w * 0.95, y: (rng() - 0.5) * h * 0.95 }; if (inside(p)) return p; } return { x: 0, y: 0 }; },
+      out: (p, rng) => (Math.hypot(p.x, p.y) < 1 && rng ? norm(rng() - 0.5, rng() - 0.5) : norm(p.x, p.y)),
+    };
+  }
+  if ((e.shape === 'radius' || e.shape === 'emanation') && !e.square) {
     const r = Math.min(w, h) / 2;
     return {
       kind: 'round', w, h, pad, reach: r,

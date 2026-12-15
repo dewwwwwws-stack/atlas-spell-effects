@@ -121,7 +121,7 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.4", notes: "# Combat+ 1.15.4\n\n- **Summons that go right after their caster find a player's entry too.** A player in Atlas's party list has no token in the tracker, so a summon of theirs (Find Steed, Summon Beast and the like) was left without a number. Now it's matched by the token the player was placed from, or by name, and goes on the player's number, right behind them.\n- **The range on your map is the octagon it really is.** On a map counting diagonals 5-10-5, your view drew the spell's range as a circle while the player view drew it as an octagon, so where you aimed stopped short of the circle on a diagonal. Your view now draws the octagon too.\n" }, { version: "1.15.3", notes: `# Combat+ 1.15.3
+var changelog_default = { releases: [{ version: "1.15.5", notes: "# Combat+ 1.15.5\n\n- **Areas along the grid, spheres too.** *Square emanations* is now **Areas along the grid**, and covers spheres (Fireball, Shatter, Darkness) as well as emanations (Spirit Guardians). With it on, an area follows the grid the way your map counts diagonals: a **square** where diagonals count 5 ft (the D&D default), an **octagon** for 5-10-5, a **diamond** where they count 10 ft, and round as before where the map measures straight. A 20 ft Fireball on a 5 ft-diagonal map covers 8 \xD7 8 squares. Who's caught is counted the same way. Combat+'s own look is drawn in that shape; an animation pack's picture (JB2A's, BLFX's) is cut to an octagon or diamond, but its round picture can't fill a square's corners, so there Atlas's square area shows the edge.\n  - A square goes into Atlas as Atlas's own square area. Atlas has no octagon or diamond area, so those are drawn and counted by Combat+ alone (with *Atlas Online view*, online players see Atlas's nearest, a circle).\n  - Auras that follow a creature still show round in Atlas.\n  - Off by default, as before.\n" }, { version: "1.15.4", notes: "# Combat+ 1.15.4\n\n- **Summons that go right after their caster find a player's entry too.** A player in Atlas's party list has no token in the tracker, so a summon of theirs (Find Steed, Summon Beast and the like) was left without a number. Now it's matched by the token the player was placed from, or by name, and goes on the player's number, right behind them.\n- **The range on your map is the octagon it really is.** On a map counting diagonals 5-10-5, your view drew the spell's range as a circle while the player view drew it as an octagon, so where you aimed stopped short of the circle on a diagonal. Your view now draws the octagon too.\n" }, { version: "1.15.3", notes: `# Combat+ 1.15.3
 
 - **Spells pick up what a new version reads.** Once a spell had been cast, Combat+ remembered everything about it, including what it had read from its text at the time, and kept using that. So a spell first cast on an older version never got what a newer one reads. Find Familiar, cast before 1.15.1, kept summoning nothing and only played its animation. Now Combat+ remembers only what you change. Everything else is read from the spell's text again, so updates reach it. Spells remembered by older versions get the creatures they summon and those they bring along, keeping everything else you'd set.
 - **The summon window lays itself out.** It no longer relies on how Obsidian lays out a window, which some setups broke: the list was squeezed to one side and the creature you point at didn't show.
@@ -766,12 +766,12 @@ function boxOf(e, s, tokenAt, art) {
   switch (e.shape) {
     case "radius": {
       const d = 2 * e.size * ppf;
-      return { cx: at2.x, cy: at2.y, w: d, h: d, rot: spin };
+      return { cx: at2.x, cy: at2.y, w: d, h: d, rot: e.square || e.reach ? 0 : spin };
     }
     case "emanation": {
       const r = tokenAt?.r ?? s.cell / 2;
       const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
-      return { cx: at2.x, cy: at2.y, w: d, h: d, rot: e.square ? 0 : spin };
+      return { cx: at2.x, cy: at2.y, w: d, h: d, rot: e.square || e.reach ? 0 : spin };
     }
     case "cube": {
       const side = e.size * ppf;
@@ -858,7 +858,12 @@ function controlsOf(e, s, tokenAt, b, px) {
     pts.forEach((p, i) => put("p" + i, p, "move"));
     return { outline: { poly: pts, closed: !!e.closed }, handles: h };
   }
-  if (e.shape === "emanation" && e.square) {
+  if ((e.shape === "emanation" || e.shape === "radius") && e.reach) {
+    put("chev-l", { x: b.cx - hw - 14 * px, y: b.cy }, "ew-resize");
+    put("chev-r", { x: b.cx + hw + 14 * px, y: b.cy }, "ew-resize");
+    return { outline: { poly: reachPoly(e.reach, hw).map((q) => ({ x: b.cx + q.x, y: b.cy + q.y })), closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
+  }
+  if ((e.shape === "emanation" || e.shape === "radius") && e.square) {
     put("chev-l", { x: b.cx - hw - 14 * px, y: b.cy }, "ew-resize");
     put("chev-r", { x: b.cx + hw + 14 * px, y: b.cy }, "ew-resize");
     return { outline: { poly: [at2(-hw, -hh), at2(hw, -hh), at2(hw, hh), at2(-hw, hh)], closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
@@ -952,6 +957,11 @@ function snapCorner(p, cell, offset = { x: 0, y: 0 }) {
   if (!(cell > 0)) return p;
   return { x: Math.round((p.x - offset.x) / cell) * cell + offset.x, y: Math.round((p.y - offset.y) / cell) * cell + offset.y };
 }
+function reachPoly(kind, r) {
+  if (kind === "diamond") return [{ x: r, y: 0 }, { x: 0, y: r }, { x: -r, y: 0 }, { x: 0, y: -r }];
+  const d = r * 2 / 3;
+  return [{ x: r, y: 0 }, { x: d, y: d }, { x: 0, y: r }, { x: -d, y: d }, { x: -r, y: 0 }, { x: -d, y: -d }, { x: 0, y: -r }, { x: d, y: -d }];
+}
 function hitEffect(e, b, p, pieces) {
   if (e.shape === "wall" && pieces) return pieces.some((q) => hitEffect({ shape: "line" }, q, p));
   const dx = p.x - b.cx, dy = p.y - b.cy;
@@ -959,9 +969,16 @@ function hitEffect(e, b, p, pieces) {
   const lx = dx * c - dy * s, ly = dx * s + dy * c;
   switch (e.shape) {
     case "radius":
-      return Math.hypot(dx, dy) <= b.w / 2;
-    case "emanation":
-      return e.square ? Math.abs(lx) <= b.w / 2 && Math.abs(ly) <= b.h / 2 : Math.hypot(dx, dy) <= b.w / 2;
+    case "emanation": {
+      const r = b.w / 2;
+      if (e.square) return Math.abs(dx) <= r && Math.abs(dy) <= b.h / 2;
+      if (e.reach === "diamond") return Math.abs(dx) + Math.abs(dy) <= r;
+      if (e.reach === "octagon") {
+        const a = Math.abs(dx), c2 = Math.abs(dy);
+        return Math.max(a, c2) + Math.min(a, c2) / 2 <= r;
+      }
+      return Math.hypot(dx, dy) <= r;
+    }
     case "cone": {
       if (tilted(e)) {
         const poly = coneLocal(e, b.w, b.h);
@@ -1272,7 +1289,38 @@ function strikeOf(name, ranged) {
 }
 function geoOf(e, w, h) {
   const pad = Math.max(w, h) * 0.08;
-  if (e.shape === "radius" || e.shape === "emanation" && !e.square) {
+  if ((e.shape === "radius" || e.shape === "emanation") && e.reach) {
+    const poly = reachPoly(e.reach, Math.min(w, h) / 2);
+    const inside = (p) => {
+      let c = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i], b = poly[j];
+        if (a.y > p.y !== b.y > p.y && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y || 1e-12) + a.x) c = !c;
+      }
+      return c;
+    };
+    return {
+      kind: "box",
+      w,
+      h,
+      pad,
+      reach: Math.max(w, h) / 2,
+      path: (g) => {
+        g.beginPath();
+        poly.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
+        g.closePath();
+      },
+      spawn: (rng) => {
+        for (let k = 0; k < 24; k++) {
+          const p = { x: (rng() - 0.5) * w * 0.95, y: (rng() - 0.5) * h * 0.95 };
+          if (inside(p)) return p;
+        }
+        return { x: 0, y: 0 };
+      },
+      out: (p, rng) => Math.hypot(p.x, p.y) < 1 && rng ? norm(rng() - 0.5, rng() - 0.5) : norm(p.x, p.y)
+    };
+  }
+  if ((e.shape === "radius" || e.shape === "emanation") && !e.square) {
     const r = Math.min(w, h) / 2;
     return {
       kind: "round",
@@ -4176,6 +4224,7 @@ var Painter = class {
     if (e.alpha !== void 0 && e.alpha < 1) el.style.setProperty("--sfx-alpha", String(Math.max(0.05, e.alpha)));
     el.dataset.look = (e.file ?? "") + "|" + (e.colour ?? "");
     moving(el, e.motion);
+    if ((e.shape === "radius" || e.shape === "emanation") && (e.square || e.reach)) el.addClass(`sfx-grid-${e.reach ?? "square"}`);
     if (e.shape !== "wall") this.fill(el, e);
     if (e.octagon && e.id === "preview-range") {
       const NS = "http://www.w3.org/2000/svg";
@@ -9142,7 +9191,13 @@ function drawnCanvas(e, w, h) {
         else g.moveTo(x, y);
       });
       g.closePath();
-    } else if (e.shape === "radius" || e.shape === "emanation" && !e.square) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
+    } else if ((e.shape === "radius" || e.shape === "emanation") && e.reach) {
+      reachPoly(e.reach, Math.min(w, h) / 2).forEach((p, i) => {
+        if (i) g.lineTo(p.x, p.y);
+        else g.moveTo(p.x, p.y);
+      });
+      g.closePath();
+    } else if ((e.shape === "radius" || e.shape === "emanation") && !e.square) g.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
     else if (e.shape === "cone") {
       coneLocal(e, w, h).forEach((p, i) => {
         if (i) g.lineTo(p.x, p.y);
@@ -9165,7 +9220,7 @@ function drawnCanvas(e, w, h) {
     g.stroke();
     return c;
   }
-  if (e.shape === "radius" || e.shape === "emanation" && !e.square) {
+  if ((e.shape === "radius" || e.shape === "emanation") && !e.square && !e.reach) {
     const r = Math.min(w, h) / 2;
     const rg = g.createRadialGradient(0, 0, 0, 0, 0, r);
     rg.addColorStop(0, rgba(c1, 0.42));
@@ -9178,7 +9233,7 @@ function drawnCanvas(e, w, h) {
     g.beginPath();
     g.arc(0, 0, r, 0, Math.PI * 2);
     g.fill();
-  } else if (e.shape === "cube" || e.shape === "emanation") {
+  } else if (e.shape === "cube" || e.shape === "emanation" || e.shape === "radius") {
     const rg = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) / 2);
     rg.addColorStop(0, rgba(c1, 0.55));
     rg.addColorStop(0.8, rgba(c2, 0.45));
@@ -9186,7 +9241,15 @@ function drawnCanvas(e, w, h) {
     g.shadowColor = rgba(c2, 1);
     g.shadowBlur = glow * k * 2;
     g.fillStyle = rg;
-    g.fillRect(-w / 2, -h / 2, w, h);
+    if (e.reach && e.shape !== "cube") {
+      g.beginPath();
+      reachPoly(e.reach, Math.min(w, h) / 2).forEach((p, i) => {
+        if (i) g.lineTo(p.x, p.y);
+        else g.moveTo(p.x, p.y);
+      });
+      g.closePath();
+      g.fill();
+    } else g.fillRect(-w / 2, -h / 2, w, h);
   } else if (e.shape === "line") {
     const lg = g.createLinearGradient(0, -h / 2, 0, h / 2);
     lg.addColorStop(0, rgba(c2, 0.55));
@@ -9434,7 +9497,7 @@ var PixiPainter = class _PixiPainter {
       if (!s) continue;
       const tok = e.token ? this.world.token(e.map, e.token) : null;
       if (e.token && !tok) continue;
-      const look = [e.file ?? "", e.file || e.outline ? "" : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ":hd" : ""), e.colour, e.colour2 ?? "", e.shape, e.octagon ? "oct" : "", e.closed ? 1 : 0, e.outline ? e.id === AIM ? "a" : "o" : "", onCreature(e) ? "c" : "", this.overTokens(e) ? "t" : "", e.shape === "wall" ? JSON.stringify(e.points ?? []) + (e.width ?? "") : "", e.drawn ? JSON.stringify(e.drawn) : ""].join("|");
+      const look = [e.file ?? "", e.file || e.outline ? "" : styleOf(e) + (this.pixel ? `:px${this.pixelsPerSquare}` : this.hd ? ":hd" : ""), e.colour, e.colour2 ?? "", e.shape, e.octagon ? "oct" : "", e.square ? "sq" : "", e.reach ?? "", e.closed ? 1 : 0, e.outline ? e.id === AIM ? "a" : "o" : "", onCreature(e) ? "c" : "", this.overTokens(e) ? "t" : "", e.shape === "wall" ? JSON.stringify(e.points ?? []) + (e.width ?? "") : "", e.drawn ? JSON.stringify(e.drawn) : ""].join("|");
       let it = this.items.get(e.id);
       if (it && it.look !== look) {
         this.drop(e.id);
@@ -9449,6 +9512,7 @@ var PixiPainter = class _PixiPainter {
       }
       if (onCreature(e) && e.token) this.onTok.set(e.id, e.token);
       this.place(it, e, s, tok);
+      this.reachMask(it, e, s, tok);
       let a = e.alpha !== void 0 && e.alpha < 1 ? Math.max(0.05, e.alpha) : 1;
       if (out.has(e.id)) {
         it.outAt ??= now;
@@ -9542,6 +9606,53 @@ var PixiPainter = class _PixiPainter {
       }
     }
     return it;
+  }
+  /**
+   * An area along the grid shaped as a diamond or an octagon (the grid-areas setting on a map counting diagonals 10 ft
+   * or 5-10-5): whatever it shows (its animation, Combat+'s look) kept inside that outline.
+   */
+  reachMask(it, e, s, tok) {
+    const kids = it.node.children ?? [];
+    let m = kids.find((k) => k.label === "sfx-reach-mask");
+    if (!e.reach || e.shape !== "radius" && e.shape !== "emanation" || e.outline) {
+      if (m) {
+        it.node.mask = null;
+        it.node.removeChild(m);
+        m.destroy({ texture: true, textureSource: true });
+      }
+      return;
+    }
+    if (!m || m.sfxReach !== e.reach) {
+      if (m) {
+        it.node.removeChild(m);
+        m.destroy({ texture: true, textureSource: true });
+      }
+      const c = createEl("canvas");
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext("2d");
+      if (g) {
+        g.fillStyle = "#fff";
+        g.beginPath();
+        reachPoly(e.reach, 127).forEach((p, i) => {
+          if (i) g.lineTo(128 + p.x, 128 + p.y);
+          else g.moveTo(128 + p.x, 128 + p.y);
+        });
+        g.closePath();
+        g.fill();
+      }
+      m = new this.kit.Sprite(this.kit.texture(c));
+      m.anchor.set(0.5);
+      m.label = "sfx-reach-mask";
+      m.sfxReach = e.reach;
+      it.node.addChild(m);
+      it.node.mask = m;
+    }
+    const b = boxOf(e, s, tok, null);
+    m.x = 0;
+    m.y = 0;
+    m.width = b.w;
+    m.height = b.h;
   }
   /** Where an effect's sprites go: its box, its art fitted (a wall's copies along it). */
   place(it, e, s, tok) {
@@ -10083,7 +10194,8 @@ function areaOf2(e, b, all3 = false, wall) {
     case "emanation": {
       const r = b.w / 2;
       if (!(r > 0)) return null;
-      if (e.shape === "emanation" && e.square && !e.token) return { shape: "square", points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
+      if (e.reach && !all3) return null;
+      if (e.square && !e.token) return { shape: "square", points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
       const pts = [{ x: r1(b.cx), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }];
       if (e.shape === "emanation" && e.token) return { shape: "circle", points: pts, color, follows: e.token, aura: Math.max(0, e.size) };
       return { shape: "circle", points: pts, color };
@@ -14978,6 +15090,20 @@ ${text}`);
     }
     return lo;
   }
+  /**
+   * A sphere or emanation along the grid (the grid-areas setting): as far as the map counts it, a square where
+   * diagonals count 5 ft, a diamond where they count 10, an octagon for 5-10-5; round where it measures straight, on
+   * hexes, and for a spell on a creature.
+   */
+  gridArea(t, a) {
+    if (!this.settings.squareEmanations || a.target || a.shape !== "radius" && a.shape !== "emanation") return {};
+    this.scaleOf(t);
+    if (this.hex) return {};
+    if (this.diagonal === "equidistant") return { square: true };
+    if (this.diagonal === "manhattan") return { reach: "diamond" };
+    if (this.diagonal === "alternating") return { reach: "octagon" };
+    return {};
+  }
   /** A reach round a point drawn as the map's rules make it: a square where diagonals count as one, a diamond where they count as two, an octagon for 5-10-5, else a circle. */
   reachShape(t, base, radius) {
     this.scaleOf(t);
@@ -18681,7 +18807,7 @@ ${text}`);
       const map = this.mapOf(tab);
       const sc = this.scaleOf(tab);
       const p = aims2 || needsCaster ? q : inRange(q);
-      const base = { id, map, ...casterToken ? { rollBy: casterToken } : {}, name: pending.name, shape: a.shape, size: a.size, ...a.shape === "emanation" && this.settings.squareEmanations ? { square: true } : {}, ...a.width ? { width: a.width } : {}, ...a.shape === "cone" ? { angle: a.angle ?? this.coneAngle(), ...this.coneRound() ? { coneRound: true } : {} } : {}, ...a.sticks && !a.lasting ? { sticks: true, ...pending.stickFile ? { stickFile: pending.stickFile } : {} } : {}, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, lasting: a.lasting, started: Date.now(), ...pending.file ? { file: pending.file } : {}, ...pending.light && id !== "preview" ? { light: { ...pending.light } } : {}, ...condsOf(pending) };
+      const base = { id, map, ...casterToken ? { rollBy: casterToken } : {}, name: pending.name, shape: a.shape, size: a.size, ...this.gridArea(tab, a), ...a.width ? { width: a.width } : {}, ...a.shape === "cone" ? { angle: a.angle ?? this.coneAngle(), ...this.coneRound() ? { coneRound: true } : {} } : {}, ...a.sticks && !a.lasting ? { sticks: true, ...pending.stickFile ? { stickFile: pending.stickFile } : {} } : {}, colour: pending.colour, ...pending.colour2 ? { colour2: pending.colour2 } : {}, ...pending.alpha ? { alpha: pending.alpha } : {}, lasting: a.lasting, started: Date.now(), ...pending.file ? { file: pending.file } : {}, ...pending.light && id !== "preview" ? { light: { ...pending.light } } : {}, ...condsOf(pending) };
       const c = this.placing?.caster;
       if (needsCaster && !c) {
         const tok = this.tokenAt(tab, p);
@@ -21828,7 +21954,7 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     map.push(toggle("Condition auras", "Combat+: tokens show their conditions round them: hearts when charmed, chains when restrained, flames when burning, and the rest.", () => s.conditionAuras, (v) => {
       s.conditionAuras = v;
     }));
-    map.push(toggle("Square emanations", "Areas round a creature (an emanation, an aura) are squares along the grid, not circles: who\u2019s caught counts the same way. Atlas shows auras that follow a creature round.", () => s.squareEmanations, (v) => {
+    map.push(toggle("Areas along the grid", "Spheres and emanations (Fireball, Spirit Guardians) follow the grid as your map counts diagonals: a square where diagonals count 5 ft, an octagon for 5-10-5, a diamond where they count 10 ft (round where it measures straight). Who\u2019s caught counts the same way. Atlas shows auras that follow a creature round.", () => s.squareEmanations, (v) => {
       s.squareEmanations = v;
     }));
     map.push(toggle("Areas go through walls", "Off: areas stop at walls (each spell can still go through, in its cast window).", () => s.throughWalls, (v) => {

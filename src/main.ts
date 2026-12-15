@@ -2206,6 +2206,21 @@ export default class AtlasSpellEffects extends Plugin {
     return lo;
   }
 
+  /**
+   * A sphere or emanation along the grid (the grid-areas setting): as far as the map counts it, a square where
+   * diagonals count 5 ft, a diamond where they count 10, an octagon for 5-10-5; round where it measures straight, on
+   * hexes, and for a spell on a creature.
+   */
+  gridArea(t: Tab, a: Pick<Area, 'shape' | 'target'>): { square?: true; reach?: 'diamond' | 'octagon' } {
+    if (!this.settings.squareEmanations || a.target || (a.shape !== 'radius' && a.shape !== 'emanation')) return {};
+    this.scaleOf(t);
+    if (this.hex) return {};
+    if (this.diagonal === 'equidistant') return { square: true };
+    if (this.diagonal === 'manhattan') return { reach: 'diamond' };
+    if (this.diagonal === 'alternating') return { reach: 'octagon' };
+    return {};
+  }
+
   /** A reach round a point drawn as the map's rules make it: a square where diagonals count as one, a diamond where they count as two, an octagon for 5-10-5, else a circle. */
   reachShape(t: Tab, base: Omit<Effect, 'shape' | 'size'>, radius: number): Effect {
     this.scaleOf(t);
@@ -5143,7 +5158,7 @@ export default class AtlasSpellEffects extends Plugin {
     const shapeAt = (q: Point, id: string): Effect | null => {
       const map = this.mapOf(tab); const sc = this.scaleOf(tab);
       const p = aims || needsCaster ? q : inRange(q);
-      const base = { id, map, ...(casterToken ? { rollBy: casterToken } : {}), name: pending.name, shape: a.shape, size: a.size, ...(a.shape === 'emanation' && this.settings.squareEmanations ? { square: true } : {}), ...(a.width ? { width: a.width } : {}), ...(a.shape === 'cone' ? { angle: a.angle ?? this.coneAngle(), ...(this.coneRound() ? { coneRound: true } : {}) } : {}), ...(a.sticks && !a.lasting ? { sticks: true, ...(pending.stickFile ? { stickFile: pending.stickFile } : {}) } : {}), colour: pending.colour, ...(pending.colour2 ? { colour2: pending.colour2 } : {}), ...(pending.alpha ? { alpha: pending.alpha } : {}), lasting: a.lasting, started: Date.now(), ...(pending.file ? { file: pending.file } : {}), ...(pending.light && id !== 'preview' ? { light: { ...pending.light } } : {}), ...condsOf(pending) };
+      const base = { id, map, ...(casterToken ? { rollBy: casterToken } : {}), name: pending.name, shape: a.shape, size: a.size, ...this.gridArea(tab, a), ...(a.width ? { width: a.width } : {}), ...(a.shape === 'cone' ? { angle: a.angle ?? this.coneAngle(), ...(this.coneRound() ? { coneRound: true } : {}) } : {}), ...(a.sticks && !a.lasting ? { sticks: true, ...(pending.stickFile ? { stickFile: pending.stickFile } : {}) } : {}), colour: pending.colour, ...(pending.colour2 ? { colour2: pending.colour2 } : {}), ...(pending.alpha ? { alpha: pending.alpha } : {}), lasting: a.lasting, started: Date.now(), ...(pending.file ? { file: pending.file } : {}), ...(pending.light && id !== 'preview' ? { light: { ...pending.light } } : {}), ...condsOf(pending) };
       const c = this.placing?.caster;
       if (needsCaster && !c) {
         // before the caster is chosen: show the area on whatever is under the pointer
@@ -7230,7 +7245,7 @@ class EffectSettings extends PluginSettingTab {
     map.push(toggle('Spells as Atlas areas', 'Each spell is also an Atlas area: lit, saved with the scene, stopped by walls, seen online. Move or delete it in Atlas and the spell follows.', () => s.atlasAreas, (v) => { s.atlasAreas = v; }));
     map.push({ name: 'Spells over tokens', desc: 'Token bars and names stay on top either way.', render: (st) => { st.addDropdown((d) => d.addOption('none', 'Under the tokens').addOption('instant', 'Instant spells and bolts over them').addOption('all', 'All over them').setValue(s.above).onChange((v) => { void (async () => { s.above = v === 'all' || v === 'instant' ? v : 'none'; await p.save(); p.wake(); })(); })); } });
     map.push(toggle('Condition auras', 'Combat+: tokens show their conditions round them: hearts when charmed, chains when restrained, flames when burning, and the rest.', () => s.conditionAuras, (v) => { s.conditionAuras = v; }));
-    map.push(toggle('Square emanations', 'Areas round a creature (an emanation, an aura) are squares along the grid, not circles: who’s caught counts the same way. Atlas shows auras that follow a creature round.', () => s.squareEmanations, (v) => { s.squareEmanations = v; }));
+    map.push(toggle('Areas along the grid', 'Spheres and emanations (Fireball, Spirit Guardians) follow the grid as your map counts diagonals: a square where diagonals count 5 ft, an octagon for 5-10-5, a diamond where they count 10 ft (round where it measures straight). Who’s caught counts the same way. Atlas shows auras that follow a creature round.', () => s.squareEmanations, (v) => { s.squareEmanations = v; }));
     map.push(toggle('Areas go through walls', 'Off: areas stop at walls (each spell can still go through, in its cast window).', () => s.throughWalls, (v) => { s.throughWalls = v; }));
     map.push(toggle('Mark creatures in spells', 'Creatures in a lasting spell get an “In a spell” condition. (The conditions a spell gives, Silence’s Deafened, go on either way.)', () => s.markCreatures, (v) => { s.markCreatures = v; }));
     map.push({

@@ -1,4 +1,6 @@
-# Combat+ 1.15.4
+# Combat+ 1.15.5
 
-- **Summons that go right after their caster find a player's entry too.** A player in Atlas's party list has no token in the tracker, so a summon of theirs (Find Steed, Summon Beast and the like) was left without a number. Now it's matched by the token the player was placed from, or by name, and goes on the player's number, right behind them.
-- **The range on your map is the octagon it really is.** On a map counting diagonals 5-10-5, your view drew the spell's range as a circle while the player view drew it as an octagon, so where you aimed stopped short of the circle on a diagonal. Your view now draws the octagon too.
+- **Areas along the grid, spheres too.** *Square emanations* is now **Areas along the grid**, and covers spheres (Fireball, Shatter, Darkness) as well as emanations (Spirit Guardians). With it on, an area follows the grid the way your map counts diagonals: a **square** where diagonals count 5 ft (the D&D default), an **octagon** for 5-10-5, a **diamond** where they count 10 ft, and round as before where the map measures straight. A 20 ft Fireball on a 5 ft-diagonal map covers 8 × 8 squares. Who's caught is counted the same way. Combat+'s own look is drawn in that shape; an animation pack's picture (JB2A's, BLFX's) is cut to an octagon or diamond, but its round picture can't fill a square's corners, so there Atlas's square area shows the edge.
+  - A square goes into Atlas as Atlas's own square area. Atlas has no octagon or diamond area, so those are drawn and counted by Combat+ alone (with *Atlas Online view*, online players see Atlas's nearest, a circle).
+  - Auras that follow a creature still show round in Atlas.
+  - Off by default, as before.

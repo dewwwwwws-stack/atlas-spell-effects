@@ -126,6 +126,8 @@ export class Painter {
     if (e.alpha !== undefined && e.alpha < 1) el.style.setProperty('--sfx-alpha', String(Math.max(0.05, e.alpha)));
     el.dataset.look = (e.file ?? '') + '|' + (e.colour ?? '');
     moving(el, e.motion);
+    // (a sphere or emanation along the grid: a square, a diamond or an octagon, not round)
+    if ((e.shape === 'radius' || e.shape === 'emanation') && (e.square || e.reach)) el.addClass(`sfx-grid-${e.reach ?? 'square'}`);
     if (e.shape !== 'wall') this.fill(el, e);                     // a wall's pieces are made as they are placed
     // (a reach on a 5-10-5 map: an octagon, out to its radius straight and two thirds of it each way on a diagonal, as
     // far as a spell can really be placed; the players' view draws it so too)

@@ -83,8 +83,11 @@ export interface Effect {
   flourish?: boolean;
   /** A plain weapon attack's swing or shot, drawn (Combat+ HD): what it is. */
   strike?: Strike;
-  /** An emanation drawn and counted square, along the grid (the square-emanations setting), not round. */
+  /** An emanation or sphere drawn and counted square, along the grid (the grid-areas setting, diagonals counting 5 ft), not round. */
   square?: boolean;
+  /** An emanation or sphere along the grid where the map counts diagonals otherwise: a diamond (each diagonal 10 ft)
+   * or an octagon (5-10-5), as far as the map's own count reaches; not round. */
+  reach?: 'diamond' | 'octagon';
   /** The initiative round it has been counted from (the round it was cast in, or the fight's first). */
   round?: number;
   /** Its area among Atlas's own (a kept measurement's id): Atlas draws, lights and counts it. */
@@ -290,7 +293,7 @@ export function boxOf(e: Effect, s: Scale, tokenAt?: TokenAt | null, art?: { asp
   switch (e.shape) {
     case 'radius': {
       const d = 2 * e.size * ppf;
-      return { cx: at.x, cy: at.y, w: d, h: d, rot: spin };
+      return { cx: at.x, cy: at.y, w: d, h: d, rot: e.square || e.reach ? 0 : spin };
     }
     case 'emanation': {
       // "extends N feet from the creature in every direction": from the token's edge (an effect on a creature
@@ -298,7 +301,7 @@ export function boxOf(e: Effect, s: Scale, tokenAt?: TokenAt | null, art?: { asp
       const r = tokenAt?.r ?? s.cell / 2;
       const d = 2 * (onCreature(e) ? r + Math.max(e.size * ppf, r * 0.3) : e.size * ppf + r);
       // (a square one: along the grid, never turned)
-      return { cx: at.x, cy: at.y, w: d, h: d, rot: e.square ? 0 : spin };
+      return { cx: at.x, cy: at.y, w: d, h: d, rot: e.square || e.reach ? 0 : spin };
     }
     case 'cube': {
       const side = e.size * ppf;
@@ -418,7 +421,12 @@ export function controlsOf(e: Effect, s: Scale, tokenAt: TokenAt | null, b: Box,
     pts.forEach((p, i) => put('p' + i, p, 'move'));
     return { outline: { poly: pts, closed: !!e.closed }, handles: h };
   }
-  if (e.shape === 'emanation' && e.square) {
+  if ((e.shape === 'emanation' || e.shape === 'radius') && e.reach) {
+    put('chev-l', { x: b.cx - hw - 14 * px, y: b.cy }, 'ew-resize');
+    put('chev-r', { x: b.cx + hw + 14 * px, y: b.cy }, 'ew-resize');
+    return { outline: { poly: reachPoly(e.reach, hw).map((q) => ({ x: b.cx + q.x, y: b.cy + q.y })), closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
+  }
+  if ((e.shape === 'emanation' || e.shape === 'radius') && e.square) {
     put('chev-l', { x: b.cx - hw - 14 * px, y: b.cy }, 'ew-resize');
     put('chev-r', { x: b.cx + hw + 14 * px, y: b.cy }, 'ew-resize');
     return { outline: { poly: [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)], closed: true }, handles: h, badge: { x: b.cx + hw + 50 * px, y: b.cy, text: size(e.size) } };
@@ -523,16 +531,31 @@ export function snapCorner(p: Point, cell: number, offset: Point = { x: 0, y: 0 
 }
 
 /** Whether the world point `p` is inside the effect's shape (its box `b`): circle, square, cone or line. */
-export function hitEffect(e: Pick<Effect, 'shape'> & ConeIn, b: Box, p: Point, pieces?: readonly Box[]): boolean {
+/**
+ * The corners of a reach along the grid, `r` out on the straight lines: a diamond where each diagonal square counts two,
+ * an octagon for 5-10-5 (two diagonal squares counting three: two thirds of it out on a diagonal).
+ */
+export function reachPoly(kind: 'diamond' | 'octagon', r: number): Point[] {
+  if (kind === 'diamond') return [{ x: r, y: 0 }, { x: 0, y: r }, { x: -r, y: 0 }, { x: 0, y: -r }];
+  const d = r * 2 / 3;
+  return [{ x: r, y: 0 }, { x: d, y: d }, { x: 0, y: r }, { x: -d, y: d }, { x: -r, y: 0 }, { x: -d, y: -d }, { x: 0, y: -r }, { x: d, y: -d }];
+}
+
+export function hitEffect(e: Pick<Effect, 'shape'> & ConeIn & { square?: boolean; reach?: 'diamond' | 'octagon' }, b: Box, p: Point, pieces?: readonly Box[]): boolean {
   if (e.shape === 'wall' && pieces) return pieces.some((q) => hitEffect({ shape: 'line' }, q, p));
   const dx = p.x - b.cx, dy = p.y - b.cy;
   const c = Math.cos(-b.rot), s = Math.sin(-b.rot);
   const lx = dx * c - dy * s, ly = dx * s + dy * c;            // in the box's own frame
   switch (e.shape) {
     case 'radius':
-      return Math.hypot(dx, dy) <= b.w / 2;
-    case 'emanation':
-      return e.square ? Math.abs(lx) <= b.w / 2 && Math.abs(ly) <= b.h / 2 : Math.hypot(dx, dy) <= b.w / 2;
+    case 'emanation': {
+      // along the grid: a square, a diamond or an octagon (never turned); else round
+      const r = b.w / 2;
+      if (e.square) return Math.abs(dx) <= r && Math.abs(dy) <= b.h / 2;
+      if (e.reach === 'diamond') return Math.abs(dx) + Math.abs(dy) <= r;
+      if (e.reach === 'octagon') { const a = Math.abs(dx), c2 = Math.abs(dy); return Math.max(a, c2) + Math.min(a, c2) / 2 <= r; }
+      return Math.hypot(dx, dy) <= r;
+    }
     case 'cone': {
       if (tilted(e)) { const poly = coneLocal(e, b.w, b.h); let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const q = poly[i], r = poly[j]; if ((q.y > ly) !== (r.y > ly) && lx < ((r.x - q.x) * (ly - q.y)) / (r.y - q.y || 1e-12) + q.x) c = !c; } return c; }
       if (e.coneRound) { const ax = lx + b.w / 2; return Math.hypot(ax, ly) <= b.w && Math.abs(Math.atan2(ly, ax)) <= halfAngle(e.angle); }

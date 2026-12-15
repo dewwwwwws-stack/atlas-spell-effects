@@ -62,8 +62,11 @@ export function areaOf(e: Effect, b: Box, all = false, wall?: { points: Point[];
     case 'emanation': {
       const r = b.w / 2;
       if (!(r > 0)) return null;
+      // along the grid as a diamond or an octagon: Atlas has no such area, so Combat+ draws and counts it (Atlas
+      // Online view: its nearest, the circle, so online players see it)
+      if (e.reach && !all) return null;
       // a square one not round a creature: Atlas's square (round a creature, Atlas's auras are round)
-      if (e.shape === 'emanation' && e.square && !e.token) return { shape: 'square', points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
+      if (e.square && !e.token) return { shape: 'square', points: [{ x: r1(b.cx - r), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }], color };
       const pts = [{ x: r1(b.cx), y: r1(b.cy) }, { x: r1(b.cx + r), y: r1(b.cy) }];
       // round a creature it follows: an aura (it follows them in Atlas too)
       if (e.shape === 'emanation' && e.token) return { shape: 'circle', points: pts, color, follows: e.token, aura: Math.max(0, e.size) };
