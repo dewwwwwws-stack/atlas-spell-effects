@@ -283,6 +283,7 @@ function summonsToBase(sm: Summons): Record<string, unknown> {
   if ((sm.count ?? 1) > 1) o['count'] = sm.count;
   if (sm.init) o['initiative'] = sm.init;
   if (sm.pact) o['familiar'] = true;
+  if (sm.pf) o['game'] = 'pf2e';
   return o;
 }
 function summonsFrom(v: unknown): Summons | undefined {
@@ -305,6 +306,7 @@ function summonsFrom(v: unknown): Summons | undefined {
   const pl = n(o['per-level']); if (pl) sm.perLevel = pl;
   const lv = n(o['level']); if (lv) sm.level = lv;
   const c = n(o['count']); if (c && c > 1) sm.count = Math.min(12, Math.round(c));
+  if (o['game'] === 'pf2e') sm.pf = true;
   Object.assign(sm, init, upcastFrom(o));
   return Object.keys(sm).length ? sm : undefined;
 }
@@ -322,6 +324,22 @@ function rollTo(r: RollSpec): Record<string, unknown> {
   if (r.healMod) o['add-modifier'] = true;
   if (r.upcast) o['per-slot-level'] = r.upcast;
   if (r.level) o['level'] = r.level;
+  // (Pathfinder 2e: its save by name, basic, a Strike, Heightened (+1), rank; Daggerheart: who rolls, the trait, Difficulty)
+  if (r.pf) {
+    o['game'] = 'pf2e'; delete o['half'];
+    if (r.kind === 'save') { o['save'] = { fort: 'fortitude', ref: 'reflex', will: 'will' }[r.pf.save ?? 'ref']; if (r.pf.basic) o['basic'] = true; if (r.pf.incap) o['incapacitation'] = true; }
+    if (r.pf.strike) o['strike'] = true; if (r.pf.agile) o['agile'] = true;
+    if (r.pf.every === 1 && r.pf.add?.[0]) o['per-rank'] = r.pf.add[0].dice;
+    if (r.pf.cantrip) o['cantrip'] = true;
+    o['rank'] = r.pf.rank; delete o['level'];
+  }
+  if (r.dh) {
+    o['game'] = 'daggerheart'; delete o['save']; delete o['half'];
+    o['roll'] = r.dh.roll;
+    if (r.dh.trait) o['trait'] = r.dh.trait;
+    if (r.dh.difficulty !== undefined) o['difficulty'] = r.dh.difficulty;
+    if (r.dh.half) o['half'] = true; if (r.dh.direct) o['direct'] = true; if (r.dh.per) o['dice-per'] = r.dh.per;
+  }
   return o;
 }
 function rollFrom(v: unknown): { roll?: RollSpec | null } {
@@ -338,5 +356,28 @@ function rollFrom(v: unknown): { roll?: RollSpec | null } {
   if (o['add-modifier'] === true) r.healMod = true;
   if (typeof o['per-slot-level'] === 'string' && /^\d+d\d+$/i.test(o['per-slot-level'].trim())) r.upcast = o['per-slot-level'].trim();
   if (n(o['level']) !== undefined) r.level = n(o['level']);
+  const game = String(o['game'] ?? '').toLowerCase();
+  if (game === 'pf2e' || game === 'pathfinder2e') {
+    delete r.save; delete r.half;
+    const rank = n(o['rank']) ?? n(o['level']) ?? 1;
+    const pf: NonNullable<RollSpec['pf']> = { rank };
+    r.level = rank;
+    if (kind === 'save') { const sv = String(o['save'] ?? '').toLowerCase(); pf.save = sv.startsWith('fort') ? 'fort' : sv.startsWith('will') ? 'will' : 'ref'; if (o['basic'] === true) { pf.basic = true; r.half = true; } if (o['incapacitation'] === true) pf.incap = true; }
+    if (o['strike'] === true) pf.strike = true; if (o['agile'] === true) pf.agile = true;
+    if (o['cantrip'] === true) pf.cantrip = true;
+    const pr = String(o['per-rank'] ?? '').trim(); if (/^\d+d\d+$/i.test(pr)) { pf.every = 1; pf.add = [{ dice: pr, type: damage[0]?.type ?? '' }]; }
+    r.pf = pf;
+  }
+  if (game === 'daggerheart') {
+    delete r.save; delete r.half;
+    const roll = String(o['roll'] ?? '');
+    const dh: NonNullable<RollSpec['dh']> = { roll: roll === 'attack' || roll === 'duality' || roll === 'reaction' ? roll : 'none', dice: [] };
+    if (typeof o['trait'] === 'string') dh.trait = o['trait'].toLowerCase();
+    if (n(o['difficulty']) !== undefined) dh.difficulty = n(o['difficulty']);
+    if (o['half'] === true) dh.half = true; if (o['direct'] === true) dh.direct = true;
+    if (o['dice-per'] === 'proficiency' || o['dice-per'] === 'spellcast') dh.per = o['dice-per'];
+    if (kind === 'heal') dh.heal = true;
+    r.dh = dh;
+  }
   return { roll: r };
 }

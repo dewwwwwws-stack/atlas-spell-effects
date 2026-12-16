@@ -49,6 +49,9 @@ export interface World {
 /** A style written only when it changed. */
 export function setVar(el: HTMLElement | SVGElement, prop: string, value: string): void { if (el.style.getPropertyValue(prop) !== value) el.style.setProperty(prop, value); }
 
+const DIAMOND_CLIP = 'polygon(50% 0,100% 50%,50% 100%,0 50%)';
+const OCTAGON_CLIP = 'polygon(100% 50%,83.33% 83.33%,50% 100%,16.67% 83.33%,0 50%,16.67% 16.67%,50% 0,83.33% 16.67%)';
+
 /** Where each element was last put (so an unchanged one isn't written again). */
 const placed = new WeakMap<HTMLElement, string>();
 
@@ -105,7 +108,11 @@ export class Painter {
           const bx = boxOf(e, s, tok, info ? { aspect: info.aspect, feet: info.feet } : null);
           this.place(el, bx, m, s); this.fit(el, e);
           // (the squares inside a circle: their outline, which changes with where it stands on the grid)
-          if (e.reach === 'cells' || e.reach === 'hexes') { const go = gridOutline(e, bx) ?? []; setVar(el, '--sfx-clip', `polygon(${go.map((q) => `${((q.x / bx.w + 0.5) * 100).toFixed(2)}% ${((q.y / bx.h + 0.5) * 100).toFixed(2)}%`).join(',')})`); }
+          // (an area along the grid, its look cut to its shape: a diamond, an octagon, or the squares or hexes it covers, whose
+          // outline changes with where it stands; set on each piece, as Obsidian's CSS check counts clip-path as partly supported)
+          const clip = (e.shape === 'radius' || e.shape === 'emanation') ? e.reach === 'diamond' ? DIAMOND_CLIP : e.reach === 'octagon' ? OCTAGON_CLIP
+            : e.reach === 'cells' || e.reach === 'hexes' ? `polygon(${(gridOutline(e, bx) ?? []).map((q) => `${((q.x / bx.w + 0.5) * 100).toFixed(2)}% ${((q.y / bx.h + 0.5) * 100).toFixed(2)}%`).join(',')})` : '' : '';
+          if (clip) for (const kid of Array.from(el.children) as HTMLElement[]) setVar(kid, 'clip-path', clip);
         }
         if (el.classList.contains('sfx-out') !== out.has(e.id)) el.classList.toggle('sfx-out', out.has(e.id));
         keep.add(e.id);

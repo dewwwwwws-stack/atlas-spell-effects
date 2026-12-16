@@ -36,7 +36,11 @@ export interface Summons {
   countAt?: [number, number][];
   /** The highest challenge rating at a slot level: [slot level, challenge rating] ("a 9th-level spell slot … challenge rating 5"). */
   crAt?: [number, number][];
+  /** (Pathfinder 2e) creature levels, not challenge ratings: the summon trait's highest level for the rank it's cast at. */
+  pf?: boolean;
 }
+/** Pathfinder 2e's summon trait: the highest creature level at each spell rank (1st to 10th). */
+export const PF_SUMMON_LEVEL = [-1, 1, 2, 3, 5, 7, 9, 11, 13, 15];
 
 /** How many to summon, of what highest challenge rating, at this slot level (and option chosen). */
 export function summonPlan(sm: Summons, slot: number, option?: number): { count: number; cr: number | undefined } {
@@ -49,6 +53,8 @@ export function summonPlan(sm: Summons, slot: number, option?: number): { count:
   for (const [lv, k] of sm.times ?? []) if (slot >= lv) times = Math.max(times, k);
   n *= times;
   let cr = opt ? opt.cr : sm.cr;
+  // (Pathfinder 2e: by its rank, from the summon trait)
+  if (sm.pf) return { count: Math.max(1, Math.min(30, Math.round(n))), cr: PF_SUMMON_LEVEL[Math.max(1, Math.min(10, slot || sm.level || 1)) - 1] };
   if (cr !== undefined) {
     cr += (sm.perLevel ?? 0) * above;
     for (const [lv, c] of sm.crAt ?? []) if (slot >= lv) cr = Math.max(cr, c);
@@ -56,7 +62,7 @@ export function summonPlan(sm: Summons, slot: number, option?: number): { count:
   return { count: Math.max(1, Math.min(30, Math.round(n))), cr };
 }
 /** Whether a summoning changes with the slot it's cast with. */
-export const summonsUpcast = (sm: Summons): boolean => !!sm.level && !!(sm.perLevel || sm.countPer || sm.times?.length || sm.countAt?.length || sm.crAt?.length);
+export const summonsUpcast = (sm: Summons): boolean => !!sm.level && !!(sm.pf || sm.perLevel || sm.countPer || sm.times?.length || sm.countAt?.length || sm.crAt?.length);
 const crNum = (x: string): number => x.includes('/') ? Number(x.split('/')[0]) / Number(x.split('/')[1]) : Number(x);
 const ORD = String.raw`(\d+)(?:st|nd|rd|th)`;
 
@@ -148,7 +154,7 @@ export function moreOf(spell: SpellEntry, area?: Area | null): More {
   let sm = summonsOf(t);
   // a creature with a stat block of its own, the spell's: "See the stat block for its statistics" (Tiny Servant)
   if (!sm && /\bsee the stat ?block\b/i.test(t) && spell.name) { sm = summonsOf(t.replace(/\bsee the stat ?block\b/i, `uses the ${spell.name} stat block`)); }
-  if (sm) out.summons = { ...sm, ...(spell.level && (sm.perLevel || sm.countPer || sm.times || sm.countAt || sm.crAt) ? { level: spell.level } : {}) };
+  if (sm) out.summons = { ...sm, ...(spell.level && (sm.pf || sm.perLevel || sm.countPer || sm.times || sm.countAt || sm.crAt) ? { level: spell.level } : {}) };
   if (/\bdifficult terrain\b/i.test(t) && !/\b(?:ignore|ignores|ignoring|unaffected by|isn['’]t slowed by|(?:doesn['’]t|does not|don['’]t|do not|no longer) counts? as|isn['’]t|is not)\b[^.]{0,30}difficult terrain/i.test(t) && !/\bdifficult terrain\b[^.]{0,60}\binto ordinary terrain\b/i.test(t)) out.terrain = true;
   // moving through it costs more than that: "must spend 4 feet of movement for every 1 foot it moves" (Plant Growth),
   // "each foot … costs 4 feet of movement" (Transmute Rock), "every foot of movement through the fog costs 2 extra
@@ -234,6 +240,11 @@ export function summonsOf(text: string): Summons | null {
   return sm;
 }
 function summonsRead(t: string): Summons | null {
+  // (Pathfinder 2e: "You summon a creature that has the animal trait and whose level is –1": any of that trait, its
+  // level by the rank it's cast at)
+  // ("the plant or fungus trait", "the celestial, monitor, or fiend trait": any of them)
+  const pf = /\b(?:summon|conjure) (?:a|an|up to \w+) (?:common )?(?:[\w-]+ )?(?:creatures?|inhabitants?[^.]{0,40}?) (?:that has|that have|with) the ([\w-]+(?:,? (?:or )?[\w-]+)*) traits?\b[^.]{0,40}?\blevel is ([-–−]?\d+)/i.exec(t);
+  if (pf) return { type: pf[1].toLowerCase().split(/,\s*(?:or\s+)?|\s+or\s+/).filter(Boolean).join('|'), cr: Number(pf[2].replace(/[–−]/, '-')), pf: true };
   // "uses the Animated Object stat block", "the reaper spirit stat block" (not "its stat block")
   const block = /\b(?:uses?|use|has|with|see)\s+the\s+((?!(?:its|their|your|creature'?s?|monster'?s?)\b)[\w'’-]+(?:\s+[\w'’-]+){0,3}?)\s+stat ?block\b/i.exec(t);
   const title = (x: string) => x.trim().replace(/\b\w/g, (c) => c.toUpperCase());

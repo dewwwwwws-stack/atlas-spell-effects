@@ -555,7 +555,7 @@ export class PixiPainter {
       const g = c.getContext('2d');
       const k = 254 / Math.max(1, b.w);
       if (g) { g.fillStyle = '#fff'; g.beginPath(); poly.forEach((p, n) => { if (n) g.lineTo(128 + p.x * k, 128 + p.y * k); else g.moveTo(128 + p.x * k, 128 + p.y * k); }); g.closePath(); g.fill(); }
-      m = new this.kit.Sprite(this.kit.texture(c)) as PSprite & { sfxReach?: string };
+      m = new this.kit.Sprite(this.kit.texture(c));
       m.anchor.set(0.5); m.label = 'sfx-reach-mask'; m.sfxReach = sig;
       it.node.addChild(m); (it.node as unknown as { mask: unknown }).mask = m;
     }

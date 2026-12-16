@@ -19,8 +19,8 @@ import { hasDrawn, KINDS, FORMS, TIMES, SIGILS, THINGS, MARKS, BOLTS, type Drawn
 import { burstFor, fiveEFile } from './fives';
 import { attackFile, MELEE_DEFAULTS, MELEE_NAMES, RANGED_DEFAULTS, RANGED_NAMES } from './attacks';
 import { paletteOf } from './elements';
-import { rollSpecOf, setWords, statsOf, rollAgainst, withThrower, type Thrower, addExtra, type RollSpec, type CastRoll, type Edge, type Stats, type Ability, setRuleSystem } from './rolls';
-import { condValue } from './pf2e';
+import { rollSpecOf, setWords, statsOf, rollAgainst, withThrower, type Thrower, addExtra, type RollSpec, type CastRoll, type Edge, type Stats, type Ability, setRuleSystem, ruleSystemNow } from './rolls';
+import { condValue, PF_SAVE_LABEL, type PfSave } from './pf2e';
 import { IN_SPELL_ID, IN_SPELL, ROUND_SECS, idsOf, upFor, timeOf, secondsOf, spellConditions, type ConditionDef } from './conditions';
 import { call, field, playersViewOf, type AtlasAssets, type Tab, type AtlasView, type AtlasViewport, type AtlasState, type CanvasNode, type PlayersView, type Measurement, type InitiativeEntryLike, opsOf } from './atlas';
 import { FolderSuggest, BaseSuggest } from './suggest';
@@ -192,7 +192,7 @@ function rowText(r: import('./rolls').RollRow, withDamage = true): string {
     // (Pathfinder 2e's four degrees)
     ? { crit: 'critical hit', hit: 'hit', miss: 'miss', fumble: 'critical miss', critFailed: 'critical failure', failed: 'failure', saved: 'success', critSaved: 'critical success', unknown: '?' }
     : { crit: 'crit!', hit: 'hit', miss: 'miss', fumble: 'natural 1, miss', failed: 'failed', saved: 'saved', critSaved: 'critical success', critFailed: 'critical failure', damage: '', heal: '', unknown: '?' };
-  const dice = r.d20 ? `${r.d20.length > 1 ? `[${r.d20.join(', ')}] ` : ''}${r.kept}${r.bonus !== undefined ? `${r.bonus >= 0 ? '+' : ''}${r.bonus} = ${(r.kept ?? 0) + r.bonus}` : ''}${r.against !== undefined ? ` vs ${r.outcome === 'failed' || r.outcome === 'saved' ? 'DC' : 'AC'} ${r.against}` : ''}` : '';
+  const dice = r.d20 ? `${r.d20.length > 1 ? `[${r.d20.join(', ')}] ` : ''}${r.kept}${r.bonus !== undefined ? `${r.bonus >= 0 ? '+' : ''}${r.bonus} = ${(r.kept ?? 0) + r.bonus}` : ''}${r.against !== undefined ? ` vs ${r.vs ?? (r.outcome === 'failed' || r.outcome === 'saved' || r.outcome === 'critFailed' || r.outcome === 'critSaved' ? 'DC' : 'AC')} ${r.against}` : ''}` : '';
   const out = OUT[r.outcome] ?? '';
   return [dice, out].filter(Boolean).join(': ') + (withDamage ? `${dice || out ? ', ' : ''}${r.hp ? (r.outcome === 'heal' ? `clears ${r.damage} HP` : `marks ${r.damage} HP`) : r.outcome === 'heal' ? `heals ${r.damage}` : `${r.damage} damage`}${r.why ? ` (${r.why})` : ''}` : '');
 }
@@ -3122,7 +3122,7 @@ export default class AtlasSpellEffects extends Plugin {
     if (en) {
       if (typeof st.updateInitiativeEntry !== 'function') return;
       const vals = (en as { conditionValues?: Record<string, number> }).conditionValues ?? {};
-      st.updateInitiativeEntry(en.id, { conditions: [...new Set([...(en.conditions ?? []), id])], ...(value ? { conditionValues: { ...vals, [id]: Math.max(vals[id] ?? 0, value) } } : {}) } as never);
+      st.updateInitiativeEntry(en.id, { conditions: [...new Set([...(en.conditions ?? []), id])], ...(value ? { conditionValues: { ...vals, [id]: Math.max(vals[id] ?? 0, value) } } : {}) });
     } else {
       if (typeof st.setTokensCondition !== 'function') return;
       st.setTokensCondition([token], id, true);
@@ -3769,8 +3769,14 @@ export default class AtlasSpellEffects extends Plugin {
   async statsOfToken(t: Tab, id: string | undefined): Promise<Stats | null> {
     if (!id) return null;
     const tok = (this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id]) as Record<string, unknown> | undefined;
-    for (const key of ['statblockPath', 'notePath'] as const) {
-      const path = tok?.[key]; if (typeof path !== 'string' || !path) continue;
+    // (its own links, else its library token's: a player character's note linked there and not on the placed token)
+    const placed = t.store.getState()?.objects?.tokens?.[id] as { assetId?: string; imagePath?: string } | undefined;
+    const svc = call<{ loadedTokenAssets?: () => { id: string; imagePath?: string; statblockPath?: string }[] }>(t.view.serviceManager, 'getAssetService');
+    let lib: { id: string; imagePath?: string; statblockPath?: string }[] = [];
+    try { lib = typeof svc?.loadedTokenAssets === 'function' ? svc.loadedTokenAssets() : []; } catch { lib = []; }
+    const libPath = placed ? lib.find((x) => (placed.assetId !== undefined && x.id === placed.assetId) || (!!placed.imagePath && x.imagePath === placed.imagePath))?.statblockPath : undefined;
+    for (const path of [tok?.['statblockPath'], tok?.['notePath'], libPath]) {
+      if (typeof path !== 'string' || !path) continue;
       const f = this.app.vault.getAbstractFileByPath(path); if (!(f instanceof TFile)) continue;
       const fm = (this.app.metadataCache.getFileCache(f)?.frontmatter ?? {}) as Record<string, unknown>;
       let text = '';
@@ -4286,7 +4292,10 @@ export default class AtlasSpellEffects extends Plugin {
           this.caughtActs.set(add, go);
           box2.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
         }
-        if (!c.roll.rows.some((r) => r.applied)) { act('Reroll', again('normal')); act('Adv', again('advantage')).title = 'Roll again with advantage'; act('Dis', again('disadvantage')).title = 'Roll again with disadvantage'; }
+        if (!c.roll.rows.some((r) => r.applied)) { act('Reroll', again('normal')); // (Pathfinder 2e calls them fortune and misfortune: roll twice, the higher or the lower)
+          const pfc = !!c.spec?.pf;
+          act(pfc ? 'Fortune' : 'Adv', again('advantage')).title = pfc ? 'Roll again with fortune (twice, the higher)' : 'Roll again with advantage';
+          act(pfc ? 'Misfortune' : 'Dis', again('disadvantage')).title = pfc ? 'Roll again with misfortune (twice, the lower)' : 'Roll again with disadvantage'; }
       }
     }
   }
@@ -4967,12 +4976,14 @@ export default class AtlasSpellEffects extends Plugin {
     const byFilter = !sm.names || sm.type !== undefined || sm.tag !== undefined || sm.cr !== undefined;
     for (const a of lib) {
       if (!a || typeof a.imagePath !== 'string' || a.playerCharacter) continue;
-      const fm = fmOf(a), cr = crOf(fm);
+      // (Pathfinder 2e: its level, not a challenge rating)
+      const fm = fmOf(a), cr = sm.pf ? levelOfFm(fm) : crOf(fm);
       if (names.includes(low(a.name)) || names.includes(low(fm['name']))) { out.push({ asset: a, cr, named: true }); continue; }
       if (!byFilter) continue;
       // (its type, subtype and tags as the statblock and the library give them: "fiend (demon)", tags: [demon])
-      const said = [fm['type'], fm['subtype'], fm['creature_type'], fm['creatureType'], fm['race'], fm['tags'], a.tags].flat(2).map(low).join(' ');
-      const word = (w: string) => new RegExp(String.raw`\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\b`, 'i').test(said);
+      const said = [fm['type'], fm['subtype'], fm['creature_type'], fm['creatureType'], fm['race'], fm['tags'], fm['traits'], a.tags].flat(2).map(low).join(' ');
+      // (any of several: "plant|fungus")
+      const word = (w: string) => w.split('|').some((x) => new RegExp(String.raw`\b${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\b`, 'i').test(said));
       if (sm.type && !word(sm.type)) continue;
       if (sm.tag && !word(sm.tag)) continue;
       if (Number.isFinite(max) && (cr === null || cr > max + 1e-9)) continue;
@@ -5028,7 +5039,7 @@ export default class AtlasSpellEffects extends Plugin {
       const entries = s2.initiative?.entries ?? [];
       // the caster's entry: by its token; a player in the party list has none, so by the library token it was placed
       // from, else by name
-      const ctok = casterId ? (s2.objects?.tokens?.[casterId] as { name?: string; assetId?: string } | undefined) : undefined;
+      const ctok: { name?: string; assetId?: string } | undefined = casterId ? s2.objects?.tokens?.[casterId] : undefined;
       const same = (a?: string, b?: string) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
       const isCaster = (e: { tokenId?: string; partyMemberId?: string; name?: string }) => (!!casterId && e.tokenId === casterId) || (!e.tokenId && !!e.partyMemberId && (e.partyMemberId === ctok?.assetId || same(e.name, ctok?.name)));
       const ci = casterId ? entries.findIndex((e) => e.tokenId === casterId) : -1;
@@ -6956,16 +6967,34 @@ class CastModal extends Modal {
     const box = body.createDiv({ cls: 'sfx-rolls' });
     const r = this.rollNow();
     const kind = this.roll === undefined ? 'text' : this.roll === null ? 'none' : this.roll.kind;
+    // (which game's rolls: the spell's own, else the open map's)
+    const sys = ruleSystemNow();
+    const game: 'pf2e' | 'daggerheart' | 'dnd' = r?.pf ? 'pf2e' : r?.dh ? 'daggerheart' : sys === 'pf2e' ? 'pf2e' : sys === 'daggerheart' ? 'daggerheart' : 'dnd';
+    const KINDS: Record<string, string> = game === 'pf2e' ? { text: 'From its text', none: 'Nothing', attack: 'An attack roll (spell attack or Strike)', save: 'A saving throw (Fortitude, Reflex or Will)', damage: 'Damage (no roll)', heal: 'Healing' }
+      : game === 'daggerheart' ? { text: 'From its text', none: 'Nothing', attack: 'An attack or Spellcast Roll', save: 'A reaction roll', damage: 'Damage (no roll)', heal: 'Clears Hit Points' }
+      : { text: 'From its text', none: 'Nothing', attack: 'An attack roll', save: 'A saving throw', damage: 'Damage (no roll)', heal: 'Healing' };
     const head = new Setting(box).setName('What it rolls').setDesc(this.roll === undefined ? `As read from its text: ${rollSummary(r)}.` : this.roll === null ? 'Nothing: it’s only drawn.' : 'As you set it here.');
-    head.addDropdown((d) => d.addOptions({ text: 'From its text', none: 'Nothing', attack: 'An attack roll', save: 'A saving throw', damage: 'Damage (no roll)', heal: 'Healing' }).setValue(kind).onChange((v) => {
+    head.addDropdown((d) => d.addOptions(KINDS).setValue(kind).onChange((v) => {
       if (v === 'text') this.roll = undefined;
       else if (v === 'none') this.roll = null;
       else {
         const base: RollSpec = r ? structuredClone(r) : { kind: 'damage', damage: [] };
         base.kind = v as RollSpec['kind'];
-        if (v === 'save' && !base.save) base.save = 'dex';
+        if (game === 'dnd' && v === 'save' && !base.save) base.save = 'dex';
+        if (game === 'pf2e') {
+          const pf = base.pf ?? (base.pf = { rank: base.level ?? 1 });
+          if (v === 'save') { pf.save ??= 'ref'; if (pf.basic === undefined) pf.basic = true; base.half = pf.basic; } else delete pf.save;
+          if (v !== 'attack') { delete pf.strike; delete pf.agile; }
+        }
+        if (game === 'daggerheart') {
+          const dh = base.dh ?? (base.dh = { roll: 'none', dice: [] });
+          dh.roll = v === 'save' ? 'reaction' : v === 'attack' ? (dh.roll === 'attack' ? 'attack' : 'duality') : 'none';
+          if (v === 'save') dh.trait = TRAIT_NAMES.some(([k]) => k === dh.trait) ? dh.trait : 'agility';
+          if (v === 'heal') dh.heal = true; else delete dh.heal;
+          base.damage = base.damage.map((p) => ({ ...p, type: /^mag/i.test(p.type) ? 'magic' : v === 'heal' ? '' : 'physical' }));
+        }
         if (v === 'heal') base.damage = base.damage.slice(0, 1).map((p) => ({ dice: p.dice, type: '' }));
-        if (!base.damage.length) base.damage = [{ dice: v === 'heal' ? '1d8' : '1d6', type: v === 'heal' ? '' : 'fire' }];
+        if (!base.damage.length) base.damage = [{ dice: v === 'heal' ? (game === 'daggerheart' ? '1' : '1d8') : '1d6', type: v === 'heal' ? '' : game === 'daggerheart' ? 'magic' : 'fire' }];
         this.roll = base;
       }
       this.render();
@@ -6973,17 +7002,40 @@ class CastModal extends Modal {
     const s = this.roll;
     if (!s) return;
     const num = (row: Setting, value: number | undefined, placeholder: string, set: (n: number | undefined) => void) => row.addText((t) => { t.inputEl.type = 'number'; t.inputEl.addClass('sfx-num'); t.setPlaceholder(placeholder); t.setValue(value === undefined ? '' : String(value)); t.onChange((v) => { const n = Number(v); set(v.trim() === '' || !Number.isFinite(n) ? undefined : n); }); });
-    if (s.kind === 'attack') num(new Setting(box).setName('Attack bonus').setDesc('Empty: its caster’s spell attack bonus (or asked on its card).'), s.bonus, 'caster’s', (n) => { if (n === undefined) delete s.bonus; else s.bonus = Math.round(n); });
-    if (s.kind === 'save') {
+    const pf = s.pf, dh = s.dh;
+    if (s.kind === 'attack' && dh) {
+      // (Daggerheart: an adversary's d20 against Evasion, or a PC's Duality Dice against Difficulty)
+      new Setting(box).setName('Who rolls').addDropdown((d) => d.addOptions({ duality: 'A PC: Spellcast Roll (Duality Dice vs Difficulty)', attack: 'An adversary: attack (d20 vs Evasion)' }).setValue(dh.roll === 'attack' ? 'attack' : 'duality').onChange((v) => { dh.roll = v as 'attack' | 'duality'; this.render(); }));
+      if (dh.roll === 'attack') num(new Setting(box).setName('Attack modifier').setDesc('Empty: its adversary’s ATK.'), s.bonus, 'adversary’s', (n) => { if (n === undefined) delete s.bonus; else s.bonus = Math.round(n); });
+      else num(new Setting(box).setName('Difficulty').setDesc('Empty: each target’s own Difficulty.'), dh.difficulty, 'target’s', (n) => { if (n === undefined) delete dh.difficulty; else dh.difficulty = Math.round(n); });
+    } else if (s.kind === 'attack') {
+      num(new Setting(box).setName('Attack bonus').setDesc('Empty: its caster’s spell attack bonus (or asked on its card).'), s.bonus, 'caster’s', (n) => { if (n === undefined) delete s.bonus; else s.bonus = Math.round(n); });
+      // (Pathfinder 2e: a Strike, its card asking which attack this turn; agile)
+      if (pf) {
+        new Setting(box).setName('A Strike').setDesc('Its card asks which attack it is this turn (the multiple attack penalty).').addToggle((t) => t.setValue(!!pf.strike).onChange((v) => { if (v) pf.strike = true; else { delete pf.strike; delete pf.agile; } this.render(); }));
+        if (pf.strike) new Setting(box).setName('Agile').setDesc('Its second and third attacks −4 and −8, not −5 and −10.').addToggle((t) => t.setValue(!!pf.agile).onChange((v) => { if (v) pf.agile = true; else delete pf.agile; }));
+      }
+    }
+    if (s.kind === 'save' && pf) {
+      new Setting(box).setName('Saving throw').addDropdown((d) => d.addOptions(PF_SAVE_LABEL).setValue(pf.save ?? 'ref').onChange((v) => { pf.save = v as PfSave; }));
+      num(new Setting(box).setName('DC').setDesc('Empty: its caster’s spell DC (or asked on its card).'), s.dc, 'caster’s', (n) => { if (n === undefined) delete s.dc; else s.dc = Math.round(n); });
+      new Setting(box).setName('Basic save').setDesc('Critical failure double damage, failure full, success half, critical success none.').addToggle((t) => t.setValue(!!pf.basic).onChange((v) => { if (v) { pf.basic = true; s.half = true; } else { delete pf.basic; delete s.half; } }));
+    } else if (s.kind === 'save' && dh) {
+      new Setting(box).setName('Reaction roll').addDropdown((d) => d.addOptions(Object.fromEntries(TRAIT_NAMES)).setValue(dh.trait ?? 'agility').onChange((v) => { dh.trait = v; }));
+      num(new Setting(box).setName('Difficulty').setDesc('Empty: its caster’s Difficulty.'), dh.difficulty, 'caster’s', (n) => { if (n === undefined) delete dh.difficulty; else dh.difficulty = Math.round(n); });
+      new Setting(box).setName('Half damage on a success').addToggle((t) => t.setValue(!!dh.half).onChange((v) => { if (v) dh.half = true; else delete dh.half; }));
+    } else if (s.kind === 'save') {
       new Setting(box).setName('Saving throw').addDropdown((d) => d.addOptions({ str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }).setValue(s.save ?? 'dex').onChange((v) => { s.save = v as Ability; }));
       num(new Setting(box).setName('DC').setDesc('Empty: its caster’s spell save DC (or asked on its card).'), s.dc, 'caster’s', (n) => { if (n === undefined) delete s.dc; else s.dc = Math.round(n); });
       new Setting(box).setName('Half damage on a success').addToggle((t) => t.setValue(!!s.half).onChange((v) => { if (v) s.half = true; else delete s.half; }));
     }
     // its damage (or healing): each part
     const heal = s.kind === 'heal';
-    const types = ['acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic', 'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder'];
+    const types = game === 'pf2e' ? ['acid', 'bleed', 'bludgeoning', 'cold', 'electricity', 'fire', 'force', 'mental', 'piercing', 'poison', 'precision', 'slashing', 'sonic', 'spirit', 'vitality', 'void']
+      : game === 'daggerheart' ? ['physical', 'magic']
+      : ['acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic', 'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder'];
     const parts = box.createDiv({ cls: 'sfx-roll-parts' });
-    parts.createDiv({ cls: 'sfx-label', text: heal ? 'Healing' : s.kind === 'attack' ? 'Damage on a hit' : s.kind === 'save' ? 'Damage on a failed save' : 'Damage' });
+    parts.createDiv({ cls: 'sfx-label', text: heal ? (dh ? 'Hit Points cleared' : 'Healing') : s.kind === 'attack' ? (dh ? 'Damage on a success' : 'Damage on a hit') : s.kind === 'save' ? (pf ? (pf.basic ? 'Damage (basic save: by its degree)' : 'Damage on a failure') : dh ? 'Damage on a failure' : 'Damage on a failed save') : 'Damage' });
     s.damage.forEach((p, i) => {
       const row = parts.createDiv({ cls: 'sfx-roll-part' });
       const dice = row.createEl('input', { type: 'text', value: p.dice, attr: { placeholder: '2d6+3', 'aria-label': 'Dice' } });
@@ -6999,7 +7051,24 @@ class CastModal extends Modal {
     });
     if (!heal || !s.damage.length) {
       const add = parts.createEl('button', { text: heal ? 'Add healing' : 'Add damage' });
-      add.onclick = () => { s.damage.push({ dice: heal ? '1d8' : '1d6', type: heal ? '' : s.damage[0]?.type ?? 'fire' }); this.render(); };
+      add.onclick = () => { s.damage.push({ dice: heal ? '1d8' : '1d6', type: heal ? '' : s.damage[0]?.type ?? types[0] }); this.render(); };
+    }
+    // (Daggerheart: direct damage, and dice as many as the caster's Proficiency)
+    if (dh && !heal) {
+      new Setting(box).setName('Direct damage').setDesc('No Armor Slot can be marked against it.').addToggle((t) => t.setValue(!!dh.direct).onChange((v) => { if (v) dh.direct = true; else delete dh.direct; }));
+      new Setting(box).setName('Dice from the caster’s Proficiency').setDesc('Write its damage as d8+2: it rolls as many d8s as their Proficiency.').addToggle((t) => t.setValue(dh.per === 'proficiency').onChange((v) => { if (v) dh.per = 'proficiency'; else delete dh.per; }));
+      return;
+    }
+    if (dh) return;
+    // (Pathfinder 2e: Heightened (+1), its rank, incapacitation)
+    if (pf) {
+      if (heal) new Setting(box).setName('Add the caster’s spellcasting modifier').addToggle((t) => t.setValue(!!s.healMod).onChange((v) => { if (v) s.healMod = true; else delete s.healMod; }));
+      const hu = new Setting(box).setName('Heightened (+1)').setDesc('Dice added for each rank above its own (its card has a Rank choice). Empty: none. Then its rank.');
+      hu.addText((t) => { t.setPlaceholder('2d6'); t.setValue(pf.every === 1 && pf.add?.[0] ? pf.add[0].dice : ''); t.onChange((v) => { const x = v.replace(/\s+/g, ''); if (/^\d+d\d+$/i.test(x)) { pf.every = 1; pf.add = [{ dice: x, type: s.damage[0]?.type ?? '' }]; } else if (!x) { delete pf.every; delete pf.add; } }); });
+      num(hu, pf.rank, 'rank', (n) => { if (n !== undefined && n >= 1 && n <= 10) { pf.rank = Math.round(n); s.level = pf.rank; } });
+      new Setting(box).setName('Cantrip').setDesc('Cast at half its caster’s level, rounded up.').addToggle((t) => t.setValue(!!pf.cantrip).onChange((v) => { if (v) pf.cantrip = true; else delete pf.cantrip; }));
+      if (s.kind === 'save') new Setting(box).setName('Incapacitation').setDesc('A creature more than twice its rank does a degree better.').addToggle((t) => t.setValue(!!pf.incap).onChange((v) => { if (v) pf.incap = true; else delete pf.incap; }));
+      return;
     }
     if (heal) new Setting(box).setName('Add the caster’s spellcasting modifier').addToggle((t) => t.setValue(!!s.healMod).onChange((v) => { if (v) s.healMod = true; else delete s.healMod; }));
     // more at higher levels
@@ -7492,6 +7561,10 @@ class EffectSettings extends PluginSettingTab {
 /** A token in Atlas's library. */
 interface LibToken { id: string; name: string; tags?: string[]; collection?: string; imagePath: string; size?: number; showRing?: boolean; statblockPath?: string; playerCharacter?: boolean }
 
+/** A statblock's level (Pathfinder 2e: −1 and up), or null. */
+function levelOfFm(fm: Record<string, unknown>): number | null {
+  const m = /^\s*([-–−]?\d+)/.exec(String(fm['level'] ?? fm['Level'] ?? '')); return m ? Number(m[1].replace(/[–−]/, '-')) : null;
+}
 /** A statblock's challenge rating (5, "1/2", "5 (1,800 XP)", { rating: 5 }), or null. */
 function crOf(fm: Record<string, unknown>): number | null {
   for (const k of ['cr', 'challenge', 'challenge_rating', 'challengeRating', 'CR']) {
@@ -7598,7 +7671,7 @@ class SummonPicker extends Modal {
       if (!all) { all = this.plugin.summonable(this.tab, sm, this.slot, extra(), plan.option); cache.set(k, all); }
       const max = summonPlan(sm, plan.slot, plan.option).cr ?? null;
       const also = sm.names && sm.type ? `, or any other ${sm.type}${max !== null ? ` of challenge rating ${crText(max).slice(3)} or lower` : ''}` : '';
-      info.setText(`From Atlas’s token library: ${what}${pact ? `, ${extra().join(', ')} (Pact of the Chain)` : ''}${also}${max !== null && !sm.names ? `, challenge rating ${crText(max).slice(3)} or lower` : ''}. Point at one to see it; click to summon it.`);
+      info.setText(`From Atlas’s token library: ${what}${pact ? `, ${extra().join(', ')} (Pact of the Chain)` : ''}${also}${max !== null && !sm.names ? (sm.pf ? `, level ${max} or lower` : `, challenge rating ${crText(max).slice(3)} or lower`) : ''}. Point at one to see it; click to summon it.`);
       box.empty();
       const list = all.filter((x) => !filter || x.asset.name.toLowerCase().includes(filter));
       if (!list.length) { box.createDiv({ cls: 'sfx-empty', text: all.length ? 'None match that search.' : sm.names ? 'No token with that name is in Atlas’s library. Add its token there, or change the name in the spell’s window.' : 'No token in Atlas’s library matches. Their statblocks need a type and challenge rating; or change what it summons in the spell’s window.' }); show(null, null); return; }
@@ -7607,7 +7680,7 @@ class SummonPicker extends Modal {
         const th = it.createSpan({ cls: 'sfx-summon-thumb' });
         const src = imageUrl(this.app, asset.imagePath);
         if (src) { const i = th.createEl('img'); i.src = src; i.loading = 'lazy'; i.onerror = () => i.remove(); }
-        it.createSpan({ cls: 'sfx-name', text: asset.name }); it.createEl('small', { text: crText(cr) });
+        it.createSpan({ cls: 'sfx-name', text: asset.name }); it.createEl('small', { text: sm.pf ? (cr === null ? 'level ?' : `level ${cr}`) : crText(cr) });
         it.onmouseenter = () => { box.querySelectorAll('.is-on').forEach((x) => x.removeClass('is-on')); it.addClass('is-on'); show(asset, cr); };
         it.onclick = () => { this.picked = true; this.close(); this.done(asset); };
       }
@@ -7618,7 +7691,7 @@ class SummonPicker extends Modal {
     if (first && summonsUpcast(sm) && sm.level) {
       plan.slot = Math.max(sm.level, plan.slot);
       const sel = bar.createEl('select', { cls: 'dropdown', attr: { 'aria-label': 'Spell slot level' } });
-      for (let lv = sm.level; lv <= 9; lv++) sel.createEl('option', { value: String(lv), text: `Slot ${lv}` });
+      for (let lv = sm.level; lv <= (sm.pf ? 10 : 9); lv++) sel.createEl('option', { value: String(lv), text: `${sm.pf ? 'Rank' : 'Slot'} ${lv}` });
       sel.value = String(plan.slot);
       sel.onchange = () => { plan.slot = Number(sel.value); delete plan.count; howMany(); draw(); };
     }
@@ -7785,8 +7858,17 @@ function livePreview(el: HTMLElement, c: LookCtx): void {
 }
 
 /** A spell's rolls in a few words: "Dex save DC ?, half: 8d6 fire". */
+/** Daggerheart's traits, for its reaction rolls. */
+const TRAIT_NAMES: [string, string][] = [['agility', 'Agility'], ['strength', 'Strength'], ['finesse', 'Finesse'], ['instinct', 'Instinct'], ['presence', 'Presence'], ['knowledge', 'Knowledge']];
 function rollSummary(r: RollSpec | null): string {
   if (!r) return 'nothing';
+  // (Pathfinder 2e and Daggerheart, in their own words)
+  if (r.pf || r.dh) {
+    const dmg = r.damage.filter((p) => p.dice !== '0').map((p) => `${p.dice}${p.type ? ` ${p.type}` : ''}`).join(' + ');
+    const what = r.pf ? (r.kind === 'save' ? `${r.pf.basic ? 'basic ' : ''}${PF_SAVE_LABEL[r.pf.save ?? 'ref']} save${r.dc ? ` DC ${r.dc}` : ''}` : r.kind === 'attack' ? `${r.pf.strike ? 'Strike' : 'attack'}${r.bonus !== undefined ? ` ${r.bonus >= 0 ? '+' : ''}${r.bonus}` : ''}` : r.kind === 'heal' ? 'healing' : 'damage')
+      : r.dh!.roll === 'reaction' ? `${r.dh!.trait ? r.dh!.trait[0].toUpperCase() + r.dh!.trait.slice(1) + ' ' : ''}Reaction Roll${r.dh!.difficulty ? ` (${r.dh!.difficulty})` : ''}` : r.dh!.roll === 'duality' ? 'Spellcast Roll' : r.dh!.roll === 'attack' ? `attack${r.bonus !== undefined ? ` ${r.bonus >= 0 ? '+' : ''}${r.bonus}` : ''}` : r.kind === 'heal' ? 'clears Hit Points' : 'damage';
+    return `${what}${dmg ? `: ${dmg}` : ''}${r.pf?.every && r.pf.add?.length ? ` (+${r.pf.add[0].dice} a rank)` : ''}`;
+  }
   const dmg = r.damage.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ''}`).join(' + ');
   const what = r.kind === 'attack' ? `attack${r.bonus !== undefined ? ` ${r.bonus >= 0 ? '+' : ''}${r.bonus}` : ''}` : r.kind === 'save' ? `${(r.save ?? 'dex').toUpperCase()} save${r.dc ? ` DC ${r.dc}` : ''}${r.half ? ', half' : ''}` : r.kind === 'heal' ? 'healing' : 'damage';
   return `${what}${dmg ? `: ${dmg}` : ''}${r.upcast ? ` (+${r.upcast} a slot level)` : ''}`;

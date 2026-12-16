@@ -614,6 +614,8 @@ export interface RollRow {
   degree?: number; conds?: string[];
   /** (Daggerheart) its damage is Hit Points marked (cleared, healing), not hit points lost. */
   hp?: boolean;
+  /** What its roll was against, where it isn't AC or a DC (Daggerheart: Evasion, Difficulty). */
+  vs?: string;
   /** (Pathfinder 2e) a save its player rolls: its damage and conditions at each degree, critical failure first. */
   ownDegrees?: { rolled: number; damage: number; why?: string; conds?: string[] }[];
 }

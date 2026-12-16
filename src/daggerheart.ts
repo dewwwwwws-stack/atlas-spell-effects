@@ -73,7 +73,7 @@ export function dhSpecOf(text: string): RollSpec | null {
   const trait = /\bmake an?\s+(Agility|Strength|Finesse|Instinct|Presence|Knowledge)\s+Roll(?:\s*\((\d+)\))?\s+against/i.exec(t);
   const attack = /\bmake an attack\b/i.test(t) || /\battack (?:against|all)\b/i.test(t);
   const heal = /\bclear\s+(\d*d\d+(?:[+-]\d+)?|\d+|an?)\s+(?:Hit Points?|HP)\b/i.exec(t);
-  const spec: RollSpec = { kind: 'damage', damage: [], dh: info } as RollSpec;
+  const spec: RollSpec = { kind: 'damage', damage: [], dh: info };
   // (a reaction roll that comes first: one after a Spellcast Roll is what that roll's success brings)
   const first = (x: RegExpExecArray | null) => !!x && !!react && x.index < react.index;
   if (react && (!std || react.index < (std.index ?? 0)) && !first(spell) && !first(trait)) {
@@ -109,15 +109,28 @@ export function dhSpecOf(text: string): RollSpec | null {
 /** A Daggerheart statblock's numbers: its fields, else its text ("Difficulty: 10 | Thresholds: 4/8 | HP: 3"). */
 export function dhStatsOf(f: Record<string, unknown>, text: string): DhStats | null {
   const t = plain(text);
-  const get = (...keys: string[]): unknown => { for (const k of keys) { const hit = Object.keys(f).find((x) => x.toLowerCase().replace(/[\s-]+/g, '_') === k); if (hit && f[hit] !== undefined && f[hit] !== null && String(f[hit]).trim() !== '') return f[hit]; } return undefined; };
+  // (a property by any of its names, however written, "Major Threshold", "majorThreshold", "major-threshold", and inside
+  // a group of them, "thresholds: {major: 8}" or "stats: {evasion: 12}")
+  const key = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const filled = (v: unknown) => v !== undefined && v !== null && String(v).trim() !== '';
+  const find = (o: Record<string, unknown>, ks: string[], depth: number): unknown => {
+    for (const k of ks) { const hit = Object.keys(o).find((x) => key(x) === key(k)); if (hit && filled(o[hit]) && typeof o[hit] !== 'object') return o[hit]; }
+    for (const k of ks) { const hit = Object.keys(o).find((x) => key(x) === key(k)); if (hit && filled(o[hit]) && Array.isArray(o[hit])) return o[hit]; }
+    if (depth > 0) for (const v of Object.values(o)) if (v && typeof v === 'object' && !Array.isArray(v)) { const got = find(v as Record<string, unknown>, ks, depth - 1); if (got !== undefined) return got; }
+    return undefined;
+  };
+  const get = (...keys: string[]): unknown => find(f, keys, 3);
   const n = (v: unknown): number | undefined => num(String(v ?? '').match(/[+-]?\d+/)?.[0]);
   const s: DhStats = { resist: [], immune: [], traits: {} };
   s.difficulty = n(get('difficulty')) ?? num(/\bDifficulty:?\s*(\d+)/i.exec(t)?.[1]);
   s.evasion = n(get('evasion')) ?? num(/\bEvasion:?\s*(\d+)/i.exec(t)?.[1]);
-  const th = String(get('thresholds', 'damage_thresholds') ?? '') || (/\bThresholds:?\s*(\d+\s*\/\s*\d+)/i.exec(t)?.[1] ?? '');
-  const tm = /(\d+)\s*\/\s*(\d+)/.exec(th);
-  s.major = n(get('major', 'major_threshold')) ?? num(tm?.[1]) ?? num(/\bMajor(?:\s+threshold)?:?\s*(\d+)/i.exec(t)?.[1]);
-  s.severe = n(get('severe', 'severe_threshold')) ?? num(tm?.[2]) ?? num(/\bSevere(?:\s+threshold)?:?\s*(\d+)/i.exec(t)?.[1]);
+  // its thresholds: "8/15", "8, 15", [8, 15], or Major and Severe on their own (in properties or its text)
+  const thv = get('thresholds', 'damage_thresholds', 'damagethreshold', 'threshold');
+  const th = Array.isArray(thv) ? thv.join('/') : String(thv ?? '') || (/\b(?:Damage\s+)?Thresholds?\s*[:|]?\s*(\d+\s*[\/,|]\s*\d+)/i.exec(t)?.[1] ?? '');
+  const tm = /(\d+)\s*[\/,|]\s*(\d+)/.exec(th);
+  const words = (w: string) => num(new RegExp(String.raw`\b${w}(?:\s+(?:damage\s+)?threshold)?\s*[:|]?\s*\|?\s*(\d+)`, 'i').exec(t)?.[1]);
+  s.major = n(get('major', 'major_threshold', 'threshold_major', 'major_damage', 'major_damage_threshold')) ?? num(tm?.[1]) ?? words('Major');
+  s.severe = n(get('severe', 'severe_threshold', 'threshold_severe', 'severe_damage', 'severe_damage_threshold')) ?? num(tm?.[2]) ?? words('Severe');
   s.hp = n(get('hp', 'hit_points')) ?? num(/\bHP:?\s*(\d+)/.exec(t)?.[1]);
   s.atk = n(get('atk', 'attack', 'attack_modifier')) ?? num(/\bATK:?\s*([+-]?\d+)/.exec(t)?.[1]);
   s.armor = n(get('armor', 'armor_score', 'armor_slots')) ?? num(/\bArmor(?:\s+Score)?:?\s*(\d+)/i.exec(t)?.[1]);
@@ -154,7 +167,7 @@ function onTarget(total: number, types: DhType[], s: DhStats | undefined, direct
   if (s && all(s.resist)) { d = Math.ceil(d / 2); why.push('resistant: halved'); }
   if (s?.minion !== undefined && d > 0) return { rolled: d, damage: s.hp ?? 1, why: [...why, `Minion: defeated${d >= s.minion ? `, and ${Math.floor(d / s.minion)} more within range` : ''}`].join('; ') };
   const marks = hpMarked(d, s?.major, s?.severe);
-  if (marks === undefined) return { rolled: d, damage: d === 0 ? 0 : 1, why: [...why, `${d} damage: no thresholds, 1 HP marked (judge it)`].join('; ') };
+  if (marks === undefined) return { rolled: d, damage: d === 0 ? 0 : 1, why: [...why, `${d} damage: ${s ? 'no thresholds on their note (add major and severe, or thresholds: 8/15)' : 'no statblock or note to read thresholds from'}, 1 HP marked (judge it)`].join('; ') };
   why.push(`${d} damage: ${SEV[marks]}${marks ? `, ${marks} HP` : ''}`);
   // (a PC's armour: an Armor Slot takes it a threshold down)
   if (s && pc && (s.armor ?? 0) > 0 && !direct && marks > 0) why.push(`an Armor Slot: ${marks - 1} HP`);
@@ -177,9 +190,11 @@ export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: T
   const base = opts.edge ?? 'normal';
   // its dice: as many as the caster's Proficiency or Spellcast trait where it says so
   const count = info.per === 'proficiency' ? me?.proficiency ?? 1 : info.per === 'spellcast' ? Math.max(0, me?.spellcast ?? 1) : undefined;
-  const parts = info.dice.map((p) => ({ ...p, dice: /^d\d/.test(p.dice) ? `${count ?? 1}${p.dice}` : p.dice }));
+  // (its damage as set: read from its text, or changed in its window)
+  const src: DhPart[] = spec.damage.length ? spec.damage.map((p) => ({ dice: p.dice, type: typeOf(p.type) })) : info.dice;
+  const parts = src.filter((p) => p.dice !== '0').map((p) => ({ ...p, dice: /^d\d/.test(p.dice) ? `${count ?? 1}${p.dice}` : p.dice }));
   const formula = parts.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ''}`).join(' + ');
-  const types = parts.map((p) => p.type);
+  const types = src.map((p) => p.type).filter(Boolean);
   const rollAll = (crit: boolean) => { let total = 0; const txt: string[] = []; for (const p of parts) { const r = opts.roll(p.dice, false); total += r.total + (crit ? diceMax(p.dice) : 0); txt.push(String(r.total) + (crit ? ` + ${diceMax(p.dice)}` : '')); } return { total, text: txt.join(' + ') }; };
   const perNote = info.per && count === undefined ? '' : info.per === 'proficiency' && me?.proficiency === undefined ? 'Proficiency ? (1 used)' : info.per === 'spellcast' && me?.spellcast === undefined ? 'Spellcast ? (1 used)' : '';
   const rowOf = (t: Target, outcome: Outcome | 'unknown', dmg: { rolled: number; damage: number; why?: string }, extra: Partial<RollRow>): RollRow =>
@@ -208,7 +223,7 @@ export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: T
       const outcome: Outcome | 'unknown' = hits === undefined ? 'unknown' : crit ? 'crit' : hits ? 'hit' : 'miss';
       const dmg = hits === false ? { rolled: 0, damage: 0 } : onTarget(total, types, s, !!info.direct, false, t.pc ?? undefined);
       const note = [e.note, crit ? 'natural 20: its dice’s highest added' : '', bonus === undefined ? 'attack modifier ?' : '', against === undefined ? 'Evasion ?' : ''].filter(Boolean).join('; ');
-      return rowOf(t, outcome, dmg, { d20: r, kept: k, ...(bonus !== undefined ? { bonus } : {}), ...(against !== undefined ? { against } : {}), ...(note ? { note } : {}), ...(hits !== false && spec.conds?.length ? { conds: spec.conds } : {}) });
+      return rowOf(t, outcome, dmg, { d20: r, kept: k, vs: s?.evasion !== undefined ? 'Evasion' : 'Difficulty', ...(bonus !== undefined ? { bonus } : {}), ...(against !== undefined ? { against } : {}), ...(note ? { note } : {}), ...(hits !== false && spec.conds?.length ? { conds: spec.conds } : {}) });
     });
     return { header: `Attack ${bonus === undefined ? '(modifier ?)' : `${info.atkDice ? `+${info.atkDice} (${bonus})` : `${bonus >= 0 ? '+' : ''}${bonus}`}`} vs Evasion`, damageText: parts.length && dmgRoll.n ? `${formula}: ${dmgRoll.n.total}${dmgRoll.c ? ` (critical: ${dmgRoll.c.total})` : ''}` : '', rows };
   }
@@ -247,7 +262,7 @@ export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: T
       const saved = parts.length && info.half ? onTarget(n.total, types, s, !!info.direct, true, pcT) : { rolled: 0, damage: 0 };
       const conds = spec.conds?.length ? { conds: spec.conds } : {};
       // a player's own: Success or Failure on its card
-      if (t.own) return rowOf(t, 'unknown', failed, { ...(dc !== undefined ? { against: dc } : {}), note: `their player rolls a ${trait} Reaction Roll`, own: { saved, failed }, ...conds });
+      if (t.own) return rowOf(t, 'unknown', failed, { ...(dc !== undefined ? { against: dc } : {}), note: `their player rolls a ${trait ? trait[0].toUpperCase() + trait.slice(1) + ' ' : ''}Reaction Roll`, own: { saved, failed }, ...conds });
       const isPc = pcT;
       const e = edgeOn(base, t);
       let sum: number, crit: boolean, note: string, kept: number | undefined, d20: number[] | undefined;
@@ -267,7 +282,7 @@ export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: T
       if (ok === undefined) return rowOf(t, 'unknown', failed, { ...(d20 ? { d20, kept } : {}), note, ...conds });
       // (a critical success ignores what it would do on a success: no damage)
       const outcome: Outcome = crit && isPc ? 'critSaved' : ok ? 'saved' : 'failed';
-      return rowOf(t, outcome, outcome === 'failed' ? failed : outcome === 'critSaved' ? { rolled: 0, damage: 0 } : saved, { ...(d20 ? { d20, kept } : {}), ...(bonus !== undefined ? { bonus } : {}), ...(dc !== undefined ? { against: dc } : {}), note, ...(outcome === 'failed' ? conds : {}) });
+      return rowOf(t, outcome, outcome === 'failed' ? failed : outcome === 'critSaved' ? { rolled: 0, damage: 0 } : saved, { vs: 'Difficulty', ...(d20 ? { d20, kept } : {}), ...(bonus !== undefined ? { bonus } : {}), ...(dc !== undefined ? { against: dc } : {}), note, ...(outcome === 'failed' ? conds : {}) });
     });
     return { header: `${trait ? trait[0].toUpperCase() + trait.slice(1) + ' ' : ''}Reaction Roll${dc === undefined ? ' (Difficulty ?)' : ` (${dc})`}`, damageText: parts.length ? `${formula}: ${n.total}${info.half ? '; half on a success' : ''}` : '', rows };
   }

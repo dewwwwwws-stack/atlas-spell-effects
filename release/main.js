@@ -121,7 +121,15 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.6", notes: `# Combat+ 1.15.6
+var changelog_default = { releases: [{ version: "1.15.7", notes: `# Combat+ 1.15.7
+
+- **Tidier for Obsidian's plugin review.** Areas along the grid (diamonds, octagons, squares and hexes) are now cut to shape from code rather than the stylesheet, which Obsidian's checker flags as only partly supported; they look the same. Four needless type assertions removed.
+- **The spell window's Rolls speak each game's language.** On a Pathfinder 2e map: *A saving throw* is **Fortitude, Reflex or Will**, with **Basic save**, **Heightened (+1)** and its rank, **Cantrip** and **Incapacitation**; an attack can be **a Strike** (and agile); PF2e's damage types. On a Daggerheart map: **a reaction roll** with its trait (Agility \u2026 Knowledge) and Difficulty, **an attack or Spellcast Roll** (an adversary's d20 or a PC's Duality Dice), **Physical / Magic** damage, **direct**, and dice from the caster's Proficiency. All of it is kept in the spell's note.
+- **Daggerheart thresholds found under more names.** A player character's note can give them as *Major Threshold* / *Severe Threshold*, *majorThreshold*, *thresholds: 8/15* (or *8, 15*, a list, or *major* and *severe* inside it), inside a group such as *stats:*, or in its text or a table. A token with no note of its own is read from its library token's note. When none are found, the card says what to add.
+- **Pathfinder 2e summons.** *Summon Animal*, *Summon Fey*, *Summon Undead* and the other summon-trait spells now open the summon window: any library creature with that trait (or any of several, "plant or fungus"), up to the level the summon trait gives for the rank it's cast at (\u22121 at 1st up to 15 at 10th), with a **Rank** choice. Creatures show their level, not a challenge rating.
+- **Pathfinder 2e temporary Hit Points** (*False Vitality* and the like) are given from the card, more at a higher rank.
+- **Cards say what a roll was against:** Daggerheart's Evasion or Difficulty; PF2e's critical saves against the DC. PF2e cards call advantage and disadvantage **Fortune** and **Misfortune**.
+` }, { version: "1.15.6", notes: `# Combat+ 1.15.6
 
 - **Areas along the grid is now a choice of three** (Settings \u2192 *Areas along the grid*), for spheres, cylinders and emanations (Fireball, Moonbeam, Spirit Guardians):
   - **Round**, as drawn (the default).
@@ -151,6 +159,11 @@ var changelog_default = { releases: [{ version: "1.15.6", notes: `# Combat+ 1.15
   - **Damage as Hit Points marked:** resistance halves it first, immunity ignores it, then the thresholds say 1, 2 or 3 HP (none at 0); Apply marks them in Atlas. A PC with armour is told what an Armor Slot would bring it to (not for direct damage). Minions go down to any damage.
   - **Vulnerable** targets are rolled against with advantage, **Hidden** ones with disadvantage; the card offers the conditions a spell gives.
   - Checked against the Daggerheart SRD: all 130 adversaries' Difficulty, thresholds, HP and attacks, all 165 attacking features, and 77 of 79 domain cards that roll (the other two roll more than one way). D&D and Pathfinder 2e read exactly as before.
+- **Set up for Pathfinder 2e and Daggerheart maps:**
+  - The **built-in SRD spells** (D&D's) are no longer offered on a Pathfinder 2e or Daggerheart map, where they'd have been read by the wrong rules; they come back on a D&D map.
+  - **Condition auras** for their own conditions: Off-Guard, Clumsy, Stupefied, Drained, Enfeebled, Doomed, Fleeing, Fascinated, Controlled, Dazzled, Concealed, Immobilized, Grabbed, Persistent Damage; Daggerheart's Vulnerable.
+  - Daggerheart knows which targets are player characters (from Atlas's party), so they roll the Duality Dice and get the Armor Slot note even when their statblock only has an Armor number. Hit Points that fill up as they're marked are marked that way.
+  - The settings say which games Combat+ rolls for, and warn on another game's map.
 ` }, { version: "1.15.5", notes: "# Combat+ 1.15.5\n\n- **Areas along the grid, spheres too.** *Square emanations* is now **Areas along the grid**, and covers spheres (Fireball, Shatter, Darkness) as well as emanations (Spirit Guardians). With it on, an area follows the grid the way your map counts diagonals: a **square** where diagonals count 5 ft (the D&D default), an **octagon** for 5-10-5, a **diamond** where they count 10 ft, and round as before where the map measures straight. A 20 ft Fireball on a 5 ft-diagonal map covers 8 \xD7 8 squares. Who's caught is counted the same way. Combat+'s own look is drawn in that shape; an animation pack's picture (JB2A's, BLFX's) is cut to an octagon or diamond, but its round picture can't fill a square's corners, so there Atlas's square area shows the edge.\n  - A square goes into Atlas as Atlas's own square area. Atlas has no octagon or diamond area, so those are drawn and counted by Combat+ alone (with *Atlas Online view*, online players see Atlas's nearest, a circle).\n  - Auras that follow a creature still show round in Atlas.\n  - Off by default, as before.\n" }, { version: "1.15.4", notes: "# Combat+ 1.15.4\n\n- **Summons that go right after their caster find a player's entry too.** A player in Atlas's party list has no token in the tracker, so a summon of theirs (Find Steed, Summon Beast and the like) was left without a number. Now it's matched by the token the player was placed from, or by name, and goes on the player's number, right behind them.\n- **The range on your map is the octagon it really is.** On a map counting diagonals 5-10-5, your view drew the spell's range as a circle while the player view drew it as an octagon, so where you aimed stopped short of the circle on a diagonal. Your view now draws the octagon too.\n" }, { version: "1.15.3", notes: `# Combat+ 1.15.3
 
 - **Spells pick up what a new version reads.** Once a spell had been cast, Combat+ remembered everything about it, including what it had read from its text at the time, and kept using that. So a spell first cast on an older version never got what a newer one reads. Find Familiar, cast before 1.15.1, kept summoning nothing and only played its animation. Now Combat+ remembers only what you change. Everything else is read from the spell's text again, so updates reach it. Spells remembered by older versions get the creatures they summon and those they bring along, keeping everything else you'd set.
@@ -3450,21 +3463,36 @@ function dhSpecOf(text) {
 }
 function dhStatsOf(f, text) {
   const t = plain(text);
-  const get2 = (...keys) => {
-    for (const k of keys) {
-      const hit = Object.keys(f).find((x) => x.toLowerCase().replace(/[\s-]+/g, "_") === k);
-      if (hit && f[hit] !== void 0 && f[hit] !== null && String(f[hit]).trim() !== "") return f[hit];
+  const key = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const filled = (v) => v !== void 0 && v !== null && String(v).trim() !== "";
+  const find = (o, ks, depth) => {
+    for (const k of ks) {
+      const hit = Object.keys(o).find((x) => key(x) === key(k));
+      if (hit && filled(o[hit]) && typeof o[hit] !== "object") return o[hit];
+    }
+    for (const k of ks) {
+      const hit = Object.keys(o).find((x) => key(x) === key(k));
+      if (hit && filled(o[hit]) && Array.isArray(o[hit])) return o[hit];
+    }
+    if (depth > 0) {
+      for (const v of Object.values(o)) if (v && typeof v === "object" && !Array.isArray(v)) {
+        const got = find(v, ks, depth - 1);
+        if (got !== void 0) return got;
+      }
     }
     return void 0;
   };
+  const get2 = (...keys) => find(f, keys, 3);
   const n = (v) => num(String(v ?? "").match(/[+-]?\d+/)?.[0]);
   const s = { resist: [], immune: [], traits: {} };
   s.difficulty = n(get2("difficulty")) ?? num(/\bDifficulty:?\s*(\d+)/i.exec(t)?.[1]);
   s.evasion = n(get2("evasion")) ?? num(/\bEvasion:?\s*(\d+)/i.exec(t)?.[1]);
-  const th = String(get2("thresholds", "damage_thresholds") ?? "") || (/\bThresholds:?\s*(\d+\s*\/\s*\d+)/i.exec(t)?.[1] ?? "");
-  const tm = /(\d+)\s*\/\s*(\d+)/.exec(th);
-  s.major = n(get2("major", "major_threshold")) ?? num(tm?.[1]) ?? num(/\bMajor(?:\s+threshold)?:?\s*(\d+)/i.exec(t)?.[1]);
-  s.severe = n(get2("severe", "severe_threshold")) ?? num(tm?.[2]) ?? num(/\bSevere(?:\s+threshold)?:?\s*(\d+)/i.exec(t)?.[1]);
+  const thv = get2("thresholds", "damage_thresholds", "damagethreshold", "threshold");
+  const th = Array.isArray(thv) ? thv.join("/") : String(thv ?? "") || (/\b(?:Damage\s+)?Thresholds?\s*[:|]?\s*(\d+\s*[\/,|]\s*\d+)/i.exec(t)?.[1] ?? "");
+  const tm = /(\d+)\s*[\/,|]\s*(\d+)/.exec(th);
+  const words2 = (w) => num(new RegExp(String.raw`\b${w}(?:\s+(?:damage\s+)?threshold)?\s*[:|]?\s*\|?\s*(\d+)`, "i").exec(t)?.[1]);
+  s.major = n(get2("major", "major_threshold", "threshold_major", "major_damage", "major_damage_threshold")) ?? num(tm?.[1]) ?? words2("Major");
+  s.severe = n(get2("severe", "severe_threshold", "threshold_severe", "severe_damage", "severe_damage_threshold")) ?? num(tm?.[2]) ?? words2("Severe");
   s.hp = n(get2("hp", "hit_points")) ?? num(/\bHP:?\s*(\d+)/.exec(t)?.[1]);
   s.atk = n(get2("atk", "attack", "attack_modifier")) ?? num(/\bATK:?\s*([+-]?\d+)/.exec(t)?.[1]);
   s.armor = n(get2("armor", "armor_score", "armor_slots")) ?? num(/\bArmor(?:\s+Score)?:?\s*(\d+)/i.exec(t)?.[1]);
@@ -3513,7 +3541,7 @@ function onTarget(total, types, s, direct, half, pc = s?.evasion !== void 0 && s
   }
   if (s?.minion !== void 0 && d > 0) return { rolled: d, damage: s.hp ?? 1, why: [...why, `Minion: defeated${d >= s.minion ? `, and ${Math.floor(d / s.minion)} more within range` : ""}`].join("; ") };
   const marks = hpMarked(d, s?.major, s?.severe);
-  if (marks === void 0) return { rolled: d, damage: d === 0 ? 0 : 1, why: [...why, `${d} damage: no thresholds, 1 HP marked (judge it)`].join("; ") };
+  if (marks === void 0) return { rolled: d, damage: d === 0 ? 0 : 1, why: [...why, `${d} damage: ${s ? "no thresholds on their note (add major and severe, or thresholds: 8/15)" : "no statblock or note to read thresholds from"}, 1 HP marked (judge it)`].join("; ") };
   why.push(`${d} damage: ${SEV[marks]}${marks ? `, ${marks} HP` : ""}`);
   if (s && pc && (s.armor ?? 0) > 0 && !direct && marks > 0) why.push(`an Armor Slot: ${marks - 1} HP`);
   return { rolled: d, damage: marks, why: why.join("; ") };
@@ -3529,9 +3557,10 @@ function rollDaggerheart(spec, caster, targets, opts) {
   const me = caster?.dh;
   const base = opts.edge ?? "normal";
   const count2 = info.per === "proficiency" ? me?.proficiency ?? 1 : info.per === "spellcast" ? Math.max(0, me?.spellcast ?? 1) : void 0;
-  const parts = info.dice.map((p) => ({ ...p, dice: /^d\d/.test(p.dice) ? `${count2 ?? 1}${p.dice}` : p.dice }));
+  const src = spec.damage.length ? spec.damage.map((p) => ({ dice: p.dice, type: typeOf(p.type) })) : info.dice;
+  const parts = src.filter((p) => p.dice !== "0").map((p) => ({ ...p, dice: /^d\d/.test(p.dice) ? `${count2 ?? 1}${p.dice}` : p.dice }));
   const formula = parts.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ""}`).join(" + ");
-  const types = parts.map((p) => p.type);
+  const types = src.map((p) => p.type).filter(Boolean);
   const rollAll = (crit) => {
     let total = 0;
     const txt = [];
@@ -3564,7 +3593,7 @@ function rollDaggerheart(spec, caster, targets, opts) {
       const outcome = hits === void 0 ? "unknown" : crit ? "crit" : hits ? "hit" : "miss";
       const dmg = hits === false ? { rolled: 0, damage: 0 } : onTarget(total, types, s, !!info.direct, false, t.pc ?? void 0);
       const note = [e.note, crit ? "natural 20: its dice\u2019s highest added" : "", bonus === void 0 ? "attack modifier ?" : "", against === void 0 ? "Evasion ?" : ""].filter(Boolean).join("; ");
-      return rowOf(t, outcome, dmg, { d20: r, kept: k, ...bonus !== void 0 ? { bonus } : {}, ...against !== void 0 ? { against } : {}, ...note ? { note } : {}, ...hits !== false && spec.conds?.length ? { conds: spec.conds } : {} });
+      return rowOf(t, outcome, dmg, { d20: r, kept: k, vs: s?.evasion !== void 0 ? "Evasion" : "Difficulty", ...bonus !== void 0 ? { bonus } : {}, ...against !== void 0 ? { against } : {}, ...note ? { note } : {}, ...hits !== false && spec.conds?.length ? { conds: spec.conds } : {} });
     });
     return { header: `Attack ${bonus === void 0 ? "(modifier ?)" : `${info.atkDice ? `+${info.atkDice} (${bonus})` : `${bonus >= 0 ? "+" : ""}${bonus}`}`} vs Evasion`, damageText: parts.length && dmgRoll.n ? `${formula}: ${dmgRoll.n.total}${dmgRoll.c ? ` (critical: ${dmgRoll.c.total})` : ""}` : "", rows };
   }
@@ -3599,7 +3628,7 @@ function rollDaggerheart(spec, caster, targets, opts) {
       const failed = parts.length ? onTarget(n3.total, types, s, !!info.direct, false, pcT) : { rolled: 0, damage: 0 };
       const saved = parts.length && info.half ? onTarget(n3.total, types, s, !!info.direct, true, pcT) : { rolled: 0, damage: 0 };
       const conds = spec.conds?.length ? { conds: spec.conds } : {};
-      if (t.own) return rowOf(t, "unknown", failed, { ...dc !== void 0 ? { against: dc } : {}, note: `their player rolls a ${trait} Reaction Roll`, own: { saved, failed }, ...conds });
+      if (t.own) return rowOf(t, "unknown", failed, { ...dc !== void 0 ? { against: dc } : {}, note: `their player rolls a ${trait ? trait[0].toUpperCase() + trait.slice(1) + " " : ""}Reaction Roll`, own: { saved, failed }, ...conds });
       const isPc = pcT;
       const e = edgeOn(base, t);
       let sum, crit, note, kept, d20;
@@ -3621,7 +3650,7 @@ function rollDaggerheart(spec, caster, targets, opts) {
       const ok = crit || (dc !== void 0 ? sum >= dc : void 0);
       if (ok === void 0) return rowOf(t, "unknown", failed, { ...d20 ? { d20, kept } : {}, note, ...conds });
       const outcome = crit && isPc ? "critSaved" : ok ? "saved" : "failed";
-      return rowOf(t, outcome, outcome === "failed" ? failed : outcome === "critSaved" ? { rolled: 0, damage: 0 } : saved, { ...d20 ? { d20, kept } : {}, ...bonus !== void 0 ? { bonus } : {}, ...dc !== void 0 ? { against: dc } : {}, note, ...outcome === "failed" ? conds : {} });
+      return rowOf(t, outcome, outcome === "failed" ? failed : outcome === "critSaved" ? { rolled: 0, damage: 0 } : saved, { vs: "Difficulty", ...d20 ? { d20, kept } : {}, ...bonus !== void 0 ? { bonus } : {}, ...dc !== void 0 ? { against: dc } : {}, note, ...outcome === "failed" ? conds : {} });
     });
     return { header: `${trait ? trait[0].toUpperCase() + trait.slice(1) + " " : ""}Reaction Roll${dc === void 0 ? " (Difficulty ?)" : ` (${dc})`}`, damageText: parts.length ? `${formula}: ${n3.total}${info.half ? "; half on a success" : ""}` : "", rows };
   }
@@ -3707,6 +3736,7 @@ function pfSpecOf(text, rank = 1, name = "") {
   const strike = /^\s*([Mm]elee|[Rr]anged)\b[^\n]*?([+−–-]\d+)\s*(?:\[[^\]]*\])?[^\n]*?\bDamage\s+([^\n;]+?)(?:\.\s|\.?$)/m.exec(t) ?? /()\bAttack\s+([+−–-]\d+)\b[^\n]*?\bDamage\s+(\d+(?:d\d+)?\b[^\n;]*?)(?:\.\s|\.?$)/m.exec(t) ?? /()\bType\s+(?:Melee|Ranged)\b[^\n]*?\bAttack\s+([+−–-]\d+)\b()/.exec(t);
   const spellAttack = /\bspell attack roll\b|\bmake an? (?:melee |ranged )?(?:spell )?attack\b|\bDefense\s*:?\s*AC\b/i.test(body) || def && /^AC$/i.test(def[2]);
   let kind;
+  let temp, tempUp;
   let damage;
   let persistent = [];
   let bonus;
@@ -3724,6 +3754,12 @@ function pfSpecOf(text, rank = 1, name = "") {
     damage = d.now;
     persistent = d.persistent;
     const heal = /\brestores?\s+(\d+d\d+(?:\s*\+\s*\d+)?)\s+Hit Points\b/i.exec(body);
+    const tempM = /\b(?:gains?|gets?)\s+(\d+d\d+(?:\s*\+\s*\d+)?|\d+)\s+temporary Hit Points\b/i.exec(body);
+    if (tempM) {
+      temp = cleanDice(tempM[1]);
+      const up = /temporary Hit Points increase by (\d+)/i.exec(t);
+      if (up) tempUp = Number(up[1]);
+    }
     if (def && SAVE[def[2].toLowerCase()]) {
       kind = "save";
       pf.save = SAVE[def[2].toLowerCase()];
@@ -3733,6 +3769,7 @@ function pfSpecOf(text, rank = 1, name = "") {
       kind = "heal";
       damage = [{ dice: cleanDice(heal[1]), type: "" }];
     } else if (damage.length) kind = "damage";
+    else if (temp && !anyDegree) kind = "heal";
     else if (anyDegree) kind = "save";
     else return null;
     if (kind === "save" && !pf.save && anyDegree) pf.save = "will";
@@ -3770,6 +3807,8 @@ function pfSpecOf(text, rank = 1, name = "") {
   return {
     kind,
     damage,
+    ...temp ? { temp } : {},
+    ...tempUp ? { tempUp } : {},
     ...bonus !== void 0 ? { bonus } : {},
     ...ownDc && kind === "save" ? { dc: Number(ownDc[1]) } : {},
     ...pf.basic ? { half: true } : {},
@@ -3984,7 +4023,10 @@ function rollPf2e(spec, caster, targets, opts) {
   }
   if (spec.kind === "heal") {
     const r = now[0] ? opts.roll(now[0].dice, false) : { total: 0, text: "" };
-    return { header: head("Healing"), damageText: `${now[0]?.dice ?? ""}: ${r.total}`, rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: "heal", rolled: r.total, damage: r.total })), slot: rank };
+    const above = Math.max(0, (rank ?? pf.rank) - pf.rank) * (spec.tempUp ?? 0);
+    const tp = spec.temp ? above ? /^\d+$/.test(spec.temp) ? String(Number(spec.temp) + above) : `${spec.temp}+${above}` : spec.temp : void 0;
+    const tr = tp ? opts.roll(tp, false).total : 0;
+    return { header: head(now[0] ? "Healing" : "Temporary Hit Points"), damageText: [now[0] ? `${now[0].dice}: ${r.total}` : "", tp ? `${tp} temporary: ${tr}` : ""].filter(Boolean).join("; "), rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: "heal", rolled: r.total, damage: r.total, ...tp ? { temp: tr } : {} })), slot: rank };
   }
   const rolled = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
   return {
@@ -4096,6 +4138,7 @@ var ruleSystem = "";
 function setRuleSystem(presetId) {
   ruleSystem = presetId === "builtin:pathfinder2e" ? "pf2e" : presetId === "builtin:daggerheart" ? "daggerheart" : presetId.startsWith("builtin:") ? "other" : "";
 }
+var ruleSystemNow = () => ruleSystem;
 function rollSpecOf(text) {
   if (text && (ruleSystem === "daggerheart" || ruleSystem === "" && isDhText(text))) return dhSpecOf(text);
   if (text && (ruleSystem === "pf2e" || ruleSystem === "" && isPf2eText(text))) return pfSpecOf(text, 1);
@@ -4974,6 +5017,8 @@ function abilityEntry(name, text) {
 function setVar(el, prop2, value) {
   if (el.style.getPropertyValue(prop2) !== value) el.style.setProperty(prop2, value);
 }
+var DIAMOND_CLIP = "polygon(50% 0,100% 50%,50% 100%,0 50%)";
+var OCTAGON_CLIP = "polygon(100% 50%,83.33% 83.33%,50% 100%,16.67% 83.33%,0 50%,16.67% 16.67%,50% 0,83.33% 16.67%)";
 var placed = /* @__PURE__ */ new WeakMap();
 var artInfo = /* @__PURE__ */ new Map();
 var DRAWN_MS = 1800;
@@ -5034,10 +5079,8 @@ var Painter = class {
           const bx = boxOf(e, s, tok, info ? { aspect: info.aspect, feet: info.feet } : null);
           this.place(el, bx, m, s);
           this.fit(el, e);
-          if (e.reach === "cells" || e.reach === "hexes") {
-            const go = gridOutline(e, bx) ?? [];
-            setVar(el, "--sfx-clip", `polygon(${go.map((q) => `${((q.x / bx.w + 0.5) * 100).toFixed(2)}% ${((q.y / bx.h + 0.5) * 100).toFixed(2)}%`).join(",")})`);
-          }
+          const clip = e.shape === "radius" || e.shape === "emanation" ? e.reach === "diamond" ? DIAMOND_CLIP : e.reach === "octagon" ? OCTAGON_CLIP : e.reach === "cells" || e.reach === "hexes" ? `polygon(${(gridOutline(e, bx) ?? []).map((q) => `${((q.x / bx.w + 0.5) * 100).toFixed(2)}% ${((q.y / bx.h + 0.5) * 100).toFixed(2)}%`).join(",")})` : "" : "";
+          if (clip) for (const kid of Array.from(el.children)) setVar(kid, "clip-path", clip);
         }
         if (el.classList.contains("sfx-out") !== out.has(e.id)) el.classList.toggle("sfx-out", out.has(e.id));
         keep2.add(e.id);
@@ -11199,6 +11242,7 @@ function toolShapeOf(area) {
 }
 
 // src/more.ts
+var PF_SUMMON_LEVEL = [-1, 1, 2, 3, 5, 7, 9, 11, 13, 15];
 function summonPlan(sm, slot, option) {
   const opt = sm.options?.[option ?? 0];
   const above = sm.level ? Math.max(0, slot - sm.level) : 0;
@@ -11209,13 +11253,14 @@ function summonPlan(sm, slot, option) {
   for (const [lv, k] of sm.times ?? []) if (slot >= lv) times = Math.max(times, k);
   n *= times;
   let cr = opt ? opt.cr : sm.cr;
+  if (sm.pf) return { count: Math.max(1, Math.min(30, Math.round(n))), cr: PF_SUMMON_LEVEL[Math.max(1, Math.min(10, slot || sm.level || 1)) - 1] };
   if (cr !== void 0) {
     cr += (sm.perLevel ?? 0) * above;
     for (const [lv, c] of sm.crAt ?? []) if (slot >= lv) cr = Math.max(cr, c);
   }
   return { count: Math.max(1, Math.min(30, Math.round(n))), cr };
 }
-var summonsUpcast = (sm) => !!sm.level && !!(sm.perLevel || sm.countPer || sm.times?.length || sm.countAt?.length || sm.crAt?.length);
+var summonsUpcast = (sm) => !!sm.level && !!(sm.pf || sm.perLevel || sm.countPer || sm.times?.length || sm.countAt?.length || sm.crAt?.length);
 var crNum = (x) => x.includes("/") ? Number(x.split("/")[0]) / Number(x.split("/")[1]) : Number(x);
 var ORD = String.raw`(\d+)(?:st|nd|rd|th)`;
 function pactForms(older) {
@@ -11274,7 +11319,7 @@ function moreOf(spell, area) {
   if (!sm && /\bsee the stat ?block\b/i.test(t) && spell.name) {
     sm = summonsOf(t.replace(/\bsee the stat ?block\b/i, `uses the ${spell.name} stat block`));
   }
-  if (sm) out.summons = { ...sm, ...spell.level && (sm.perLevel || sm.countPer || sm.times || sm.countAt || sm.crAt) ? { level: spell.level } : {} };
+  if (sm) out.summons = { ...sm, ...spell.level && (sm.pf || sm.perLevel || sm.countPer || sm.times || sm.countAt || sm.crAt) ? { level: spell.level } : {} };
   if (/\bdifficult terrain\b/i.test(t) && !/\b(?:ignore|ignores|ignoring|unaffected by|isn['’]t slowed by|(?:doesn['’]t|does not|don['’]t|do not|no longer) counts? as|isn['’]t|is not)\b[^.]{0,30}difficult terrain/i.test(t) && !/\bdifficult terrain\b[^.]{0,60}\binto ordinary terrain\b/i.test(t)) out.terrain = true;
   const W = { one: 1, a: 1, an: 1, two: 2, three: 3, four: 4, five: 5 };
   const nw = (x) => W[x.toLowerCase()] ?? Number(x);
@@ -11342,6 +11387,8 @@ function summonsOf(text) {
   return sm;
 }
 function summonsRead(t) {
+  const pf = /\b(?:summon|conjure) (?:a|an|up to \w+) (?:common )?(?:[\w-]+ )?(?:creatures?|inhabitants?[^.]{0,40}?) (?:that has|that have|with) the ([\w-]+(?:,? (?:or )?[\w-]+)*) traits?\b[^.]{0,40}?\blevel is ([-–−]?\d+)/i.exec(t);
+  if (pf) return { type: pf[1].toLowerCase().split(/,\s*(?:or\s+)?|\s+or\s+/).filter(Boolean).join("|"), cr: Number(pf[2].replace(/[–−]/, "-")), pf: true };
   const block = /\b(?:uses?|use|has|with|see)\s+the\s+((?!(?:its|their|your|creature'?s?|monster'?s?)\b)[\w'’-]+(?:\s+[\w'’-]+){0,3}?)\s+stat ?block\b/i.exec(t);
   const title = (x) => x.trim().replace(/\b\w/g, (c) => c.toUpperCase());
   if (block && !/^(?:same|following|new|appropriate)$/i.test(block[1].trim())) return { names: [title(block[1])] };
@@ -13195,6 +13242,7 @@ function summonsToBase(sm) {
   if ((sm.count ?? 1) > 1) o["count"] = sm.count;
   if (sm.init) o["initiative"] = sm.init;
   if (sm.pact) o["familiar"] = true;
+  if (sm.pf) o["game"] = "pf2e";
   return o;
 }
 function summonsFrom(v) {
@@ -13224,6 +13272,7 @@ function summonsFrom(v) {
   if (lv) sm.level = lv;
   const c = n(o["count"]);
   if (c && c > 1) sm.count = Math.min(12, Math.round(c));
+  if (o["game"] === "pf2e") sm.pf = true;
   Object.assign(sm, init, upcastFrom(o));
   return Object.keys(sm).length ? sm : void 0;
 }
@@ -13245,6 +13294,32 @@ function rollTo(r) {
   if (r.healMod) o["add-modifier"] = true;
   if (r.upcast) o["per-slot-level"] = r.upcast;
   if (r.level) o["level"] = r.level;
+  if (r.pf) {
+    o["game"] = "pf2e";
+    delete o["half"];
+    if (r.kind === "save") {
+      o["save"] = { fort: "fortitude", ref: "reflex", will: "will" }[r.pf.save ?? "ref"];
+      if (r.pf.basic) o["basic"] = true;
+      if (r.pf.incap) o["incapacitation"] = true;
+    }
+    if (r.pf.strike) o["strike"] = true;
+    if (r.pf.agile) o["agile"] = true;
+    if (r.pf.every === 1 && r.pf.add?.[0]) o["per-rank"] = r.pf.add[0].dice;
+    if (r.pf.cantrip) o["cantrip"] = true;
+    o["rank"] = r.pf.rank;
+    delete o["level"];
+  }
+  if (r.dh) {
+    o["game"] = "daggerheart";
+    delete o["save"];
+    delete o["half"];
+    o["roll"] = r.dh.roll;
+    if (r.dh.trait) o["trait"] = r.dh.trait;
+    if (r.dh.difficulty !== void 0) o["difficulty"] = r.dh.difficulty;
+    if (r.dh.half) o["half"] = true;
+    if (r.dh.direct) o["direct"] = true;
+    if (r.dh.per) o["dice-per"] = r.dh.per;
+  }
   return o;
 }
 function rollFrom(v) {
@@ -13269,6 +13344,45 @@ function rollFrom(v) {
   if (o["add-modifier"] === true) r.healMod = true;
   if (typeof o["per-slot-level"] === "string" && /^\d+d\d+$/i.test(o["per-slot-level"].trim())) r.upcast = o["per-slot-level"].trim();
   if (n(o["level"]) !== void 0) r.level = n(o["level"]);
+  const game = String(o["game"] ?? "").toLowerCase();
+  if (game === "pf2e" || game === "pathfinder2e") {
+    delete r.save;
+    delete r.half;
+    const rank = n(o["rank"]) ?? n(o["level"]) ?? 1;
+    const pf = { rank };
+    r.level = rank;
+    if (kind === "save") {
+      const sv = String(o["save"] ?? "").toLowerCase();
+      pf.save = sv.startsWith("fort") ? "fort" : sv.startsWith("will") ? "will" : "ref";
+      if (o["basic"] === true) {
+        pf.basic = true;
+        r.half = true;
+      }
+      if (o["incapacitation"] === true) pf.incap = true;
+    }
+    if (o["strike"] === true) pf.strike = true;
+    if (o["agile"] === true) pf.agile = true;
+    if (o["cantrip"] === true) pf.cantrip = true;
+    const pr = String(o["per-rank"] ?? "").trim();
+    if (/^\d+d\d+$/i.test(pr)) {
+      pf.every = 1;
+      pf.add = [{ dice: pr, type: damage[0]?.type ?? "" }];
+    }
+    r.pf = pf;
+  }
+  if (game === "daggerheart") {
+    delete r.save;
+    delete r.half;
+    const roll = String(o["roll"] ?? "");
+    const dh = { roll: roll === "attack" || roll === "duality" || roll === "reaction" ? roll : "none", dice: [] };
+    if (typeof o["trait"] === "string") dh.trait = o["trait"].toLowerCase();
+    if (n(o["difficulty"]) !== void 0) dh.difficulty = n(o["difficulty"]);
+    if (o["half"] === true) dh.half = true;
+    if (o["direct"] === true) dh.direct = true;
+    if (o["dice-per"] === "proficiency" || o["dice-per"] === "spellcast") dh.per = o["dice-per"];
+    if (kind === "heal") dh.heal = true;
+    r.dh = dh;
+  }
   return { roll: r };
 }
 
@@ -13497,7 +13611,7 @@ function settled(r, now) {
 }
 function rowText(r, withDamage = true) {
   const OUT = r.hp ? { crit: "critical success", hit: "success", miss: "failure", failed: "failure", saved: "success", critSaved: "critical success", damage: "", heal: "", unknown: "?" } : r.degree !== void 0 ? { crit: "critical hit", hit: "hit", miss: "miss", fumble: "critical miss", critFailed: "critical failure", failed: "failure", saved: "success", critSaved: "critical success", unknown: "?" } : { crit: "crit!", hit: "hit", miss: "miss", fumble: "natural 1, miss", failed: "failed", saved: "saved", critSaved: "critical success", critFailed: "critical failure", damage: "", heal: "", unknown: "?" };
-  const dice = r.d20 ? `${r.d20.length > 1 ? `[${r.d20.join(", ")}] ` : ""}${r.kept}${r.bonus !== void 0 ? `${r.bonus >= 0 ? "+" : ""}${r.bonus} = ${(r.kept ?? 0) + r.bonus}` : ""}${r.against !== void 0 ? ` vs ${r.outcome === "failed" || r.outcome === "saved" ? "DC" : "AC"} ${r.against}` : ""}` : "";
+  const dice = r.d20 ? `${r.d20.length > 1 ? `[${r.d20.join(", ")}] ` : ""}${r.kept}${r.bonus !== void 0 ? `${r.bonus >= 0 ? "+" : ""}${r.bonus} = ${(r.kept ?? 0) + r.bonus}` : ""}${r.against !== void 0 ? ` vs ${r.vs ?? (r.outcome === "failed" || r.outcome === "saved" || r.outcome === "critFailed" || r.outcome === "critSaved" ? "DC" : "AC")} ${r.against}` : ""}` : "";
   const out = OUT[r.outcome] ?? "";
   return [dice, out].filter(Boolean).join(": ") + (withDamage ? `${dice || out ? ", " : ""}${r.hp ? r.outcome === "heal" ? `clears ${r.damage} HP` : `marks ${r.damage} HP` : r.outcome === "heal" ? `heals ${r.damage}` : `${r.damage} damage`}${r.why ? ` (${r.why})` : ""}` : "");
 }
@@ -17840,8 +17954,16 @@ ${text}`);
   async statsOfToken(t, id) {
     if (!id) return null;
     const tok = this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id];
-    for (const key of ["statblockPath", "notePath"]) {
-      const path = tok?.[key];
+    const placed2 = t.store.getState()?.objects?.tokens?.[id];
+    const svc = call(t.view.serviceManager, "getAssetService");
+    let lib = [];
+    try {
+      lib = typeof svc?.loadedTokenAssets === "function" ? svc.loadedTokenAssets() : [];
+    } catch {
+      lib = [];
+    }
+    const libPath = placed2 ? lib.find((x) => placed2.assetId !== void 0 && x.id === placed2.assetId || !!placed2.imagePath && x.imagePath === placed2.imagePath)?.statblockPath : void 0;
+    for (const path of [tok?.["statblockPath"], tok?.["notePath"], libPath]) {
       if (typeof path !== "string" || !path) continue;
       const f = this.app.vault.getAbstractFileByPath(path);
       if (!(f instanceof import_obsidian5.TFile)) continue;
@@ -18508,8 +18630,9 @@ ${text}`);
         }
         if (!c.roll.rows.some((r2) => r2.applied)) {
           act("Reroll", again("normal"));
-          act("Adv", again("advantage")).title = "Roll again with advantage";
-          act("Dis", again("disadvantage")).title = "Roll again with disadvantage";
+          const pfc = !!c.spec?.pf;
+          act(pfc ? "Fortune" : "Adv", again("advantage")).title = pfc ? "Roll again with fortune (twice, the higher)" : "Roll again with advantage";
+          act(pfc ? "Misfortune" : "Dis", again("disadvantage")).title = pfc ? "Roll again with misfortune (twice, the lower)" : "Roll again with disadvantage";
         }
       }
     }
@@ -19400,14 +19523,14 @@ ${text}`);
     const byFilter = !sm.names || sm.type !== void 0 || sm.tag !== void 0 || sm.cr !== void 0;
     for (const a of lib) {
       if (!a || typeof a.imagePath !== "string" || a.playerCharacter) continue;
-      const fm = fmOf(a), cr = crOf(fm);
+      const fm = fmOf(a), cr = sm.pf ? levelOfFm(fm) : crOf(fm);
       if (names.includes(low(a.name)) || names.includes(low(fm["name"]))) {
         out.push({ asset: a, cr, named: true });
         continue;
       }
       if (!byFilter) continue;
-      const said = [fm["type"], fm["subtype"], fm["creature_type"], fm["creatureType"], fm["race"], fm["tags"], a.tags].flat(2).map(low).join(" ");
-      const word = (w) => new RegExp(String.raw`\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\b`, "i").test(said);
+      const said = [fm["type"], fm["subtype"], fm["creature_type"], fm["creatureType"], fm["race"], fm["tags"], fm["traits"], a.tags].flat(2).map(low).join(" ");
+      const word = (w) => w.split("|").some((x) => new RegExp(String.raw`\b${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\b`, "i").test(said));
       if (sm.type && !word(sm.type)) continue;
       if (sm.tag && !word(sm.tag)) continue;
       if (Number.isFinite(max) && (cr === null || cr > max + 1e-9)) continue;
@@ -22253,16 +22376,39 @@ var CastModal = class extends import_obsidian5.Modal {
     const box = body.createDiv({ cls: "sfx-rolls" });
     const r = this.rollNow();
     const kind = this.roll === void 0 ? "text" : this.roll === null ? "none" : this.roll.kind;
+    const sys = ruleSystemNow();
+    const game = r?.pf ? "pf2e" : r?.dh ? "daggerheart" : sys === "pf2e" ? "pf2e" : sys === "daggerheart" ? "daggerheart" : "dnd";
+    const KINDS3 = game === "pf2e" ? { text: "From its text", none: "Nothing", attack: "An attack roll (spell attack or Strike)", save: "A saving throw (Fortitude, Reflex or Will)", damage: "Damage (no roll)", heal: "Healing" } : game === "daggerheart" ? { text: "From its text", none: "Nothing", attack: "An attack or Spellcast Roll", save: "A reaction roll", damage: "Damage (no roll)", heal: "Clears Hit Points" } : { text: "From its text", none: "Nothing", attack: "An attack roll", save: "A saving throw", damage: "Damage (no roll)", heal: "Healing" };
     const head = new import_obsidian5.Setting(box).setName("What it rolls").setDesc(this.roll === void 0 ? `As read from its text: ${rollSummary(r)}.` : this.roll === null ? "Nothing: it\u2019s only drawn." : "As you set it here.");
-    head.addDropdown((d) => d.addOptions({ text: "From its text", none: "Nothing", attack: "An attack roll", save: "A saving throw", damage: "Damage (no roll)", heal: "Healing" }).setValue(kind).onChange((v) => {
+    head.addDropdown((d) => d.addOptions(KINDS3).setValue(kind).onChange((v) => {
       if (v === "text") this.roll = void 0;
       else if (v === "none") this.roll = null;
       else {
         const base = r ? structuredClone(r) : { kind: "damage", damage: [] };
         base.kind = v;
-        if (v === "save" && !base.save) base.save = "dex";
+        if (game === "dnd" && v === "save" && !base.save) base.save = "dex";
+        if (game === "pf2e") {
+          const pf2 = base.pf ?? (base.pf = { rank: base.level ?? 1 });
+          if (v === "save") {
+            pf2.save ??= "ref";
+            if (pf2.basic === void 0) pf2.basic = true;
+            base.half = pf2.basic;
+          } else delete pf2.save;
+          if (v !== "attack") {
+            delete pf2.strike;
+            delete pf2.agile;
+          }
+        }
+        if (game === "daggerheart") {
+          const dh2 = base.dh ?? (base.dh = { roll: "none", dice: [] });
+          dh2.roll = v === "save" ? "reaction" : v === "attack" ? dh2.roll === "attack" ? "attack" : "duality" : "none";
+          if (v === "save") dh2.trait = TRAIT_NAMES.some(([k]) => k === dh2.trait) ? dh2.trait : "agility";
+          if (v === "heal") dh2.heal = true;
+          else delete dh2.heal;
+          base.damage = base.damage.map((p) => ({ ...p, type: /^mag/i.test(p.type) ? "magic" : v === "heal" ? "" : "physical" }));
+        }
         if (v === "heal") base.damage = base.damage.slice(0, 1).map((p) => ({ dice: p.dice, type: "" }));
-        if (!base.damage.length) base.damage = [{ dice: v === "heal" ? "1d8" : "1d6", type: v === "heal" ? "" : "fire" }];
+        if (!base.damage.length) base.damage = [{ dice: v === "heal" ? game === "daggerheart" ? "1" : "1d8" : "1d6", type: v === "heal" ? "" : game === "daggerheart" ? "magic" : "fire" }];
         this.roll = base;
       }
       this.render();
@@ -22279,11 +22425,70 @@ var CastModal = class extends import_obsidian5.Modal {
         set(v.trim() === "" || !Number.isFinite(n) ? void 0 : n);
       });
     });
-    if (s.kind === "attack") num4(new import_obsidian5.Setting(box).setName("Attack bonus").setDesc("Empty: its caster\u2019s spell attack bonus (or asked on its card)."), s.bonus, "caster\u2019s", (n) => {
-      if (n === void 0) delete s.bonus;
-      else s.bonus = Math.round(n);
-    });
-    if (s.kind === "save") {
+    const pf = s.pf, dh = s.dh;
+    if (s.kind === "attack" && dh) {
+      new import_obsidian5.Setting(box).setName("Who rolls").addDropdown((d) => d.addOptions({ duality: "A PC: Spellcast Roll (Duality Dice vs Difficulty)", attack: "An adversary: attack (d20 vs Evasion)" }).setValue(dh.roll === "attack" ? "attack" : "duality").onChange((v) => {
+        dh.roll = v;
+        this.render();
+      }));
+      if (dh.roll === "attack") num4(new import_obsidian5.Setting(box).setName("Attack modifier").setDesc("Empty: its adversary\u2019s ATK."), s.bonus, "adversary\u2019s", (n) => {
+        if (n === void 0) delete s.bonus;
+        else s.bonus = Math.round(n);
+      });
+      else num4(new import_obsidian5.Setting(box).setName("Difficulty").setDesc("Empty: each target\u2019s own Difficulty."), dh.difficulty, "target\u2019s", (n) => {
+        if (n === void 0) delete dh.difficulty;
+        else dh.difficulty = Math.round(n);
+      });
+    } else if (s.kind === "attack") {
+      num4(new import_obsidian5.Setting(box).setName("Attack bonus").setDesc("Empty: its caster\u2019s spell attack bonus (or asked on its card)."), s.bonus, "caster\u2019s", (n) => {
+        if (n === void 0) delete s.bonus;
+        else s.bonus = Math.round(n);
+      });
+      if (pf) {
+        new import_obsidian5.Setting(box).setName("A Strike").setDesc("Its card asks which attack it is this turn (the multiple attack penalty).").addToggle((t) => t.setValue(!!pf.strike).onChange((v) => {
+          if (v) pf.strike = true;
+          else {
+            delete pf.strike;
+            delete pf.agile;
+          }
+          this.render();
+        }));
+        if (pf.strike) new import_obsidian5.Setting(box).setName("Agile").setDesc("Its second and third attacks \u22124 and \u22128, not \u22125 and \u221210.").addToggle((t) => t.setValue(!!pf.agile).onChange((v) => {
+          if (v) pf.agile = true;
+          else delete pf.agile;
+        }));
+      }
+    }
+    if (s.kind === "save" && pf) {
+      new import_obsidian5.Setting(box).setName("Saving throw").addDropdown((d) => d.addOptions(PF_SAVE_LABEL).setValue(pf.save ?? "ref").onChange((v) => {
+        pf.save = v;
+      }));
+      num4(new import_obsidian5.Setting(box).setName("DC").setDesc("Empty: its caster\u2019s spell DC (or asked on its card)."), s.dc, "caster\u2019s", (n) => {
+        if (n === void 0) delete s.dc;
+        else s.dc = Math.round(n);
+      });
+      new import_obsidian5.Setting(box).setName("Basic save").setDesc("Critical failure double damage, failure full, success half, critical success none.").addToggle((t) => t.setValue(!!pf.basic).onChange((v) => {
+        if (v) {
+          pf.basic = true;
+          s.half = true;
+        } else {
+          delete pf.basic;
+          delete s.half;
+        }
+      }));
+    } else if (s.kind === "save" && dh) {
+      new import_obsidian5.Setting(box).setName("Reaction roll").addDropdown((d) => d.addOptions(Object.fromEntries(TRAIT_NAMES)).setValue(dh.trait ?? "agility").onChange((v) => {
+        dh.trait = v;
+      }));
+      num4(new import_obsidian5.Setting(box).setName("Difficulty").setDesc("Empty: its caster\u2019s Difficulty."), dh.difficulty, "caster\u2019s", (n) => {
+        if (n === void 0) delete dh.difficulty;
+        else dh.difficulty = Math.round(n);
+      });
+      new import_obsidian5.Setting(box).setName("Half damage on a success").addToggle((t) => t.setValue(!!dh.half).onChange((v) => {
+        if (v) dh.half = true;
+        else delete dh.half;
+      }));
+    } else if (s.kind === "save") {
       new import_obsidian5.Setting(box).setName("Saving throw").addDropdown((d) => d.addOptions({ str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" }).setValue(s.save ?? "dex").onChange((v) => {
         s.save = v;
       }));
@@ -22297,9 +22502,9 @@ var CastModal = class extends import_obsidian5.Modal {
       }));
     }
     const heal = s.kind === "heal";
-    const types = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
+    const types = game === "pf2e" ? ["acid", "bleed", "bludgeoning", "cold", "electricity", "fire", "force", "mental", "piercing", "poison", "precision", "slashing", "sonic", "spirit", "vitality", "void"] : game === "daggerheart" ? ["physical", "magic"] : ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
     const parts = box.createDiv({ cls: "sfx-roll-parts" });
-    parts.createDiv({ cls: "sfx-label", text: heal ? "Healing" : s.kind === "attack" ? "Damage on a hit" : s.kind === "save" ? "Damage on a failed save" : "Damage" });
+    parts.createDiv({ cls: "sfx-label", text: heal ? dh ? "Hit Points cleared" : "Healing" : s.kind === "attack" ? dh ? "Damage on a success" : "Damage on a hit" : s.kind === "save" ? pf ? pf.basic ? "Damage (basic save: by its degree)" : "Damage on a failure" : dh ? "Damage on a failure" : "Damage on a failed save" : "Damage" });
     s.damage.forEach((p, i) => {
       const row = parts.createDiv({ cls: "sfx-roll-part" });
       const dice = row.createEl("input", { type: "text", value: p.dice, attr: { placeholder: "2d6+3", "aria-label": "Dice" } });
@@ -22328,9 +22533,57 @@ var CastModal = class extends import_obsidian5.Modal {
     if (!heal || !s.damage.length) {
       const add = parts.createEl("button", { text: heal ? "Add healing" : "Add damage" });
       add.onclick = () => {
-        s.damage.push({ dice: heal ? "1d8" : "1d6", type: heal ? "" : s.damage[0]?.type ?? "fire" });
+        s.damage.push({ dice: heal ? "1d8" : "1d6", type: heal ? "" : s.damage[0]?.type ?? types[0] });
         this.render();
       };
+    }
+    if (dh && !heal) {
+      new import_obsidian5.Setting(box).setName("Direct damage").setDesc("No Armor Slot can be marked against it.").addToggle((t) => t.setValue(!!dh.direct).onChange((v) => {
+        if (v) dh.direct = true;
+        else delete dh.direct;
+      }));
+      new import_obsidian5.Setting(box).setName("Dice from the caster\u2019s Proficiency").setDesc("Write its damage as d8+2: it rolls as many d8s as their Proficiency.").addToggle((t) => t.setValue(dh.per === "proficiency").onChange((v) => {
+        if (v) dh.per = "proficiency";
+        else delete dh.per;
+      }));
+      return;
+    }
+    if (dh) return;
+    if (pf) {
+      if (heal) new import_obsidian5.Setting(box).setName("Add the caster\u2019s spellcasting modifier").addToggle((t) => t.setValue(!!s.healMod).onChange((v) => {
+        if (v) s.healMod = true;
+        else delete s.healMod;
+      }));
+      const hu = new import_obsidian5.Setting(box).setName("Heightened (+1)").setDesc("Dice added for each rank above its own (its card has a Rank choice). Empty: none. Then its rank.");
+      hu.addText((t) => {
+        t.setPlaceholder("2d6");
+        t.setValue(pf.every === 1 && pf.add?.[0] ? pf.add[0].dice : "");
+        t.onChange((v) => {
+          const x = v.replace(/\s+/g, "");
+          if (/^\d+d\d+$/i.test(x)) {
+            pf.every = 1;
+            pf.add = [{ dice: x, type: s.damage[0]?.type ?? "" }];
+          } else if (!x) {
+            delete pf.every;
+            delete pf.add;
+          }
+        });
+      });
+      num4(hu, pf.rank, "rank", (n) => {
+        if (n !== void 0 && n >= 1 && n <= 10) {
+          pf.rank = Math.round(n);
+          s.level = pf.rank;
+        }
+      });
+      new import_obsidian5.Setting(box).setName("Cantrip").setDesc("Cast at half its caster\u2019s level, rounded up.").addToggle((t) => t.setValue(!!pf.cantrip).onChange((v) => {
+        if (v) pf.cantrip = true;
+        else delete pf.cantrip;
+      }));
+      if (s.kind === "save") new import_obsidian5.Setting(box).setName("Incapacitation").setDesc("A creature more than twice its rank does a degree better.").addToggle((t) => t.setValue(!!pf.incap).onChange((v) => {
+        if (v) pf.incap = true;
+        else delete pf.incap;
+      }));
+      return;
     }
     if (heal) new import_obsidian5.Setting(box).setName("Add the caster\u2019s spellcasting modifier").addToggle((t) => t.setValue(!!s.healMod).onChange((v) => {
       if (v) s.healMod = true;
@@ -23201,6 +23454,10 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
     return [{ rows: top }, { heading: "Animations", rows: anims }, { heading: "On the map", rows: map }, { heading: "Rolling", rows: rolls }, { heading: "Your game", rows: game }, { heading: "Spells", rows: spells }, { heading: "Built-in SRD (D&D 5e)", rows: srd }].filter((x) => x.rows.length);
   }
 };
+function levelOfFm(fm) {
+  const m = /^\s*([-–−]?\d+)/.exec(String(fm["level"] ?? fm["Level"] ?? ""));
+  return m ? Number(m[1].replace(/[–−]/, "-")) : null;
+}
 function crOf(fm) {
   for (const k of ["cr", "challenge", "challenge_rating", "challengeRating", "CR"]) {
     let v = fm[k];
@@ -23347,7 +23604,7 @@ var SummonPicker = class extends import_obsidian5.Modal {
       }
       const max = summonPlan(sm, plan.slot, plan.option).cr ?? null;
       const also = sm.names && sm.type ? `, or any other ${sm.type}${max !== null ? ` of challenge rating ${crText(max).slice(3)} or lower` : ""}` : "";
-      info.setText(`From Atlas\u2019s token library: ${what}${pact ? `, ${extra().join(", ")} (Pact of the Chain)` : ""}${also}${max !== null && !sm.names ? `, challenge rating ${crText(max).slice(3)} or lower` : ""}. Point at one to see it; click to summon it.`);
+      info.setText(`From Atlas\u2019s token library: ${what}${pact ? `, ${extra().join(", ")} (Pact of the Chain)` : ""}${also}${max !== null && !sm.names ? sm.pf ? `, level ${max} or lower` : `, challenge rating ${crText(max).slice(3)} or lower` : ""}. Point at one to see it; click to summon it.`);
       box.empty();
       const list = all3.filter((x) => !filter || x.asset.name.toLowerCase().includes(filter));
       if (!list.length) {
@@ -23366,7 +23623,7 @@ var SummonPicker = class extends import_obsidian5.Modal {
           i.onerror = () => i.remove();
         }
         it.createSpan({ cls: "sfx-name", text: asset.name });
-        it.createEl("small", { text: crText(cr) });
+        it.createEl("small", { text: sm.pf ? cr === null ? "level ?" : `level ${cr}` : crText(cr) });
         it.onmouseenter = () => {
           box.querySelectorAll(".is-on").forEach((x) => x.removeClass("is-on"));
           it.addClass("is-on");
@@ -23387,7 +23644,7 @@ var SummonPicker = class extends import_obsidian5.Modal {
     if (first && summonsUpcast(sm) && sm.level) {
       plan.slot = Math.max(sm.level, plan.slot);
       const sel = bar.createEl("select", { cls: "dropdown", attr: { "aria-label": "Spell slot level" } });
-      for (let lv = sm.level; lv <= 9; lv++) sel.createEl("option", { value: String(lv), text: `Slot ${lv}` });
+      for (let lv = sm.level; lv <= (sm.pf ? 10 : 9); lv++) sel.createEl("option", { value: String(lv), text: `${sm.pf ? "Rank" : "Slot"} ${lv}` });
       sel.value = String(plan.slot);
       sel.onchange = () => {
         plan.slot = Number(sel.value);
@@ -23663,8 +23920,14 @@ function livePreview(el, c) {
   previewStop = stop;
   raf = window.requestAnimationFrame(step);
 }
+var TRAIT_NAMES = [["agility", "Agility"], ["strength", "Strength"], ["finesse", "Finesse"], ["instinct", "Instinct"], ["presence", "Presence"], ["knowledge", "Knowledge"]];
 function rollSummary(r) {
   if (!r) return "nothing";
+  if (r.pf || r.dh) {
+    const dmg2 = r.damage.filter((p) => p.dice !== "0").map((p) => `${p.dice}${p.type ? ` ${p.type}` : ""}`).join(" + ");
+    const what2 = r.pf ? r.kind === "save" ? `${r.pf.basic ? "basic " : ""}${PF_SAVE_LABEL[r.pf.save ?? "ref"]} save${r.dc ? ` DC ${r.dc}` : ""}` : r.kind === "attack" ? `${r.pf.strike ? "Strike" : "attack"}${r.bonus !== void 0 ? ` ${r.bonus >= 0 ? "+" : ""}${r.bonus}` : ""}` : r.kind === "heal" ? "healing" : "damage" : r.dh.roll === "reaction" ? `${r.dh.trait ? r.dh.trait[0].toUpperCase() + r.dh.trait.slice(1) + " " : ""}Reaction Roll${r.dh.difficulty ? ` (${r.dh.difficulty})` : ""}` : r.dh.roll === "duality" ? "Spellcast Roll" : r.dh.roll === "attack" ? `attack${r.bonus !== void 0 ? ` ${r.bonus >= 0 ? "+" : ""}${r.bonus}` : ""}` : r.kind === "heal" ? "clears Hit Points" : "damage";
+    return `${what2}${dmg2 ? `: ${dmg2}` : ""}${r.pf?.every && r.pf.add?.length ? ` (+${r.pf.add[0].dice} a rank)` : ""}`;
+  }
   const dmg = r.damage.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ""}`).join(" + ");
   const what = r.kind === "attack" ? `attack${r.bonus !== void 0 ? ` ${r.bonus >= 0 ? "+" : ""}${r.bonus}` : ""}` : r.kind === "save" ? `${(r.save ?? "dex").toUpperCase()} save${r.dc ? ` DC ${r.dc}` : ""}${r.half ? ", half" : ""}` : r.kind === "heal" ? "healing" : "damage";
   return `${what}${dmg ? `: ${dmg}` : ""}${r.upcast ? ` (+${r.upcast} a slot level)` : ""}`;

@@ -136,6 +136,7 @@ export function pfSpecOf(text: string, rank = 1, name = ''): RollSpec | null {
     ?? /()\bType\s+(?:Melee|Ranged)\b[^\n]*?\bAttack\s+([+−–-]\d+)\b()/.exec(t);
   const spellAttack = /\bspell attack roll\b|\bmake an? (?:melee |ranged )?(?:spell )?attack\b|\bDefense\s*:?\s*AC\b/i.test(body) || (def && /^AC$/i.test(def[2]));
   let kind: RollSpec['kind'];
+  let temp: string | undefined, tempUp: number | undefined;
   let damage: DamagePart[]; let persistent: DamagePart[] = [];
   let bonus: number | undefined;
   if (strike && !def) {
@@ -150,10 +151,14 @@ export function pfSpecOf(text: string, rank = 1, name = ''): RollSpec | null {
     const d = damageIn(body);
     damage = d.now; persistent = d.persistent;
     const heal = /\brestores?\s+(\d+d\d+(?:\s*\+\s*\d+)?)\s+Hit Points\b/i.exec(body);
+    // (temporary Hit Points: "You gain 10 temporary Hit Points"; heightened "The temporary Hit Points increase by 3")
+    const tempM = /\b(?:gains?|gets?)\s+(\d+d\d+(?:\s*\+\s*\d+)?|\d+)\s+temporary Hit Points\b/i.exec(body);
+    if (tempM) { temp = cleanDice(tempM[1]); const up = /temporary Hit Points increase by (\d+)/i.exec(t); if (up) tempUp = Number(up[1]); }
     if (def && SAVE[def[2].toLowerCase()]) { kind = 'save'; pf.save = SAVE[def[2].toLowerCase()]; if (def[1]) pf.basic = true; }
     else if (spellAttack) kind = 'attack';
     else if (heal && !damage.length) { kind = 'heal'; damage = [{ dice: cleanDice(heal[1]), type: '' }]; }
     else if (damage.length) kind = 'damage';
+    else if (temp && !anyDegree) kind = 'heal';
     else if (anyDegree) kind = 'save';
     else return null;
     if (kind === 'save' && !pf.save && anyDegree) pf.save = 'will';
@@ -192,7 +197,7 @@ export function pfSpecOf(text: string, rank = 1, name = ''): RollSpec | null {
   }
   const conds = [...new Set([...condsIn(degrees[1]), ...condsIn(degrees[0])].map((c) => condValue(c).name))];
   return {
-    kind, damage, ...(bonus !== undefined ? { bonus } : {}), ...(ownDc && kind === 'save' ? { dc: Number(ownDc[1]) } : {}), ...(pf.basic ? { half: true } : {}),
+    kind, damage, ...(temp ? { temp } : {}), ...(tempUp ? { tempUp } : {}), ...(bonus !== undefined ? { bonus } : {}), ...(ownDc && kind === 'save' ? { dc: Number(ownDc[1]) } : {}), ...(pf.basic ? { half: true } : {}),
     level: pf.rank, spell: !pf.strike, ...(name ? { spellName: name } : {}), ...(cantrip ? { cantrip: true } : {}),
     ...(conds.length ? { conds } : {}), pf,
   };
@@ -416,7 +421,11 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
   }
   if (spec.kind === 'heal') {
     const r = now[0] ? opts.roll(now[0].dice, false) : { total: 0, text: '' };
-    return { header: head('Healing'), damageText: `${now[0]?.dice ?? ''}: ${r.total}`, rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: 'heal' as const, rolled: r.total, damage: r.total })), slot: rank };
+    // (and temporary Hit Points, more at a higher rank)
+    const above = Math.max(0, (rank ?? pf.rank) - pf.rank) * (spec.tempUp ?? 0);
+    const tp = spec.temp ? (above ? (/^\d+$/.test(spec.temp) ? String(Number(spec.temp) + above) : `${spec.temp}+${above}`) : spec.temp) : undefined;
+    const tr = tp ? opts.roll(tp, false).total : 0;
+    return { header: head(now[0] ? 'Healing' : 'Temporary Hit Points'), damageText: [now[0] ? `${now[0].dice}: ${r.total}` : '', tp ? `${tp} temporary: ${tr}` : ''].filter(Boolean).join('; '), rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: 'heal' as const, rolled: r.total, damage: r.total, ...(tp ? { temp: tr } : {}) })), slot: rank };
   }
   const rolled = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
   return {
