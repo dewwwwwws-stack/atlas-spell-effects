@@ -566,7 +566,7 @@ export function statsOf(fields: Record<string, unknown> | null | undefined, rawT
   for (const b of bonuses) if (b.choose && !b.type) { const r = s.resist.filter((x) => b.choose!.includes(x)); if (r.length === 1) { b.type = r[0]; delete b.choose; } }
   if (bonuses.length) s.bonuses = bonuses;
   // a Daggerheart statblock (on a Daggerheart map, or written its way): its Difficulty or Evasion, thresholds, traits
-  if (ruleSystem === 'daggerheart' || (ruleSystem === '' && isDhText(text))) { const dh = dhStatsOf(f, text); if (dh) s.dh = dh; }
+  if (ruleSystem === 'daggerheart' || (ruleSystem === '' && isDhText(text))) { s.dh = dhStatsOf(f, text) ?? { resist: [], immune: [], traits: {} }; }
   // a Pathfinder 2e statblock: its saves, level, weaknesses and resistances; its spell DC and attack
   const pf = pfStatsOf(f, text);
   if (pf) {
@@ -691,12 +691,14 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
   const hurtParts = spec.hurt && parts.length ? [{ dice: parts[0].dice.replace(/d\d+/, `d${/d(\d+)/.exec(spec.hurt.dice)?.[1] ?? '12'}`), type: spec.hurt.type }, ...parts.slice(1)] : null;
   const partsOf = (t: Target) => (t.hurt && hurtParts ? hurtParts : parts);
   const base = opts.edge ?? 'normal';
-  const throwD20 = (edge: Edge, whose: { id: string; name: string } | null = null, kind = 'attack'): { r: number[]; k: number } => {
+  const throwD20 = (edge: Edge, whose: { id: string; name: string } | null = null, kind = 'attack', mod?: number): { r: number[]; k: number } => {
+    // (its modifier shown on Atlas's dice card: 1d20+5; the die's face is what's read back)
+    const f = mod ? `1d20${mod > 0 ? '+' : ''}${mod}` : '1d20';
     // thrown with Atlas's dice: advantage as its dice do it (two, one dropped); one that threw only one: a second
     if (thrower && !opts.random) {
-      const a = thrower('1d20', whose, kind, edge);
+      const a = thrower(f, whose, kind, edge);
       if (a && a.kept.length) {
-        const two = edge !== 'normal' && a.all.length < 2 ? thrower('1d20', whose, kind) : null;
+        const two = edge !== 'normal' && a.all.length < 2 ? thrower(f, whose, kind) : null;
         const r = two ? [a.kept[0], two.kept[0] ?? a.kept[0]] : a.all.length ? a.all : a.kept;
         return { r, k: edge === 'advantage' ? Math.max(...r) : edge === 'disadvantage' ? Math.min(...r) : a.kept[0] };
       }
@@ -705,13 +707,13 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
     return { r, k: edge === 'advantage' ? Math.max(...r) : edge === 'disadvantage' ? Math.min(...r) : r[0] };
   };
   // (Pathfinder 2e's rules: its degrees, basic saves, heightening)
-  if (spec.dh) return rollDaggerheart(spec, caster, targets, { ...(opts.edge ? { edge: opts.edge } : {}), d20: (edge, whose, kind) => throwD20(edge, whose, kind), roll: (f, crit) => rollDice(f, crit, opts.random) });
-  if (spec.pf) return rollPf2e(spec, caster, targets, { ...opts, d20: (edge, whose, kind) => throwD20(edge, whose, kind), roll: (f, crit) => rollDice(f, crit, opts.random) });
+  if (spec.dh) return rollDaggerheart(spec, caster, targets, { ...(opts.edge ? { edge: opts.edge } : {}), d20: (edge, whose, kind, mod) => throwD20(edge, whose, kind, mod), roll: (f, crit, kind) => rollDice(f, crit, opts.random, kind) });
+  if (spec.pf) return rollPf2e(spec, caster, targets, { ...opts, d20: (edge, whose, kind, mod) => throwD20(edge, whose, kind, mod), roll: (f, crit, kind) => rollDice(f, crit, opts.random, kind) });
   const slot = opts.slot && spec.level && opts.slot > spec.level ? opts.slot : undefined;
   const dmgText = plainParts.map((p) => `${p.dice} ${p.type}`).join(' + ') + plus.map((b) => ` ${b.amount >= 0 ? '+' : '−'} ${Math.abs(b.amount)} (${b.name})`).join('');
   const magical = spec.spell !== false || !!spec.magic;
   const temp = tempAt(spec, opts.slot);
-  const giveTemp = (): Partial<RollRow> => (temp ? { temp: rollDice(temp, false, opts.random).total } : {});
+  const giveTemp = (): Partial<RollRow> => (temp ? { temp: rollDice(temp, false, opts.random, 'temporary hit points').total } : {});
   const head = (h: string) => `${h}${slot ? ` · slot ${slot}` : ''}`;
   if (spec.kind === 'attack') {
     const bonus = spec.bonus ?? caster?.hit;
@@ -738,7 +740,7 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
         if ((spec.ranged || spec.short !== undefined) && near && !has(t.conds, 'paralyz', 'stunned', 'unconscious', 'petrified', 'incapacitated')) dis.push('ranged, target within 5 ft');      // (unless it can't act)
       }
       const e = edgeOf(base, adv, dis);
-      const { r, k } = throwD20(e.edge);
+      const { r, k } = throwD20(e.edge, null, 'attack', bonus);
       const ac = t.stats?.ac;
       let outcome: Outcome | 'unknown' = k === 20 ? 'crit' : k === 1 ? 'fumble' : bonus === undefined || ac === undefined ? 'unknown' : k + bonus >= ac ? 'hit' : 'miss';
       let note = [e.note, far].filter(Boolean).join('; ') || undefined;
@@ -762,8 +764,8 @@ export function rollAgainst(spec: RollSpec, caster: Stats | null, targets: Targe
       if (ab === 'dex' && has(t.conds, 'restrained')) dis.push('restrained');
       const autoFail = (ab === 'str' || ab === 'dex') && has(t.conds, 'paralyz', 'stunned', 'unconscious', 'petrified');
       const e = edgeOf(base, adv, dis);
-      const { r, k } = throwD20(e.edge, { id: t.id, name: t.name }, 'save');
       const bonus = t.stats ? t.stats.saves[ab] ?? t.stats.mods[ab] : undefined;
+      const { r, k } = throwD20(e.edge, { id: t.id, name: t.name }, 'save', bonus);
       const outcome: Outcome | 'unknown' = autoFail ? 'failed' : bonus === undefined || dc === undefined ? 'unknown' : k + bonus >= dc ? 'saved' : 'failed';
       // Evasion: a Dexterity save for half takes none on a success, half on a failure
       const evade = ab === 'dex' && !!spec.half && !!t.stats?.evasion && !autoFail;

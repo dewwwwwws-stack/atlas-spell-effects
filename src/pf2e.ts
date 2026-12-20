@@ -340,8 +340,8 @@ function shareOf(spec: RollSpec, d: Degree): number {
 export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target & { condValues?: Readonly<Record<string, number>> })[], opts: {
   level?: number | null; slot?: number | null; edge?: Edge; random?: () => number; casterConds?: readonly string[];
   casterValues?: Readonly<Record<string, number>>; map?: number;
-  d20: (edge: Edge, whose: { id: string; name: string } | null, kind: string) => { r: number[]; k: number };
-  roll: (formula: string, crit: boolean) => { total: number; text: string };
+  d20: (edge: Edge, whose: { id: string; name: string } | null, kind: string, mod?: number) => { r: number[]; k: number };
+  roll: (formula: string, crit: boolean, kind?: string) => { total: number; text: string };
 }): CastRoll {
   const pf = spec.pf!;
   const rank = rankOf(pf, opts.slot, opts.level);
@@ -381,7 +381,7 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
         const ownDegrees = ([0, 1, 2, 3] as Degree[]).map((d) => { const pers = d <= 1 && persistent.length > 0; const c = condsAt(d, pers); return { ...onTarget(rolled, shareOf(spec, d), t.stats), ...(c.length ? { conds: c } : {}) }; });
         return { id: t.id, name: t.name, ...(bonus !== undefined ? { bonus } : {}), ...(dc !== undefined ? { against: dc } : {}), outcome: 'unknown', ...ownDegrees[1], note: 'their player rolls this save', ownDegrees };
       }
-      const { r, k } = opts.d20(opts.edge ?? 'normal', { id: t.id, name: t.name }, 'save');
+      const { r, k } = opts.d20(opts.edge ?? 'normal', { id: t.id, name: t.name }, 'save', bonus);
       if (bonus === undefined || dc === undefined) return { id: t.id, name: t.name, d20: r, kept: k, ...(dc !== undefined ? { against: dc } : {}), outcome: 'unknown', ...onTarget(rolled, shareOf(spec, 1), t.stats), note: bonus === undefined ? `no ${PF_SAVE_LABEL[save]} on its statblock` : 'no spell DC: set it on the caster' };
       let d = degreeOf(k + bonus, dc, k);
       const shift = incapShift(t); if (shift) d = Math.min(3, d + shift) as Degree;
@@ -403,7 +403,7 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
       const off = ['off-guard', 'prone', 'grabbed', 'restrained', 'paralyzed', 'unconscious'].some((c) => valueOf(t, c) > 0);
       const acPen = status(t) + valueOf(t, 'clumsy') + (off ? 2 : 0) + (valueOf(t, 'unconscious') ? 2 : 0);
       const ac = t.stats?.ac === undefined ? undefined : t.stats.ac - acPen;
-      const { r, k } = opts.d20(opts.edge ?? 'normal', null, 'attack');
+      const { r, k } = opts.d20(opts.edge ?? 'normal', null, 'attack', bonus);
       let d: Degree | undefined = bonus === undefined || ac === undefined ? undefined : degreeOf(k + bonus, ac, k);
       const shift = d !== undefined ? incapShift(t) : 0; if (shift && d !== undefined) d = Math.max(0, d - shift) as Degree;
       const outcome: Outcome | 'unknown' = d === undefined ? 'unknown' : OUT_ATTACK[d];
@@ -420,11 +420,11 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
     return { header: head(`${pf.strike ? 'Strike' : 'Spell attack'} ${bonus === undefined ? '(bonus ?)' : `${bonus >= 0 ? '+' : ''}${bonus}`}`), damageText: `${dmgText}${pText ? `; ${pText}` : ''}`, rows, slot: rank };
   }
   if (spec.kind === 'heal') {
-    const r = now[0] ? opts.roll(now[0].dice, false) : { total: 0, text: '' };
+    const r = now[0] ? opts.roll(now[0].dice, false, 'healing') : { total: 0, text: '' };
     // (and temporary Hit Points, more at a higher rank)
     const above = Math.max(0, (rank ?? pf.rank) - pf.rank) * (spec.tempUp ?? 0);
     const tp = spec.temp ? (above ? (/^\d+$/.test(spec.temp) ? String(Number(spec.temp) + above) : `${spec.temp}+${above}`) : spec.temp) : undefined;
-    const tr = tp ? opts.roll(tp, false).total : 0;
+    const tr = tp ? opts.roll(tp, false, 'temporary Hit Points').total : 0;
     return { header: head(now[0] ? 'Healing' : 'Temporary Hit Points'), damageText: [now[0] ? `${now[0].dice}: ${r.total}` : '', tp ? `${tp} temporary: ${tr}` : ''].filter(Boolean).join('; '), rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: 'heal' as const, rolled: r.total, damage: r.total, ...(tp ? { temp: tr } : {}) })), slot: rank };
   }
   const rolled = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));

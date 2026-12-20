@@ -176,6 +176,8 @@ interface Caught {
   roll?: CastRoll; spec?: RollSpec; by?: string; level?: number | null; edge?: Edge; slot?: number;
   /** (Pathfinder 2e) a Strike's place in its turn: 0 the first, 1 the second, 2 the third (the multiple attack penalty). */
   attackNo?: number;
+  /** (Pathfinder 2e) its next Strike this turn was rolled, on a card of its own. */
+  followed?: boolean;
   /** The attacker's extra damage on a hit (Sneak Attack), offered as buttons; and those already added. */
   extras?: { name: string; dice: string; type?: string }[]; added?: string[];
   /** A roll from Atlas's dice (a player's), its total applied by hand to creatures picked: damage, or healing. */
@@ -379,8 +381,10 @@ export default class AtlasSpellEffects extends Plugin {
     cmd('close-all', 'Close every card on this map', () => latest(() => true), () => { const t = this.atlasTab(); const map = t ? this.mapOf(t) : null; for (const c of this.settings.caught.filter((x) => x.map === map)) this.closeCaught(c.id); });
     for (const [id, name, edge] of [['reroll-latest', 'Reroll the latest card', 'normal'], ['reroll-latest-advantage', 'Reroll the latest card with advantage', 'advantage'], ['reroll-latest-disadvantage', 'Reroll the latest card with disadvantage', 'disadvantage']] as const) {
       const can = (c: Caught) => !!c.roll && !!c.spec && !c.roll.rows.some((r) => r.applied);
-      cmd(id, name, () => latest(can), () => { const c = latest(can); const t = c && this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (c && t && c.spec) void this.rollOn(t, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, c.slot); });
+      cmd(id, name, () => latest(can), () => { const c = latest(can); const t = c && this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (c && t && c.spec) void this.rollOn(t, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, c.slot, c.attackNo); });
     }
+    // (Pathfinder 2e) the latest Strike's next attack this turn
+    cmd('next-attack-latest', 'Next attack (Pathfinder 2e Strike) from the latest card', () => latest((c) => this.nextStrike(c) !== null), () => { const c = latest((x) => this.nextStrike(x) !== null); if (c) this.nextAttack(c.id); });
     for (const [id, name, saved] of [['player-saved', 'The next player’s save on the latest card: saved', true], ['player-failed', 'The next player’s save on the latest card: failed', false]] as const) {
       const can = (c: Caught) => !!c.roll?.rows.some((r) => r.own && !r.applied);
       cmd(id, name, () => latest(can), () => { const c = latest(can); const r = c?.roll?.rows.find((x) => x.own && !x.applied); if (c && r) this.ownSave(c.id, r.id, saved); });
@@ -3711,7 +3715,28 @@ export default class AtlasSpellEffects extends Plugin {
   private cardDone(c: Caught): boolean {
     // (a roll to apply by hand with no one on it yet: waiting for them)
     if (c.manual && !c.roll?.rows.length) return false;
+    // (a Strike with another to come this turn: kept until that's rolled, or closed, or another creature's card comes:
+    // its turn is over)
+    if (this.nextStrike(c) !== null) {
+      const at = this.settings.caught.indexOf(c);
+      if (!this.settings.caught.slice(at + 1).some((x) => x.map === c.map && x.by !== c.by)) return false;
+    }
     return !!c.roll && !c.roll.rows.some((r) => (!r.applied && (r.damage > 0 || !!r.temp)) || !!r.own || (!!r.onSave && !r.applied));
+  }
+  /** (Pathfinder 2e) a Strike card's next attack this turn (1 the second, 2 the third); null when none is left, or it's rolled. */
+  private nextStrike(c: Caught): number | null {
+    if (!c.spec?.pf?.strike || !c.roll || c.followed) return null;
+    const n = (c.attackNo ?? 0) + 1;
+    return n <= 2 ? n : null;
+  }
+  /** (Pathfinder 2e) the next Strike this turn against the same creatures, at its multiple attack penalty, on a card of its own. */
+  nextAttack(id: string): void {
+    const c = this.settings.caught.find((x) => x.id === id); if (!c?.spec) return;
+    const n = this.nextStrike(c); if (n === null) return;
+    const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (!t) return;
+    c.followed = true;
+    void this.rollOn(t, uid(), c.name, c.spec, c.tokens.map((k) => k.id), c.by, 'normal', c.slot, n);
+    this.saveSoon(); this.wake();
   }
   /** Whether a card has damage, healing or temp HP still to apply. */
   private hasToApply(c: Caught): boolean { return !!c.roll?.rows.some((r) => !r.applied && (r.damage > 0 || !!r.temp)); }
@@ -3770,12 +3795,27 @@ export default class AtlasSpellEffects extends Plugin {
     if (!id) return null;
     const tok = (this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id]) as Record<string, unknown> | undefined;
     // (its own links, else its library token's: a player character's note linked there and not on the placed token)
-    const placed = t.store.getState()?.objects?.tokens?.[id] as { assetId?: string; imagePath?: string } | undefined;
-    const svc = call<{ loadedTokenAssets?: () => { id: string; imagePath?: string; statblockPath?: string }[] }>(t.view.serviceManager, 'getAssetService');
-    let lib: { id: string; imagePath?: string; statblockPath?: string }[] = [];
+    const toks = t.store.getState()?.objects?.tokens ?? {};
+    const en = this.entryOf(t, id);
+    // (an initiative entry with a token: that token; a player at the table has none)
+    const placed = (toks[id] ?? (en?.tokenId ? toks[en.tokenId] : undefined)) as { assetId?: string; imagePath?: string; name?: string; statblockPath?: string; notePath?: string } | undefined;
+    type Lib = { id: string; name?: string; imagePath?: string; statblockPath?: string; playerCharacter?: boolean };
+    const svc = call<{ loadedTokenAssets?: () => Lib[]; getTokenAssets?: () => Promise<Lib[]> }>(t.view.serviceManager, 'getAssetService');
+    let lib: Lib[] = [];
     try { lib = typeof svc?.loadedTokenAssets === 'function' ? svc.loadedTokenAssets() : []; } catch { lib = []; }
+    // (the library not read yet this session: read it)
+    if (!lib.length && typeof svc?.getTokenAssets === 'function') { try { lib = await svc.getTokenAssets(); } catch { lib = []; } }
     const libPath = placed ? lib.find((x) => (placed.assetId !== undefined && x.id === placed.assetId) || (!!placed.imagePath && x.imagePath === placed.imagePath))?.statblockPath : undefined;
-    for (const path of [tok?.['statblockPath'], tok?.['notePath'], libPath]) {
+    // a player character with no note linked where it stands (a party member added to initiative, a token placed
+    // before its note was linked): the library's player character of that name or picture, else a note of its name
+    const name = String(tok?.['name'] ?? placed?.name ?? '').trim();
+    const image = String(tok?.['imagePath'] ?? placed?.imagePath ?? '');
+    const pcLib = lib.filter((x) => x.playerCharacter === true && !!x.statblockPath);
+    const byName = name ? pcLib.find((x) => (x.name ?? '').trim().toLowerCase() === name.toLowerCase())?.statblockPath : undefined;
+    const byImage = image ? pcLib.find((x) => x.imagePath === image)?.statblockPath : undefined;
+    const pc = !!en?.partyMemberId || this.isPC(t, id);
+    const named = pc && name ? this.app.metadataCache.getFirstLinkpathDest(name, '')?.path : undefined;
+    for (const path of [tok?.['statblockPath'], tok?.['notePath'], placed?.statblockPath, placed?.notePath, libPath, byName, byImage, named]) {
       if (typeof path !== 'string' || !path) continue;
       const f = this.app.vault.getAbstractFileByPath(path); if (!(f instanceof TFile)) continue;
       const fm = (this.app.metadataCache.getFileCache(f)?.frontmatter ?? {}) as Record<string, unknown>;
@@ -3860,7 +3900,7 @@ export default class AtlasSpellEffects extends Plugin {
     const caster = await this.statsOfToken(t, c.by);
     const target = await this.rollTarget(t, k, c.by ? this.tokenOf(t, c.by) : null, c.map);
     const spec = c.spec;
-    const more = withThrower(this.throwerFor(t, c.by, c.name), () => rollAgainst(spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? 'normal', slot: c.slot ?? null, ...(c.by ? { casterConds: this.condNames(t, c.by) } : {}) }));
+    const more = withThrower(this.throwerFor(t, c.by, c.name), () => rollAgainst(spec, caster, [target], { level: c.level ?? null, edge: c.edge ?? 'normal', slot: c.slot ?? null, ...(c.by ? { casterConds: this.condNames(t, c.by), casterValues: this.condValues(t, c.by) } : {}), ...(c.attackNo ? { map: c.attackNo } : {}) }));
     const row = more.rows[0]; if (!row) return;
     c.roll.rows.push(row); c.tokens.push({ id: k, name: target.name });
     this.saveSoon(); this.wake();
@@ -4085,37 +4125,78 @@ export default class AtlasSpellEffects extends Plugin {
   private recheckSoon = 0;
   /** HD's looks asked to be made ready. */
   private warmed = false;
-  /** How far down Atlas's dice results reach on each page (0: none showing), as last measured. */
-  private toastBottom = new WeakMap<Document, number>();
+  /**
+   * Where Atlas's dice results stand over each map (by its view), as last measured: how far down and how far left
+   * they reach, and how tall the map's cards are. None showing: not in here.
+   */
+  private toastsAt = new Map<string, { bottom: number; left: number; tall: number }>();
   /**
    * Measures Atlas's dice results again in a moment, and moves the cards if they've changed. Never in a frame: the
    * cards were placed every frame, and measuring the results made the browser lay the whole page out again each
    * time, while Atlas's dice rolled: Atlas lagged badly. Now a few times a second, and only while a card shows.
    */
-  private recheckCards(): void {
-    if (this.recheckSoon) return;
+  private recheckCards(wait = 400): void {
+    // (a card just painted: looked at sooner, so it isn't left under the results it came with)
+    if (this.recheckSoon) { if (wait >= 400) return; window.clearTimeout(this.recheckSoon); }
     this.recheckSoon = window.setTimeout(() => {
       this.recheckSoon = 0;
       let changed = false, any = false;
-      for (const d of this.docs()) {
-        const boxes = Array.from(d.body.querySelectorAll<HTMLElement>(':scope > .sfx-caught'));
-        if (!boxes.length) { if (this.toastBottom.get(d)) { this.toastBottom.set(d, 0); changed = true; } continue; }
-        any = true;
-        // (only results beside the cards, at the map's top right)
-        const near = boxes[0].getBoundingClientRect();
-        let bottom = 0;
-        // (Atlas's result cards, and its 3D dice panels while they roll: one leaving is going, not counted)
-        for (const el of Array.from(d.querySelectorAll<HTMLElement>('.atlas-dice-toast:not(.atlas-dice-toast--exiting), .atlas-dice-roll:not(.atlas-dice-roll--leaving)'))) {
-          const b = el.getBoundingClientRect();
-          if (b.width > 0 && b.bottom > 0 && b.right > near.left - 300 && b.left < near.right + 300) bottom = Math.max(bottom, b.bottom);
+      const seen = new Set<string>();
+      const tabs = this.atlasTabs();
+      // (each of Atlas's results belongs to the map it stands over at the top: the one whose right edge is nearest,
+      // however far left a docked panel puts them)
+      const owner = (el: DOMRect, doc: Document): Tab | undefined => {
+        let best: Tab | undefined, gap = Infinity;
+        for (const t of tabs) {
+          if (t.canvas.ownerDocument !== doc) continue;
+          const r = this.rectOf(t.canvas);
+          if (el.right < r.left || el.left > r.right + 100 || el.bottom < r.top || el.top > r.bottom) continue;
+          const g = Math.abs(r.right - el.right); if (g < gap) { gap = g; best = t; }
         }
-        if (Math.abs((this.toastBottom.get(d) ?? 0) - bottom) > 1) { this.toastBottom.set(d, bottom); changed = true; }
+        return best;
+      };
+      for (const t of tabs) {
+        const doc = t.canvas.ownerDocument, view = this.viewKey(t);
+        const box = doc.body.querySelector<HTMLElement>(`:scope > .sfx-caught[data-view="${view}"]`);
+        if (!box) continue;
+        any = true;
+        const r = this.rectOf(t.canvas);
+        let bottom = 0, left = Infinity;
+        // (Atlas's result cards, and its 3D dice panels while they roll: one leaving is going, not counted. Only this
+        // map's own, at its top right: another map beside it has its own results)
+        for (const el of Array.from(doc.querySelectorAll<HTMLElement>('.atlas-dice-toast:not(.atlas-dice-toast--exiting), .atlas-dice-roll:not(.atlas-dice-roll--leaving)'))) {
+          const b = el.getBoundingClientRect();
+          if (b.width > 0 && b.bottom > r.top && owner(b, doc) === t) { bottom = Math.max(bottom, b.bottom); left = Math.min(left, b.left); }
+        }
+        if (!bottom) continue;
+        seen.add(view);
+        const was = this.toastsAt.get(view), tall = box.scrollHeight;
+        if (!was || Math.abs(was.bottom - bottom) > 1 || Math.abs(was.left - left) > 1 || Math.abs(was.tall - tall) > 1) { this.toastsAt.set(view, { bottom, left, tall }); changed = true; }
       }
+      for (const k of [...this.toastsAt.keys()]) if (!seen.has(k)) { this.toastsAt.delete(k); changed = true; }
       if (changed) this.paintCaught();
       // (Atlas's results come up a moment after the dice are thrown, and go a few seconds later: looked for again, as
       // long as a card shows)
       if (any) this.recheckCards();
-    }, 400);
+    }, wait);
+  }
+
+  /**
+   * Where a map's cards go: its top right; below Atlas's dice results while they show there; beside them when there's
+   * no room left below (many dice at once, a short map); and in front of them when there's no room beside either. Never
+   * under them, where Apply can't be reached.
+   */
+  private cardsPlace(r: DOMRect, winH: number, at?: { bottom: number; left: number; tall: number }): { top: number; left: number; room: number; front: boolean } {
+    const end = winH - 8, mapEnd = Math.min(r.bottom, end), top = r.top + 56, left = r.right - 272;
+    const put = (y: number, x: number, front = false) => ({ top: Math.round(y), left: Math.round(x), room: Math.max(120, Math.round(end - y)), front });
+    if (!at) return put(top, left);
+    const below = Math.max(top, at.bottom + 10);
+    if (below + at.tall <= end && below + Math.min(at.tall, 160) <= mapEnd) return put(below, left);
+    const beside = at.left - 270;
+    if (beside >= r.left + 8) return put(top, beside);
+    // (a narrow map: a long list of creatures can still scroll below them)
+    if (mapEnd - below >= 160) return put(below, left);
+    return put(top, left, true);
   }
 
   paintCaught(): void {
@@ -4133,17 +4214,15 @@ export default class AtlasSpellEffects extends Plugin {
       const r = this.rectOf(t.canvas);
       if (!box) { box = doc.body.createDiv({ cls: 'sfx-caught' }); box.dataset.view = this.viewKey(t); box.dataset.owner = this.instanceKey; }
       this.hookCaughtClicks(doc);
-      // (below Atlas's own dice results while they show, top right too: not hidden under them; back up once they go.
-      // Where they reach is measured a few times a second, away from the frames: here it's only read)
-      let top = r.top + 56;
-      const tb = this.toastBottom.get(doc) ?? 0;
-      if (tb > r.top && tb < r.bottom) top = Math.max(top, tb + 10);
-      if (!this.toastBottom.has(doc)) { this.toastBottom.set(doc, 0); this.recheckCards(); }
-      const place = `${Math.round(top)}|${Math.round(r.right - 272)}`;
-      if (box.dataset.at !== place) { box.dataset.at = place; box.setCssStyles({ top: `${Math.round(top)}px`, left: `${Math.round(r.right - 272)}px` }); }
+      // (clear of Atlas's own dice results while they show, top right too; back up once they go. Where they reach is
+      // measured a few times a second, away from the frames: here it's only read)
+      const p = this.cardsPlace(r, doc.defaultView?.innerHeight ?? r.bottom, this.toastsAt.get(this.viewKey(t)));
+      const place = `${p.top}|${p.left}|${p.room}|${p.front ? 1 : 0}`;
+      // (Atlas's results stand at 10003: in front of them only when there's nowhere else)
+      if (box.dataset.at !== place) { box.dataset.at = place; box.setCssStyles({ top: `${p.top}px`, left: `${p.left}px`, maxHeight: `${p.room}px`, zIndex: p.front ? '10004' : '' }); }
       const key = JSON.stringify(list);
       if (box.dataset.k === key) continue;
-      box.dataset.k = key; box.empty(); this.recheckCards();
+      box.dataset.k = key; box.empty(); this.recheckCards(60);
       // two cards or more with damage to apply (a Multiattack, a turn's attacks): all at once, at the top
       const pending = list.filter((c) => this.hasToApply(c));
       if (pending.length > 1) {
@@ -4267,6 +4346,12 @@ export default class AtlasSpellEffects extends Plugin {
           ['First attack', `Second (−${pen[1]})`, `Third (−${pen[2]})`].forEach((text, i) => sel.createEl('option', { value: String(i), text }));
           sel.value = String(c.attackNo ?? 0);
           sel.addEventListener('change', () => { const t2 = this.atlasTabs().find((x) => this.mapOf(x) === c.map); if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, c.edge ?? 'normal', c.slot, Number(sel.value)); });
+        }
+        // the next Strike this turn: a card of its own, this one kept as it is (applied or not)
+        const next = this.nextStrike(c);
+        if (next !== null) {
+          const pen = pfs?.agile ? [0, 4, 8] : [0, 5, 10];
+          act(`${next === 1 ? 'Second' : 'Third'} attack (−${pen[next]})`, () => this.nextAttack(c.id)).title = 'Roll the next Strike this turn against the same targets, on a new card';
         }
         // a higher slot (a spell that does more with one): rolled again at it
         if (!pfs && c.spec?.level && (c.spec.upcast || c.spec.tempUp) && !c.roll.rows.some((r) => r.applied)) {

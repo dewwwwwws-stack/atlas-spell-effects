@@ -121,7 +121,7 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.7", notes: `# Combat+ 1.15.7
+var changelog_default = { releases: [{ version: "1.15.9", notes: "# Combat+ 1.15.9\n\n- **Roll cards no longer end up hidden behind Atlas's dice results.** Combat+'s card moves below Atlas's dice cards while they show, but when several stood there at once and reached past the bottom of the map, it went back to its usual place, underneath them, with its Apply button out of reach. Now it goes beside them when there's no room below, and in front of them if the map is too narrow for that. It goes back to the top right once the dice results have gone.\n- **It moves out of the way sooner** after a roll, instead of sitting under the dice results for a moment first.\n- **Two maps open side by side:** each map's cards now make way only for that map's own dice results.\n\n**Also in this version, from 1.15.8:**\n\n- **Pathfinder 2e: a turn's Strikes, one card each.** A Strike's card now has a **Second attack (\u22125)** button (\u22124 if agile), and then **Third attack (\u221210)**. Each rolls a new card against the same targets at the right penalty. The earlier card stays as it is, applied or not, and doesn't close on its own while its next attack is still to come. Once another creature's card comes up, the turn is taken as over and the card closes on its own as usual. The \"which attack\" choice is still there for re-rolling a card at a different attack number, and there's a hotkey command for the next attack too.\n- **Fixes around a turn's attacks:** the \"Reroll the latest card\" hotkeys now keep the attack's penalty (they rolled it as a first attack), and a creature added to a card from initiative is rolled at the card's attack penalty and with the attacker's conditions (Frightened 2 and so on).\n- **Atlas's dice cards show the bonus.** When Combat+ rolls with Atlas's dice, the attack or save now shows as, say, `1d20+5` with its total, instead of a bare `1d20`. Combat+'s own card always counted the bonus; Atlas's card just didn't show it. Daggerheart's Duality Dice now show in Atlas's log as **Hope** and **Fear** (they were labelled \"damage\"), healing and temporary hit points are labelled as such, and a Spellcast Roll no longer throws a spare d6 when nobody has advantage.\n- **Daggerheart: a player character's thresholds are found more often.** When a target's own token has no note linked, Combat+ now also looks at the token-library player character of the same name or picture, and then at a note named after the character. That covers a player added to initiative from the party (no token on the map) and a token placed before its note was linked. The token library is also read if it hasn't been opened yet this session.\n- **A clearer card when the note is found but has no thresholds.** It now says the note lacks them (add `major` and `severe`, or `thresholds: 8/15`), instead of saying there's no note at all.\n- Tidier for Obsidian's plugin review: two needless escapes removed from Daggerheart's threshold reading.\n" }, { version: "1.15.7", notes: `# Combat+ 1.15.7
 
 - **Tidier for Obsidian's plugin review.** Areas along the grid (diamonds, octagons, squares and hexes) are now cut to shape from code rather than the stylesheet, which Obsidian's checker flags as only partly supported; they look the same. Four needless type assertions removed.
 - **The spell window's Rolls speak each game's language.** On a Pathfinder 2e map: *A saving throw* is **Fortitude, Reflex or Will**, with **Basic save**, **Heightened (+1)** and its rank, **Cantrip** and **Incapacitation**; an attack can be **a Strike** (and agile); PF2e's damage types. On a Daggerheart map: **a reaction roll** with its trait (Agility \u2026 Knowledge) and Difficulty, **an attack or Spellcast Roll** (an adversary's d20 or a PC's Duality Dice), **Physical / Magic** damage, **direct**, and dice from the caster's Proficiency. All of it is kept in the spell's note.
@@ -178,7 +178,7 @@ var changelog_default = { releases: [{ version: "1.15.7", notes: `# Combat+ 1.15
   - Summon Lesser Demons rolls its own initiative, as a group.
   - The 2024 Conjure spells (Animals, Elemental, Fey, Celestial and the rest) aren't creatures with stat blocks, so they stay areas or a thing of their own, as before.
 - **In the cast window**, *Summons creatures* \u2192 *These creatures* has *Or any other*: a creature type and challenge rating to offer as well as those named.
-` }, { version: "1.15.2", notes: "# Combat+ 1.15.2\n\n- **Code tidy for Obsidian's plugin review.** Two test switches now read from `window` rather than `globalThis` (so they work in popped-out windows), and an unneeded type cast is gone. Nothing changes in how Combat+ works.\n" }, { version: "1.15.1", notes: `# Combat+ 1.15.1
+` }, { version: "1.15.1", notes: `# Combat+ 1.15.1
 
 - **Much faster animations.** Combat+'s spell animations are now drawn inside Atlas's own map drawing instead of being copied into it frame by frame, which is what made them lag. Lasting spells also share one steady clock, and Atlas is only asked to redraw when an animation has actually changed. Each frame, Atlas's drawing settings are saved and put back once for all spells together, not once per spell. With several spells on the map, Combat+'s own work per frame dropped by over a hundred times in testing.
 - **Riders work with every kind of spell, together.** A spell's main cast (an area, creatures clicked, a bolt or a wall) comes first, as usual. Then, in this order:
@@ -3488,8 +3488,8 @@ function dhStatsOf(f, text) {
   s.difficulty = n(get2("difficulty")) ?? num(/\bDifficulty:?\s*(\d+)/i.exec(t)?.[1]);
   s.evasion = n(get2("evasion")) ?? num(/\bEvasion:?\s*(\d+)/i.exec(t)?.[1]);
   const thv = get2("thresholds", "damage_thresholds", "damagethreshold", "threshold");
-  const th = Array.isArray(thv) ? thv.join("/") : String(thv ?? "") || (/\b(?:Damage\s+)?Thresholds?\s*[:|]?\s*(\d+\s*[\/,|]\s*\d+)/i.exec(t)?.[1] ?? "");
-  const tm = /(\d+)\s*[\/,|]\s*(\d+)/.exec(th);
+  const th = Array.isArray(thv) ? thv.join("/") : String(thv ?? "") || (/\b(?:Damage\s+)?Thresholds?\s*[:|]?\s*(\d+\s*[/,|]\s*\d+)/i.exec(t)?.[1] ?? "");
+  const tm = /(\d+)\s*[/,|]\s*(\d+)/.exec(th);
   const words2 = (w) => num(new RegExp(String.raw`\b${w}(?:\s+(?:damage\s+)?threshold)?\s*[:|]?\s*\|?\s*(\d+)`, "i").exec(t)?.[1]);
   s.major = n(get2("major", "major_threshold", "threshold_major", "major_damage", "major_damage_threshold")) ?? num(tm?.[1]) ?? words2("Major");
   s.severe = n(get2("severe", "severe_threshold", "threshold_severe", "severe_damage", "severe_damage_threshold")) ?? num(tm?.[2]) ?? words2("Severe");
@@ -3574,7 +3574,7 @@ function rollDaggerheart(spec, caster, targets, opts) {
   const perNote = info.per && count2 === void 0 ? "" : info.per === "proficiency" && me?.proficiency === void 0 ? "Proficiency ? (1 used)" : info.per === "spellcast" && me?.spellcast === void 0 ? "Spellcast ? (1 used)" : "";
   const rowOf = (t, outcome, dmg, extra) => ({ id: t.id, name: t.name, outcome, ...dmg, hp: true, ...extra });
   if (info.heal) {
-    const r = opts.roll(parts[0]?.dice ?? "1", false);
+    const r = opts.roll(parts[0]?.dice ?? "1", false, "healing");
     return { header: "Clears Hit Points", damageText: `${parts[0]?.dice ?? "1"}: ${r.total}`, rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: "heal", rolled: r.total, damage: r.total, hp: true })) };
   }
   if (info.roll === "attack") {
@@ -3584,7 +3584,7 @@ function rollDaggerheart(spec, caster, targets, opts) {
       const s = t.stats?.dh;
       const against = s?.evasion ?? s?.difficulty;
       const e = edgeOn(base, t);
-      const { r, k } = opts.d20(e.edge, null, "attack");
+      const { r, k } = opts.d20(e.edge, null, "attack", bonus);
       const crit = k === 20;
       if (!dmgRoll.n) dmgRoll.n = rollAll(false);
       const hits = crit || (bonus !== void 0 && against !== void 0 ? k + bonus >= against : void 0);
@@ -3600,20 +3600,21 @@ function rollDaggerheart(spec, caster, targets, opts) {
   if (info.roll === "duality") {
     const trait = info.trait ?? "spellcast";
     const bonus = trait === "spellcast" ? me?.spellcast : me?.traits[trait];
-    const hope = opts.roll("1d12", false).total, fear = opts.roll("1d12", false).total;
+    const hope = opts.roll("1d12", false, "Hope").total, fear = opts.roll("1d12", false, "Fear").total;
     const crit = hope === fear;
     const withWhat = crit ? "critical success" : hope > fear ? "with Hope" : "with Fear";
     const n3 = rollAll(false), c = crit ? { total: n3.total + parts.reduce((a, p) => a + diceMax(p.dice), 0) } : null;
-    const advDie = opts.roll("1d6", false).total;
+    let six;
+    const advDieNow = () => six ??= opts.roll("1d6", false, "advantage die").total;
     const rows = targets.map((t) => {
       const s = t.stats?.dh;
       const against = info.difficulty ?? s?.difficulty ?? s?.evasion;
       const e = edgeOn(base, t);
-      const sum = hope + fear + (bonus ?? 0) + (e.edge === "advantage" ? advDie : e.edge === "disadvantage" ? -advDie : 0);
+      const sum = hope + fear + (bonus ?? 0) + (e.edge === "advantage" ? advDieNow() : e.edge === "disadvantage" ? -advDieNow() : 0);
       const hits = crit || (against !== void 0 ? sum >= against : void 0);
       const outcome = hits === void 0 ? "unknown" : crit ? "crit" : hits ? "hit" : "miss";
       const dmg = !parts.length || hits === false ? { rolled: 0, damage: 0 } : onTarget(c ? c.total : n3.total, types, s, !!info.direct, false);
-      const note = [`${hope} Hope + ${fear} Fear${e.edge !== "normal" ? ` ${e.edge === "advantage" ? "+" : "\u2212"} ${advDie} (${e.edge})` : ""}: ${sum} ${withWhat}`, e.note, bonus === void 0 ? `${trait} ? (+0 used)` : "", perNote].filter(Boolean).join("; ");
+      const note = [`${hope} Hope + ${fear} Fear${e.edge !== "normal" ? ` ${e.edge === "advantage" ? "+" : "\u2212"} ${advDieNow()} (${e.edge})` : ""}: ${sum} ${withWhat}`, e.note, bonus === void 0 ? `${trait} ? (+0 used)` : "", perNote].filter(Boolean).join("; ");
       return rowOf(t, outcome, dmg, { ...bonus !== void 0 ? { bonus } : {}, ...against !== void 0 ? { against } : {}, note, ...hits !== false && spec.conds?.length ? { conds: spec.conds } : {} });
     });
     return { header: `${trait === "spellcast" ? "Spellcast Roll" : `${trait[0].toUpperCase()}${trait.slice(1)} Roll`}: ${withWhat}`, damageText: parts.length ? `${formula}: ${n3.total}${c ? ` (critical: ${c.total})` : ""}` : "", rows };
@@ -3634,7 +3635,7 @@ function rollDaggerheart(spec, caster, targets, opts) {
       let sum, crit, note, kept, d20;
       const bonus = isPc ? s?.traits[trait] : void 0;
       if (isPc) {
-        const h = opts.roll("1d12", false).total, f = opts.roll("1d12", false).total, a = e.edge === "normal" ? 0 : opts.roll("1d6", false).total;
+        const h = opts.roll("1d12", false, "Hope").total, f = opts.roll("1d12", false, "Fear").total, a = e.edge === "normal" ? 0 : opts.roll("1d6", false, "advantage die").total;
         crit = h === f;
         sum = h + f + (bonus ?? 0) + (e.edge === "advantage" ? a : -a);
         note = `${h} Hope + ${f} Fear: ${sum}${crit ? ", critical success" : ""}${bonus === void 0 ? `; ${trait} ? (+0 used)` : ""}`;
@@ -3981,7 +3982,7 @@ function rollPf2e(spec, caster, targets, opts) {
         });
         return { id: t.id, name: t.name, ...bonus !== void 0 ? { bonus } : {}, ...dc !== void 0 ? { against: dc } : {}, outcome: "unknown", ...ownDegrees[1], note: "their player rolls this save", ownDegrees };
       }
-      const { r, k } = opts.d20(opts.edge ?? "normal", { id: t.id, name: t.name }, "save");
+      const { r, k } = opts.d20(opts.edge ?? "normal", { id: t.id, name: t.name }, "save", bonus);
       if (bonus === void 0 || dc === void 0) return { id: t.id, name: t.name, d20: r, kept: k, ...dc !== void 0 ? { against: dc } : {}, outcome: "unknown", ...onTarget2(rolled2, shareOf(spec, 1), t.stats), note: bonus === void 0 ? `no ${PF_SAVE_LABEL[save]} on its statblock` : "no spell DC: set it on the caster" };
       let d = degreeOf(k + bonus, dc, k);
       const shift = incapShift(t);
@@ -4004,7 +4005,7 @@ function rollPf2e(spec, caster, targets, opts) {
       const off = ["off-guard", "prone", "grabbed", "restrained", "paralyzed", "unconscious"].some((c) => valueOf(t, c) > 0);
       const acPen = status(t) + valueOf(t, "clumsy") + (off ? 2 : 0) + (valueOf(t, "unconscious") ? 2 : 0);
       const ac = t.stats?.ac === void 0 ? void 0 : t.stats.ac - acPen;
-      const { r, k } = opts.d20(opts.edge ?? "normal", null, "attack");
+      const { r, k } = opts.d20(opts.edge ?? "normal", null, "attack", bonus);
       let d = bonus === void 0 || ac === void 0 ? void 0 : degreeOf(k + bonus, ac, k);
       const shift = d !== void 0 ? incapShift(t) : 0;
       if (shift && d !== void 0) d = Math.max(0, d - shift);
@@ -4022,10 +4023,10 @@ function rollPf2e(spec, caster, targets, opts) {
     return { header: head(`${pf.strike ? "Strike" : "Spell attack"} ${bonus === void 0 ? "(bonus ?)" : `${bonus >= 0 ? "+" : ""}${bonus}`}`), damageText: `${dmgText}${pText ? `; ${pText}` : ""}`, rows, slot: rank };
   }
   if (spec.kind === "heal") {
-    const r = now[0] ? opts.roll(now[0].dice, false) : { total: 0, text: "" };
+    const r = now[0] ? opts.roll(now[0].dice, false, "healing") : { total: 0, text: "" };
     const above = Math.max(0, (rank ?? pf.rank) - pf.rank) * (spec.tempUp ?? 0);
     const tp = spec.temp ? above ? /^\d+$/.test(spec.temp) ? String(Number(spec.temp) + above) : `${spec.temp}+${above}` : spec.temp : void 0;
-    const tr = tp ? opts.roll(tp, false).total : 0;
+    const tr = tp ? opts.roll(tp, false, "temporary Hit Points").total : 0;
     return { header: head(now[0] ? "Healing" : "Temporary Hit Points"), damageText: [now[0] ? `${now[0].dice}: ${r.total}` : "", tp ? `${tp} temporary: ${tr}` : ""].filter(Boolean).join("; "), rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: "heal", rolled: r.total, damage: r.total, ...tp ? { temp: tr } : {} })), slot: rank };
   }
   const rolled = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
@@ -4495,8 +4496,7 @@ function statsOf(fields, rawText = "") {
   }
   if (bonuses.length) s.bonuses = bonuses;
   if (ruleSystem === "daggerheart" || ruleSystem === "" && isDhText(text)) {
-    const dh = dhStatsOf(f, text);
-    if (dh) s.dh = dh;
+    s.dh = dhStatsOf(f, text) ?? { resist: [], immune: [], traits: {} };
   }
   const pf = pfStatsOf(f, text);
   if (pf) {
@@ -4563,11 +4563,12 @@ function rollAgainst(spec, caster, targets, opts = {}) {
   const hurtParts = spec.hurt && parts.length ? [{ dice: parts[0].dice.replace(/d\d+/, `d${/d(\d+)/.exec(spec.hurt.dice)?.[1] ?? "12"}`), type: spec.hurt.type }, ...parts.slice(1)] : null;
   const partsOf = (t) => t.hurt && hurtParts ? hurtParts : parts;
   const base = opts.edge ?? "normal";
-  const throwD20 = (edge, whose = null, kind = "attack") => {
+  const throwD20 = (edge, whose = null, kind = "attack", mod2) => {
+    const f = mod2 ? `1d20${mod2 > 0 ? "+" : ""}${mod2}` : "1d20";
     if (thrower && !opts.random) {
-      const a = thrower("1d20", whose, kind, edge);
+      const a = thrower(f, whose, kind, edge);
       if (a && a.kept.length) {
-        const two = edge !== "normal" && a.all.length < 2 ? thrower("1d20", whose, kind) : null;
+        const two = edge !== "normal" && a.all.length < 2 ? thrower(f, whose, kind) : null;
         const r2 = two ? [a.kept[0], two.kept[0] ?? a.kept[0]] : a.all.length ? a.all : a.kept;
         return { r: r2, k: edge === "advantage" ? Math.max(...r2) : edge === "disadvantage" ? Math.min(...r2) : a.kept[0] };
       }
@@ -4575,13 +4576,13 @@ function rollAgainst(spec, caster, targets, opts = {}) {
     const r = edge !== "normal" ? [die(20, opts.random), die(20, opts.random)] : [die(20, opts.random)];
     return { r, k: edge === "advantage" ? Math.max(...r) : edge === "disadvantage" ? Math.min(...r) : r[0] };
   };
-  if (spec.dh) return rollDaggerheart(spec, caster, targets, { ...opts.edge ? { edge: opts.edge } : {}, d20: (edge, whose, kind) => throwD20(edge, whose, kind), roll: (f, crit) => rollDice(f, crit, opts.random) });
-  if (spec.pf) return rollPf2e(spec, caster, targets, { ...opts, d20: (edge, whose, kind) => throwD20(edge, whose, kind), roll: (f, crit) => rollDice(f, crit, opts.random) });
+  if (spec.dh) return rollDaggerheart(spec, caster, targets, { ...opts.edge ? { edge: opts.edge } : {}, d20: (edge, whose, kind, mod2) => throwD20(edge, whose, kind, mod2), roll: (f, crit, kind) => rollDice(f, crit, opts.random, kind) });
+  if (spec.pf) return rollPf2e(spec, caster, targets, { ...opts, d20: (edge, whose, kind, mod2) => throwD20(edge, whose, kind, mod2), roll: (f, crit, kind) => rollDice(f, crit, opts.random, kind) });
   const slot = opts.slot && spec.level && opts.slot > spec.level ? opts.slot : void 0;
   const dmgText = plainParts.map((p) => `${p.dice} ${p.type}`).join(" + ") + plus2.map((b) => ` ${b.amount >= 0 ? "+" : "\u2212"} ${Math.abs(b.amount)} (${b.name})`).join("");
   const magical = spec.spell !== false || !!spec.magic;
   const temp = tempAt(spec, opts.slot);
-  const giveTemp = () => temp ? { temp: rollDice(temp, false, opts.random).total } : {};
+  const giveTemp = () => temp ? { temp: rollDice(temp, false, opts.random, "temporary hit points").total } : {};
   const head = (h) => `${h}${slot ? ` \xB7 slot ${slot}` : ""}`;
   if (spec.kind === "attack") {
     const bonus = spec.bonus ?? caster?.hit;
@@ -4606,7 +4607,7 @@ function rollAgainst(spec, caster, targets, opts = {}) {
         if ((spec.ranged || spec.short !== void 0) && near && !has2(t.conds, "paralyz", "stunned", "unconscious", "petrified", "incapacitated")) dis.push("ranged, target within 5 ft");
       }
       const e = edgeOf(base, adv, dis);
-      const { r, k } = throwD20(e.edge);
+      const { r, k } = throwD20(e.edge, null, "attack", bonus);
       const ac = t.stats?.ac;
       let outcome = k === 20 ? "crit" : k === 1 ? "fumble" : bonus === void 0 || ac === void 0 ? "unknown" : k + bonus >= ac ? "hit" : "miss";
       let note = [e.note, far].filter(Boolean).join("; ") || void 0;
@@ -4633,8 +4634,8 @@ function rollAgainst(spec, caster, targets, opts = {}) {
       if (ab === "dex" && has2(t.conds, "restrained")) dis.push("restrained");
       const autoFail = (ab === "str" || ab === "dex") && has2(t.conds, "paralyz", "stunned", "unconscious", "petrified");
       const e = edgeOf(base, adv, dis);
-      const { r, k } = throwD20(e.edge, { id: t.id, name: t.name }, "save");
       const bonus = t.stats ? t.stats.saves[ab] ?? t.stats.mods[ab] : void 0;
+      const { r, k } = throwD20(e.edge, { id: t.id, name: t.name }, "save", bonus);
       const outcome = autoFail ? "failed" : bonus === void 0 || dc === void 0 ? "unknown" : k + bonus >= dc ? "saved" : "failed";
       const evade = ab === "dex" && !!spec.half && !!t.stats?.evasion && !autoFail;
       const saved = evade ? { rolled: 0, damage: 0, why: "Evasion" } : spec.half ? totalOn(rolled3, t.stats, true, magical) : { rolled: 0, damage: 0 };
@@ -13786,9 +13787,13 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       cmd(id, name, () => latest(can), () => {
         const c = latest(can);
         const t = c && this.atlasTabs().find((x) => this.mapOf(x) === c.map);
-        if (c && t && c.spec) void this.rollOn(t, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, c.slot);
+        if (c && t && c.spec) void this.rollOn(t, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, edge, c.slot, c.attackNo);
       });
     }
+    cmd("next-attack-latest", "Next attack (Pathfinder 2e Strike) from the latest card", () => latest((c) => this.nextStrike(c) !== null), () => {
+      const c = latest((x) => this.nextStrike(x) !== null);
+      if (c) this.nextAttack(c.id);
+    });
     for (const [id, name, saved] of [["player-saved", "The next player\u2019s save on the latest card: saved", true], ["player-failed", "The next player\u2019s save on the latest card: failed", false]]) {
       const can = (c) => !!c.roll?.rows.some((r) => r.own && !r.applied);
       cmd(id, name, () => latest(can), () => {
@@ -17877,7 +17882,30 @@ ${text}`);
   /** Whether a card has nothing left to do: no damage, healing or temp HP to apply, no player's save or Legendary Resistance to answer. */
   cardDone(c) {
     if (c.manual && !c.roll?.rows.length) return false;
+    if (this.nextStrike(c) !== null) {
+      const at2 = this.settings.caught.indexOf(c);
+      if (!this.settings.caught.slice(at2 + 1).some((x) => x.map === c.map && x.by !== c.by)) return false;
+    }
     return !!c.roll && !c.roll.rows.some((r) => !r.applied && (r.damage > 0 || !!r.temp) || !!r.own || !!r.onSave && !r.applied);
+  }
+  /** (Pathfinder 2e) a Strike card's next attack this turn (1 the second, 2 the third); null when none is left, or it's rolled. */
+  nextStrike(c) {
+    if (!c.spec?.pf?.strike || !c.roll || c.followed) return null;
+    const n = (c.attackNo ?? 0) + 1;
+    return n <= 2 ? n : null;
+  }
+  /** (Pathfinder 2e) the next Strike this turn against the same creatures, at its multiple attack penalty, on a card of its own. */
+  nextAttack(id) {
+    const c = this.settings.caught.find((x) => x.id === id);
+    if (!c?.spec) return;
+    const n = this.nextStrike(c);
+    if (n === null) return;
+    const t = this.atlasTabs().find((x) => this.mapOf(x) === c.map);
+    if (!t) return;
+    c.followed = true;
+    void this.rollOn(t, uid(), c.name, c.spec, c.tokens.map((k) => k.id), c.by, "normal", c.slot, n);
+    this.saveSoon();
+    this.wake();
   }
   /** Whether a card has damage, healing or temp HP still to apply. */
   hasToApply(c) {
@@ -17954,7 +17982,9 @@ ${text}`);
   async statsOfToken(t, id) {
     if (!id) return null;
     const tok = this.entryOf(t, id) ?? t.store.getState()?.objects?.tokens?.[id];
-    const placed2 = t.store.getState()?.objects?.tokens?.[id];
+    const toks = t.store.getState()?.objects?.tokens ?? {};
+    const en = this.entryOf(t, id);
+    const placed2 = toks[id] ?? (en?.tokenId ? toks[en.tokenId] : void 0);
     const svc = call(t.view.serviceManager, "getAssetService");
     let lib = [];
     try {
@@ -17962,8 +17992,22 @@ ${text}`);
     } catch {
       lib = [];
     }
+    if (!lib.length && typeof svc?.getTokenAssets === "function") {
+      try {
+        lib = await svc.getTokenAssets();
+      } catch {
+        lib = [];
+      }
+    }
     const libPath = placed2 ? lib.find((x) => placed2.assetId !== void 0 && x.id === placed2.assetId || !!placed2.imagePath && x.imagePath === placed2.imagePath)?.statblockPath : void 0;
-    for (const path of [tok?.["statblockPath"], tok?.["notePath"], libPath]) {
+    const name = String(tok?.["name"] ?? placed2?.name ?? "").trim();
+    const image = String(tok?.["imagePath"] ?? placed2?.imagePath ?? "");
+    const pcLib = lib.filter((x) => x.playerCharacter === true && !!x.statblockPath);
+    const byName2 = name ? pcLib.find((x) => (x.name ?? "").trim().toLowerCase() === name.toLowerCase())?.statblockPath : void 0;
+    const byImage = image ? pcLib.find((x) => x.imagePath === image)?.statblockPath : void 0;
+    const pc = !!en?.partyMemberId || this.isPC(t, id);
+    const named = pc && name ? this.app.metadataCache.getFirstLinkpathDest(name, "")?.path : void 0;
+    for (const path of [tok?.["statblockPath"], tok?.["notePath"], placed2?.statblockPath, placed2?.notePath, libPath, byName2, byImage, named]) {
       if (typeof path !== "string" || !path) continue;
       const f = this.app.vault.getAbstractFileByPath(path);
       if (!(f instanceof import_obsidian5.TFile)) continue;
@@ -18057,7 +18101,7 @@ ${text}`);
     const caster = await this.statsOfToken(t, c.by);
     const target2 = await this.rollTarget(t, k, c.by ? this.tokenOf(t, c.by) : null, c.map);
     const spec = c.spec;
-    const more = withThrower(this.throwerFor(t, c.by, c.name), () => rollAgainst(spec, caster, [target2], { level: c.level ?? null, edge: c.edge ?? "normal", slot: c.slot ?? null, ...c.by ? { casterConds: this.condNames(t, c.by) } : {} }));
+    const more = withThrower(this.throwerFor(t, c.by, c.name), () => rollAgainst(spec, caster, [target2], { level: c.level ?? null, edge: c.edge ?? "normal", slot: c.slot ?? null, ...c.by ? { casterConds: this.condNames(t, c.by), casterValues: this.condValues(t, c.by) } : {}, ...c.attackNo ? { map: c.attackNo } : {} }));
     const row = more.rows[0];
     if (!row) return;
     c.roll.rows.push(row);
@@ -18358,42 +18402,85 @@ ${text}`);
   recheckSoon = 0;
   /** HD's looks asked to be made ready. */
   warmed = false;
-  /** How far down Atlas's dice results reach on each page (0: none showing), as last measured. */
-  toastBottom = /* @__PURE__ */ new WeakMap();
+  /**
+   * Where Atlas's dice results stand over each map (by its view), as last measured: how far down and how far left
+   * they reach, and how tall the map's cards are. None showing: not in here.
+   */
+  toastsAt = /* @__PURE__ */ new Map();
   /**
    * Measures Atlas's dice results again in a moment, and moves the cards if they've changed. Never in a frame: the
    * cards were placed every frame, and measuring the results made the browser lay the whole page out again each
    * time, while Atlas's dice rolled: Atlas lagged badly. Now a few times a second, and only while a card shows.
    */
-  recheckCards() {
-    if (this.recheckSoon) return;
+  recheckCards(wait = 400) {
+    if (this.recheckSoon) {
+      if (wait >= 400) return;
+      window.clearTimeout(this.recheckSoon);
+    }
     this.recheckSoon = window.setTimeout(() => {
       this.recheckSoon = 0;
       let changed = false, any = false;
-      for (const d of this.docs()) {
-        const boxes = Array.from(d.body.querySelectorAll(":scope > .sfx-caught"));
-        if (!boxes.length) {
-          if (this.toastBottom.get(d)) {
-            this.toastBottom.set(d, 0);
-            changed = true;
+      const seen = /* @__PURE__ */ new Set();
+      const tabs = this.atlasTabs();
+      const owner2 = (el, doc) => {
+        let best, gap = Infinity;
+        for (const t of tabs) {
+          if (t.canvas.ownerDocument !== doc) continue;
+          const r = this.rectOf(t.canvas);
+          if (el.right < r.left || el.left > r.right + 100 || el.bottom < r.top || el.top > r.bottom) continue;
+          const g = Math.abs(r.right - el.right);
+          if (g < gap) {
+            gap = g;
+            best = t;
           }
-          continue;
         }
+        return best;
+      };
+      for (const t of tabs) {
+        const doc = t.canvas.ownerDocument, view = this.viewKey(t);
+        const box = doc.body.querySelector(`:scope > .sfx-caught[data-view="${view}"]`);
+        if (!box) continue;
         any = true;
-        const near = boxes[0].getBoundingClientRect();
-        let bottom = 0;
-        for (const el of Array.from(d.querySelectorAll(".atlas-dice-toast:not(.atlas-dice-toast--exiting), .atlas-dice-roll:not(.atlas-dice-roll--leaving)"))) {
+        const r = this.rectOf(t.canvas);
+        let bottom = 0, left = Infinity;
+        for (const el of Array.from(doc.querySelectorAll(".atlas-dice-toast:not(.atlas-dice-toast--exiting), .atlas-dice-roll:not(.atlas-dice-roll--leaving)"))) {
           const b = el.getBoundingClientRect();
-          if (b.width > 0 && b.bottom > 0 && b.right > near.left - 300 && b.left < near.right + 300) bottom = Math.max(bottom, b.bottom);
+          if (b.width > 0 && b.bottom > r.top && owner2(b, doc) === t) {
+            bottom = Math.max(bottom, b.bottom);
+            left = Math.min(left, b.left);
+          }
         }
-        if (Math.abs((this.toastBottom.get(d) ?? 0) - bottom) > 1) {
-          this.toastBottom.set(d, bottom);
+        if (!bottom) continue;
+        seen.add(view);
+        const was = this.toastsAt.get(view), tall = box.scrollHeight;
+        if (!was || Math.abs(was.bottom - bottom) > 1 || Math.abs(was.left - left) > 1 || Math.abs(was.tall - tall) > 1) {
+          this.toastsAt.set(view, { bottom, left, tall });
           changed = true;
         }
       }
+      for (const k of [...this.toastsAt.keys()]) if (!seen.has(k)) {
+        this.toastsAt.delete(k);
+        changed = true;
+      }
       if (changed) this.paintCaught();
       if (any) this.recheckCards();
-    }, 400);
+    }, wait);
+  }
+  /**
+   * Where a map's cards go: its top right; below Atlas's dice results while they show there; beside them when there's
+   * no room left below (many dice at once, a short map); and in front of them when there's no room beside either. Never
+   * under them, where Apply can't be reached.
+   */
+  cardsPlace(r, winH, at2) {
+    const end = winH - 8, mapEnd = Math.min(r.bottom, end), top = r.top + 56, left = r.right - 272;
+    const put = (y, x, front = false) => ({ top: Math.round(y), left: Math.round(x), room: Math.max(120, Math.round(end - y)), front });
+    if (!at2) return put(top, left);
+    const below = Math.max(top, at2.bottom + 10);
+    if (below + at2.tall <= end && below + Math.min(at2.tall, 160) <= mapEnd) return put(below, left);
+    const beside = at2.left - 270;
+    if (beside >= r.left + 8) return put(top, beside);
+    if (mapEnd - below >= 160) return put(below, left);
+    return put(top, left, true);
   }
   paintCaught() {
     const showing = new Set(this.atlasTabs().filter((t) => this.shown(t)).map((t) => this.viewKey(t)));
@@ -18418,23 +18505,17 @@ ${text}`);
         box.dataset.owner = this.instanceKey;
       }
       this.hookCaughtClicks(doc);
-      let top = r.top + 56;
-      const tb = this.toastBottom.get(doc) ?? 0;
-      if (tb > r.top && tb < r.bottom) top = Math.max(top, tb + 10);
-      if (!this.toastBottom.has(doc)) {
-        this.toastBottom.set(doc, 0);
-        this.recheckCards();
-      }
-      const place = `${Math.round(top)}|${Math.round(r.right - 272)}`;
+      const p = this.cardsPlace(r, doc.defaultView?.innerHeight ?? r.bottom, this.toastsAt.get(this.viewKey(t)));
+      const place = `${p.top}|${p.left}|${p.room}|${p.front ? 1 : 0}`;
       if (box.dataset.at !== place) {
         box.dataset.at = place;
-        box.setCssStyles({ top: `${Math.round(top)}px`, left: `${Math.round(r.right - 272)}px` });
+        box.setCssStyles({ top: `${p.top}px`, left: `${p.left}px`, maxHeight: `${p.room}px`, zIndex: p.front ? "10004" : "" });
       }
       const key = JSON.stringify(list);
       if (box.dataset.k === key) continue;
       box.dataset.k = key;
       box.empty();
-      this.recheckCards();
+      this.recheckCards(60);
       const pending = list.filter((c) => this.hasToApply(c));
       if (pending.length > 1) {
         const bar = box.createDiv({ cls: "sfx-caught-card sfx-caught-all" });
@@ -18591,6 +18672,11 @@ ${text}`);
             const t2 = this.atlasTabs().find((x2) => this.mapOf(x2) === c.map);
             if (t2 && c.spec) void this.rollOn(t2, c.id, c.name, c.spec, c.tokens.map((k) => k.id), c.by, c.edge ?? "normal", c.slot, Number(sel.value));
           });
+        }
+        const next = this.nextStrike(c);
+        if (next !== null) {
+          const pen = pfs?.agile ? [0, 4, 8] : [0, 5, 10];
+          act(`${next === 1 ? "Second" : "Third"} attack (\u2212${pen[next]})`, () => this.nextAttack(c.id)).title = "Roll the next Strike this turn against the same targets, on a new card";
         }
         if (!pfs && c.spec?.level && (c.spec.upcast || c.spec.tempUp) && !c.roll.rows.some((r2) => r2.applied)) {
           const sel = acts.createEl("select", { cls: "sfx-roll-slot", attr: { "aria-label": "Spell slot level" } });

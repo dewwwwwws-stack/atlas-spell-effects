@@ -126,8 +126,8 @@ export function dhStatsOf(f: Record<string, unknown>, text: string): DhStats | n
   s.evasion = n(get('evasion')) ?? num(/\bEvasion:?\s*(\d+)/i.exec(t)?.[1]);
   // its thresholds: "8/15", "8, 15", [8, 15], or Major and Severe on their own (in properties or its text)
   const thv = get('thresholds', 'damage_thresholds', 'damagethreshold', 'threshold');
-  const th = Array.isArray(thv) ? thv.join('/') : String(thv ?? '') || (/\b(?:Damage\s+)?Thresholds?\s*[:|]?\s*(\d+\s*[\/,|]\s*\d+)/i.exec(t)?.[1] ?? '');
-  const tm = /(\d+)\s*[\/,|]\s*(\d+)/.exec(th);
+  const th = Array.isArray(thv) ? thv.join('/') : String(thv ?? '') || (/\b(?:Damage\s+)?Thresholds?\s*[:|]?\s*(\d+\s*[/,|]\s*\d+)/i.exec(t)?.[1] ?? '');
+  const tm = /(\d+)\s*[/,|]\s*(\d+)/.exec(th);
   const words = (w: string) => num(new RegExp(String.raw`\b${w}(?:\s+(?:damage\s+)?threshold)?\s*[:|]?\s*\|?\s*(\d+)`, 'i').exec(t)?.[1]);
   s.major = n(get('major', 'major_threshold', 'threshold_major', 'major_damage', 'major_damage_threshold')) ?? num(tm?.[1]) ?? words('Major');
   s.severe = n(get('severe', 'severe_threshold', 'threshold_severe', 'severe_damage', 'severe_damage_threshold')) ?? num(tm?.[2]) ?? words('Severe');
@@ -183,8 +183,8 @@ function edgeOn(base: Edge, t: Target): { edge: Edge; note: string } {
 }
 
 export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: Target[], opts: {
-  edge?: Edge; d20: (edge: Edge, whose: { id: string; name: string } | null, kind: string) => { r: number[]; k: number };
-  roll: (formula: string, crit: boolean) => { total: number; text: string };
+  edge?: Edge; d20: (edge: Edge, whose: { id: string; name: string } | null, kind: string, mod?: number) => { r: number[]; k: number };
+  roll: (formula: string, crit: boolean, kind?: string) => { total: number; text: string };
 }): CastRoll {
   const info = spec.dh!; const me = caster?.dh;
   const base = opts.edge ?? 'normal';
@@ -201,7 +201,7 @@ export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: T
     ({ id: t.id, name: t.name, outcome, ...dmg, hp: true, ...extra });
 
   if (info.heal) {
-    const r = opts.roll(parts[0]?.dice ?? '1', false);
+    const r = opts.roll(parts[0]?.dice ?? '1', false, 'healing');
     return { header: 'Clears Hit Points', damageText: `${parts[0]?.dice ?? '1'}: ${r.total}`, rows: targets.map((t) => ({ id: t.id, name: t.name, outcome: 'heal' as const, rolled: r.total, damage: r.total, hp: true })) };
   }
 
@@ -214,7 +214,7 @@ export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: T
     const rows = targets.map((t): RollRow => {
       const s = t.stats?.dh; const against = s?.evasion ?? s?.difficulty;
       const e = edgeOn(base, t);
-      const { r, k } = opts.d20(e.edge, null, 'attack');
+      const { r, k } = opts.d20(e.edge, null, 'attack', bonus);
       const crit = k === 20;
       if (!dmgRoll.n) dmgRoll.n = rollAll(false);
       const hits = crit || (bonus !== undefined && against !== undefined ? k + bonus >= against : undefined);
@@ -232,19 +232,21 @@ export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: T
   if (info.roll === 'duality') {
     const trait = info.trait ?? 'spellcast';
     const bonus = trait === 'spellcast' ? me?.spellcast : me?.traits[trait];
-    const hope = opts.roll('1d12', false).total, fear = opts.roll('1d12', false).total;
+    const hope = opts.roll('1d12', false, 'Hope').total, fear = opts.roll('1d12', false, 'Fear').total;
     const crit = hope === fear;
     const withWhat = crit ? 'critical success' : hope > fear ? 'with Hope' : 'with Fear';
     const n = rollAll(false), c = crit ? { total: n.total + parts.reduce((a, p) => a + diceMax(p.dice), 0) } : null;
-    const advDie = opts.roll('1d6', false).total;
+    // (the d6 of advantage or disadvantage: thrown once, only when someone has it)
+    let six: number | undefined;
+    const advDieNow = () => (six ??= opts.roll('1d6', false, 'advantage die').total);
     const rows = targets.map((t): RollRow => {
       const s = t.stats?.dh; const against = info.difficulty ?? s?.difficulty ?? s?.evasion;
       const e = edgeOn(base, t);
-      const sum = hope + fear + (bonus ?? 0) + (e.edge === 'advantage' ? advDie : e.edge === 'disadvantage' ? -advDie : 0);
+      const sum = hope + fear + (bonus ?? 0) + (e.edge === 'advantage' ? advDieNow() : e.edge === 'disadvantage' ? -advDieNow() : 0);
       const hits = crit || (against !== undefined ? sum >= against : undefined);
       const outcome: Outcome | 'unknown' = hits === undefined ? 'unknown' : crit ? 'crit' : hits ? 'hit' : 'miss';
       const dmg = !parts.length || hits === false ? { rolled: 0, damage: 0 } : onTarget(c ? c.total : n.total, types, s, !!info.direct, false);
-      const note = [`${hope} Hope + ${fear} Fear${e.edge !== 'normal' ? ` ${e.edge === 'advantage' ? '+' : '−'} ${advDie} (${e.edge})` : ''}: ${sum} ${withWhat}`, e.note, bonus === undefined ? `${trait} ? (+0 used)` : '', perNote].filter(Boolean).join('; ');
+      const note = [`${hope} Hope + ${fear} Fear${e.edge !== 'normal' ? ` ${e.edge === 'advantage' ? '+' : '−'} ${advDieNow()} (${e.edge})` : ''}: ${sum} ${withWhat}`, e.note, bonus === undefined ? `${trait} ? (+0 used)` : '', perNote].filter(Boolean).join('; ');
       return rowOf(t, outcome, dmg, { ...(bonus !== undefined ? { bonus } : {}), ...(against !== undefined ? { against } : {}), note, ...(hits !== false && spec.conds?.length ? { conds: spec.conds } : {}) });
     });
     return { header: `${trait === 'spellcast' ? 'Spellcast Roll' : `${trait[0].toUpperCase()}${trait.slice(1)} Roll`}: ${withWhat}`, damageText: parts.length ? `${formula}: ${n.total}${c ? ` (critical: ${c.total})` : ''}` : '', rows };
@@ -269,7 +271,7 @@ export function rollDaggerheart(spec: RollSpec, caster: Stats | null, targets: T
       const bonus = isPc ? s?.traits[trait] : undefined;
       if (isPc) {
         // (a PC rolled for: the Duality Dice and their trait)
-        const h = opts.roll('1d12', false).total, f = opts.roll('1d12', false).total, a = e.edge === 'normal' ? 0 : opts.roll('1d6', false).total;
+        const h = opts.roll('1d12', false, 'Hope').total, f = opts.roll('1d12', false, 'Fear').total, a = e.edge === 'normal' ? 0 : opts.roll('1d6', false, 'advantage die').total;
         crit = h === f; sum = h + f + (bonus ?? 0) + (e.edge === 'advantage' ? a : -a);
         note = `${h} Hope + ${f} Fear: ${sum}${crit ? ', critical success' : ''}${bonus === undefined ? `; ${trait} ? (+0 used)` : ''}`;
       } else {
