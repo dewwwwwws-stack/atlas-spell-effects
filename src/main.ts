@@ -557,6 +557,7 @@ export default class AtlasSpellEffects extends Plugin {
         const tok = fx.token ? this.tokenOf(d.tab, fx.token) : null;
         const px = 1 / Math.max(1e-6, d.tab.viewport?.scale?.x ?? 1);
         dragHandle(fx, d.handle, { x: w.x, y: w.y }, this.scaleOf(d.tab), tok, this.boxFor(fx, d.tab), this.snapOn(ev), (q) => this.snapPoint(d.tab, q, ev), px);
+        if (d.handle === 'turn' || d.handle === 'far') this.pfConeSeat(d.tab, fx, { x: w.x, y: w.y }, ev.altKey);
         this.wake();
         return;
       }
@@ -569,6 +570,7 @@ export default class AtlasSpellEffects extends Plugin {
         let a = dirTo(place.at, w);
         if (this.snapOn(ev)) a = Math.round(a / (Math.PI / 12)) * (Math.PI / 12);   // 15° steps
         fx.dir = a - rot;
+        this.pfConeSeat(d.tab, fx, w, ev.altKey);
         d.turned = true;
       } else {
         // moved off its token, it stays where it is put
@@ -5361,7 +5363,11 @@ export default class AtlasSpellEffects extends Plugin {
         const { file: _cone, ...plain } = base; void _cone;
         return { ...plain, ...(file ? { file } : {}), at: { x: c.x, y: c.y }, dir: lastDir, tilt: below ? Math.PI / 2 : Math.atan2(up, away), rise: up, ...(c.token ? { caster: c.token } : {}), ...(c.token && pending.attach ? { token: c.token } : {}) };
       }
-      if (aims && c) return { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...(c.token ? { caster: c.token } : {}), ...(c.token && (pending.attach || a.shape === 'cube') ? { token: c.token } : {}) };
+      if (aims && c) {
+        const fx: Effect = { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...(c.token ? { caster: c.token } : {}), ...(c.token && (pending.attach || a.shape === 'cube') ? { token: c.token } : {}) };
+        this.pfConeSeat(tab, fx, p, alt);
+        return fx;
+      }
       if (needsCaster && c) return { ...base, at: { x: c.x, y: c.y }, ...(c.token ? { token: c.token, caster: c.token } : {}) };
       void sc;
       const at = a.shape === 'radius' || a.shape === 'cube' ? inRange(this.snapPoint(tab, p, { altKey: alt }, this.acrossOf(a.shape, a.size))) : p;
@@ -5834,6 +5840,32 @@ export default class AtlasSpellEffects extends Plugin {
     };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); stop(); } };
     doc.addEventListener('pointerdown', down, opts); doc.addEventListener('keydown', key, opts); doc.addEventListener('click', eat, opts);
+  }
+
+  /**
+   * A Pathfinder 2e cone from its caster, as the game aims one: along one of the grid's eight directions, its point on
+   * the edge of the caster's space (aimed straight: the middle of the side it faces) or on its corner (aimed
+   * diagonally), so its first square touches the caster's space. Aimed towards `toward`; `free` (Alt): as other games
+   * do, from the caster's middle, any way. Nothing changes for other games, hex grids, a cone with no caster on the
+   * map, or one aimed down from above. True: changed.
+   */
+  pfConeSeat(t: Tab, e: Effect, toward: Point, free = false): boolean {
+    if (e.shape !== 'cone' || !e.caster || tilted(e) || e.hexGrid || ruleSystemNow() !== 'pf2e') return false;
+    const c = this.tokenOf(t, e.caster); if (!c) return false;
+    const away = Math.hypot(toward.x - c.x, toward.y - c.y);
+    // (the pointer on the caster: the way it already faces)
+    const was = placeOf(e, e.token ? this.tokenOf(t, e.token) : null).dir ?? 0;
+    const raw = away > 1 ? dirTo(c, toward) : was;
+    let dir = raw, at = { x: c.x, y: c.y };
+    if (!free) {
+      dir = Math.round(raw / (Math.PI / 4)) * (Math.PI / 4);
+      const sx = Math.round(Math.cos(dir)), sy = Math.round(Math.sin(dir));
+      at = { x: c.x + sx * c.r, y: c.y + sy * c.r };
+    }
+    e.at = at; e.dir = dir;
+    // (on its caster: kept there, at that spot of its space)
+    if (e.token) { const tok = this.tokenOf(t, e.token); if (tok) attachTo(e, e.token, tok, !!e.turn); }
+    return true;
   }
 
   /**

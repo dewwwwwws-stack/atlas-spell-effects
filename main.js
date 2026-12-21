@@ -121,7 +121,7 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.9", notes: "# Combat+ 1.15.9\n\n- **Roll cards no longer end up hidden behind Atlas's dice results.** Combat+'s card moves below Atlas's dice cards while they show, but when several stood there at once and reached past the bottom of the map, it went back to its usual place, underneath them, with its Apply button out of reach. Now it goes beside them when there's no room below, and in front of them if the map is too narrow for that. It goes back to the top right once the dice results have gone.\n- **It moves out of the way sooner** after a roll, instead of sitting under the dice results for a moment first.\n- **Two maps open side by side:** each map's cards now make way only for that map's own dice results.\n\n**Also in this version, from 1.15.8:**\n\n- **Pathfinder 2e: a turn's Strikes, one card each.** A Strike's card now has a **Second attack (\u22125)** button (\u22124 if agile), and then **Third attack (\u221210)**. Each rolls a new card against the same targets at the right penalty. The earlier card stays as it is, applied or not, and doesn't close on its own while its next attack is still to come. Once another creature's card comes up, the turn is taken as over and the card closes on its own as usual. The \"which attack\" choice is still there for re-rolling a card at a different attack number, and there's a hotkey command for the next attack too.\n- **Fixes around a turn's attacks:** the \"Reroll the latest card\" hotkeys now keep the attack's penalty (they rolled it as a first attack), and a creature added to a card from initiative is rolled at the card's attack penalty and with the attacker's conditions (Frightened 2 and so on).\n- **Atlas's dice cards show the bonus.** When Combat+ rolls with Atlas's dice, the attack or save now shows as, say, `1d20+5` with its total, instead of a bare `1d20`. Combat+'s own card always counted the bonus; Atlas's card just didn't show it. Daggerheart's Duality Dice now show in Atlas's log as **Hope** and **Fear** (they were labelled \"damage\"), healing and temporary hit points are labelled as such, and a Spellcast Roll no longer throws a spare d6 when nobody has advantage.\n- **Daggerheart: a player character's thresholds are found more often.** When a target's own token has no note linked, Combat+ now also looks at the token-library player character of the same name or picture, and then at a note named after the character. That covers a player added to initiative from the party (no token on the map) and a token placed before its note was linked. The token library is also read if it hasn't been opened yet this session.\n- **A clearer card when the note is found but has no thresholds.** It now says the note lacks them (add `major` and `severe`, or `thresholds: 8/15`), instead of saying there's no note at all.\n- Tidier for Obsidian's plugin review: two needless escapes removed from Daggerheart's threshold reading.\n" }, { version: "1.15.7", notes: `# Combat+ 1.15.7
+var changelog_default = { releases: [{ version: "1.15.10", notes: "# Combat+ 1.15.10\n\n- **Pathfinder 2e: cones start where the rules say.** On a PF2e map, a cone from a creature now points along one of the grid's eight directions, and starts on the edge of the creature's space instead of its middle: at the middle of the side it faces when aimed straight, at the corner when aimed diagonally. So its first square touches the creature's space. Turning it afterwards keeps it that way. Hold **Alt** while aiming for the old way: from the middle, in any direction. Other games' cones are unchanged.\n" }, { version: "1.15.9", notes: "# Combat+ 1.15.9\n\n- **Roll cards no longer end up hidden behind Atlas's dice results.** Combat+'s card moves below Atlas's dice cards while they show, but when several stood there at once and reached past the bottom of the map, it went back to its usual place, underneath them, with its Apply button out of reach. Now it goes beside them when there's no room below, and in front of them if the map is too narrow for that. It goes back to the top right once the dice results have gone.\n- **It moves out of the way sooner** after a roll, instead of sitting under the dice results for a moment first.\n- **Two maps open side by side:** each map's cards now make way only for that map's own dice results.\n\n**Also in this version, from 1.15.8:**\n\n- **Pathfinder 2e: a turn's Strikes, one card each.** A Strike's card now has a **Second attack (\u22125)** button (\u22124 if agile), and then **Third attack (\u221210)**. Each rolls a new card against the same targets at the right penalty. The earlier card stays as it is, applied or not, and doesn't close on its own while its next attack is still to come. Once another creature's card comes up, the turn is taken as over and the card closes on its own as usual. The \"which attack\" choice is still there for re-rolling a card at a different attack number, and there's a hotkey command for the next attack too.\n- **Fixes around a turn's attacks:** the \"Reroll the latest card\" hotkeys now keep the attack's penalty (they rolled it as a first attack), and a creature added to a card from initiative is rolled at the card's attack penalty and with the attacker's conditions (Frightened 2 and so on).\n- **Atlas's dice cards show the bonus.** When Combat+ rolls with Atlas's dice, the attack or save now shows as, say, `1d20+5` with its total, instead of a bare `1d20`. Combat+'s own card always counted the bonus; Atlas's card just didn't show it. Daggerheart's Duality Dice now show in Atlas's log as **Hope** and **Fear** (they were labelled \"damage\"), healing and temporary hit points are labelled as such, and a Spellcast Roll no longer throws a spare d6 when nobody has advantage.\n- **Daggerheart: a player character's thresholds are found more often.** When a target's own token has no note linked, Combat+ now also looks at the token-library player character of the same name or picture, and then at a note named after the character. That covers a player added to initiative from the party (no token on the map) and a token placed before its note was linked. The token library is also read if it hasn't been opened yet this session.\n- **A clearer card when the note is found but has no thresholds.** It now says the note lacks them (add `major` and `severe`, or `thresholds: 8/15`), instead of saying there's no note at all.\n- Tidier for Obsidian's plugin review: two needless escapes removed from Daggerheart's threshold reading.\n" }, { version: "1.15.7", notes: `# Combat+ 1.15.7
 
 - **Tidier for Obsidian's plugin review.** Areas along the grid (diamonds, octagons, squares and hexes) are now cut to shape from code rather than the stylesheet, which Obsidian's checker flags as only partly supported; they look the same. Four needless type assertions removed.
 - **The spell window's Rolls speak each game's language.** On a Pathfinder 2e map: *A saving throw* is **Fortitude, Reflex or Will**, with **Basic save**, **Heightened (+1)** and its rank, **Cantrip** and **Incapacitation**; an attack can be **a Strike** (and agile); PF2e's damage types. On a Daggerheart map: **a reaction roll** with its trait (Agility \u2026 Knowledge) and Difficulty, **an attack or Spellcast Roll** (an adversary's d20 or a PC's Duality Dice), **Physical / Magic** damage, **direct**, and dice from the caster's Proficiency. All of it is kept in the spell's note.
@@ -14069,6 +14069,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
         const tok2 = fx.token ? this.tokenOf(d.tab, fx.token) : null;
         const px = 1 / Math.max(1e-6, d.tab.viewport?.scale?.x ?? 1);
         dragHandle(fx, d.handle, { x: w.x, y: w.y }, this.scaleOf(d.tab), tok2, this.boxFor(fx, d.tab), this.snapOn(ev), (q) => this.snapPoint(d.tab, q, ev), px);
+        if (d.handle === "turn" || d.handle === "far") this.pfConeSeat(d.tab, fx, { x: w.x, y: w.y }, ev.altKey);
         this.wake();
         return;
       }
@@ -14080,6 +14081,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
         let a = dirTo(place.at, w);
         if (this.snapOn(ev)) a = Math.round(a / (Math.PI / 12)) * (Math.PI / 12);
         fx.dir = a - rot;
+        this.pfConeSeat(d.tab, fx, w, ev.altKey);
         d.turned = true;
       } else {
         fx.at = { x: place.at.x + (w.x - d.start.x), y: place.at.y + (w.y - d.start.y) };
@@ -19992,7 +19994,11 @@ ${text}`);
         void _cone;
         return { ...plain3, ...file ? { file } : {}, at: { x: c.x, y: c.y }, dir: lastDir, tilt: below ? Math.PI / 2 : Math.atan2(up, away), rise: up, ...c.token ? { caster: c.token } : {}, ...c.token && pending.attach ? { token: c.token } : {} };
       }
-      if (aims2 && c) return { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...c.token ? { caster: c.token } : {}, ...c.token && (pending.attach || a.shape === "cube") ? { token: c.token } : {} };
+      if (aims2 && c) {
+        const fx = { ...base, at: { x: c.x, y: c.y }, dir: dirTo(c, p), ...c.token ? { caster: c.token } : {}, ...c.token && (pending.attach || a.shape === "cube") ? { token: c.token } : {} };
+        this.pfConeSeat(tab, fx, p, alt);
+        return fx;
+      }
       if (needsCaster && c) return { ...base, at: { x: c.x, y: c.y }, ...c.token ? { token: c.token, caster: c.token } : {} };
       void sc;
       const at2 = a.shape === "radius" || a.shape === "cube" ? inRange(this.snapPoint(tab, p, { altKey: alt }, this.acrossOf(a.shape, a.size))) : p;
@@ -20678,6 +20684,34 @@ ${text}`);
     doc.addEventListener("pointerdown", down, opts);
     doc.addEventListener("keydown", key, opts);
     doc.addEventListener("click", eat, opts);
+  }
+  /**
+   * A Pathfinder 2e cone from its caster, as the game aims one: along one of the grid's eight directions, its point on
+   * the edge of the caster's space (aimed straight: the middle of the side it faces) or on its corner (aimed
+   * diagonally), so its first square touches the caster's space. Aimed towards `toward`; `free` (Alt): as other games
+   * do, from the caster's middle, any way. Nothing changes for other games, hex grids, a cone with no caster on the
+   * map, or one aimed down from above. True: changed.
+   */
+  pfConeSeat(t, e, toward, free = false) {
+    if (e.shape !== "cone" || !e.caster || tilted(e) || e.hexGrid || ruleSystemNow() !== "pf2e") return false;
+    const c = this.tokenOf(t, e.caster);
+    if (!c) return false;
+    const away = Math.hypot(toward.x - c.x, toward.y - c.y);
+    const was = placeOf(e, e.token ? this.tokenOf(t, e.token) : null).dir ?? 0;
+    const raw3 = away > 1 ? dirTo(c, toward) : was;
+    let dir = raw3, at2 = { x: c.x, y: c.y };
+    if (!free) {
+      dir = Math.round(raw3 / (Math.PI / 4)) * (Math.PI / 4);
+      const sx = Math.round(Math.cos(dir)), sy = Math.round(Math.sin(dir));
+      at2 = { x: c.x + sx * c.r, y: c.y + sy * c.r };
+    }
+    e.at = at2;
+    e.dir = dir;
+    if (e.token) {
+      const tok = this.tokenOf(t, e.token);
+      if (tok) attachTo(e, e.token, tok, !!e.turn);
+    }
+    return true;
   }
   /**
    * A cone that is one of Atlas's areas: drawn as Atlas draws it (its game's cone angle, and round-ended unless its
