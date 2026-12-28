@@ -160,6 +160,8 @@ interface Settings {
   /** Plain attacks animated (a sword's swing, an arrow), from the attacker to the target; and the defaults when no weapon's named. */
   attackAnims: boolean; attackMelee: string; attackRanged: string;
   areas: Record<string, { map: string; effect: string; mine: boolean; piece?: number }>; // those areas (by their Atlas id), to take away with their spells
+  /** A game system of your own (Atlas's preset id): whose rules it plays by ('pf2e', 'daggerheart', 'other'); none: found from its conditions. */
+  systemRules: Record<string, string>;
   roundSecs: Record<string, number>; // a round's length in seconds you set, for each game system (Atlas's preset id); 0: rounds only; none: the system's own
   marks: Mark[];                   // the conditions the add-on put on creatures (and takes off again)
   /** What spells have put in Atlas beside areas and lights (difficult terrain, summoned tokens): taken away when their spell ends. */
@@ -246,7 +248,7 @@ const isCanvas = (c: unknown): c is HTMLCanvasElement => !!c && typeof (c as Nod
 
 /** Game systems with their own spells and rules: the D&D SRD's aren't offered on their maps. */
 const NOT_DND = new Set(['builtin:pathfinder2e', 'builtin:daggerheart']);
-const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, pactChain: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: 'auto', words: '', storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', aimWho: 'all', aimRange: false, drawnStyle: 'hd', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+const DEFAULTS: Settings = { folders: '', online: false, attackAnims: false, attackMelee: 'slash', attackRanged: 'arrow', autoClose: true, srdSpells: false, srdEdition: '2024', srdFolder: 'Combat+ SRD', rolling: false, rollWho: 'all', rollPost: false, atlasDice: true, seenVersion: '', whatsNew: true, above: 'none', legendary: {}, tempResource: 'Temp HP', animations: true, made: [], remember: {}, pactChain: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: 'auto', words: '', storage: 'Spell Storage', bases: [], presets: [], jb2aFolder: 'JB2A_DnD5e', jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: 'BLFX', packOrder: ['jb2a', 'blfx'], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: 'outline', aimWho: 'all', aimRange: false, drawnStyle: 'hd', restLook: 'drawn', pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, systemRules: {}, marks: [], caught: [], recent: [] };
 
 /** A spell to pick in the cast window: a saved one, or a spell note (from a Base or found in the vault). */
 export interface Choice { key: string; name: string; source: 'stored' | 'note'; entry?: SpellEntry; stored?: StoredSpell; notePath?: string; /** A creature's ability from a statblock (Fire Breath), not a spell. */ ability?: boolean; /** Whose ability it is (its creature's name). */ owner?: string; /** A built-in SRD spell (no note of its own). */ srd?: boolean }
@@ -274,7 +276,7 @@ function pickOpt(s: Step, feet: number | undefined, choice: number | null): Step
 /** One attack of a Multiattack: its name, roll and animation; `alts`, the attacks it may be instead (itself first). */
 interface StepOpt { name: string; roll: RollSpec; file?: string }
 interface Step extends StepOpt { alts?: StepOpt[] }
-interface Pending { name: string; key: string; area: Area; /** Combat+'s own look as chosen in its cast window. */ drawn?: DrawnChoice; /** Its animation on each creature it stays on (Area.sticks). */ stickFile?: string; /** A creature's ability that moves it ("moves up to half its Speed, and it makes one Rend attack"): how far, and what it does after. */ walk?: Walk; file?: string; colour: string; colour2?: string; /** How its drawn shape moves while it lasts. */ motion?: string; /** What it rolls, from its text. */ roll?: RollSpec; /** A plain attack: rolled at each creature clicked, with nothing drawn. */ plain?: boolean; /** A Multiattack: the attacks it makes, one for each creature clicked, in turn. */ sequence?: Step[]; /** What else it does (pushes, how many, a chain, a thing it makes, difficult terrain). */ more?: More; alpha?: number; attach?: boolean; light?: EffectLight; /** How far from its caster it can be cast (feet, from the edge of their space). */ range?: number; /** The conditions it gives the creatures inside it (names). */ conditions?: string[]; /** It teleports its caster up to this far (game units). */ teleport?: number; /** Atlas's look for its area (fire, frost…); '' or missing: none. */ look?: string; /** Its Atlas area's choices (Atlas 0.15 on). */ atlas?: AtlasChoices }
+interface Pending { name: string; key: string; area: Area; /** (Pathfinder 2e) a Strike's attack this turn: 1 the second, 2 the third. */ attackNo?: number; /** Combat+'s own look as chosen in its cast window. */ drawn?: DrawnChoice; /** Its animation on each creature it stays on (Area.sticks). */ stickFile?: string; /** A creature's ability that moves it ("moves up to half its Speed, and it makes one Rend attack"): how far, and what it does after. */ walk?: Walk; file?: string; colour: string; colour2?: string; /** How its drawn shape moves while it lasts. */ motion?: string; /** What it rolls, from its text. */ roll?: RollSpec; /** A plain attack: rolled at each creature clicked, with nothing drawn. */ plain?: boolean; /** A Multiattack: the attacks it makes, one for each creature clicked, in turn. */ sequence?: Step[]; /** What else it does (pushes, how many, a chain, a thing it makes, difficult terrain). */ more?: More; alpha?: number; attach?: boolean; light?: EffectLight; /** How far from its caster it can be cast (feet, from the edge of their space). */ range?: number; /** The conditions it gives the creatures inside it (names). */ conditions?: string[]; /** It teleports its caster up to this far (game units). */ teleport?: number; /** Atlas's look for its area (fire, frost…); '' or missing: none. */ look?: string; /** Its Atlas area's choices (Atlas 0.15 on). */ atlas?: AtlasChoices }
 /** A spell's Atlas area, as chosen in the cast window: how it's drawn, its light, walls, players, how it's placed. */
 interface AtlasChoices { draw?: 'area' | 'animation'; areaLight?: 'atlas' | 'none'; throughWalls?: boolean; hidden?: boolean; tool?: boolean }
 /** A spell's remembered choices in the game's units now (remembered in another game system's: the same squares). */
@@ -416,6 +418,7 @@ export default class AtlasSpellEffects extends Plugin {
       this.indexVault(); this.indexSpells(); void this.readSrd(); void this.startBases(); this.linkStatblocks(); this.wake();
       void this.presetsToSaved();
       this.whatsNewAfterUpdate(installed);
+      this.joinAtlasUpdates();
     });
     this.registerEvent(this.app.vault.on('modify', (f) => { if (this.settings.bases.includes(f.path)) void this.startBases(); }));
     const respell = () => { window.clearTimeout(this.timers.rs); this.timers.rs = window.setTimeout(() => this.indexSpells(true), 800); };
@@ -1114,7 +1117,7 @@ export default class AtlasSpellEffects extends Plugin {
   abilityLinks(entries: { name: string; text: string }[]): SpellLink[] { return abilityLinksOf(entries); }
 
   /** A spell clicked in a statblock: cast it (its creature as the caster), or Shift: open it in the cast window. */
-  async castFromStatblock(link: SpellLink, how: { shift: boolean; statblock: HTMLElement }): Promise<void> {
+  async castFromStatblock(link: SpellLink, how: { shift: boolean; statblock: HTMLElement; attackNo?: number }): Promise<void> {
     const tok = this.tokenOfStatblock(how.statblock);
     const c = this.choiceOf(link);
     if (!c) return;
@@ -1122,6 +1125,8 @@ export default class AtlasSpellEffects extends Plugin {
     await m.pick(c);
     if (how.shift) { m.casterToken = tok?.id; m.open(); return; }
     const p = this.withSequence(await m.pending(), link);
+    // (a Pathfinder 2e Strike's second or third attack this turn, from its statblock's −5 / −10)
+    if (how.attackNo) p.attackNo = how.attackNo;
     if (!this.atlasTab()) { new Notice('Combat+: open an Atlas map first.'); return; }
     this.leaveDmScreen(how.statblock);
     this.walkFrom = p.walk ? how.statblock : null;
@@ -1835,6 +1840,32 @@ export default class AtlasSpellEffects extends Plugin {
   jb2aRoot(): string { return (this.settings.jb2aFolder || 'JB2A_DnD5e').trim().replace(/^\/+|\/+$/g, '') || 'JB2A_DnD5e'; }
   blfxRoot(): string { return (this.settings.blfxFolder || 'BLFX').trim().replace(/^\/+|\/+$/g, '') || 'BLFX'; }
   /** After an update, once: what changed since the version you last saw (as Atlas does for its own). */
+  /**
+   * Atlas 0.25's updates window (its Update Hub): Combat+ signs in there with its release notes, so it is listed beside
+   * Atlas, with a newer release and its notes shown once one is out (Atlas reads them off the repository). Signed in
+   * again whenever Atlas announces its API (a reload of Atlas); an older Atlas has none, and nothing happens.
+   */
+  joinAtlasUpdates(): void {
+    const join = (api: unknown): void => {
+      const signIn = (api as { companions?: { signIn?: (c: unknown) => () => void } } | undefined)?.companions?.signIn;
+      if (typeof signIn !== 'function') return;
+      this.leaveAtlasUpdates?.();
+      try {
+        const notes = CHANGES.releases.filter((r) => /^\d+\.\d+\.\d+$/.test(r.version)).slice(0, 40)
+          .map((r) => ({ version: r.version, markdown: r.notes.replace(/^#\s+Combat\+[^\n]*\n+/, '') }));
+        this.leaveAtlasUpdates = signIn({ id: this.manifest?.id || 'atlas-spell-effects', repository: 'dewwwwwws-stack/atlas-spell-effects', needsApi: { major: 0, minor: 4 }, notes });
+      } catch (e) { console.warn('Combat+: could not join Atlas’s updates window', e); }
+    };
+    if (this.joinedAtlasUpdates) return;
+    this.joinedAtlasUpdates = true;
+    join(field(field(field(field(this.app, 'plugins'), 'plugins'), 'atlas-vtt'), 'api'));
+    const ws = this.app.workspace as unknown as { on(name: string, cb: (api: unknown) => void): import('obsidian').EventRef };
+    this.registerEvent(ws.on('atlas-vtt:api-ready', (api) => join(api)));
+    this.registerEvent(ws.on('atlas-vtt:api-unload', () => { this.leaveAtlasUpdates = null; }));
+    this.register(() => { this.leaveAtlasUpdates?.(); this.leaveAtlasUpdates = null; });
+  }
+  private joinedAtlasUpdates = false;
+  private leaveAtlasUpdates: (() => void) | null = null;
   whatsNewAfterUpdate(installed: boolean): void {
     const v = this.manifest?.version, s = this.settings;
     if (!v || !/^\d+(\.\d+)*$/.test(v)) return;
@@ -1950,14 +1981,35 @@ export default class AtlasSpellEffects extends Plugin {
     const map = t ? this.mapOf(t) : ''; const now = Date.now();
     if (t && (map !== this.sysSeen.map || now - this.sysSeen.at > 5000)) {
       const sid = this.systemOf(t); const was = this.sysSeen.sid;
-      this.sysSeen = { map, at: now, sid }; setRuleSystem(sid);
+      this.sysSeen = { map, at: now, sid }; setRuleSystem(sid, this.rulesOf(t, sid));
       // (the SRD's D&D spells and creatures: offered on a D&D map, not a Pathfinder or Daggerheart one)
       if (was !== undefined && was !== sid && this.settings.srdSpells) this.joinAbilities();
     }
     return t;
   }
   /** The built-in SRD spells (D&D 5e) are offered here: they're on, and the open map isn't another game's (Pathfinder 2e, Daggerheart). */
-  srdHere(): boolean { return this.settings.srdSpells && !NOT_DND.has(this.sysSeen.sid ?? ''); }
+  /** The rules of the open map's game system looked at again (one of your own set to another game's). */
+  rulesChanged(): void { const was = this.sysSeen.sid; this.sysSeen = { map: '\0', at: 0, sid: was }; this.atlasTab(); if (this.settings.srdSpells) this.joinAbilities(); this.wake(); }
+  srdHere(): boolean { return this.settings.srdSpells && !NOT_DND.has(this.sysSeen.sid ?? '') && ruleSystemNow() !== 'pf2e' && ruleSystemNow() !== 'daggerheart'; }
+  /**
+   * The rules a game system of your own plays by: as set in the settings, else found from it (Pathfinder 2e's
+   * conditions: Pathfinder 2e; Hope and Stress: Daggerheart). '': Atlas's own system (it says), or none found.
+   */
+  rulesOf(t: Tab | null, sid: string): string {
+    if (!sid || sid.startsWith('builtin:')) return '';
+    const set = this.settings.systemRules?.[sid]; if (set) return set;
+    return this.rulesFound(t);
+  }
+  /** What a system of your own looks like it is, from the map's collection: 'pf2e', 'daggerheart' or ''. */
+  rulesFound(t: Tab | null): string {
+    const names = new Set(this.conditionDefs(t).map((c) => c.name.toLowerCase().replace(/[^a-z]/g, '')));
+    const PF = ['offguard', 'flatfooted', 'clumsy', 'drained', 'enfeebled', 'stupefied', 'doomed', 'quickened', 'wounded', 'dying'];
+    if (PF.filter((n) => names.has(n)).length >= 3) return 'pf2e';
+    const res = this.collectionValue(t, 'resources');
+    const rn = new Set(Array.isArray(res) ? res.map((r) => String((r as { name?: unknown })?.name ?? '').toLowerCase()) : []);
+    if (rn.has('hope') && rn.has('stress')) return 'daggerheart';
+    return '';
+  }
   private sysSeen: { map: string; at: number; sid?: string } = { map: '\0', at: 0 };
 
   mapOf(t: Tab): string { return String(t.store.getState()?.mapPath ?? ''); }
@@ -2580,15 +2632,15 @@ export default class AtlasSpellEffects extends Plugin {
     if (this.loop) return;
     // nothing drawn: its chores only, once a frame however often it's woken (a drag wakes it at the mouse's rate, up
     // to a thousand times a second, and Atlas's store changes more than once a frame)
-    if (!this.effects.length && !this.placing) {
-      if (!this.choresAsked) this.choresAsked = window.requestAnimationFrame(() => { this.choresAsked = 0; if (this.effects.length || this.placing) { this.wake(); return; } this.clearPainters(); this.chores(); });
+    if (this.idle()) {
+      if (!this.choresAsked) this.choresAsked = window.requestAnimationFrame(() => { this.choresAsked = 0; if (!this.idle()) { this.wake(); return; } this.clearPainters(); this.chores(); });
       return;
     }
     const step = () => {
       this.loop = 0;
       this.frame();
       const busy = !!this.placing || !!this.dragging || this.lightMoving.size > 0 || this.effects.some((e) => !e.lasting);
-      if (!this.effects.length && !this.placing) { this.clearPainters(); return; }
+      if (this.idle()) { this.clearPainters(); return; }
       // one loop only: a wake() during the frame has already asked for the next one
       if (!this.loop && (busy || this.still < 6)) this.loop = window.requestAnimationFrame(step);
     };
@@ -2596,6 +2648,33 @@ export default class AtlasSpellEffects extends Plugin {
   }
   /** Frames in a row with nothing changed. */
   private still = 0;
+  /**
+   * Nothing to draw: no effects, none being placed, and no token with a condition that has an aura (drawn with no
+   * spell out too: they were only drawn while one was).
+   */
+  private idle(): boolean { return !this.effects.length && !this.placing && !this.aurasAny(); }
+  /** Whether a token on an open map has a condition with an aura, by its map's state (Atlas makes a new one on any change). */
+  private aurasSeen = new WeakMap<object, { any: boolean; at: number }>();
+  private aurasAny(): boolean {
+    if (!this.settings.conditionAuras) return false;
+    const now = Date.now();
+    for (const t of this.atlasTabs()) {
+      const st = t.store.getState?.(); if (!st || typeof st !== 'object') continue;
+      // (looked at again now and then too: a condition's look can change in the collection's settings alone)
+      const was = this.aurasSeen.get(st);
+      if (was && now - was.at < 3000) { if (was.any) return true; continue; }
+      const tokens = (st.objects?.tokens ?? {}) as Record<string, { conditions?: unknown[] }>;
+      let any = false, defs: ConditionDef[] | null = null;
+      for (const id of Object.keys(tokens)) {
+        const conds = tokens[id]?.conditions; if (!Array.isArray(conds) || !conds.length) continue;
+        defs ??= this.conditionDefs(t);
+        if (conds.some((c) => String(c) !== IN_SPELL_ID && !!markOf(defs?.find((d) => d.id === String(c))?.name ?? ''))) { any = true; break; }
+      }
+      this.aurasSeen.set(st, { any, at: now });
+      if (any) return true;
+    }
+    return false;
+  }
   /** The next frame's chores, asked for (nothing drawn). */
   private choresAsked = 0;
   private lastSig = '';
@@ -3073,7 +3152,7 @@ export default class AtlasSpellEffects extends Plugin {
   /** How long a round lasts in a map's game system (seconds): as you set it, else the game's own; undefined: rounds only. */
   roundSecs(t: Tab | null = this.atlasTab()): number | undefined {
     const sid = this.systemOf(t);
-    const v = this.settings.roundSecs[sid] ?? ROUND_SECS[sid];
+    const v = this.settings.roundSecs[sid] ?? ROUND_SECS[sid] ?? (this.rulesOf(t, sid) === 'pf2e' ? 6 : undefined);
     return typeof v === 'number' && v > 0 ? v : undefined;
   }
 
@@ -3505,7 +3584,7 @@ export default class AtlasSpellEffects extends Plugin {
     if (target && this.rollsFor(t, casterId) && pending.roll) {
       const after = pending.roll.after;
       const rid = uid();
-      void this.rollOn(t, rid, pending.name, pending.roll, [target], casterId).then((roll) => {
+      void this.rollOn(t, rid, pending.name, pending.roll, [target], casterId, 'normal', undefined, pending.attackNo).then((roll) => {
         // an instant spell's conditions on it, if it failed its save or was hit (they stay once the spell is over)
         const o0 = roll?.rows[0]?.outcome;
         if (!pending.area.lasting && pending.conditions?.length && o0 !== 'saved' && o0 !== 'critSaved' && o0 !== 'miss' && o0 !== 'fumble') this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target]);
@@ -7558,7 +7637,22 @@ class EffectSettings extends PluginSettingTab {
       desc: sys
         ? `From Atlas: ${sys.perSquare} ${sys.unit} to a square, ${Math.round(sys.cone * 100) / 100}° cones${sys.bands.length ? `, range bands ${sys.bands.join(', ')}` : ''}. Change it in the collection’s settings.`
         : 'Read from Atlas once a map is open.',
-      render: (st) => { void p.systemName().then((n) => { if (n) st.setName(`Your game system: ${n}`); }); },
+      render: (st) => {
+        void p.systemName().then((n) => { if (n) st.setName(`Your game system: ${n}`); });
+        // (a system of your own: whose rules it plays by, for what Combat+ does differently in some games)
+        const own = p.systemOf();
+        if (own && !own.startsWith('builtin:')) {
+          const found = p.rulesFound(p.atlasTab());
+          const NAMES: Record<string, string> = { pf2e: 'Pathfinder 2e', daggerheart: 'Daggerheart', other: 'Other games (D&D-like)' };
+          st.descEl.createDiv({ text: 'A system of your own: Combat+ plays it by the rules chosen here (Pathfinder 2e: its rolls, degrees of success, cones from the edge of the caster’s space; Daggerheart: Hope and Fear).' });
+          st.addDropdown((d) => d.addOption('', `Automatic${found ? ` (${NAMES[found]})` : ''}`).addOption('pf2e', NAMES.pf2e).addOption('daggerheart', NAMES.daggerheart).addOption('other', NAMES.other)
+            .setValue(s.systemRules?.[own] ?? '').onChange((v) => { void (async () => {
+              s.systemRules ??= {};
+              if (v) s.systemRules[own] = v; else delete s.systemRules[own];
+              await p.save(); p.rulesChanged();
+            })(); }));
+        }
+      },
     });
     game.push({
       name: 'Cone angle',

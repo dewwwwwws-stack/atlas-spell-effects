@@ -242,7 +242,7 @@ export class StatblockLinker {
     private readonly doc: Document,
     private readonly names: () => SpellNames,
     /** A spell name clicked: `shift` for the cast window; `statblock` is the statblock's element (for its token). */
-    private readonly cast: (link: SpellLink, how: { shift: boolean; statblock: HTMLElement; x: number; y: number }) => void,
+    private readonly cast: (link: SpellLink, how: { shift: boolean; statblock: HTMLElement; x: number; y: number; attackNo?: number }) => void,
     /** A Cast button pressed: its menu, at `x`, `y`. */
     private readonly menu: (link: SpellLink, how: { statblock: HTMLElement; x: number; y: number }) => void = () => {},
     /** A statblock seen (each look): its window's token can be noted while the pointer that opened it is fresh. */
@@ -548,6 +548,25 @@ export class StatblockLinker {
       if (sb && link) this.context(link, { statblock: sb, x: e.clientX, y: e.clientY });
     });
     b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { const r = b.getBoundingClientRect(); open(e, r.left, r.bottom); } });
+    // (a Pathfinder 2e Strike: its second and third attacks this turn too, each a click, at their multiple attack
+    // penalty: another weapon's can follow any)
+    const pf = link.attack && link.ability ? rollSpecOf(link.ability)?.pf : undefined;
+    if (pf?.strike) {
+      const pen = pf.agile ? [4, 8] : [5, 10];
+      ['Second', 'Third'].forEach((word, i) => {
+        const m = b.createSpan({ cls: 'sfx-sb-map', text: `−${pen[i]}` });
+        m.setAttribute('role', 'button'); m.tabIndex = 0;
+        m.setAttribute('aria-label', `${word} attack this turn with ${link.name} (−${pen[i]})`); m.title = `${word} attack this turn (−${pen[i]})`;
+        const go = (e: Event, x: number, y: number) => {
+          quiet(e);
+          const sb = b.closest<HTMLElement>(STATBLOCK); const l = this.buttons.get(b);
+          if (sb && l) this.cast(l, { shift: false, statblock: sb, x, y, attackNo: i + 1 });
+        };
+        m.addEventListener('pointerdown', quiet); m.addEventListener('mousedown', quiet); m.addEventListener('contextmenu', quiet);
+        m.addEventListener('click', (e) => go(e, e.clientX, e.clientY));
+        m.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { const r = m.getBoundingClientRect(); go(e, r.left, r.bottom); } });
+      });
+    }
     parent.insertBefore(b, before);
     return b;
   }

@@ -121,7 +121,26 @@ var BaseReader = class {
 };
 
 // src/changelog.json
-var changelog_default = { releases: [{ version: "1.15.10", notes: "# Combat+ 1.15.10\n\n- **Pathfinder 2e: cones start where the rules say.** On a PF2e map, a cone from a creature now points along one of the grid's eight directions, and starts on the edge of the creature's space instead of its middle: at the middle of the side it faces when aimed straight, at the corner when aimed diagonally. So its first square touches the creature's space. Turning it afterwards keeps it that way. Hold **Alt** while aiming for the old way: from the middle, in any direction. Other games' cones are unchanged.\n" }, { version: "1.15.9", notes: "# Combat+ 1.15.9\n\n- **Roll cards no longer end up hidden behind Atlas's dice results.** Combat+'s card moves below Atlas's dice cards while they show, but when several stood there at once and reached past the bottom of the map, it went back to its usual place, underneath them, with its Apply button out of reach. Now it goes beside them when there's no room below, and in front of them if the map is too narrow for that. It goes back to the top right once the dice results have gone.\n- **It moves out of the way sooner** after a roll, instead of sitting under the dice results for a moment first.\n- **Two maps open side by side:** each map's cards now make way only for that map's own dice results.\n\n**Also in this version, from 1.15.8:**\n\n- **Pathfinder 2e: a turn's Strikes, one card each.** A Strike's card now has a **Second attack (\u22125)** button (\u22124 if agile), and then **Third attack (\u221210)**. Each rolls a new card against the same targets at the right penalty. The earlier card stays as it is, applied or not, and doesn't close on its own while its next attack is still to come. Once another creature's card comes up, the turn is taken as over and the card closes on its own as usual. The \"which attack\" choice is still there for re-rolling a card at a different attack number, and there's a hotkey command for the next attack too.\n- **Fixes around a turn's attacks:** the \"Reroll the latest card\" hotkeys now keep the attack's penalty (they rolled it as a first attack), and a creature added to a card from initiative is rolled at the card's attack penalty and with the attacker's conditions (Frightened 2 and so on).\n- **Atlas's dice cards show the bonus.** When Combat+ rolls with Atlas's dice, the attack or save now shows as, say, `1d20+5` with its total, instead of a bare `1d20`. Combat+'s own card always counted the bonus; Atlas's card just didn't show it. Daggerheart's Duality Dice now show in Atlas's log as **Hope** and **Fear** (they were labelled \"damage\"), healing and temporary hit points are labelled as such, and a Spellcast Roll no longer throws a spare d6 when nobody has advantage.\n- **Daggerheart: a player character's thresholds are found more often.** When a target's own token has no note linked, Combat+ now also looks at the token-library player character of the same name or picture, and then at a note named after the character. That covers a player added to initiative from the party (no token on the map) and a token placed before its note was linked. The token library is also read if it hasn't been opened yet this session.\n- **A clearer card when the note is found but has no thresholds.** It now says the note lacks them (add `major` and `severe`, or `thresholds: 8/15`), instead of saying there's no note at all.\n- Tidier for Obsidian's plugin review: two needless escapes removed from Daggerheart's threshold reading.\n" }, { version: "1.15.7", notes: `# Combat+ 1.15.7
+var changelog_default = { releases: [{ version: "1.15.11", notes: `# Combat+ 1.15.11
+
+### All games
+
+- **Condition auras show with no spell on the map.** A creature's condition auras (Charmed's hearts, Restrained's chains\u2026) only appeared while some spell effect was out, and went away with the last one. Now they show whenever the creature has the condition.
+- **Your own game systems play by the rules they're copied from.** A system of your own made from Pathfinder 2e (such as "PF2e Modified") now gets everything Combat+ does for Pathfinder 2e. Combat+ recognises it from Pathfinder's conditions; one made from Daggerheart, from Hope and Stress. To choose by hand, open one of its maps, then **Settings \u2192 Combat+ \u2192 Your game system**, and pick Pathfinder 2e, Daggerheart, other games or Automatic.
+- **Combat+ is listed in Atlas's updates window** (Atlas 0.25 and later), beside Atlas, with its release notes. When a newer Combat+ is out, Atlas shows it there along with what changed.
+- **The README now starts from your game system:** what Combat+ does in every game, then a table of what it adds in each one, with a section for each. From now on, these notes are grouped the same way.
+
+### Pathfinder 2e
+
+- **Second and third attacks from the statblock.** Each Strike on a statblock now has **\u22125** and **\u221210** beside its **Attack** button (agile: \u22124 and \u22128), so you can attack with different weapons in one turn: a sword first, then a dagger at \u22125.
+- **Conditions count the way PF2e counts them.** Penalties of the same kind no longer add up: only the biggest circumstance penalty and the biggest status penalty count (frightened 1 and clumsy 2 on AC is \u22122, not \u22123). Also fixed or added:
+  - **Unconscious:** off-guard (\u22122 AC), plus \u22124 to AC and Reflex. It was giving \u22124 AC only.
+  - **Fatigued:** \u22121 to AC and saves.
+  - **Encumbered:** counts as clumsy 1.
+  - **Confused:** leaves the creature off-guard.
+  - **A prone attacker:** \u22122 to its attacks.
+- **Clumsy and enfeebled by attribute.** Melee Strikes use Strength, ranged ones Dexterity, and finesse ones whichever is better at the time, worked out from the statblock's attribute modifiers. Enfeebled also lowers the damage of melee and thrown weapons, and of propulsive ones by half.
+` }, { version: "1.15.10", notes: "# Combat+ 1.15.10\n\n- **Pathfinder 2e: cones start where the rules say.** On a PF2e map, a cone from a creature now points along one of the grid's eight directions, and starts on the edge of the creature's space instead of its middle: at the middle of the side it faces when aimed straight, at the corner when aimed diagonally. So its first square touches the creature's space. Turning it afterwards keeps it that way. Hold **Alt** while aiming for the old way: from the middle, in any direction. Other games' cones are unchanged.\n" }, { version: "1.15.9", notes: "# Combat+ 1.15.9\n\n- **Roll cards no longer end up hidden behind Atlas's dice results.** Combat+'s card moves below Atlas's dice cards while they show, but when several stood there at once and reached past the bottom of the map, it went back to its usual place, underneath them, with its Apply button out of reach. Now it goes beside them when there's no room below, and in front of them if the map is too narrow for that. It goes back to the top right once the dice results have gone.\n- **It moves out of the way sooner** after a roll, instead of sitting under the dice results for a moment first.\n- **Two maps open side by side:** each map's cards now make way only for that map's own dice results.\n\n**Also in this version, from 1.15.8:**\n\n- **Pathfinder 2e: a turn's Strikes, one card each.** A Strike's card now has a **Second attack (\u22125)** button (\u22124 if agile), and then **Third attack (\u221210)**. Each rolls a new card against the same targets at the right penalty. The earlier card stays as it is, applied or not, and doesn't close on its own while its next attack is still to come. Once another creature's card comes up, the turn is taken as over and the card closes on its own as usual. The \"which attack\" choice is still there for re-rolling a card at a different attack number, and there's a hotkey command for the next attack too.\n- **Fixes around a turn's attacks:** the \"Reroll the latest card\" hotkeys now keep the attack's penalty (they rolled it as a first attack), and a creature added to a card from initiative is rolled at the card's attack penalty and with the attacker's conditions (Frightened 2 and so on).\n- **Atlas's dice cards show the bonus.** When Combat+ rolls with Atlas's dice, the attack or save now shows as, say, `1d20+5` with its total, instead of a bare `1d20`. Combat+'s own card always counted the bonus; Atlas's card just didn't show it. Daggerheart's Duality Dice now show in Atlas's log as **Hope** and **Fear** (they were labelled \"damage\"), healing and temporary hit points are labelled as such, and a Spellcast Roll no longer throws a spare d6 when nobody has advantage.\n- **Daggerheart: a player character's thresholds are found more often.** When a target's own token has no note linked, Combat+ now also looks at the token-library player character of the same name or picture, and then at a note named after the character. That covers a player added to initiative from the party (no token on the map) and a token placed before its note was linked. The token library is also read if it hasn't been opened yet this session.\n- **A clearer card when the note is found but has no thresholds.** It now says the note lacks them (add `major` and `severe`, or `thresholds: 8/15`), instead of saying there's no note at all.\n- Tidier for Obsidian's plugin review: two needless escapes removed from Daggerheart's threshold reading.\n" }, { version: "1.15.7", notes: `# Combat+ 1.15.7
 
 - **Tidier for Obsidian's plugin review.** Areas along the grid (diamonds, octagons, squares and hexes) are now cut to shape from code rather than the stylesheet, which Obsidian's checker flags as only partly supported; they look the same. Four needless type assertions removed.
 - **The spell window's Rolls speak each game's language.** On a Pathfinder 2e map: *A saving throw* is **Fortitude, Reflex or Will**, with **Basic save**, **Heightened (+1)** and its rank, **Cantrip** and **Incapacitation**; an attack can be **a Strike** (and agile); PF2e's damage types. On a Daggerheart map: **a reaction roll** with its trait (Agility \u2026 Knowledge) and Difficulty, **an attack or Spellcast Roll** (an adversary's d20 or a PC's Duality Dice), **Physical / Magic** damage, **direct**, and dice from the caster's Proficiency. All of it is kept in the spell's note.
@@ -3750,6 +3769,10 @@ function pfSpecOf(text, rank = 1, name = "") {
     pf.strike = true;
     const line = t.slice(t.lastIndexOf("\n", strike.index) + 1, (t.indexOf("\n", strike.index) + 1 || t.length + 1) - 1);
     if (/\bagile\b/i.test(line)) pf.agile = true;
+    if (/^ranged$/i.test(strike[1]) || /\bType\s+Ranged\b/i.test(line) || /\brange(?: increment)?\s+\d+/i.test(line)) pf.ranged = true;
+    if (/\bfinesse\b/i.test(line)) pf.finesse = true;
+    if (/\bthrown\b/i.test(line)) pf.thrown = true;
+    if (/\bpropulsive\b/i.test(line)) pf.propulsive = true;
   } else {
     const d = damageIn(body);
     damage = d.now;
@@ -3900,7 +3923,27 @@ function pfStatsOf(f, text) {
   if (!Object.keys(saves).length) return null;
   const w = amountsOf(get2("weaknesses", "weakness")), r = amountsOf(get2("resistances", "resistance"));
   const lv = num4(get2("level"));
-  return { saves, ...lv !== void 0 ? { level: lv } : {}, weak: w.by, res: r.by, ...Object.keys(r.except).length ? { resExcept: r.except } : {} };
+  let str2, dex;
+  const at2 = get2("attributes", "attribute_modifiers");
+  const row = Array.isArray(at2) ? Array.isArray(at2[0]) ? at2[0] : at2 : null;
+  if (row && row.length >= 2) {
+    str2 = num4(row[0]);
+    dex = num4(row[1]);
+  } else if (at2 && typeof at2 === "object") {
+    const o = at2;
+    const k = (n) => Object.keys(o).find((x) => x.toLowerCase().startsWith(n));
+    str2 = num4(o[k("str") ?? ""]);
+    dex = num4(o[k("dex") ?? ""]);
+  }
+  if (str2 === void 0) {
+    const m = /\bStr(?:ength)?\s*([+−–-]\d+)/.exec(t);
+    if (m) str2 = Number(m[1].replace(/[−–]/, "-"));
+  }
+  if (dex === void 0) {
+    const m = /\bDex(?:terity)?\s*([+−–-]\d+)/.exec(t);
+    if (m) dex = Number(m[1].replace(/[−–]/, "-"));
+  }
+  return { saves, ...lv !== void 0 ? { level: lv } : {}, ...str2 !== void 0 ? { str: str2 } : {}, ...dex !== void 0 ? { dex } : {}, weak: w.by, res: r.by, ...Object.keys(r.except).length ? { resExcept: r.except } : {} };
 }
 function pfSpellNumbers(f, text) {
   const all3 = `${text} ${JSON.stringify(f)}`.replace(/\*\*|__/g, "");
@@ -3926,6 +3969,55 @@ function pfDamageOn(amount, type, s) {
   const why = [weak ? `weak ${type || "all"} +${weak}` : "", res ? `resists ${type || "all"} \u2212${res}` : ""].filter(Boolean).join(", ");
   return { damage: d, ...why ? { why } : {} };
 }
+var OFF_GUARD = ["off-guard", "flat-footed", "prone", "grabbed", "restrained", "paralyzed", "confused", "unconscious"];
+function pfPenalty(x, on2, attack = false) {
+  const st = [["frightened", valueOf(x, "frightened")], ["sickened", valueOf(x, "sickened")]];
+  const clumsy = Math.max(valueOf(x, "clumsy"), valueOf(x, "encumbered") ? 1 : 0);
+  const clumsyName = valueOf(x, "clumsy") >= clumsy ? "clumsy" : "encumbered";
+  if (on2 === "ac" || on2 === "ref" || on2 === "dex") st.push([clumsyName, clumsy]);
+  if (on2 === "str") st.push(["enfeebled", valueOf(x, "enfeebled")]);
+  if (on2 === "fort") st.push(["drained", valueOf(x, "drained")]);
+  if (on2 === "will" || on2 === "spell") st.push(["stupefied", valueOf(x, "stupefied")]);
+  if (on2 === "ac" || on2 === "fort" || on2 === "ref" || on2 === "will") st.push(["fatigued", valueOf(x, "fatigued") ? 1 : 0]);
+  if ((on2 === "ac" || on2 === "ref") && valueOf(x, "unconscious")) st.push(["unconscious", 4]);
+  const top = st.reduce((a, b) => b[1] > a[1] ? b : a, ["", 0]);
+  let circ = 0, circWhy = "";
+  if (on2 === "ac") {
+    const o = OFF_GUARD.find((c) => valueOf(x, c) > 0);
+    if (o) {
+      circ = 2;
+      circWhy = o === "off-guard" || o === "flat-footed" ? o : `${o}: off-guard`;
+    }
+  }
+  if (attack && valueOf(x, "prone")) {
+    circ = 2;
+    circWhy = "prone";
+  }
+  const why = [top[1] ? `${top[0]} \u2212${top[1]}` : "", circ ? `${circWhy} \u2212${circ}` : ""].filter(Boolean).join(", ");
+  return { total: top[1] + circ, why };
+}
+function strikePenalty(pf, me, caster) {
+  const s = pfPenalty(me, "str", true), d = pfPenalty(me, "dex", true);
+  if (pf.ranged) return d;
+  if (!pf.finesse) return s;
+  const S2 = caster?.pf?.str, D = caster?.pf?.dex;
+  if (S2 !== void 0 && D !== void 0) {
+    const best = Math.max(S2 - s.total, D - d.total), pen = Math.max(S2, D) - best;
+    const dexNow = D - d.total > S2 - s.total;
+    return { total: pen, why: pen ? `${(dexNow ? d : s).why} (finesse: ${dexNow ? "Dex" : "Str"})` : "" };
+  }
+  return d.total < s.total ? { total: d.total, why: d.why ? `${d.why} (finesse: Dex)` : "" } : s;
+}
+function strikeDamagePenalty(pf, me, caster) {
+  const x = valueOf(me, "enfeebled");
+  if (!x || !pf.strike) return { total: 0, why: "" };
+  if (!pf.ranged || pf.thrown) return { total: x, why: `enfeebled \u2212${x} damage` };
+  if (!pf.propulsive) return { total: 0, why: "" };
+  const half = (v) => v < 0 ? v : Math.floor(v / 2);
+  const S2 = caster?.pf?.str;
+  const pen = S2 !== void 0 ? half(S2) - half(S2 - x) : Math.ceil(x / 2);
+  return pen ? { total: pen, why: `enfeebled \u2212${pen} damage (propulsive)` } : { total: 0, why: "" };
+}
 var OUT_SAVE = ["critFailed", "failed", "saved", "critSaved"];
 var OUT_ATTACK = ["fumble", "miss", "hit", "crit"];
 function shareOf(spec, d) {
@@ -3943,7 +4035,6 @@ function rollPf2e(spec, caster, targets, opts) {
   const rank = rankOf(pf, opts.slot, opts.level);
   const { now, persistent } = pfDamageAt(spec, rank);
   const me = { conds: opts.casterConds, condValues: opts.casterValues };
-  const status = (x) => Math.max(valueOf(x, "frightened"), valueOf(x, "sickened"));
   const head = (h) => `${h} \xB7 rank ${rank}${pf.cantrip ? " (cantrip)" : ""}`;
   const dmgText = now.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ""}`).join(" + ");
   const pText = persistent.map((p) => `${p.dice} persistent${p.type ? ` ${p.type}` : ""}`).join(" + ");
@@ -3968,11 +4059,12 @@ function rollPf2e(spec, caster, targets, opts) {
   if (spec.kind === "save") {
     const save = pf.save ?? "will";
     const dc0 = spec.dc ?? caster?.dc;
-    const dc = dc0 === void 0 ? void 0 : dc0 - status(me) - valueOf(me, "stupefied");
+    const dcPen = pfPenalty(me, spec.dc === void 0 ? "spell" : "check");
+    const dc = dc0 === void 0 ? void 0 : dc0 - dcPen.total;
     const rolled2 = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
     const rows = targets.map((t) => {
       const base = t.stats?.pf?.saves[save];
-      const pen = status(t) + (save === "ref" ? valueOf(t, "clumsy") : save === "fort" ? valueOf(t, "drained") : valueOf(t, "stupefied"));
+      const p = pfPenalty(t, save), pen = p.total;
       const bonus = base === void 0 ? void 0 : base - pen;
       if (t.own) {
         const ownDegrees = [0, 1, 2, 3].map((d2) => {
@@ -3990,7 +4082,7 @@ function rollPf2e(spec, caster, targets, opts) {
       const share = shareOf(spec, d);
       const tot = onTarget2(rolled2, share, t.stats);
       const pers = d <= 1 && persistent.length > 0;
-      const note = [shift ? "incapacitation: a degree better" : "", pen ? `\u2212${pen} from its conditions` : "", pers ? `${pText} damage` : ""].filter(Boolean).join("; ");
+      const note = [shift ? "incapacitation: a degree better" : "", pen ? `${PF_SAVE_LABEL[save]} \u2212${pen} (${p.why})` : "", dcPen.total ? `DC \u2212${dcPen.total} (caster: ${dcPen.why})` : "", pers ? `${pText} damage` : ""].filter(Boolean).join("; ");
       const conds = condsAt(d, pers);
       return { id: t.id, name: t.name, d20: r, kept: k, bonus, against: dc, outcome: OUT_SAVE[d], ...tot, note, ...conds.length ? { conds } : {}, degree: d };
     });
@@ -3999,11 +4091,11 @@ function rollPf2e(spec, caster, targets, opts) {
   if (spec.kind === "attack") {
     const mapPen = !pf.strike || !opts.map ? 0 : (pf.agile ? [0, 4, 8] : [0, 5, 10])[Math.min(2, opts.map)];
     const own = spec.bonus ?? caster?.hit;
-    const casterPen = status(me) + (pf.strike ? valueOf(me, "enfeebled") : valueOf(me, "stupefied"));
+    const cp = pf.strike ? strikePenalty(pf, me, caster) : pfPenalty(me, "spell", true), casterPen = cp.total;
+    const dp = strikeDamagePenalty(pf, me, caster);
     const bonus = own === void 0 ? void 0 : own - mapPen - casterPen;
     const rows = targets.map((t) => {
-      const off = ["off-guard", "prone", "grabbed", "restrained", "paralyzed", "unconscious"].some((c) => valueOf(t, c) > 0);
-      const acPen = status(t) + valueOf(t, "clumsy") + (off ? 2 : 0) + (valueOf(t, "unconscious") ? 2 : 0);
+      const ap = pfPenalty(t, "ac"), acPen = ap.total;
       const ac = t.stats?.ac === void 0 ? void 0 : t.stats.ac - acPen;
       const { r, k } = opts.d20(opts.edge ?? "normal", null, "attack", bonus);
       let d = bonus === void 0 || ac === void 0 ? void 0 : degreeOf(k + bonus, ac, k);
@@ -4013,10 +4105,11 @@ function rollPf2e(spec, caster, targets, opts) {
       const hits = d === void 0 || d >= 2;
       const crit = d === 3;
       const parts = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
+      if (dp.total && parts[0]) parts[0].total = Math.max(1, parts[0].total - dp.total);
       const tot = hits ? onTarget2(parts, crit ? 2 : 1, t.stats) : { rolled: 0, damage: 0 };
       const pers = hits && (persistent.length > 0 || crit && !!pf.critPersistent?.length);
       const persText = [crit && persistent.length ? persistent.map((p) => `${p.dice} persistent ${p.type} (doubled)`).join(" + ") : pText, crit ? (pf.critPersistent ?? []).map((p) => `${p.dice} persistent ${p.type}`).join(" + ") : ""].filter(Boolean).join(" + ");
-      const note = [mapPen ? `\u2212${mapPen} (attack ${Math.min(3, (opts.map ?? 0) + 1)})` : "", casterPen ? `\u2212${casterPen} from the attacker\u2019s conditions` : "", acPen ? `AC \u2212${acPen} from its conditions` : "", shift ? "incapacitation: a degree worse" : "", pers ? `${persText} damage` : ""].filter(Boolean).join("; ");
+      const note = [mapPen ? `\u2212${mapPen} (attack ${Math.min(3, (opts.map ?? 0) + 1)})` : "", casterPen ? `\u2212${casterPen} (attacker: ${cp.why})` : "", dp.total && hits ? dp.why : "", acPen ? `AC \u2212${acPen} (${ap.why})` : "", shift ? "incapacitation: a degree worse" : "", pers ? `${persText} damage` : ""].filter(Boolean).join("; ");
       const conds = d !== void 0 ? condsAt(d, pers) : [];
       return { id: t.id, name: t.name, d20: r, kept: k, ...bonus !== void 0 ? { bonus } : {}, ...ac !== void 0 ? { against: ac } : {}, outcome, ...tot, ...note ? { note } : {}, ...conds.length ? { conds } : {}, ...d !== void 0 ? { degree: d } : {} };
     });
@@ -4136,7 +4229,11 @@ function untag(text) {
   });
 }
 var ruleSystem = "";
-function setRuleSystem(presetId) {
+function setRuleSystem(presetId, as = "") {
+  if (as === "pf2e" || as === "daggerheart" || as === "other") {
+    ruleSystem = as;
+    return;
+  }
   ruleSystem = presetId === "builtin:pathfinder2e" ? "pf2e" : presetId === "builtin:daggerheart" ? "daggerheart" : presetId.startsWith("builtin:") ? "other" : "";
 }
 var ruleSystemNow = () => ruleSystem;
@@ -12701,6 +12798,33 @@ var StatblockLinker = class {
         open(e, r.left, r.bottom);
       }
     });
+    const pf = link.attack && link.ability ? rollSpecOf(link.ability)?.pf : void 0;
+    if (pf?.strike) {
+      const pen = pf.agile ? [4, 8] : [5, 10];
+      ["Second", "Third"].forEach((word, i) => {
+        const m = b.createSpan({ cls: "sfx-sb-map", text: `\u2212${pen[i]}` });
+        m.setAttribute("role", "button");
+        m.tabIndex = 0;
+        m.setAttribute("aria-label", `${word} attack this turn with ${link.name} (\u2212${pen[i]})`);
+        m.title = `${word} attack this turn (\u2212${pen[i]})`;
+        const go = (e, x, y) => {
+          quiet(e);
+          const sb = b.closest(STATBLOCK);
+          const l = this.buttons.get(b);
+          if (sb && l) this.cast(l, { shift: false, statblock: sb, x, y, attackNo: i + 1 });
+        };
+        m.addEventListener("pointerdown", quiet);
+        m.addEventListener("mousedown", quiet);
+        m.addEventListener("contextmenu", quiet);
+        m.addEventListener("click", (e) => go(e, e.clientX, e.clientY));
+        m.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            const r = m.getBoundingClientRect();
+            go(e, r.left, r.bottom);
+          }
+        });
+      });
+    }
     parent.insertBefore(b, before);
     return b;
   }
@@ -13643,7 +13767,7 @@ function storeMatters(now, before) {
 }
 var isCanvas = (c) => !!c && typeof c.instanceOf === "function" && c.instanceOf(HTMLCanvasElement);
 var NOT_DND = /* @__PURE__ */ new Set(["builtin:pathfinder2e", "builtin:daggerheart"]);
-var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, pactChain: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: "auto", words: "", storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", aimWho: "all", aimRange: false, drawnStyle: "hd", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, marks: [], caught: [], recent: [] };
+var DEFAULTS = { folders: "", online: false, attackAnims: false, attackMelee: "slash", attackRanged: "arrow", autoClose: true, srdSpells: false, srdEdition: "2024", srdFolder: "Combat+ SRD", rolling: false, rollWho: "all", rollPost: false, atlasDice: true, seenVersion: "", whatsNew: true, above: "none", legendary: {}, tempResource: "Temp HP", animations: true, made: [], remember: {}, pactChain: {}, abilities: {}, noButton: [], lasting: [], snap: true, snapTo: "auto", words: "", storage: "Spell Storage", bases: [], presets: [], jb2aFolder: "JB2A_DnD5e", jb2aOffer: true, noJb2a: false, blfxOffer: true, blfxFolder: "BLFX", packOrder: ["jb2a", "blfx"], noteSpells: true, orphanLights: [], coneAngle: 0, artTrim: {}, showAim: false, aimLook: "outline", aimWho: "all", aimRange: false, drawnStyle: "hd", restLook: "drawn", pixelsPerSquare: 8, markCreatures: true, conditionAuras: true, squareEmanations: false, showRounds: true, atlasAreas: true, throughWalls: false, areas: {}, roundSecs: {}, systemRules: {}, marks: [], caught: [], recent: [] };
 var byName = new Intl.Collator();
 function changedAt(f) {
   const st = f.stat;
@@ -13894,6 +14018,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       this.wake();
       void this.presetsToSaved();
       this.whatsNewAfterUpdate(installed);
+      this.joinAtlasUpdates();
     });
     this.registerEvent(this.app.vault.on("modify", (f) => {
       if (this.settings.bases.includes(f.path)) void this.startBases();
@@ -14746,6 +14871,7 @@ var AtlasSpellEffects = class extends import_obsidian5.Plugin {
       return;
     }
     const p = this.withSequence(await m.pending(), link);
+    if (how.attackNo) p.attackNo = how.attackNo;
     if (!this.atlasTab()) {
       new import_obsidian5.Notice("Combat+: open an Atlas map first.");
       return;
@@ -15644,6 +15770,38 @@ ${text}`);
     return (this.settings.blfxFolder || "BLFX").trim().replace(/^\/+|\/+$/g, "") || "BLFX";
   }
   /** After an update, once: what changed since the version you last saw (as Atlas does for its own). */
+  /**
+   * Atlas 0.25's updates window (its Update Hub): Combat+ signs in there with its release notes, so it is listed beside
+   * Atlas, with a newer release and its notes shown once one is out (Atlas reads them off the repository). Signed in
+   * again whenever Atlas announces its API (a reload of Atlas); an older Atlas has none, and nothing happens.
+   */
+  joinAtlasUpdates() {
+    const join = (api) => {
+      const signIn = api?.companions?.signIn;
+      if (typeof signIn !== "function") return;
+      this.leaveAtlasUpdates?.();
+      try {
+        const notes = changelog_default.releases.filter((r) => /^\d+\.\d+\.\d+$/.test(r.version)).slice(0, 40).map((r) => ({ version: r.version, markdown: r.notes.replace(/^#\s+Combat\+[^\n]*\n+/, "") }));
+        this.leaveAtlasUpdates = signIn({ id: this.manifest?.id || "atlas-spell-effects", repository: "dewwwwwws-stack/atlas-spell-effects", needsApi: { major: 0, minor: 4 }, notes });
+      } catch (e) {
+        console.warn("Combat+: could not join Atlas\u2019s updates window", e);
+      }
+    };
+    if (this.joinedAtlasUpdates) return;
+    this.joinedAtlasUpdates = true;
+    join(field(field(field(field(this.app, "plugins"), "plugins"), "atlas-vtt"), "api"));
+    const ws = this.app.workspace;
+    this.registerEvent(ws.on("atlas-vtt:api-ready", (api) => join(api)));
+    this.registerEvent(ws.on("atlas-vtt:api-unload", () => {
+      this.leaveAtlasUpdates = null;
+    }));
+    this.register(() => {
+      this.leaveAtlasUpdates?.();
+      this.leaveAtlasUpdates = null;
+    });
+  }
+  joinedAtlasUpdates = false;
+  leaveAtlasUpdates = null;
   whatsNewAfterUpdate(installed) {
     const v = this.manifest?.version, s = this.settings;
     if (!v || !/^\d+(\.\d+)*$/.test(v)) return;
@@ -15787,14 +15945,42 @@ ${text}`);
       const sid = this.systemOf(t);
       const was = this.sysSeen.sid;
       this.sysSeen = { map, at: now, sid };
-      setRuleSystem(sid);
+      setRuleSystem(sid, this.rulesOf(t, sid));
       if (was !== void 0 && was !== sid && this.settings.srdSpells) this.joinAbilities();
     }
     return t;
   }
   /** The built-in SRD spells (D&D 5e) are offered here: they're on, and the open map isn't another game's (Pathfinder 2e, Daggerheart). */
+  /** The rules of the open map's game system looked at again (one of your own set to another game's). */
+  rulesChanged() {
+    const was = this.sysSeen.sid;
+    this.sysSeen = { map: "\0", at: 0, sid: was };
+    this.atlasTab();
+    if (this.settings.srdSpells) this.joinAbilities();
+    this.wake();
+  }
   srdHere() {
-    return this.settings.srdSpells && !NOT_DND.has(this.sysSeen.sid ?? "");
+    return this.settings.srdSpells && !NOT_DND.has(this.sysSeen.sid ?? "") && ruleSystemNow() !== "pf2e" && ruleSystemNow() !== "daggerheart";
+  }
+  /**
+   * The rules a game system of your own plays by: as set in the settings, else found from it (Pathfinder 2e's
+   * conditions: Pathfinder 2e; Hope and Stress: Daggerheart). '': Atlas's own system (it says), or none found.
+   */
+  rulesOf(t, sid) {
+    if (!sid || sid.startsWith("builtin:")) return "";
+    const set = this.settings.systemRules?.[sid];
+    if (set) return set;
+    return this.rulesFound(t);
+  }
+  /** What a system of your own looks like it is, from the map's collection: 'pf2e', 'daggerheart' or ''. */
+  rulesFound(t) {
+    const names = new Set(this.conditionDefs(t).map((c) => c.name.toLowerCase().replace(/[^a-z]/g, "")));
+    const PF = ["offguard", "flatfooted", "clumsy", "drained", "enfeebled", "stupefied", "doomed", "quickened", "wounded", "dying"];
+    if (PF.filter((n) => names.has(n)).length >= 3) return "pf2e";
+    const res = this.collectionValue(t, "resources");
+    const rn = new Set(Array.isArray(res) ? res.map((r) => String(r?.name ?? "").toLowerCase()) : []);
+    if (rn.has("hope") && rn.has("stress")) return "daggerheart";
+    return "";
   }
   sysSeen = { map: "\0", at: 0 };
   mapOf(t) {
@@ -16505,10 +16691,10 @@ ${text}`);
     this.still = 0;
     this.hook();
     if (this.loop) return;
-    if (!this.effects.length && !this.placing) {
+    if (this.idle()) {
       if (!this.choresAsked) this.choresAsked = window.requestAnimationFrame(() => {
         this.choresAsked = 0;
-        if (this.effects.length || this.placing) {
+        if (!this.idle()) {
           this.wake();
           return;
         }
@@ -16521,7 +16707,7 @@ ${text}`);
       this.loop = 0;
       this.frame();
       const busy2 = !!this.placing || !!this.dragging || this.lightMoving.size > 0 || this.effects.some((e) => !e.lasting);
-      if (!this.effects.length && !this.placing) {
+      if (this.idle()) {
         this.clearPainters();
         return;
       }
@@ -16531,6 +16717,42 @@ ${text}`);
   }
   /** Frames in a row with nothing changed. */
   still = 0;
+  /**
+   * Nothing to draw: no effects, none being placed, and no token with a condition that has an aura (drawn with no
+   * spell out too: they were only drawn while one was).
+   */
+  idle() {
+    return !this.effects.length && !this.placing && !this.aurasAny();
+  }
+  /** Whether a token on an open map has a condition with an aura, by its map's state (Atlas makes a new one on any change). */
+  aurasSeen = /* @__PURE__ */ new WeakMap();
+  aurasAny() {
+    if (!this.settings.conditionAuras) return false;
+    const now = Date.now();
+    for (const t of this.atlasTabs()) {
+      const st = t.store.getState?.();
+      if (!st || typeof st !== "object") continue;
+      const was = this.aurasSeen.get(st);
+      if (was && now - was.at < 3e3) {
+        if (was.any) return true;
+        continue;
+      }
+      const tokens = st.objects?.tokens ?? {};
+      let any = false, defs = null;
+      for (const id of Object.keys(tokens)) {
+        const conds = tokens[id]?.conditions;
+        if (!Array.isArray(conds) || !conds.length) continue;
+        defs ??= this.conditionDefs(t);
+        if (conds.some((c) => String(c) !== IN_SPELL_ID && !!markOf(defs?.find((d) => d.id === String(c))?.name ?? ""))) {
+          any = true;
+          break;
+        }
+      }
+      this.aurasSeen.set(st, { any, at: now });
+      if (any) return true;
+    }
+    return false;
+  }
   /** The next frame's chores, asked for (nothing drawn). */
   choresAsked = 0;
   lastSig = "";
@@ -17113,7 +17335,7 @@ ${text}`);
   /** How long a round lasts in a map's game system (seconds): as you set it, else the game's own; undefined: rounds only. */
   roundSecs(t = this.atlasTab()) {
     const sid = this.systemOf(t);
-    const v = this.settings.roundSecs[sid] ?? ROUND_SECS[sid];
+    const v = this.settings.roundSecs[sid] ?? ROUND_SECS[sid] ?? (this.rulesOf(t, sid) === "pf2e" ? 6 : void 0);
     return typeof v === "number" && v > 0 ? v : void 0;
   }
   /** The names of the collection's conditions a spell can give (not the add-on's own marker). */
@@ -17604,7 +17826,7 @@ ${text}`);
     if (target2 && this.rollsFor(t, casterId) && pending.roll) {
       const after = pending.roll.after;
       const rid = uid();
-      void this.rollOn(t, rid, pending.name, pending.roll, [target2], casterId).then((roll) => {
+      void this.rollOn(t, rid, pending.name, pending.roll, [target2], casterId, "normal", void 0, pending.attackNo).then((roll) => {
         const o0 = roll?.rows[0]?.outcome;
         if (!pending.area.lasting && pending.conditions?.length && o0 !== "saved" && o0 !== "critSaved" && o0 !== "miss" && o0 !== "fumble") this.giveConditions(t, { lasting: false, conditions: pending.conditions }, [target2]);
         if (m0?.push && caster) window.setTimeout(() => this.pushRolled(t, rid, pending.name, m0.push ?? 0, caster, 0, [target2], roll), 350);
@@ -23368,6 +23590,21 @@ var EffectSettings = class extends import_obsidian5.PluginSettingTab {
         void p.systemName().then((n) => {
           if (n) st.setName(`Your game system: ${n}`);
         });
+        const own2 = p.systemOf();
+        if (own2 && !own2.startsWith("builtin:")) {
+          const found = p.rulesFound(p.atlasTab());
+          const NAMES2 = { pf2e: "Pathfinder 2e", daggerheart: "Daggerheart", other: "Other games (D&D-like)" };
+          st.descEl.createDiv({ text: "A system of your own: Combat+ plays it by the rules chosen here (Pathfinder 2e: its rolls, degrees of success, cones from the edge of the caster\u2019s space; Daggerheart: Hope and Fear)." });
+          st.addDropdown((d) => d.addOption("", `Automatic${found ? ` (${NAMES2[found]})` : ""}`).addOption("pf2e", NAMES2.pf2e).addOption("daggerheart", NAMES2.daggerheart).addOption("other", NAMES2.other).setValue(s.systemRules?.[own2] ?? "").onChange((v) => {
+            void (async () => {
+              s.systemRules ??= {};
+              if (v) s.systemRules[own2] = v;
+              else delete s.systemRules[own2];
+              await p.save();
+              p.rulesChanged();
+            })();
+          }));
+        }
       }
     });
     game.push({

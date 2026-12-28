@@ -170,7 +170,9 @@ export function untag(text: string): string {
 /** The map's game system, as Atlas has it set: Pathfinder 2e (its rules for everything), another of Atlas's own (never
  *  them), or none or your own (the text's wording decides). */
 let ruleSystem: 'pf2e' | 'daggerheart' | 'other' | '' = '';
-export function setRuleSystem(presetId: string): void {
+export function setRuleSystem(presetId: string, as = ''): void {
+  // (a system of your own: the rules it was set to play by, or found to, if any)
+  if (as === 'pf2e' || as === 'daggerheart' || as === 'other') { ruleSystem = as; return; }
   ruleSystem = presetId === 'builtin:pathfinder2e' ? 'pf2e' : presetId === 'builtin:daggerheart' ? 'daggerheart' : presetId.startsWith('builtin:') ? 'other' : '';
 }
 /** The rules the open map's rolls follow ('' : none set, the wording decides). */

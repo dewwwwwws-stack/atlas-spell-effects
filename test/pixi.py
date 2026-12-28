@@ -162,5 +162,19 @@ with sync_playwright() as p:
     for i in range(4):
         shots.append(hashlib.md5(pg.locator('#dm-canvas').screenshot()).hexdigest()); pg.wait_for_timeout(300)
     ok(len(set(shots)) >= 3, 'and they move', len(set(shots)))
+    # a sphere along the grid as an octagon (5-10-5): its look kept inside that outline (masked), in Atlas's own canvas
+    pg.evaluate("plugin.cast({id:'oct',map:'cave.atlasmap',name:'Fireball',shape:'radius',size:20,reach:'octagon',at:{x:1000,y:500},colour:'#ff2020',lasting:true,started:Date.now()}); plugin.wake()"); pg.wait_for_timeout(900)
+    m = pg.evaluate(FX + ".children.map(n=>{const k=n.children.find(k=>k.label==='sfx-reach-mask');return k&&n.mask===k?[Math.round(k.width),Math.round(k.height)]:null}).filter(Boolean)")
+    ok(m == [[560, 560]], 'a sphere along the grid (5-10-5): its look masked to an octagon as big as the spell (40 ft across)', m)
+    pg.evaluate("plugin.end('oct')"); pg.wait_for_timeout(300)
+    # a condition's aura with no spell out: drawn all the same (it was drawn only while some spell was out)
+    ALL = "['sfx-spell-effects','sfx-on-creatures','sfx-over-tokens'].reduce((n,l)=>{const c=window.__pixiViewport.children.find(x=>x.label===l); const walk=(o)=>o.children.reduce((m,k)=>m+(k.visible!==false&&k.renderable!==false?1:0)+walk(k),0); return n+(c?walk(c):0)},0)"
+    pg.evaluate("plugin.effects=[]; plugin.settings.caught=[]; plugin.wake()"); pg.wait_for_timeout(600)
+    bare = pg.evaluate(ALL)
+    pg.evaluate("plugin.atlasTab().store.getState().setTokensCondition(['wizard'],'charmed',true); plugin.wake()"); pg.wait_for_timeout(900)
+    lit = pg.evaluate(ALL)
+    ok(lit > bare, 'no spell out: a Charmed creature’s aura is still drawn', [bare, lit])
+    pg.evaluate("plugin.atlasTab().store.getState().setTokensCondition(['wizard'],'charmed',false); plugin.wake()"); pg.wait_for_timeout(900)
+    ok(pg.evaluate(ALL) <= bare, 'and taken away with the condition', [bare, pg.evaluate(ALL)])
     b.close()
 print(f'\n{P} passed, {F} failed')

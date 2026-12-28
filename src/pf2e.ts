@@ -28,6 +28,11 @@ export interface PfInfo {
   incap?: boolean;
   /** A Strike: agile (its second and third attacks −4 and −8, not −5 and −10). */
   strike?: boolean; agile?: boolean;
+  /**
+   * A Strike's kind and traits, for the attribute it uses: a ranged one (Dex to hit; thrown: Str to damage; propulsive:
+   * half Str), finesse (Str or Dex to hit, whichever is better). Else melee: Str to hit and to damage.
+   */
+  ranged?: boolean; finesse?: boolean; thrown?: boolean; propulsive?: boolean;
 }
 
 const PF_TYPES = 'acid|bludgeoning|cold|electricity|fire|force|mental|piercing|poison|slashing|sonic|spirit|vitality|void|bleed|precision|positive|negative|good|evil|lawful|chaotic|holy|unholy|untyped|physical';
@@ -147,6 +152,10 @@ export function pfSpecOf(text: string, rank = 1, name = ''): RollSpec | null {
     pf.strike = true;
     const line = t.slice(t.lastIndexOf('\n', strike.index) + 1, (t.indexOf('\n', strike.index) + 1 || t.length + 1) - 1);
     if (/\bagile\b/i.test(line)) pf.agile = true;
+    if (/^ranged$/i.test(strike[1]) || /\bType\s+Ranged\b/i.test(line) || /\brange(?: increment)?\s+\d+/i.test(line)) pf.ranged = true;
+    if (/\bfinesse\b/i.test(line)) pf.finesse = true;
+    if (/\bthrown\b/i.test(line)) pf.thrown = true;
+    if (/\bpropulsive\b/i.test(line)) pf.propulsive = true;
   } else {
     const d = damageIn(body);
     damage = d.now; persistent = d.persistent;
@@ -249,7 +258,7 @@ export function degreeOf(total: number, dc: number, natural: number): Degree {
 // ── statblocks ──
 
 /** A PF2e statblock's numbers: its Fortitude, Reflex and Will, level, weaknesses and resistances (by type, how much). */
-export interface PfStats { saves: Partial<Record<PfSave, number>>; level?: number; weak: Record<string, number>; res: Record<string, number>; resExcept?: Record<string, string> }
+export interface PfStats { saves: Partial<Record<PfSave, number>>; level?: number; /** Its Strength and Dexterity modifiers. */ str?: number; dex?: number; weak: Record<string, number>; res: Record<string, number>; resExcept?: Record<string, string> }
 
 /** "cold iron 5, good 5", "fire 10, physical 5 (except silver)", "all damage 5 (except force)": type → amount. */
 export function amountsOf(v: unknown): { by: Record<string, number>; except: Record<string, string> } {
@@ -278,7 +287,15 @@ export function pfStatsOf(f: Record<string, unknown>, text: string): PfStats | n
   if (!Object.keys(saves).length) return null;
   const w = amountsOf(get('weaknesses', 'weakness')), r = amountsOf(get('resistances', 'resistance'));
   const lv = num(get('level'));
-  return { saves, ...(lv !== undefined ? { level: lv } : {}), weak: w.by, res: r.by, ...(Object.keys(r.except).length ? { resExcept: r.except } : {}) };
+  // (its attribute modifiers: Atlas's row of six, Str first; or "Str +4, Dex +2" in its text)
+  let str: number | undefined, dex: number | undefined;
+  const at = get('attributes', 'attribute_modifiers');
+  const row = Array.isArray(at) ? (Array.isArray(at[0]) ? at[0] as unknown[] : at) : null;
+  if (row && row.length >= 2) { str = num(row[0]); dex = num(row[1]); }
+  else if (at && typeof at === 'object') { const o = at as Record<string, unknown>; const k = (n: string) => Object.keys(o).find((x) => x.toLowerCase().startsWith(n)); str = num(o[k('str') ?? '']); dex = num(o[k('dex') ?? '']); }
+  if (str === undefined) { const m = /\bStr(?:ength)?\s*([+−–-]\d+)/.exec(t); if (m) str = Number(m[1].replace(/[−–]/, '-')); }
+  if (dex === undefined) { const m = /\bDex(?:terity)?\s*([+−–-]\d+)/.exec(t); if (m) dex = Number(m[1].replace(/[−–]/, '-')); }
+  return { saves, ...(lv !== undefined ? { level: lv } : {}), ...(str !== undefined ? { str } : {}), ...(dex !== undefined ? { dex } : {}), weak: w.by, res: r.by, ...(Object.keys(r.except).length ? { resExcept: r.except } : {}) };
 }
 
 /** A PF2e caster's spell DC and spell attack from its statblock: its spellcasting entries, or "DC 25, attack +17" in its text. */
@@ -312,6 +329,65 @@ export function pfDamageOn(amount: number, type: string, s: Stats | null): { dam
   return { damage: d, ...(why ? { why } : {}) };
 }
 
+type Who = { conds?: readonly string[]; condValues?: Readonly<Record<string, number>> };
+/** What a penalty is to: a defence, or a roll of the creature's own by the attribute it uses. */
+export type PenOn = 'ac' | 'fort' | 'ref' | 'will' | 'str' | 'dex' | 'spell' | 'check';
+/** Conditions that leave a creature off-guard (−2 circumstance to AC). */
+const OFF_GUARD = ['off-guard', 'flat-footed', 'prone', 'grabbed', 'restrained', 'paralyzed', 'confused', 'unconscious'];
+/**
+ * A creature's penalty to one roll or defence from its conditions, as PF2e counts them: circumstance and status
+ * penalties each only the biggest of their kind, the two added. Status: frightened and sickened (everything); clumsy
+ * and encumbered (clumsy 1) to AC, Reflex and Dex rolls; enfeebled to Str rolls; drained to Fortitude; stupefied to
+ * Will and spells; fatigued −1 to AC and saves; unconscious −4 to AC and Reflex. Circumstance: off-guard (and what
+ * leaves it so) −2 to AC; prone −2 to its own attacks. `why`: what counted.
+ */
+export function pfPenalty(x: Who, on: PenOn, attack = false): { total: number; why: string } {
+  const st: [string, number][] = [['frightened', valueOf(x, 'frightened')], ['sickened', valueOf(x, 'sickened')]];
+  const clumsy = Math.max(valueOf(x, 'clumsy'), valueOf(x, 'encumbered') ? 1 : 0);
+  const clumsyName = valueOf(x, 'clumsy') >= clumsy ? 'clumsy' : 'encumbered';
+  if (on === 'ac' || on === 'ref' || on === 'dex') st.push([clumsyName, clumsy]);
+  if (on === 'str') st.push(['enfeebled', valueOf(x, 'enfeebled')]);
+  if (on === 'fort') st.push(['drained', valueOf(x, 'drained')]);
+  if (on === 'will' || on === 'spell') st.push(['stupefied', valueOf(x, 'stupefied')]);
+  if (on === 'ac' || on === 'fort' || on === 'ref' || on === 'will') st.push(['fatigued', valueOf(x, 'fatigued') ? 1 : 0]);
+  if ((on === 'ac' || on === 'ref') && valueOf(x, 'unconscious')) st.push(['unconscious', 4]);
+  const top = st.reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0] as [string, number]);
+  let circ = 0, circWhy = '';
+  if (on === 'ac') { const o = OFF_GUARD.find((c) => valueOf(x, c) > 0); if (o) { circ = 2; circWhy = o === 'off-guard' || o === 'flat-footed' ? o : `${o}: off-guard`; } }
+  if (attack && valueOf(x, 'prone')) { circ = 2; circWhy = 'prone'; }
+  const why = [top[1] ? `${top[0]} −${top[1]}` : '', circ ? `${circWhy} −${circ}` : ''].filter(Boolean).join(', ');
+  return { total: top[1] + circ, why };
+}
+
+/**
+ * A Strike's attack penalty from its attacker's conditions, by the attribute it uses: melee, Str; ranged (thrown too),
+ * Dex; finesse, whichever is better now (by its Str and Dex when its statblock gives them; else the smaller penalty).
+ */
+function strikePenalty(pf: PfInfo, me: Who, caster: Stats | null): { total: number; why: string } {
+  const s = pfPenalty(me, 'str', true), d = pfPenalty(me, 'dex', true);
+  if (pf.ranged) return d;
+  if (!pf.finesse) return s;
+  const S = caster?.pf?.str, D = caster?.pf?.dex;
+  if (S !== undefined && D !== undefined) {
+    const best = Math.max(S - s.total, D - d.total), pen = Math.max(S, D) - best;
+    const dexNow = D - d.total > S - s.total;
+    return { total: pen, why: pen ? `${(dexNow ? d : s).why} (finesse: ${dexNow ? 'Dex' : 'Str'})` : '' };
+  }
+  return d.total < s.total ? { total: d.total, why: d.why ? `${d.why} (finesse: Dex)` : '' } : s;
+}
+
+/** A Strike's damage penalty from enfeebled, where Strength adds to its damage: melee and thrown; propulsive, half. */
+function strikeDamagePenalty(pf: PfInfo, me: Who, caster: Stats | null): { total: number; why: string } {
+  const x = valueOf(me, 'enfeebled'); if (!x || !pf.strike) return { total: 0, why: '' };
+  if (!pf.ranged || pf.thrown) return { total: x, why: `enfeebled −${x} damage` };
+  if (!pf.propulsive) return { total: 0, why: '' };
+  // (propulsive: half its Strength modifier, rounded down; all of it when negative)
+  const half = (v: number) => (v < 0 ? v : Math.floor(v / 2));
+  const S = caster?.pf?.str;
+  const pen = S !== undefined ? half(S) - half(S - x) : Math.ceil(x / 2);
+  return pen ? { total: pen, why: `enfeebled −${pen} damage (propulsive)` } : { total: 0, why: '' };
+}
+
 // ── the roll ──
 
 const OUT_SAVE: Outcome[] = ['critFailed', 'failed', 'saved', 'critSaved'];
@@ -332,10 +408,9 @@ function shareOf(spec: RollSpec, d: Degree): number {
 /**
  * A PF2e roll against each target. A save against the caster's spell DC (or the DC its text gives): each one's
  * Fortitude, Reflex or Will; four degrees; a basic save's damage doubled, full, halved or none, its damage rolled
- * once for all. An attack against each one's AC: a critical hit's damage doubled. Frightened and sickened (the worse
- * of them) lower checks and DCs; clumsy, AC and Reflex; drained, Fortitude; stupefied, Will and the caster's spells;
- * enfeebled, a Strike's attack; off-guard (and prone, grabbed, restrained, paralyzed, unconscious) −2 to AC. The
- * multiple attack penalty (`map`: the second or third attack) on a Strike.
+ * once for all. An attack against each one's AC: a critical hit's damage doubled. Conditions lower rolls, defences
+ * and DCs as `pfPenalty` counts them (each kind of penalty only its biggest); a Strike's by the attribute it uses, and
+ * enfeebled its Strength damage. The multiple attack penalty (`map`: the second or third attack) on a Strike.
  */
 export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target & { condValues?: Readonly<Record<string, number>> })[], opts: {
   level?: number | null; slot?: number | null; edge?: Edge; random?: () => number; casterConds?: readonly string[];
@@ -347,7 +422,6 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
   const rank = rankOf(pf, opts.slot, opts.level);
   const { now, persistent } = pfDamageAt(spec, rank);
   const me = { conds: opts.casterConds, condValues: opts.casterValues };
-  const status = (x: { conds?: readonly string[]; condValues?: Readonly<Record<string, number>> }) => Math.max(valueOf(x, 'frightened'), valueOf(x, 'sickened'));
   const head = (h: string) => `${h} · rank ${rank}${pf.cantrip ? ' (cantrip)' : ''}`;
   const dmgText = now.map((p) => `${p.dice}${p.type ? ` ${p.type}` : ''}`).join(' + ');
   const pText = persistent.map((p) => `${p.dice} persistent${p.type ? ` ${p.type}` : ''}`).join(' + ');
@@ -370,11 +444,13 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
   if (spec.kind === 'save') {
     const save = pf.save ?? 'will';
     const dc0 = spec.dc ?? caster?.dc;
-    const dc = dc0 === undefined ? undefined : dc0 - status(me) - valueOf(me, 'stupefied');
+    // (the caster's spell DC: stupefied lowers it too; a creature's own DC for an ability, only what lowers everything)
+    const dcPen = pfPenalty(me, spec.dc === undefined ? 'spell' : 'check');
+    const dc = dc0 === undefined ? undefined : dc0 - dcPen.total;
     const rolled = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
     const rows = targets.map((t): RollRow => {
       const base = t.stats?.pf?.saves[save];
-      const pen = status(t) + (save === 'ref' ? valueOf(t, 'clumsy') : save === 'fort' ? valueOf(t, 'drained') : valueOf(t, 'stupefied'));
+      const p = pfPenalty(t, save), pen = p.total;
       const bonus = base === undefined ? undefined : base - pen;
       // a player's own save: its damage and conditions at each degree, for the one they rolled
       if (t.own) {
@@ -388,7 +464,7 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
       const share = shareOf(spec, d);
       const tot = onTarget(rolled, share, t.stats);
       const pers = d <= 1 && persistent.length > 0;
-      const note = [shift ? 'incapacitation: a degree better' : '', pen ? `−${pen} from its conditions` : '', pers ? `${pText} damage` : ''].filter(Boolean).join('; ');
+      const note = [shift ? 'incapacitation: a degree better' : '', pen ? `${PF_SAVE_LABEL[save]} −${pen} (${p.why})` : '', dcPen.total ? `DC −${dcPen.total} (caster: ${dcPen.why})` : '', pers ? `${pText} damage` : ''].filter(Boolean).join('; ');
       const conds = condsAt(d, pers);
       return { id: t.id, name: t.name, d20: r, kept: k, bonus, against: dc, outcome: OUT_SAVE[d], ...tot, note, ...(conds.length ? { conds } : {}), degree: d };
     });
@@ -397,11 +473,11 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
   if (spec.kind === 'attack') {
     const mapPen = !pf.strike || !opts.map ? 0 : (pf.agile ? [0, 4, 8] : [0, 5, 10])[Math.min(2, opts.map)];
     const own = spec.bonus ?? caster?.hit;
-    const casterPen = status(me) + (pf.strike ? valueOf(me, 'enfeebled') : valueOf(me, 'stupefied'));
+    const cp = pf.strike ? strikePenalty(pf, me, caster) : pfPenalty(me, 'spell', true), casterPen = cp.total;
+    const dp = strikeDamagePenalty(pf, me, caster);
     const bonus = own === undefined ? undefined : own - mapPen - casterPen;
     const rows = targets.map((t): RollRow => {
-      const off = ['off-guard', 'prone', 'grabbed', 'restrained', 'paralyzed', 'unconscious'].some((c) => valueOf(t, c) > 0);
-      const acPen = status(t) + valueOf(t, 'clumsy') + (off ? 2 : 0) + (valueOf(t, 'unconscious') ? 2 : 0);
+      const ap = pfPenalty(t, 'ac'), acPen = ap.total;
       const ac = t.stats?.ac === undefined ? undefined : t.stats.ac - acPen;
       const { r, k } = opts.d20(opts.edge ?? 'normal', null, 'attack', bonus);
       let d: Degree | undefined = bonus === undefined || ac === undefined ? undefined : degreeOf(k + bonus, ac, k);
@@ -410,10 +486,12 @@ export function rollPf2e(spec: RollSpec, caster: Stats | null, targets: (Target 
       const hits = d === undefined || d >= 2;
       const crit = d === 3;
       const parts = now.map((p) => ({ total: opts.roll(p.dice, false).total, type: p.type }));
+      // (enfeebled: less from Strength, off its first damage, at least 1)
+      if (dp.total && parts[0]) parts[0].total = Math.max(1, parts[0].total - dp.total);
       const tot = hits ? onTarget(parts, crit ? 2 : 1, t.stats) : { rolled: 0, damage: 0 };
       const pers = hits && (persistent.length > 0 || (crit && !!pf.critPersistent?.length));
       const persText = [crit && persistent.length ? persistent.map((p) => `${p.dice} persistent ${p.type} (doubled)`).join(' + ') : pText, crit ? (pf.critPersistent ?? []).map((p) => `${p.dice} persistent ${p.type}`).join(' + ') : ''].filter(Boolean).join(' + ');
-      const note = [mapPen ? `−${mapPen} (attack ${Math.min(3, (opts.map ?? 0) + 1)})` : '', casterPen ? `−${casterPen} from the attacker’s conditions` : '', acPen ? `AC −${acPen} from its conditions` : '', shift ? 'incapacitation: a degree worse' : '', pers ? `${persText} damage` : ''].filter(Boolean).join('; ');
+      const note = [mapPen ? `−${mapPen} (attack ${Math.min(3, (opts.map ?? 0) + 1)})` : '', casterPen ? `−${casterPen} (attacker: ${cp.why})` : '', dp.total && hits ? dp.why : '', acPen ? `AC −${acPen} (${ap.why})` : '', shift ? 'incapacitation: a degree worse' : '', pers ? `${persText} damage` : ''].filter(Boolean).join('; ');
       const conds = d !== undefined ? condsAt(d, pers) : [];
       return { id: t.id, name: t.name, d20: r, kept: k, ...(bonus !== undefined ? { bonus } : {}), ...(ac !== undefined ? { against: ac } : {}), outcome, ...tot, ...(note ? { note } : {}), ...(conds.length ? { conds } : {}), ...(d !== undefined ? { degree: d } : {}) };
     });

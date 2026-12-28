@@ -11,23 +11,36 @@ It's a homebrew side project, so expect the odd rough edge. Bug reports and idea
 ## What you get
 - **Spells on the map** as Atlas's own areas, so players see them in the player view and on Atlas Online. Click one to edit or end it.
 - **Animations** from JB2A's and Boss Loot's (BLFX) free packs, picked for you, for attacks too. Or Combat+'s own HD animations, drawn live, with nothing to download.
-- **Rolling (D&D 5e and 2024).** Attacks, saves and damage against each target's AC and saves, with resistances, advantage and crits sorted. Apply the damage with a click.
+- **Rolling.** Attacks, saves and damage against each target, with their defences and resistances read from the statblock. Apply the damage with a click. By your game's own rules in D&D 5e, Pathfinder 2e and Daggerheart.
 - **Buttons on your statblocks.** Cast, Attack and Use beside spells, weapons, breath weapons and Multiattacks, on Atlas's DM screen too.
 - **The fiddly bits.** Walls of fire, magical darkness, Misty Step, Thunderwave's push, Chain Lightning, Spiritual Weapon as a token, difficult terrain, a round counter, conditions on whoever's inside, height for flying creatures.
-- **Your own spell library**, **hotkeys** for nearly everything, and the **SRD built in** (optional).
+- **Your own spell library** and **hotkeys** for nearly everything.
 
-The effects work with any game system; the rolling is D&D 5e only. Turn either off in the settings.
+Everything above works in any game system Atlas has. What Combat+ adds for yours is below.
+
+## What Combat+ does in your game system
+Combat+ reads the game system from the map's collection in Atlas, so there's nothing to set up. Areas are sized in your game's unit (feet, yards, metres, squares or range bands) and read in its wording.
+
+| Game system | Spell effects and areas | Rolling | Extras |
+|---|---|---|---|
+| **D&D 5e** (2014 and 2024) | ✓ | ✓ attacks, saves, damage, advantage | the SRD's spells and creatures built in; JB2A animations picked by spell name. [More](#dd-5e) |
+| **Pathfinder 2e** | ✓ cones from the caster's edge | ✓ degrees of success, heightening, multiple attack penalty, conditions | [More](#pathfinder-2e) |
+| **Daggerheart** | ✓ range bands | ✓ Duality Dice, Hope and Fear, damage thresholds | [More](#daggerheart) |
+| **Shadowdark, Old-School Essentials, Cairn, Call of Cthulhu, Cyberpunk RED, Draw Steel** | ✓ their units and wording | not yet | [More](#other-game-systems) |
+| **A system of your own** | ✓ | as the game it's copied from | [More](#a-system-of-your-own) |
+
+Turn effects or rolling off in the settings.
 
 ## Install
 Needs Atlas VTT 0.15 or later on desktop, and Obsidian 1.10 or later (spell Bases need the Bases core plugin).
 
-Settings → Community plugins → Browse → search **Combat+** → Install → Enable. Open an Atlas map: ✨ is in Atlas's toolbar. After each update, a **What's new** window shows what changed (turn it off there; reopen it with the command *What's new in Combat+*).
+Settings → Community plugins → Browse → search **Combat+** → Install → Enable. Open an Atlas map: ✨ is in Atlas's toolbar. After each update, a **What's new** window shows what changed (turn it off there; reopen it with the command *What's new in Combat+*). In Atlas 0.25 and later, Combat+ is also listed in Atlas's updates window, which says when a newer version is out.
 
 ## Quick start
 1. **Open an Atlas map** with a few tokens on it.
 2. **Cast something.** ✨ → **Cast a spell effect…**, pick *Fireball*, click the map where it goes. **Esc** stops.
 3. **Cast from a creature.** Open a creature's statblock in Atlas. Click the **Cast**, **Attack** or **Use** button beside a spell, attack or ability, then click the target or aim the area.
-4. **Turn on rolling (D&D 5e).** Settings → Combat+ → **Rolling**: *NPCs only* (players roll their own) or *Everyone*. Each cast now rolls against the creatures it hits, and a card shows the result. **Apply** takes the damage off.
+4. **Turn on rolling** (D&D 5e, Pathfinder 2e, Daggerheart). Settings → Combat+ → **Rolling**: *NPCs only* (players roll their own) or *Everyone*. Each cast now rolls against the creatures it hits, and a card shows the result. **Apply** takes the damage off.
 5. **Pick a look.** Settings → **Animation style**.
 
 ### Something not working?
@@ -57,6 +70,14 @@ Settings → Community plugins → Browse → search **Combat+** → Install →
 - **Combat+'s own looks** match the spell: fire orange and flickering, cold pale blue, lightning bright blue, acid and poison green, radiant gold, necrotic purple, healing green, otherwise its school's colours. In the cast window you can change its **Inner** and **Outer** colours, **Opacity** and **Motion** (glow, still, breathing, pulsing, shimmering or flickering; slow, normal or fast).
 - **Under or over the tokens** (*Spells over tokens*): under by default; or instant spells and bolts over them; or all. Bars and names stay on top.
 - **Online players** only ever see Atlas's own areas, lights, conditions, terrain and tokens. Pick *Atlas Effects*, or use the command *Atlas Online view on or off*, to see what they see: spells on a creature, bolts and walls then also get an Atlas shape so they show online.
+
+**Combat+'s HD animations** cover every kind of spell: fire, frost, lightning, thunder, acid, poison, necrotic, radiant, force, psychic, healing, nature, webs, swarms, fog, darkness, portals, wards, time and more, as bursts, cones, lines, walls (straight, bent or round) and lasting areas. Also:
+- **Bolts and rays** fly from the caster (Fire Bolt, Eldritch Blast, Magic Missile's darts, Disintegrate's beam), and plain weapon attacks show their swing, arrow, bolt or bullet.
+- **On a creature:** spells show what they do to it (Bless, Hunter's Mark, Hold Person's chains, Fly, Barkskin, Polymorph…), and, with **Condition auras** on, tokens show their conditions round them (charmed, restrained, frozen, burning, invisible…).
+- **Things of their own:** Spirit Guardians, Spiritual Weapon's blade, Arcane Hand, Cloud of Daggers, Dancing Lights, Flaming Sphere and the like.
+- **A caster's flourish** at their feet as they cast, the spell's school sigil in ward and arcane circles, and quick colour choices in the cast window.
+
+The animations get ready in the background once Combat+ starts, and lasting ones are drawn a little less often when lots are on the map at once, so Atlas stays smooth. On a computer whose graphics can't draw them, Combat+ falls back to a simpler drawn look on its own.
 
 **Credits.** JB2A — Jules & Ben's Animated Assets (free pack), by Jules, Ben, gazkhan and wassily, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/); support them on [Patreon](https://www.patreon.com/jb2a). BLFX — Boss Loot FX Assets (free pack), by the Boss Loot team, used with their permission under the [License for Boss Loot FX Assets](https://github.com/boss-loot/boss-loot-assets-free/blob/main/LICENSE); support them on [Patreon](https://www.patreon.com/BossLoot). A credit and licence note is saved beside each pack's files. Because of JB2A's licence, this add-on is and stays free.
 
@@ -104,30 +125,45 @@ Every spell Combat+ knows gets a **Cast** button in Atlas's statblocks (spell li
 - **From the DM screen** it steps aside while you aim and comes back when you're done.
 - **Spellcasters to try:** the [Fantasy Statblocks](https://github.com/javalent/fantasy-statblocks) plugin's SRD creatures, or [`examples/Battle Mage (statblock with spells).md`](examples/Battle%20Mage%20(statblock%20with%20spells).md).
 
-## Rolling (D&D 5e, 2024, Pathfinder 2e and Daggerheart)
+## Rolling
 Set **Rolling** in the settings: *Off*, *NPCs only* (player characters' saves get **Saved** / **Failed** buttons instead), or *Everyone*. Each cast rolls:
-- **an attack** against each target's AC (natural 20 crits, natural 1 misses), **or each creature's save** against the DC (half on a save where the text says so);
-- **damage** by type, with resistances, immunities and vulnerabilities from the statblock; cantrips scale with level; **upcasting** gets a **Slot** picker;
+- **an attack** against each target's defence, **or each creature's save** against the DC;
+- **damage** by type, with resistances, immunities and vulnerabilities (or weaknesses) from the statblock;
 - **healing** and **temporary HP** (kept in an Atlas resource called *Temp HP*: add one in Atlas to see it as a bar).
 
 Everything comes from the text and the statblocks; anything unreadable shows as **?** for you to judge. Dice are thrown with **Atlas's 3D dice** unless you turn *Roll with Atlas's dice* off.
 
 **On the card:** change any number, **Apply damage** (Ctrl+Z undoes), **Reroll**, **Adv**, **Dis**. **Apply all** applies every waiting card. Cards close themselves a few seconds after applying (*Close cards once applied*).
 
+**A player's roll:** right-click a roll in Atlas's dice (its card or the log) to apply it as damage, half damage, healing or temp HP, then click the creatures (Shift+click: half; middle-click a roll to skip the menu). Combatants in Atlas's initiative tracker with no token can be targeted too.
+
+**Still yours to run:** concentration, and damage from lasting spells each turn. What's rolled in your game system: [the table above](#what-combat-does-in-your-game-system).
+
+## D&D 5e
+On a D&D 5e map (2014 or 2024), attacks hit on the target's AC (natural 20 crits, natural 1 misses), saves follow the spell's text (half on a save where it says so), cantrips scale with level, and **upcasting** gets a **Slot** picker. JB2A's pick is the spell's own animation where it has one.
+
 **Rules handled for you:** advantage and disadvantage from conditions, range and long range; automatic crits on paralysed or unconscious targets; auto-failed saves; Magic Resistance; Evasion; **Legendary Resistance** (a button; *Reset Legendary Resistance* for a new day); damage that only lands on a hit (a spider's poison); Ice Knife's attack then save; magic weapons' extra damage types; Agonizing Blast, Empowered Evocation, Elemental Affinity and Potent Spellcasting added for you (Elemental Affinity asks its type once; *Forget chosen damage types* clears that); Sneak Attack, Divine Smite and the like with a button or the **extra damage** box (`3d6`, `2d8 radiant`); conditions from a hit with a **Give** button.
 
 **Multiattack:** click a target for each attack in turn. Where it offers a choice, each is picked by distance, or press a number key or **Tab**.
 
-**A player's roll:** right-click a roll in Atlas's dice (its card or the log) to apply it as damage, half damage, healing or temp HP, then click the creatures (Shift+click: half; middle-click a roll to skip the menu). Combatants in Atlas's initiative tracker with no token can be targeted too.
+### Built-in SRD
+Turn on **Built-in SRD spells** and pick the edition (2024 or 2014): every SRD spell can be cast and rolled with no notes, and SRD creatures' breaths and auras appear under *Creature abilities*. Your own note with the same name always wins. **Add SRD notes to your vault** writes SRD creatures as Atlas statblocks, or its spells as notes, without overwriting anything.
 
-**Pathfinder 2e:** on a map whose collection is set to Pathfinder 2e in Atlas, everything is rolled by the PF2e rules (with no system set, text written the PF2e way is: *basic Reflex*, degrees of success, *Heightened (+1)*, Strikes), and Atlas's PF2e creature statblock is read for Fortitude, Reflex, Will, level, weaknesses, resistances and immunities:
+*This plugin includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") and the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd and https://dnd.wizards.com/resources/systems-reference-document. Both are licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. The text was taken from the 5e-bits 5e-database project's transcription (https://github.com/5e-bits/5e-database).*
+
+## Pathfinder 2e
+On a map whose collection is set to Pathfinder 2e in Atlas, everything is rolled by the PF2e rules (with no system set, text written the PF2e way is: *basic Reflex*, degrees of success, *Heightened (+1)*, Strikes). Atlas's PF2e creature statblock is read for Fortitude, Reflex, Will, level, attribute modifiers, weaknesses, resistances and immunities:
 - **four degrees of success** (10 over or under, natural 20 and 1 move a degree); basic saves deal double, full, half or none; a critical hit doubles damage;
 - **heightening** with a **Rank** picker, cantrips at half the caster's level; **incapacitation**;
-- the **multiple attack penalty** (a *First / Second / Third attack* picker on a Strike's card, agile too);
-- frightened, sickened, clumsy, drained, stupefied, enfeebled and off-guard change the rolls; a degree's conditions go on at their value (*Frightened 2*); persistent damage is shown and given as a condition;
-- a player's own save gets a button for each degree.
+- the **multiple attack penalty**: each Strike on a statblock has **Attack**, **−5** and **−10** (agile: −4, −8), so a different weapon can be the second or third attack; a Strike's card has a *First / Second / Third attack* picker too;
+- **conditions** change the rolls as PF2e counts them: circumstance and status penalties each count only the biggest of their kind. Frightened and sickened lower everything; clumsy and encumbered lower AC, Reflex and Dex-based attacks; enfeebled lowers Str-based attacks and damage (half for propulsive weapons); drained, Fortitude; stupefied, Will and spells; fatigued, AC and saves; off-guard (and prone, grabbed, restrained, paralyzed, confused, unconscious) −2 AC; unconscious −4 AC and Reflex; a prone attacker −2. Melee Strikes use Str, ranged ones Dex, finesse whichever is better at the time;
+- a degree's conditions go on at their value (*Frightened 2*); persistent damage is shown and given as a condition;
+- a player's own save gets a button for each degree;
+- **cones** start on the edge of the caster's space (its corner when aimed diagonally) and point along the grid's eight directions. Hold **Alt** to aim freely from its middle;
+- the D&D SRD's spells aren't offered on PF2e maps.
 
-**Daggerheart:** on a map whose collection is set to Daggerheart in Atlas (or text written its way):
+## Daggerheart
+On a map whose collection is set to Daggerheart in Atlas (or text written its way):
 - an adversary's attack is the GM's d20 plus its attack modifier against Evasion (a natural 20: critical damage); its standard attack line (*ATK: +2 | Club: Melee | 2d6+2 phy*) gets a button;
 - a PC's Spellcast Roll or trait attack rolls the Duality Dice once against each target's Difficulty, *with Hope* or *with Fear*, matching dice a critical success;
 - reaction rolls against the Difficulty given; a player's own gets **Success** / **Failure** buttons;
@@ -136,15 +172,11 @@ Everything comes from the text and the statblocks; anything unreadable shows as 
 
 Hope, Fear and Stress spending stay with the table.
 
-**Still yours to run:** concentration, damage from lasting spells each turn, and game systems other than these.
+## Other game systems
+Shadowdark, Old-School Essentials, Cairn, Call of Cthulhu, Cyberpunk RED and Draw Steel get spell effects and areas in their own units and wording: Draw Steel's "3 burst" and "5 × 1 line", OSE's "Cone 90' long", Shadowdark's range bands. Cones use your system's angle unless you set **Cone angle**. Rolling isn't built for these yet (text written D&D's way may roll by D&D's rules). If your game needs something, say so: what its players ask for is how support gets added.
 
-**Combat+'s HD animations** cover every kind of spell: fire, frost, lightning, thunder, acid, poison, necrotic, radiant, force, psychic, healing, nature, webs, swarms, fog, darkness, portals, wards, time and more, as bursts, cones, lines, walls (straight, bent or round) and lasting areas. Also:
-- **Bolts and rays** fly from the caster (Fire Bolt, Eldritch Blast, Magic Missile's darts, Disintegrate's beam), and plain weapon attacks show their swing, arrow, bolt or bullet.
-- **On a creature:** spells show what they do to it (Bless, Hunter's Mark, Hold Person's chains, Fly, Barkskin, Polymorph…), and, with **Condition auras** on, tokens show their conditions round them (charmed, restrained, frozen, burning, invisible…).
-- **Things of their own:** Spirit Guardians, Spiritual Weapon's blade, Arcane Hand, Cloud of Daggers, Dancing Lights, Flaming Sphere and the like.
-- **A caster's flourish** at their feet as they cast, the spell's school sigil in ward and arcane circles, and quick colour choices in the cast window.
-
-The animations get ready in the background once Combat+ starts, and lasting ones are drawn a little less often when lots are on the map at once, so Atlas stays smooth. On a computer whose graphics can't draw them, Combat+ falls back to a simpler drawn look on its own.
+## A system of your own
+A collection set to a game system you made in Atlas plays by the rules of the one it's copied from. Combat+ recognises a copy of Pathfinder 2e by its conditions, and one of Daggerheart by Hope and Stress. To choose by hand, open one of its maps, then **Settings → Combat+ → Your game system**, and pick Pathfinder 2e, Daggerheart, other games or Automatic.
 
 ## Commands
 Ctrl+P, or give any of them a key (Settings → Combat+ → **Set hotkeys**):
@@ -183,14 +215,6 @@ Notes with a `school` and `level`, or a `spell` tag, are found even without a Ba
 | `image` (or `effect-image`) | card art in the cast window | `[[Darkness card.png]]` |
 
 Any can be left blank: it's then worked out from the text. Notes saved by older versions (plain `area`, `size`… with a `spell-effect` tag) still work, and move to these the next time you save.
-
-## Your game system
-Read from the map's collection in Atlas, so there's nothing to set up: D&D 5e, Pathfinder 2e, Daggerheart, Shadowdark, Old-School Essentials, Cairn, Call of Cthulhu, Cyberpunk RED, Draw Steel, and your own. Sizes are in your game's unit (feet, yards, metres or squares), and each system's wording is read: Pathfinder's bursts and auras, Draw Steel's "3 burst" and "5 × 1 line", OSE's "Cone 90' long", Daggerheart's and Shadowdark's range bands. Cones use your system's angle unless you set **Cone angle**.
-
-## Built-in SRD (D&D 5e)
-Turn on **Built-in SRD spells** and pick the edition (2024 or 2014): every SRD spell can be cast and rolled with no notes, and SRD creatures' breaths and auras appear under *Creature abilities*. Your own note with the same name always wins. **Add SRD notes to your vault** writes SRD creatures as Atlas statblocks, or its spells as notes, without overwriting anything.
-
-*This plugin includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") and the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd and https://dnd.wizards.com/resources/systems-reference-document. Both are licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. The text was taken from the 5e-bits 5e-database project's transcription (https://github.com/5e-bits/5e-database).*
 
 ## Writing statblocks it reads well
 Combat+ reads plain text the way the books and the SRD write it; no special fields. 5e.tools tags (`{@damage 8d6}`, `{@dc 14}`), Dice Roller's `` `dice: 8d6` `` and bold dice are read too. Each entry is a name, a full stop, then its text; uses in brackets are ignored (`Fire Breath (Recharge 5–6).`).
